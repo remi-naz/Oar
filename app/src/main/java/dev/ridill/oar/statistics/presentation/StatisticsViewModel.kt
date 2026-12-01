@@ -17,10 +17,14 @@ import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.statistics.domain.model.CycleSummary
+import dev.ridill.oar.statistics.domain.model.StatisticsCard
+import dev.ridill.oar.statistics.domain.model.StatisticsCardConfig
 import dev.ridill.oar.statistics.domain.model.TagSpend
 import dev.ridill.oar.statistics.domain.repository.StatisticsRepository
 import dev.ridill.oar.statistics.presentation.components.StatTile
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -228,7 +232,7 @@ class StatisticsViewModel @Inject constructor(
         else statisticsRepo.getBusiestTag(cycleId, currency, addExcluded)
     }.distinctUntilChanged()
 
-    private val statTileRows = combineTuple(
+    private val statTiles = combineTuple(
         cycleSummary,
         cycleDayAvg,
         resolvedCurrency,
@@ -272,7 +276,7 @@ class StatisticsViewModel @Inject constructor(
             )
             largestSpend?.let {
                 add(
-                    StatTile(
+                StatTile(
                         key = "LargestSpend",
                         label = UiText.StringResource(R.string.statistics_largest_spend),
                         value = it.amountFormatted,
@@ -289,7 +293,7 @@ class StatisticsViewModel @Inject constructor(
             }
             busiestTag?.let {
                 add(
-                    StatTile(
+                StatTile(
                         key = "BusiestTag",
                         label = UiText.StringResource(R.string.statistics_busiest_tag),
                         value = it.name,
@@ -300,9 +304,25 @@ class StatisticsViewModel @Inject constructor(
                     )
                 )
             }
-        }.chunked(STAT_TILES_PER_ROW)
+        }
     }.distinctUntilChanged()
     
+    // Card layout. The draft only exists while reordering and is persisted on Done
+    /** Layout as persisted, defaults filled in for cards that were never saved. */
+    private val savedCardLayout = statisticsRepo.getCardLayout()
+    /** Unsaved layout being edited, `null` when not in reorder mode. */
+    private val draftCardLayout = MutableStateFlow<List<StatisticsCardConfig>?>(null)
+    /** The layout the UI shows: the draft while reordering, the saved layout otherwise. */
+    private val cardLayout = combineTuple(
+        savedCardLayout,
+        draftCardLayout
+    ).mapLatest { (saved, draft) -> draft ?: saved }
+        .distinctUntilChanged()
+    /** Reorder mode is exactly the period during which a draft exists. */
+    private val isReordering = draftCardLayout
+        .mapLatest { it != null }
+        .distinctUntilChanged()
+
     private val isEmpty = cycleTransactionCount
         .mapLatest { it <= 0 }
         .distinctUntilChanged()
@@ -312,29 +332,35 @@ class StatisticsViewModel @Inject constructor(
         cycleSummary,
         tagSlices,
         remainingFunds,
-        statTileRows,
+        statTiles,
         resolvedCurrency,
         showExcluded,
-        isEmpty
+        isEmpty,
+        cardLayout,
+        isReordering
     ).mapLatest { (
                       cycle,
                       summary,
                       tagSlices,
                       remainingFunds,
-                      statTileRows,
+                      statTiles,
                       currency,
                       showExcluded,
-                      isEmpty
+                      isEmpty,
+                      cardLayout,
+                      isReordering
                   ) ->
         StatisticsState(
             selectedCycle = cycle,
             summary = summary,
             tagSlices = tagSlices,
             remainingFunds = remainingFunds,
-            statTileRows = statTileRows,
+            statTiles = statTiles,
             currency = currency,
             showExcluded = showExcluded,
             isEmpty = isEmpty,
+            cardLayout = cardLayout,
+            isReordering = isReordering
         )
     }.asStateFlow(viewModelScope, StatisticsState())
 
@@ -346,6 +372,52 @@ class StatisticsViewModel @Inject constructor(
         savedStateHandle[SELECTED_CURRENCY] = currency
     }
 
+    override fun onReorderStart() {
+        viewModelScope.launch {
+            if (draftCardLayout.value != null) return@launch
+            draftCardLayout.value = state.value.cardLayout
+        }
+    }
+
+    override fun onCardMove(fromIndex: Int, toIndex: Int) {
+        draftCardLayout.update { draft ->
+            draft ?: return@update null
+            if (fromIndex !in draft.indices || toIndex !in draft.indices) return@update draft
+            draft.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
+        }
+    }
+
+    override fun onCardVisibilityToggle(card: StatisticsCard) {
+        updateDraftCard(card) { it.copy(isVisible = !it.isVisible) }
+    }
+
+    override fun onCardCompactToggle(card: StatisticsCard) {
+        if (!card.supportsCompact) return
+        updateDraftCard(card) { it.copy(isCompact = !it.isCompact) }
+    }
+
+    /** Applies [transform] to the draft config of [card]. Does nothing outside reorder mode. */
+    private fun updateDraftCard(
+        card: StatisticsCard,
+        transform: (StatisticsCardConfig) -> StatisticsCardConfig
+    ) {
+        draftCardLayout.update { draft ->
+            draft?.map { if (it.card == card) transform(it) else it }
+        }
+    }
+
+    override fun onReorderDone() {
+        val draft = draftCardLayout.value ?: return
+        viewModelScope.launch {
+            statisticsRepo.saveCardLayout(draft)
+            draftCardLayout.value = null
+        }
+    }
+
+    override fun onReorderCancel() {
+        draftCardLayout.value = null
+    }
+
     override fun onCycleSelect(
         cycleId: Long?
     ) {
@@ -353,7 +425,6 @@ class StatisticsViewModel @Inject constructor(
     }
 }
 
-private const val STAT_TILES_PER_ROW = 2
 private const val SELECTED_CYCLE_ID = "SELECTED_CYCLE_ID"
 private const val SELECTED_CURRENCY = "SELECTED_CURRENCY"
 private const val SHOW_EXCLUDED = "SHOW_EXCLUDED"
