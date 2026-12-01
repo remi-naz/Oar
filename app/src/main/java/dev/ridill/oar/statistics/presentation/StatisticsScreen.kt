@@ -1,14 +1,24 @@
 package dev.ridill.oar.statistics.presentation
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenu
@@ -20,15 +30,24 @@ import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelectionButton
@@ -46,10 +65,14 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.PaddingSide
 import dev.ridill.oar.core.ui.util.exclude
 import dev.ridill.oar.statistics.domain.model.CycleSummary
+import dev.ridill.oar.statistics.domain.model.StatisticsCard
+import dev.ridill.oar.statistics.domain.model.StatisticsCardConfig
+import dev.ridill.oar.statistics.presentation.components.CardReorderHeader
 import dev.ridill.oar.statistics.presentation.components.CycleSummaryCard
 import dev.ridill.oar.statistics.presentation.components.StatTileGrid
 import dev.ridill.oar.statistics.presentation.components.StatisticsEmptyState
 import dev.ridill.oar.statistics.presentation.components.TagDonutChart
+import dev.ridill.oar.statistics.presentation.components.rememberGridDragState
 import java.util.Currency
 
 @Composable
@@ -63,6 +86,23 @@ fun StatisticsScreen(
 ) {
     val cycle = state.selectedCycle
     val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val gridState = rememberLazyGridState()
+    val currentState by rememberUpdatedState(state)
+    val dragState = rememberGridDragState(
+        gridState = gridState,
+        isDraggable = { key -> key is String && key in CardKeys },
+        onSwap = { fromKey, toKey ->
+            val layout = currentState.cardLayout
+            val fromIndex = layout.indexOfFirst { it.card.name == fromKey }
+            val toIndex = layout.indexOfFirst { it.card.name == toKey }
+            if (fromIndex >= 0 && toIndex >= 0) actions.onCardMove(fromIndex, toIndex)
+        }
+    )
+
+    BackHandler(enabled = state.isReordering, onBack = actions::onReorderCancel)
+    LaunchedEffect(state.isReordering) {
+        if (!state.isReordering) dragState.onDragEnd()
+    }
 
     OarScaffold(
         snackbarController = snackbarController,
@@ -72,38 +112,67 @@ fun StatisticsScreen(
         topBar = {
             MediumFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.destination_statistics)) },
-                navigationIcon = { BackArrowButton(onClick = navigateUp) },
-                actions = {
-                    CurrencySelectionButton(
-                        currency = state.currency,
-                        onCurrencySelect = actions::onCurrencySelect
-                    )
-                    var menuExpanded by remember { mutableStateOf(false) }
-                    Box {
-                        IconButton(onClick = { menuExpanded = true }) {
+                navigationIcon = {
+                    if (state.isReordering) {
+                        IconButton(onClick = actions::onReorderCancel) {
                             Icon(
-                                imageVector = Icons.Default.MoreVert,
-                                contentDescription = stringResource(R.string.cd_more_options)
+                                imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
+                                contentDescription = stringResource(R.string.action_cancel)
                             )
                         }
-                        DropdownMenu(
-                            expanded = menuExpanded,
-                            onDismissRequest = { menuExpanded = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        stringResource(
-                                            if (state.showExcluded) R.string.hide_excluded_transactions
-                                            else R.string.show_excluded_transactions
-                                        )
-                                    )
-                                },
-                                onClick = {
-                                    menuExpanded = false
-                                    actions.onExcludedToggle()
-                                }
+                    } else {
+                        BackArrowButton(onClick = navigateUp)
+                    }
+                },
+                actions = {
+                    if (state.isReordering) {
+                        IconButton(onClick = actions::onReorderDone) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = stringResource(R.string.action_done)
                             )
+                        }
+                    } else {
+                        CurrencySelectionButton(
+                            currency = state.currency,
+                            onCurrencySelect = actions::onCurrencySelect
+                        )
+                        var menuExpanded by remember { mutableStateOf(false) }
+                        Box {
+                            IconButton(onClick = { menuExpanded = true }) {
+                                Icon(
+                                    imageVector = Icons.Default.MoreVert,
+                                    contentDescription = stringResource(R.string.cd_more_options)
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = menuExpanded,
+                                onDismissRequest = { menuExpanded = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            stringResource(
+                                                if (state.showExcluded) R.string.hide_excluded_transactions
+                                                else R.string.show_excluded_transactions
+                                            )
+                                        )
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        actions.onExcludedToggle()
+                                    }
+                                )
+                                if (!state.isEmpty) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.statistics_reorder_cards)) },
+                                        onClick = {
+                                            menuExpanded = false
+                                            actions.onReorderStart()
+                                        }
+                                    )
+                                }
+                            }
                         }
                     }
                 },
@@ -112,99 +181,130 @@ fun StatisticsScreen(
         }
     ) { paddingValues ->
         if (cycle == null) return@OarScaffold
-        LazyColumn(
-            contentPadding = PaddingValues(
-                start = MaterialTheme.spacing.medium,
-                end = MaterialTheme.spacing.medium,
-                top = MaterialTheme.spacing.small,
-                bottom = PaddingScrollEnd
-            ),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues.exclude(PaddingSide.BOTTOM))
         ) {
-            item(
-                key = "CycleSelector",
-                contentType = "CycleSelector",
-            ) {
-                Row(
-                    modifier = Modifier
-                        .padding(vertical = MaterialTheme.spacing.extraSmall)
-                        .animateItem()
-                ) {
-                    AssistChip(
-                        onClick = navigateToCycleSelection,
-                        label = { Text(cycle.description) },
-                        trailingIcon = {
-                            Icon(
-                                imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = stringResource(R.string.destination_budget_cycle_selection)
-                            )
-                        }
-                    )
-                }
+            // Layout concerns follow the window, never the saved preferences, so a backup
+            // restored on another device still looks right
+            val columns = when {
+                maxWidth >= ExpandedWidth -> 3
+                maxWidth >= MediumWidth -> 2
+                else -> 1
+            }
+            val visibleCards = state.cardLayout.filter { config ->
+                (state.isReordering || config.isVisible) && state.hasContentFor(config.card)
             }
 
-            if (state.isEmpty) {
+            LazyVerticalGrid(
+                state = gridState,
+                columns = GridCells.Fixed(columns),
+                contentPadding = PaddingValues(
+                    start = MaterialTheme.spacing.medium,
+                    end = MaterialTheme.spacing.medium,
+                    top = MaterialTheme.spacing.small,
+                    bottom = PaddingScrollEnd
+                ),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+                modifier = Modifier.fillMaxSize()
+            ) {
                 item(
-                    key = "EmptyState",
-                    contentType = "EmptyState"
+                    key = "CycleSelector",
+                    span = { GridItemSpan(maxLineSpan) },
+                    contentType = "CycleSelector",
                 ) {
-                    StatisticsEmptyState(
-                        onAddTransactionClick = navigateToAddEditTransaction,
-                        onChooseCycleClick = navigateToCycleSelection,
+                    Row(
                         modifier = Modifier
-                            .fillParentMaxHeight(EmptyStateHeightFraction)
+                            .padding(vertical = MaterialTheme.spacing.extraSmall)
                             .animateItem()
-                    )
-                }
-            } else {
-                state.summary?.let { summary ->
-                    item(
-                        key = "Summary",
-                        contentType = "Summary"
                     ) {
-                        CycleSummaryCard(
-                            net = summary.aggregate,
-                            budget = summary.budget,
-                            usageFraction = summary.usageFraction,
-                            elapsedDays = summary.elapsedDays,
-                            totalDays = summary.totalDays,
-                            spent = summary.spent,
-                            received = summary.received,
-                            baseCurrency = summary.currency,
-                            currency = state.currency,
+                        AssistChip(
+                            onClick = navigateToCycleSelection,
+                            label = { Text(cycle.description) },
+                            trailingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.ArrowDropDown,
+                                    contentDescription = stringResource(R.string.destination_budget_cycle_selection)
+                                )
+                            }
+                        )
+                    }
+                }
+
+                if (state.isEmpty) {
+                    item(
+                        key = "EmptyState",
+                        span = { GridItemSpan(maxLineSpan) },
+                        contentType = "EmptyState"
+                    ) {
+                        StatisticsEmptyState(
+                            onAddTransactionClick = navigateToAddEditTransaction,
+                            onChooseCycleClick = navigateToCycleSelection,
                             modifier = Modifier
+                                .height(maxHeight * EmptyStateHeightFraction)
                                 .animateItem()
                         )
                     }
-
-                    if (state.tagSlices.isNotEmpty()) {
-                        item(
-                            key = "TagDonut",
-                            contentType = "TagDonut"
-                        ) {
-                            TagDonutChart(
-                                entries = state.tagSlices,
-                                remainingFunds = state.remainingFunds,
-                                currency = state.currency,
-                                modifier = Modifier
-                                    .animateItem(),
+                } else {
+                    items(
+                        items = visibleCards,
+                        key = { it.card.name },
+                        span = { config ->
+                            // Compact cards share a row on wide screens; on a phone there is
+                            // only one column, so every card spans it
+                            GridItemSpan(
+                                if (config.isCompact && config.card.supportsCompact) 1
+                                else maxLineSpan
                             )
-                        }
-                    }
-
-                    if (state.statTileRows.isNotEmpty()) {
-                        item(
-                            key = "StatTiles",
-                            contentType = "StatTiles"
+                        },
+                        contentType = { it.card }
+                    ) { config ->
+                        val card = config.card
+                        val isDragging = dragState.isDragged(card.name)
+                        Column(
+                            modifier = Modifier
+                                // The dragged card follows the finger, so it must not also
+                                // animate its own placement
+                                .then(
+                                    if (isDragging) Modifier.zIndex(1f)
+                                    else Modifier.animateItem()
+                                )
+                                .graphicsLayer {
+                                    val translation = dragState.translationFor(card.name)
+                                    translationX = translation.x
+                                    translationY = translation.y
+                                }
                         ) {
-                            StatTileGrid(
-                                tileRows = state.statTileRows,
-                                modifier = Modifier
-                                    .animateItem(),
-                            )
+                            if (state.isReordering) {
+                                CardReorderHeader(
+                                    card = card,
+                                    isVisible = config.isVisible,
+                                    isCompact = config.isCompact,
+                                    showCompactToggle = columns > 1,
+                                    onVisibilityToggle = { actions.onCardVisibilityToggle(card) },
+                                    onCompactToggle = { actions.onCardCompactToggle(card) },
+                                    dragHandleModifier = Modifier.pointerInput(card, dragState) {
+                                        detectDragGestures(
+                                            onDragStart = { dragState.onDragStart(card.name) },
+                                            onDrag = { change, dragAmount ->
+                                                change.consume()
+                                                dragState.onDrag(dragAmount)
+                                            },
+                                            onDragEnd = dragState::onDragEnd,
+                                            onDragCancel = dragState::onDragEnd
+                                        )
+                                    }
+                                )
+                            }
+                            Box(
+                                modifier = Modifier.alpha(
+                                    if (config.isVisible) 1f else HiddenCardAlpha
+                                )
+                            ) {
+                                StatisticsCardContent(card = card, state = state)
+                            }
                         }
                     }
                 }
@@ -213,12 +313,64 @@ fun StatisticsScreen(
     }
 }
 
+@Composable
+private fun StatisticsCardContent(
+    card: StatisticsCard,
+    state: StatisticsState,
+    modifier: Modifier = Modifier
+) {
+    val summary = state.summary ?: return
+    when (card) {
+        StatisticsCard.SUMMARY -> CycleSummaryCard(
+            net = summary.aggregate,
+            budget = summary.budget,
+            usageFraction = summary.usageFraction,
+            elapsedDays = summary.elapsedDays,
+            totalDays = summary.totalDays,
+            spent = summary.spent,
+            received = summary.received,
+            baseCurrency = summary.currency,
+            currency = state.currency,
+            modifier = modifier
+        )
+
+        StatisticsCard.TAG_DONUT -> TagDonutChart(
+            entries = state.tagSlices,
+            remainingFunds = state.remainingFunds,
+            currency = state.currency,
+            modifier = modifier
+        )
+
+        StatisticsCard.STAT_TILES -> StatTileGrid(
+            tiles = state.statTiles,
+            modifier = modifier
+        )
+    }
+}
+
+private fun StatisticsState.hasContentFor(card: StatisticsCard): Boolean =
+    summary != null && when (card) {
+        StatisticsCard.SUMMARY -> true
+        StatisticsCard.TAG_DONUT -> tagSlices.isNotEmpty()
+        StatisticsCard.STAT_TILES -> statTiles.isNotEmpty()
+    }
+
+private val CardKeys = StatisticsCard.entries.map { it.name }.toSet()
+private val MediumWidth = 600.dp
+private val ExpandedWidth = 840.dp
+private const val HiddenCardAlpha = 0.4f
 private const val EmptyStateHeightFraction = 0.85f
 
 private val PreviewActions = object : StatisticsActions {
     override fun onExcludedToggle() {}
     override fun onCycleSelect(cycleId: Long?) {}
     override fun onCurrencySelect(currency: Currency) {}
+    override fun onReorderStart() {}
+    override fun onCardMove(fromIndex: Int, toIndex: Int) {}
+    override fun onCardVisibilityToggle(card: StatisticsCard) {}
+    override fun onCardCompactToggle(card: StatisticsCard) {}
+    override fun onReorderDone() {}
+    override fun onReorderCancel() {}
 }
 
 private fun previewStatisticsState(): StatisticsState {
@@ -272,7 +424,8 @@ private fun previewStatisticsState(): StatisticsState {
         summary = summary,
         tagSlices = tagBreakdown,
         showExcluded = false,
-        isEmpty = false
+        isEmpty = false,
+        cardLayout = StatisticsCard.entries.map { StatisticsCardConfig(it) }
     )
 }
 
@@ -306,6 +459,21 @@ private fun PreviewStatisticsScreenEmpty() {
                 tagSlices = emptyList(),
                 isEmpty = true
             ),
+            actions = PreviewActions,
+            navigateUp = {},
+            navigateToCycleSelection = {},
+            navigateToAddEditTransaction = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewStatisticsScreenReordering() {
+    OarTheme {
+        StatisticsScreen(
+            snackbarController = rememberSnackbarController(),
+            state = previewStatisticsState().copy(isReordering = true),
             actions = PreviewActions,
             navigateUp = {},
             navigateToCycleSelection = {},

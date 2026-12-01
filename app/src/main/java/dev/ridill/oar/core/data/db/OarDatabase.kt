@@ -28,6 +28,8 @@ import dev.ridill.oar.settings.data.local.ConfigDao
 import dev.ridill.oar.settings.data.local.CurrencyListDao
 import dev.ridill.oar.settings.data.local.entity.ConfigEntity
 import dev.ridill.oar.settings.data.local.entity.CurrencyListEntity
+import dev.ridill.oar.statistics.data.local.StatisticsCardDao
+import dev.ridill.oar.statistics.data.local.entity.StatisticsCardEntity
 import dev.ridill.oar.tags.data.local.TagTrigramDao
 import dev.ridill.oar.tags.data.local.TagsDao
 import dev.ridill.oar.tags.data.local.entity.TagEntity
@@ -58,13 +60,14 @@ import java.time.ZoneId
         FolderFtsEntity::class,
         MoneyPileFtsEntity::class,
         TagTrigramEntity::class,
+        StatisticsCardEntity::class,
     ],
     views = [
         BudgetCycleDetailsView::class,
         TransactionDetailsView::class,
         MoneyPileAggregateView::class,
     ],
-    version = 13,
+    version = 14,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -76,6 +79,7 @@ import java.time.ZoneId
         AutoMigration(from = 10, to = 11),
         AutoMigration(from = 11, to = 12, spec = TagTrigramBackfillSpec::class),
         AutoMigration(from = 12, to = 13),
+        AutoMigration(from = 13, to = 14),
     ]
 )
 @TypeConverters(DateTimeConverter::class)
@@ -99,6 +103,7 @@ abstract class OarDatabase : RoomDatabase() {
     abstract fun moneyPileDao(): MoneyPileDao
     abstract fun moneyPileTransactionsDao(): MoneyPileTransactionDao
     abstract fun tagTrigramDao(): TagTrigramDao
+    abstract fun statisticsCardDao(): StatisticsCardDao
 }
 
 /**

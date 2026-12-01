@@ -2,6 +2,7 @@ package dev.ridill.oar.statistics.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import dev.ridill.oar.core.ui.components.BodySmallText
 import dev.ridill.oar.core.ui.components.TitleMediumText
 import dev.ridill.oar.core.ui.theme.ContentAlpha
@@ -33,28 +35,34 @@ data class StatTile(
 
 @Composable
 internal fun StatTileGrid(
-    tileRows: List<List<StatTile>>,
+    tiles: List<StatTile>,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-        modifier = modifier
-    ) {
-        tileRows.forEach { rowTiles ->
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                rowTiles.forEach { tile ->
-                    StatTileCard(tile = tile, modifier = Modifier.weight(1f))
-                }
-                if (rowTiles.size == 1) {
-                    Spacer(modifier = Modifier.weight(1f))
+    BoxWithConstraints(modifier = modifier) {
+        // Column count follows the available width, so wide screens and compact (single column)
+        // placements both get a sensible number of tiles per row
+        val columns = (maxWidth / MinTileWidth).toInt().coerceIn(MinColumns, MaxColumns)
+        Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
+            tiles.chunked(columns).forEach { rowTiles ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    rowTiles.forEach { tile ->
+                        StatTileCard(tile = tile, modifier = Modifier.weight(1f))
+                    }
+                    repeat(columns - rowTiles.size) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
                 }
             }
         }
     }
 }
+
+private val MinTileWidth = 160.dp
+private const val MinColumns = 2
+private const val MaxColumns = 4
 
 @Composable
 private fun StatTileCard(
@@ -87,34 +95,30 @@ private fun PreviewStatTileGrid() {
     OarTheme {
         Surface {
             StatTileGrid(
-                tileRows = listOf(
-                    listOf(
-                        StatTile(
-                            key = "tile1",
-                            label = UiText.DynamicString("Average per day"),
-                            value = "₹1,332",
-                            sub = UiText.DynamicString("over 22 days")
-                        ),
-                        StatTile(
-                            key = "tile2",
-                            label = UiText.DynamicString("Transactions"),
-                            value = "63",
-                            sub = UiText.DynamicString("excluding excluded")
-                        )
+                tiles = listOf(
+                    StatTile(
+                        key = "tile1",
+                        label = UiText.DynamicString("Average per day"),
+                        value = "₹1,332",
+                        sub = UiText.DynamicString("over 22 days")
                     ),
-                    listOf(
-                        StatTile(
-                            key = "tile3",
-                            label = UiText.DynamicString("Largest spend"),
-                            value = "₹9,450",
-                            sub = UiText.DynamicString("Rent — August")
-                        ),
-                        StatTile(
-                            key = "tile4",
-                            label = UiText.DynamicString("Busiest tag"),
-                            value = "Food & Drink",
-                            sub = UiText.DynamicString("24 transactions")
-                        )
+                    StatTile(
+                        key = "tile2",
+                        label = UiText.DynamicString("Transactions"),
+                        value = "63",
+                        sub = UiText.DynamicString("excluding excluded")
+                    ),
+                    StatTile(
+                        key = "tile3",
+                        label = UiText.DynamicString("Largest spend"),
+                        value = "₹9,450",
+                        sub = UiText.DynamicString("Rent — August")
+                    ),
+                    StatTile(
+                        key = "tile4",
+                        label = UiText.DynamicString("Busiest tag"),
+                        value = "Food & Drink",
+                        sub = UiText.DynamicString("24 transactions")
                     )
                 ),
                 modifier = Modifier

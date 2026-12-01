@@ -3,6 +3,7 @@ package dev.ridill.oar.statistics.domain.repository
 import dev.ridill.oar.statistics.data.local.relation.CycleSpentAndReceivedRelation
 import dev.ridill.oar.statistics.domain.model.BusiestTag
 import dev.ridill.oar.statistics.domain.model.LargestSpend
+import dev.ridill.oar.statistics.domain.model.StatisticsCardConfig
 import dev.ridill.oar.statistics.domain.model.TagSpend
 import kotlinx.coroutines.flow.Flow
 import java.util.Currency
@@ -44,4 +45,13 @@ interface StatisticsRepository {
         currency: Currency,
         addExcluded: Boolean
     ): Flow<BusiestTag?>
+
+    /**
+     * The user's card layout in display order. Always contains every `StatisticsCard` exactly
+     * once, falling back to defaults for anything not saved yet.
+     */
+    fun getCardLayout(): Flow<List<StatisticsCardConfig>>
+
+    /** Saves [layout] as the new layout, the list order becomes the display order. */
+    suspend fun saveCardLayout(layout: List<StatisticsCardConfig>)
 }

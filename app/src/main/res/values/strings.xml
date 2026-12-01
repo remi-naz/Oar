@@ -698,6 +698,15 @@
     <string name="statistics_empty_title">Nothing to chart yet</string>
     <string name="statistics_empty_message">This cycle has no transactions. Log a spend or pick an earlier cycle to see how your money moved.</string>
     <string name="statistics_choose_another_cycle">Choose another cycle</string>
+    <string name="statistics_reorder_cards">Reorder cards</string>
+    <string name="statistics_card_summary">Summary</string>
+    <string name="statistics_card_tag_donut">Spend by tag</string>
+    <string name="statistics_card_stat_tiles">Highlights</string>
+    <string name="cd_drag_to_reorder">Drag to reorder</string>
+    <string name="cd_show_card">Show card</string>
+    <string name="cd_hide_card">Hide card</string>
+    <string name="cd_make_card_compact">Make card compact</string>
+    <string name="cd_expand_card">Expand card</string>
     <string name="excluded_on">Excluded on</string>
     <string name="excluded_off">Excluded off</string>
     <string name="cd_view_statistics">View Statistics</string>

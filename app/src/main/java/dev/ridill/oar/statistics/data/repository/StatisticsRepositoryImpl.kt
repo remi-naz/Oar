@@ -5,12 +5,16 @@ import dev.ridill.oar.aggregations.data.local.AggregationsDao
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.orZero
+import dev.ridill.oar.statistics.data.local.StatisticsCardDao
 import dev.ridill.oar.statistics.data.local.relation.CycleSpentAndReceivedRelation
 import dev.ridill.oar.statistics.data.toBusiestTag
+import dev.ridill.oar.statistics.data.toCardConfigs
+import dev.ridill.oar.statistics.data.toCardEntities
 import dev.ridill.oar.statistics.data.toLargestSpend
 import dev.ridill.oar.statistics.data.toTagSpend
 import dev.ridill.oar.statistics.domain.model.BusiestTag
 import dev.ridill.oar.statistics.domain.model.LargestSpend
+import dev.ridill.oar.statistics.domain.model.StatisticsCardConfig
 import dev.ridill.oar.statistics.domain.model.TagSpend
 import dev.ridill.oar.statistics.domain.repository.StatisticsRepository
 import kotlinx.coroutines.flow.Flow
@@ -22,6 +26,7 @@ import java.util.Currency
 
 internal class StatisticsRepositoryImpl(
     private val dao: AggregationsDao,
+    private val cardDao: StatisticsCardDao,
     private val cycleRepo: BudgetCycleRepository
 ) : StatisticsRepository {
 
@@ -110,4 +115,12 @@ internal class StatisticsRepositoryImpl(
         addExcluded = addExcluded
     ).mapLatest { it?.toBusiestTag() }
         .distinctUntilChanged()
+
+    override fun getCardLayout(): Flow<List<StatisticsCardConfig>> = cardDao.getAll()
+        .mapLatest { it.toCardConfigs() }
+        .distinctUntilChanged()
+
+    override suspend fun saveCardLayout(layout: List<StatisticsCardConfig>) {
+        cardDao.replaceAll(layout.toCardEntities())
+    }
 }
