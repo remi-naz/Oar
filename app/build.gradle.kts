@@ -25,7 +25,11 @@ plugins {
 
 android {
     namespace = "dev.ridill.oar"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "dev.ridill.oar"
