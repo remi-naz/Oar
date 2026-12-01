@@ -2,6 +2,7 @@ package dev.ridill.oar.moneyPiles.presentation.allPiles
 
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -187,6 +188,7 @@ fun AllPilesScreen(
                                         span = StaggeredGridItemSpan.FullLine
                                     ) {
                                         CompletedSeparator(
+                                            onClick = { onIncludeLockedPilesToggle(!includeCompletedPiles) },
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .animateItem()
@@ -228,11 +230,13 @@ fun AllPilesScreen(
 
 @Composable
 private fun CompletedSeparator(
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dotColor = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
-        modifier = modifier,
+        modifier = modifier
+            .clickable(onClick = onClick),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
