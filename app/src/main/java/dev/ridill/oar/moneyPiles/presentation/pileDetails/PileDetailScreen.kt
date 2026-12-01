@@ -2,6 +2,7 @@ package dev.ridill.oar.moneyPiles.presentation.pileDetails
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -294,6 +295,9 @@ internal fun PileDetailScreen(
                 ) {
                     Column(
                         modifier = Modifier
+                            .clickable {
+                                actions.onIncludeLockedTransactionsToggle(!state.includeLockedTransactions)
+                            }
                             .padding(horizontal = MaterialTheme.spacing.medium)
                             .padding(top = MaterialTheme.spacing.medium)
                             .animateItem()

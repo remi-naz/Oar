@@ -1,5 +1,6 @@
 package dev.ridill.oar.folders.presentation.allFolders
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -154,6 +155,7 @@ fun AllFoldersScreen(
                                     span = StaggeredGridItemSpan.FullLine
                                 ) {
                                     ArchivedSeparator(
+                                        onClick = { onShowArchivedToggle(!showArchived) },
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .animateItem()
@@ -195,6 +197,7 @@ fun AllFoldersScreen(
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .clickable { onShowArchivedToggle(true) }
                                     .animateItem()
                             )
                         }
@@ -207,10 +210,12 @@ fun AllFoldersScreen(
 
 @Composable
 private fun ArchivedSeparator(
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier,
+        modifier = modifier
+            .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
         HorizontalDivider(modifier = Modifier.weight(1f))
