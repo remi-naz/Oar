@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.ui.components.BodyMediumText
 import dev.ridill.oar.core.ui.components.FadedVisibility
 import dev.ridill.oar.core.ui.components.SpacerSmall
@@ -27,7 +28,6 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.folders.domain.model.AggregateType
 import dev.ridill.oar.transactions.domain.model.AggregateAmountItem
-import java.util.Currency
 import kotlin.math.absoluteValue
 
 @Composable

@@ -1,9 +1,9 @@
 package dev.ridill.oar.aggregations.domain.repository
 
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.transactions.domain.model.AggregateAmountItem
 import kotlinx.coroutines.flow.Flow
-import java.util.Currency
 
 interface AggregationsRepository {
     fun getAmountAggregateForTransactions(

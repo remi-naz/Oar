@@ -1,8 +1,8 @@
 package dev.ridill.oar.schedules.presentation.addEditSchedule
 
-import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
-import java.util.Currency
+import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
 
 interface AddEditScheduleActions {
     fun onCurrencySelect(currency: Currency)
