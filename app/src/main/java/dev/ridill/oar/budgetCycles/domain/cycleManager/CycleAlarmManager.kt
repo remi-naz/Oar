@@ -13,7 +13,7 @@ import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.ui.util.UiText
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 class CycleAlarmManager(
     private val context: Context,

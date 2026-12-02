@@ -8,7 +8,7 @@ import dev.ridill.oar.core.data.db.BaseDao
 import dev.ridill.oar.moneyPiles.data.local.entity.MoneyPileEntity
 import dev.ridill.oar.moneyPiles.data.local.view.MoneyPileAggregateView
 import kotlinx.coroutines.flow.Flow
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 @Dao
 interface MoneyPileDao : BaseDao<MoneyPileEntity> {

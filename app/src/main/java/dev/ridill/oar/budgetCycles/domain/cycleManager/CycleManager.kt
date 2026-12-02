@@ -3,7 +3,7 @@ package dev.ridill.oar.budgetCycles.domain.cycleManager
 import android.content.Context
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleError
 import dev.ridill.oar.core.domain.model.Result
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 interface CycleManager {
     companion object {

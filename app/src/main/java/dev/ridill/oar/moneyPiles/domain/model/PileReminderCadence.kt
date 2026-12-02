@@ -2,7 +2,10 @@ package dev.ridill.oar.moneyPiles.domain.model
 
 import androidx.annotation.StringRes
 import dev.ridill.oar.R
-import java.time.LocalDateTime
+import dev.ridill.oar.core.domain.util.plus
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.plus
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 
@@ -18,5 +21,5 @@ enum class PileReminderCadence(
 
     fun nextReminderFrom(anchor: LocalDateTime): LocalDateTime? =
         takeIf { it != NO_REMIND }
-            ?.let { anchor.plusDays(duration.inWholeDays) }
+            ?.let { anchor.plus(duration.inWholeDays, DateTimeUnit.DAY) }
 }

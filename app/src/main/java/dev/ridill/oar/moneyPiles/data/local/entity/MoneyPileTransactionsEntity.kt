@@ -9,7 +9,7 @@ import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.moneyPiles.domain.model.ContributionSource
 import dev.ridill.oar.transactions.data.local.entity.TransactionEntity
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 @Entity(
     tableName = "money_pile_transactions_table",

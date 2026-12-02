@@ -44,8 +44,10 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastFirst
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.WhiteSpace
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.components.ExcludedIconSmall
 import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.OarTheme
@@ -259,7 +261,7 @@ private fun PreviewFolderCard() {
         Surface {
             FolderCard(
                 name = LoremIpsum(2).values.joinToString(),
-                created = DateUtil.now().format(DateUtil.Formatters.localizedDateLong),
+                created = DateUtil.now().format(DatePattern.LongDate),
                 excluded = true,
                 archived = true,
                 onClick = {},

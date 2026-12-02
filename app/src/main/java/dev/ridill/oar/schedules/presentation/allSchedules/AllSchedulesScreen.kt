@@ -48,7 +48,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.schedules.domain.model.ScheduleListItemUiModel
 import dev.ridill.oar.schedules.presentation.components.ScheduleListItem
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

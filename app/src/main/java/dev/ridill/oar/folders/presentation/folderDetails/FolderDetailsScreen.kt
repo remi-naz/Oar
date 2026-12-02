@@ -50,6 +50,7 @@ import dev.ridill.oar.aggregations.presentation.AmountAggregatesList
 import dev.ridill.oar.budgetCycles.domain.model.CycleIndicator
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.ConfirmationDialog
@@ -78,7 +79,7 @@ import dev.ridill.oar.transactions.domain.model.TagIndicator
 import dev.ridill.oar.transactions.presentation.components.NewTransactionFab
 import dev.ridill.oar.transactions.presentation.components.TransactionListItem
 import kotlinx.coroutines.flow.flowOf
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 @Composable
 internal fun FolderDetailsScreen(
@@ -541,7 +542,7 @@ private fun PreviewFolderDetailsScreen() {
                     note = "Sample Transaction",
                     amount = 100.0,
                     currency = Currency.getInstance("INR"),
-                    timestamp = LocalDateTime.now(),
+                    timestamp = DateUtil.now(),
                     type = FundMovement.OUT,
                     excluded = false,
                     cycle = CycleIndicator(1L, "August 2023"),
@@ -558,7 +559,7 @@ private fun PreviewFolderDetailsScreen() {
             snackbarController = rememberSnackbarController(),
             state = FolderDetailsState(
                 folderName = "Sample Folder",
-                createdTimestamp = LocalDateTime.now()
+                createdTimestamp = DateUtil.now()
             ),
             transactionPagingItems = transactionPagingItems,
             actions = object : FolderDetailsActions {

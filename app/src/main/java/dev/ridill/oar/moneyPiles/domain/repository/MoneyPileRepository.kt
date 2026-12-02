@@ -6,7 +6,7 @@ import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.moneyPiles.domain.model.ContributionSource
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import kotlinx.coroutines.flow.Flow
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 interface MoneyPileRepository {
     suspend fun getPileDetails(id: Long): MoneyPileDetails?

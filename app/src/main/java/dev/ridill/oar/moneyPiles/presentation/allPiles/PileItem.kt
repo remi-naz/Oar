@@ -50,10 +50,12 @@ import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.BuildUtil
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.domain.util.Zero
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.components.Spacer
 import dev.ridill.oar.core.ui.components.SpacerSmall
 import dev.ridill.oar.core.ui.theme.BorderWidthStandard
@@ -66,7 +68,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
 import dev.ridill.oar.moneyPiles.presentation.components.PileIconIndicator
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 @Composable
 internal fun PileGridItem(
@@ -200,7 +202,7 @@ internal fun PileGridItem(
                 Text(
                     text = stringResource(
                         R.string.completed_on,
-                        completionTimestamp.format(DateUtil.Formatters.localizedDateMedium)
+                        completionTimestamp.format(DatePattern.MediumDate)
                     ),
                     style = MaterialTheme.typography.bodySmall
                 )

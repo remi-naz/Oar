@@ -20,6 +20,7 @@ import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.orZero
+import dev.ridill.oar.core.domain.util.withHourAndMinute
 import dev.ridill.oar.core.ui.navigation.MoneyPileFundMovementRoute
 import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.core.ui.util.UiText
@@ -31,7 +32,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.ZoneOffset
+import kotlinx.datetime.TimeZone
 
 @HiltViewModel(assistedFactory = MovePileFundViewModel.Factory::class)
 class MovePileFundViewModel @AssistedInject constructor(
@@ -129,8 +130,8 @@ class MovePileFundViewModel @AssistedInject constructor(
     override fun onDateSelectionConfirm(millis: Long) {
         savedStateHandle[TIMESTAMP] = DateUtil.dateFromMillisWithTime(
             millis = millis,
-            time = timestamp.value.toLocalTime(),
-            zoneId = ZoneOffset.UTC
+            time = timestamp.value.time,
+            timeZone = TimeZone.UTC
         )
         savedStateHandle[SHOW_DATE_PICKER] = false
     }
@@ -146,8 +147,7 @@ class MovePileFundViewModel @AssistedInject constructor(
 
     override fun onTimeSelectionConfirm(hour: Int, minute: Int) {
         savedStateHandle[TIMESTAMP] = timestamp.value
-            .withHour(hour)
-            .withMinute(minute)
+            .withHourAndMinute(hour, minute)
         savedStateHandle[SHOW_TIME_PICKER] = false
     }
 

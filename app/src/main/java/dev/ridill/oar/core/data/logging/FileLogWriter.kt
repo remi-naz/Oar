@@ -3,9 +3,12 @@ package dev.ridill.oar.core.data.logging
 import co.touchlab.kermit.LogWriter
 import co.touchlab.kermit.Severity
 import dev.ridill.oar.core.domain.logging.LogRedactor
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format
+import kotlinx.datetime.format.char
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 /**
  * [LogWriter] that persists INFO and above to rotating log files via [LogFileManager].
@@ -16,9 +19,22 @@ class FileLogWriter(
     private val logRedactor: LogRedactor
 ) : LogWriter() {
 
-    private val timestampFormatter = DateTimeFormatter
-        .ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
-        .withZone(ZoneId.systemDefault())
+    // Eg. 2026-06-30 10:30:15.123
+    private val timestampFormat = LocalDateTime.Format {
+        year()
+        char('-')
+        monthNumber()
+        char('-')
+        day()
+        char(' ')
+        hour()
+        char(':')
+        minute()
+        char(':')
+        second()
+        char('.')
+        secondFraction(fixedLength = 3)
+    }
 
     override fun isLoggable(tag: String, severity: Severity): Boolean =
         severity >= Severity.Info
@@ -31,7 +47,11 @@ class FileLogWriter(
             else -> message + "\n" + throwable.stackTraceToString()
         }
         val line = buildString {
-            append(timestampFormatter.format(Instant.now()))
+            append(
+                Clock.System.now()
+                    .toLocalDateTime(TimeZone.currentSystemDefault())
+                    .format(timestampFormat)
+            )
             append(' ')
             append(severityLabel(severity))
             append('/')

@@ -6,7 +6,7 @@ import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.moneyPiles.domain.model.ContributionSource
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 sealed class DateSeparatedTransactionEntryUiModel(
     open val cycle: CycleIndicator,

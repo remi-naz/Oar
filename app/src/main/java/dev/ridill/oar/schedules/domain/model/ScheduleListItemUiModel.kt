@@ -6,7 +6,7 @@ import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.schedules.data.local.entity.ScheduleEntity
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 sealed class ScheduleListItemUiModel {
     data class ScheduleItem(

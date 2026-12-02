@@ -1,6 +1,6 @@
 package dev.ridill.oar.folders.domain.model
 
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 data class FolderDetails(
     val id: Long,

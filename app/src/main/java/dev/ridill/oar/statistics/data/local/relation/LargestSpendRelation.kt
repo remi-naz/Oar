@@ -1,6 +1,6 @@
 package dev.ridill.oar.statistics.data.local.relation
 
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 data class LargestSpendRelation(
     val amount: Double,

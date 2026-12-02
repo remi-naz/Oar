@@ -2,7 +2,7 @@ package dev.ridill.oar.schedules.domain.repository
 
 import dev.ridill.oar.schedules.domain.model.Schedule
 import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 interface SchedulesRepository {
     suspend fun getScheduleById(id: Long): Schedule?
