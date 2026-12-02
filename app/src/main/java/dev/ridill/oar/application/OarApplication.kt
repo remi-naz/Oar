@@ -4,8 +4,10 @@ import android.app.Application
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import co.touchlab.kermit.Logger
+import co.touchlab.kermit.platformLogWriter
 import dagger.hilt.android.HiltAndroidApp
-import dev.ridill.oar.core.data.logging.FileLoggingTree
+import dev.ridill.oar.core.data.logging.FileLogWriter
 import dev.ridill.oar.core.data.logging.LogFileManager
 import dev.ridill.oar.core.domain.crypto.KeystoreCryptoManager
 import dev.ridill.oar.core.domain.logging.LogRedactor
@@ -18,7 +20,6 @@ import dev.ridill.oar.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import timber.log.Timber
 import java.security.KeyStore
 import javax.inject.Inject
 
@@ -48,18 +49,21 @@ class OarApplication : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
-        setupTimber()
+        setupLogging()
         clearLegacyAccessTokenCache()
         applicationScope.launch { pushMessagingManager.subscribeToTopics() }
     }
 
-    private fun setupTimber() {
-        if (BuildUtil.isDebug || BuildUtil.isInternal) {
-            Timber.plant(Timber.DebugTree())
+    private fun setupLogging() {
+        val writers = buildList {
+            if (BuildUtil.isDebug || BuildUtil.isInternal) {
+                add(platformLogWriter())
+            }
+            add(FileLogWriter(logFileManager, logRedactor))
         }
-        Timber.plant(FileLoggingTree(logFileManager, logRedactor))
+        Logger.setLogWriters(writers)
         logUncaughtExceptions()
-        logI("Application.setupTimber") { "App started - version ${BuildUtil.versionName}" }
+        logI("Application.setupLogging") { "App started - version ${BuildUtil.versionName}" }
     }
 
     // Persists the crash to the log file before handing over to the previous handler (Crashlytics)
