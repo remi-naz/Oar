@@ -1,7 +1,7 @@
 package dev.ridill.oar.transactions.presentation.addEditTransaction
 
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
-import java.util.Currency
 
 interface AddEditTransactionActions {
     fun onCurrencySelect(currency: Currency)

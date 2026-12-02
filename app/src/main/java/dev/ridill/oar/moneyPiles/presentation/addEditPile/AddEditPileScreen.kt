@@ -55,6 +55,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelectionButton
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.OarPlainTooltip
 import dev.ridill.oar.core.ui.components.OarScaffold
@@ -78,7 +79,6 @@ import dev.ridill.oar.moneyPiles.presentation.components.PileIconDefaults
 import dev.ridill.oar.moneyPiles.presentation.components.PileIconIndicator
 import dev.ridill.oar.settings.presentation.components.SwitchPreference
 import dev.ridill.oar.transactions.presentation.components.AmountInput
-import java.util.Currency
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

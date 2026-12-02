@@ -48,6 +48,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.BuildUtil
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.LocaleUtil
@@ -66,7 +67,6 @@ import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
 import dev.ridill.oar.moneyPiles.presentation.components.PileIconIndicator
 import java.time.LocalDateTime
-import java.util.Currency
 
 @Composable
 internal fun PileGridItem(

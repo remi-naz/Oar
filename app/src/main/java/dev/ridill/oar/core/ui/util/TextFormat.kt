@@ -1,11 +1,12 @@
 package dev.ridill.oar.core.ui.util
 
 import androidx.compose.runtime.Composable
+import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.PlatformCurrencies
 import dev.ridill.oar.core.domain.util.Empty
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.tryOrNull
 import java.text.NumberFormat
-import java.util.Currency
 import java.util.Locale
 
 object TextFormat {
@@ -19,7 +20,7 @@ object TextFormat {
         .apply {
             maximumFractionDigits = maxFractionDigits
             minimumFractionDigits = minFractionDigits
-            setCurrency(currency)
+            setCurrency(PlatformCurrencies.jdkCurrency(currency.currencyCode))
         }
         .format(amount)
 
@@ -34,7 +35,7 @@ object TextFormat {
         .apply {
             maximumFractionDigits = maxFractionDigits
             minimumFractionDigits = minFractionDigits
-            setCurrency(currency)
+            setCurrency(PlatformCurrencies.jdkCurrency(currency.currencyCode))
         }
         .format(amount)
 

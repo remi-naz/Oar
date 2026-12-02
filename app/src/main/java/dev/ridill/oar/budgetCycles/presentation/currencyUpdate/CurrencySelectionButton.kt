@@ -28,13 +28,13 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.paging.compose.collectAsLazyPagingItems
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.ui.components.ComponentViewModelScope
 import dev.ridill.oar.core.ui.components.OarModalBottomSheet
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.plus
-import java.util.Currency
 
 @Composable
 fun CurrencySelectionButton(

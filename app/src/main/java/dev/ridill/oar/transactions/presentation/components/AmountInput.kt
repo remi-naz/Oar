@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.ui.components.ComponentViewModelScope
@@ -44,7 +45,6 @@ import dev.ridill.oar.core.ui.components.rememberAmountOutputTransformation
 import dev.ridill.oar.core.ui.theme.IconSizeMedium
 import dev.ridill.oar.transactions.presentation.amountTransformation.AmountTransformationSheet
 import dev.ridill.oar.transactions.presentation.amountTransformation.AmountTransformationViewModel
-import java.util.Currency
 
 @Composable
 fun AmountInput(

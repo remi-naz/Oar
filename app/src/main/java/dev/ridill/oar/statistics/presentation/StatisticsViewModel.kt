@@ -9,6 +9,7 @@ import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.ChartSlice
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
@@ -23,15 +24,14 @@ import dev.ridill.oar.statistics.domain.model.TagSpend
 import dev.ridill.oar.statistics.domain.repository.StatisticsRepository
 import dev.ridill.oar.statistics.presentation.components.StatTile
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.time.temporal.ChronoUnit
-import java.util.Currency
 import javax.inject.Inject
 
 @HiltViewModel

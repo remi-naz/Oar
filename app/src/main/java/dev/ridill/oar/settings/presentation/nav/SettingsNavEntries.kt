@@ -28,6 +28,7 @@ import dev.ridill.oar.budgetCycles.presentation.cycleHistory.BudgetCyclesScreenC
 import dev.ridill.oar.budgetCycles.presentation.cycleHistory.BudgetCyclesViewModel
 import dev.ridill.oar.budgetCycles.presentation.cycleSelection.CycleSelectionSheet
 import dev.ridill.oar.budgetCycles.presentation.cycleSelection.CycleSelectionViewModel
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.BiometricUtil
 import dev.ridill.oar.core.domain.util.BuildUtil
 import dev.ridill.oar.core.ui.components.CollectFlowEffect
@@ -66,7 +67,6 @@ import dev.ridill.oar.settings.presentation.securitySettings.SecuritySettingsScr
 import dev.ridill.oar.settings.presentation.securitySettings.SecuritySettingsViewModel
 import dev.ridill.oar.settings.presentation.settings.SettingsScreen
 import dev.ridill.oar.settings.presentation.settings.SettingsViewModel
-import java.util.Currency
 
 // region Settings
 

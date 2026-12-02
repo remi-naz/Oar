@@ -1,7 +1,7 @@
 package dev.ridill.oar.statistics.presentation
 
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.statistics.domain.model.StatisticsCard
-import java.util.Currency
 
 interface StatisticsActions {
     fun onExcludedToggle()

@@ -1,9 +1,9 @@
 package dev.ridill.oar.budgetCycles.domain.model
 
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.ui.util.TextFormat
 import java.time.LocalDate
-import java.util.Currency
 import kotlin.math.absoluteValue
 
 data class CycleHistoryEntry(

@@ -9,11 +9,11 @@ import dev.ridill.oar.budgetCycles.domain.model.CycleDurationUnit
 import dev.ridill.oar.budgetCycles.domain.model.CycleHistoryEntry
 import dev.ridill.oar.budgetCycles.domain.model.CycleSelector
 import dev.ridill.oar.budgetCycles.domain.model.CycleStartDay
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.util.Empty
 import kotlinx.coroutines.flow.Flow
 import java.time.YearMonth
-import java.util.Currency
 import kotlin.jvm.Throws
 
 interface BudgetCycleRepository {

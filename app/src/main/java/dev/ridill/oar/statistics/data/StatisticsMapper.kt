@@ -1,5 +1,6 @@
 package dev.ridill.oar.statistics.data
 
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.statistics.data.local.entity.StatisticsCardEntity
 import dev.ridill.oar.statistics.data.local.relation.BusiestTagRelation
 import dev.ridill.oar.statistics.data.local.relation.LargestSpendRelation
@@ -9,7 +10,6 @@ import dev.ridill.oar.statistics.domain.model.LargestSpend
 import dev.ridill.oar.statistics.domain.model.StatisticsCard
 import dev.ridill.oar.statistics.domain.model.StatisticsCardConfig
 import dev.ridill.oar.statistics.domain.model.TagSpend
-import java.util.Currency
 
 fun TagSpendRelation.toTagSpend(totalSpend: Double): TagSpend {
     val fraction = if (totalSpend > 0) (amount / totalSpend).toFloat() else 0f

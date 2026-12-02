@@ -31,6 +31,7 @@ import dev.ridill.oar.budgetCycles.domain.repository.IllegalCycleThrowable
 import dev.ridill.oar.budgetCycles.domain.repository.NoActiveCycleThrowable
 import dev.ridill.oar.budgetCycles.domain.util.CycleDateCalculator
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.LocaleUtil
@@ -55,7 +56,6 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 import java.time.YearMonth
 import java.time.format.TextStyle
-import java.util.Currency
 import kotlin.math.absoluteValue
 
 private const val TAG = "BudgetCycleRepository"

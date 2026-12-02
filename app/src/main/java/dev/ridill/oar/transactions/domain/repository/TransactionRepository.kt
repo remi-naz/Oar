@@ -2,6 +2,7 @@ package dev.ridill.oar.transactions.domain.repository
 
 import androidx.paging.PagingData
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Empty
@@ -10,7 +11,6 @@ import dev.ridill.oar.transactions.domain.model.Transaction
 import dev.ridill.oar.transactions.domain.model.TransactionEntryUiModel
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDateTime
-import java.util.Currency
 
 interface TransactionRepository {
     fun getTransactionEntriesPaged(

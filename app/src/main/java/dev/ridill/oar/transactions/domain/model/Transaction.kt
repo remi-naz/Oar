@@ -2,15 +2,18 @@ package dev.ridill.oar.transactions.domain.model
 
 import android.os.Parcelable
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Empty
 import dev.ridill.oar.core.domain.util.LocaleUtil
+import dev.ridill.oar.core.ui.util.CurrencyParceler
 import kotlinx.parcelize.Parcelize
+import kotlinx.parcelize.TypeParceler
 import java.time.LocalDateTime
-import java.util.Currency
 
 @Parcelize
+@TypeParceler<Currency, CurrencyParceler>
 data class Transaction(
     val id: Long,
     val amount: String,

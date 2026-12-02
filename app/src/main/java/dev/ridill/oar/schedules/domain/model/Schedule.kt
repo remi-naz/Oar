@@ -2,14 +2,17 @@ package dev.ridill.oar.schedules.domain.model
 
 import android.os.Parcelable
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
-import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.ui.util.CurrencyParceler
 import kotlinx.parcelize.Parcelize
+import kotlinx.parcelize.TypeParceler
 import java.time.LocalDateTime
-import java.util.Currency
 
 @Parcelize
+@TypeParceler<Currency, CurrencyParceler>
 data class Schedule(
     val id: Long,
     val amount: Double,

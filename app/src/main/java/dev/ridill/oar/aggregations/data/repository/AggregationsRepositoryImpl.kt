@@ -2,6 +2,7 @@ package dev.ridill.oar.aggregations.data.repository
 
 import dev.ridill.oar.aggregations.data.local.AggregationsDao
 import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.transactions.data.local.relation.AmountAndCurrencyRelation
@@ -12,7 +13,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
-import java.util.Currency
 import kotlin.math.absoluteValue
 
 class AggregationsRepositoryImpl(

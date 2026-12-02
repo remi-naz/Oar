@@ -52,6 +52,7 @@ import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelectionButton
 import dev.ridill.oar.core.domain.model.ChartSlice
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.ui.components.BackArrowButton
@@ -73,7 +74,6 @@ import dev.ridill.oar.statistics.presentation.components.StatTileGrid
 import dev.ridill.oar.statistics.presentation.components.StatisticsEmptyState
 import dev.ridill.oar.statistics.presentation.components.TagDonutChart
 import dev.ridill.oar.statistics.presentation.components.rememberGridDragState
-import java.util.Currency
 
 @Composable
 fun StatisticsScreen(

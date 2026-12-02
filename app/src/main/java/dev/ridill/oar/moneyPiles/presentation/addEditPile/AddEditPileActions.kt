@@ -1,12 +1,12 @@
 package dev.ridill.oar.moneyPiles.presentation.addEditPile
 
 import androidx.compose.ui.graphics.Color
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.moneyPiles.domain.model.AddEditPileOption
 import dev.ridill.oar.moneyPiles.domain.model.PileContributionMode
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
 import dev.ridill.oar.moneyPiles.domain.model.PileReminderBehavior
 import dev.ridill.oar.moneyPiles.domain.model.PileReminderCadence
-import java.util.Currency
 
 interface AddEditPileActions {
     fun onCurrencySelect(currency: Currency)

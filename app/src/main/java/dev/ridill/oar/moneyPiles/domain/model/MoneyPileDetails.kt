@@ -4,15 +4,18 @@ import android.os.Parcelable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.Empty
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.ui.theme.SelectableColorsList
+import dev.ridill.oar.core.ui.util.CurrencyParceler
 import kotlinx.parcelize.Parcelize
+import kotlinx.parcelize.TypeParceler
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.util.Currency
 
 @Parcelize
+@TypeParceler<Currency, CurrencyParceler>
 data class MoneyPileDetails(
     val id: Long,
     val name: String,

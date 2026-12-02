@@ -1,10 +1,10 @@
 package dev.ridill.oar.schedules.domain.model
 
+import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.ui.util.TextFormat
-import dev.ridill.oar.core.domain.model.FundMovement
 import java.time.LocalDateTime
-import java.util.Currency
 
 data class ActiveSchedule(
     val id: Long,

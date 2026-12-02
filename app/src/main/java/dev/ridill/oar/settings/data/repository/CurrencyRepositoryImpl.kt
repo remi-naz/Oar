@@ -4,9 +4,9 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.map
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.UtilConstants
-import dev.ridill.oar.core.domain.util.tryOrNull
 import dev.ridill.oar.settings.data.local.CurrencyListDao
 import dev.ridill.oar.settings.data.toEntity
 import dev.ridill.oar.settings.domain.repositoty.CurrencyRepository
@@ -14,7 +14,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
-import java.util.Currency
 
 class CurrencyRepositoryImpl(
     private val currencyListDao: CurrencyListDao
@@ -23,7 +22,7 @@ class CurrencyRepositoryImpl(
     override suspend fun initCurrenciesList(): Unit = withContext(Dispatchers.Default) {
         val entities = LocaleUtil.availableLocales
             .mapNotNull {
-                tryOrNull { Currency.getInstance(it) }
+                LocaleUtil.currencyForLocale(it)
             }
             .distinctBy { it.currencyCode }
             .map(Currency::toEntity)

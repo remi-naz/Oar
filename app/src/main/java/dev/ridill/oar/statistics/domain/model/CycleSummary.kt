@@ -1,8 +1,8 @@
 package dev.ridill.oar.statistics.domain.model
 
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.DateUtil
 import java.time.LocalDate
-import java.util.Currency
 
 data class CycleSummary(
     val cycleId: Long,
