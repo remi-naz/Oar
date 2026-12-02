@@ -28,6 +28,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.ChartSlice
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.ui.components.BodySmallText
 import dev.ridill.oar.core.ui.components.DonutChart
@@ -38,7 +39,6 @@ import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.SelectableColorsList
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.TextFormat
-import java.util.Currency
 
 @Composable
 internal fun TagDonutChart(

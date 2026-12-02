@@ -1,12 +1,12 @@
 package dev.ridill.oar.statistics.domain.repository
 
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.statistics.data.local.relation.CycleSpentAndReceivedRelation
 import dev.ridill.oar.statistics.domain.model.BusiestTag
 import dev.ridill.oar.statistics.domain.model.LargestSpend
 import dev.ridill.oar.statistics.domain.model.StatisticsCardConfig
 import dev.ridill.oar.statistics.domain.model.TagSpend
 import kotlinx.coroutines.flow.Flow
-import java.util.Currency
 
 interface StatisticsRepository {
     fun getCycleTotals(

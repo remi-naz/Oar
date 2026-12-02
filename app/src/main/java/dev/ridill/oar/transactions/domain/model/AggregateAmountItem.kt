@@ -1,8 +1,8 @@
 package dev.ridill.oar.transactions.domain.model
 
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.folders.domain.model.AggregateType
-import java.util.Currency
 import kotlin.math.absoluteValue
 
 data class AggregateAmountItem(
