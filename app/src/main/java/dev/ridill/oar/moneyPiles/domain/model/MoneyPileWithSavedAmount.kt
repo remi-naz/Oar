@@ -1,10 +1,10 @@
 package dev.ridill.oar.moneyPiles.domain.model
 
 import androidx.compose.ui.graphics.Color
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.ifNaN
 import java.time.LocalDateTime
-import java.util.Currency
 
 sealed class MoneyPileEntryUiModel {
     data class MoneyPileWithSavedAmount(

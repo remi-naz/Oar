@@ -9,9 +9,9 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.ui.components.LabelledRadioButton
 import dev.ridill.oar.core.ui.components.ListSearchSheetContent
-import java.util.Currency
 
 @Composable
 fun CurrencySelectionSheet(

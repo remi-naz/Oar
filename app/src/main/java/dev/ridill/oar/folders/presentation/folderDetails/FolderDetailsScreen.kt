@@ -48,6 +48,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import dev.ridill.oar.R
 import dev.ridill.oar.aggregations.presentation.AmountAggregatesList
 import dev.ridill.oar.budgetCycles.domain.model.CycleIndicator
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.ui.components.BackArrowButton
@@ -539,7 +540,7 @@ private fun PreviewFolderDetailsScreen() {
                     id = 1L,
                     note = "Sample Transaction",
                     amount = 100.0,
-                    currency = java.util.Currency.getInstance("INR"),
+                    currency = Currency.getInstance("INR"),
                     timestamp = LocalDateTime.now(),
                     type = FundMovement.OUT,
                     excluded = false,

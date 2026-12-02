@@ -3,6 +3,7 @@ package dev.ridill.oar.statistics.data.repository
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.aggregations.data.local.AggregationsDao
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.statistics.data.local.StatisticsCardDao
@@ -22,7 +23,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.mapLatest
-import java.util.Currency
 
 internal class StatisticsRepositoryImpl(
     private val dao: AggregationsDao,

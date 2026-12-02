@@ -1,12 +1,12 @@
 package dev.ridill.oar.schedules.domain.model
 
+import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.schedules.data.local.entity.ScheduleEntity
-import dev.ridill.oar.core.domain.model.FundMovement
 import java.time.LocalDateTime
-import java.util.Currency
 
 sealed class ScheduleListItemUiModel {
     data class ScheduleItem(
