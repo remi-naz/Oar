@@ -12,7 +12,9 @@ import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
 import dev.ridill.oar.core.domain.model.DataError
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.di.Argon2PasswordBasedCryptoManager
@@ -126,7 +128,7 @@ class BackupRepositoryImpl(
                 GDriveApi.APP_PROPERTIES_KEY_HASH_SALT to passwordHashSalt,
                 GDriveApi.APP_PROPERTIES_KEY_ENCRYPTION_SCHEME to EncryptionScheme.ARGON2_GCM.name,
                 GDriveApi.APP_PROPERTIES_KEY_BACKUP_TIMESTAMP to DateUtil.now()
-                    .format(DateUtil.Formatters.isoLocalDateTime)
+                    .format(DatePattern.IsoLocalDateTime)
             )
         )
         val metadataJson = json.encodeToString(metadataDto)

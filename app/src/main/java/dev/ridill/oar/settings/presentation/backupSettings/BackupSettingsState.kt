@@ -1,15 +1,10 @@
 package dev.ridill.oar.settings.presentation.backupSettings
 
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.settings.domain.modal.BackupInterval
 import dev.ridill.oar.settings.domain.repositoty.FatalBackupError
 import java.time.LocalDateTime
-import java.time.chrono.IsoChronology
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeFormatterBuilder
-import java.time.format.FormatStyle
 
 data class BackupSettingsState(
     val userEmail: String? = null,
@@ -21,23 +16,8 @@ data class BackupSettingsState(
     val fatalBackupError: FatalBackupError? = null,
 ) {
     val lastBackupDateFormatted: UiText?
-        get() = lastBackupDateTime?.let { DateUtil.Formatters.prettyDateAgo(it.toLocalDate()) }
+        get() = lastBackupDateTime?.let { DateUtil.prettyDateAgo(it.toLocalDate()) }
 
-    fun getBackupTimeFormatted(is24HourFormat: Boolean): String? {
-        var pattern = DateTimeFormatterBuilder.getLocalizedDateTimePattern(
-            null,
-            FormatStyle.SHORT,
-            IsoChronology.INSTANCE,
-            LocaleUtil.defaultLocale
-        )
-
-        if (is24HourFormat) {
-            pattern = pattern.replace("h", "H")
-                .replace("a", "").trim()
-        }
-
-        val formatter = DateTimeFormatter.ofPattern(pattern)
-
-        return lastBackupDateTime?.let { formatter.format(it) }
-    }
+    fun getBackupTimeFormatted(is24HourFormat: Boolean): String? =
+        lastBackupDateTime?.let { DateUtil.formatShortTime(it, is24HourFormat) }
 }

@@ -34,9 +34,10 @@ import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.creditOrDebitLabel
-import dev.ridill.oar.core.domain.util.DateUtil
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.WhiteSpace
 import dev.ridill.oar.core.domain.util.Zero
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.components.AmountWithMovementIndicator
 import dev.ridill.oar.core.ui.components.ExcludedIconSmall
 import dev.ridill.oar.core.ui.components.ListItemLeadingTwoLineTextWithColorIndicator
@@ -145,7 +146,7 @@ private fun buildContentDesc(
     folder: FolderIndicator? = null,
     excluded: Boolean = false,
 ): String = buildString {
-    val timestampFormatted = timestamp.format(DateUtil.Formatters.localizedDateLong)
+    val timestampFormatted = timestamp.format(DatePattern.LongDate)
     if (note.isNotEmpty()) {
         append(
             stringResource(
@@ -197,8 +198,8 @@ internal fun TransactionListItem(
     timestamp: LocalDateTime,
     movement: FundMovement,
     modifier: Modifier = Modifier,
-    leadingContentLine1: String = timestamp.format(DateUtil.Formatters.EEE),
-    leadingContentLine2: String = timestamp.format(DateUtil.Formatters.dayOfMonthOrdinal),
+    leadingContentLine1: String = timestamp.format(DatePattern.DayOfWeekShort),
+    leadingContentLine2: String = timestamp.format(DatePattern.DayOfMonthOrdinal),
     tag: TagIndicator? = null,
     folder: FolderIndicator? = null,
     excluded: Boolean = false,
@@ -266,8 +267,8 @@ internal fun TransactionListItem(
     timestamp: LocalDateTime,
     movement: FundMovement,
     modifier: Modifier = Modifier,
-    leadingContentLine1: String = timestamp.format(DateUtil.Formatters.EEE),
-    leadingContentLine2: String = timestamp.format(DateUtil.Formatters.dayOfMonthOrdinal),
+    leadingContentLine1: String = timestamp.format(DatePattern.DayOfWeekShort),
+    leadingContentLine2: String = timestamp.format(DatePattern.DayOfMonthOrdinal),
     selected: Boolean = false,
     tag: TagIndicator? = null,
     folder: FolderIndicator? = null,

@@ -61,8 +61,10 @@ import androidx.paging.compose.itemKey
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.LocaleUtil
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.ui.components.AmountWithMovementIndicator
 import dev.ridill.oar.core.ui.components.BackArrowButton
@@ -427,7 +429,7 @@ private fun PileHeroSection(
                     PileProgressState.SavingFreely -> stringResource(R.string.pile_saving_freely_label)
                     is PileProgressState.Completed -> stringResource(
                         R.string.completed_on,
-                        state.timestamp.format(DateUtil.Formatters.localizedDateLong)
+                        state.timestamp.format(DatePattern.LongDate)
                     )
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -474,7 +476,7 @@ private fun PileStatRow(
         )
         PileStatCard(
             label = stringResource(R.string.pile_projected_completion_label),
-            value = projectedCompletion?.format(DateUtil.Formatters.MMM_ddth_spaceSep)
+            value = projectedCompletion?.format(DatePattern.MonthShortDayOrdinal)
                 ?: stringResource(R.string.pile_no_goal_label),
             modifier = Modifier
                 .fillMaxWidth()
@@ -641,7 +643,7 @@ private fun PileHistoryItem(
         ListItem(
             modifier = modifier,
             supportingContent = {
-                Text(timestamp.format(DateUtil.Formatters.MMM_ddth_spaceSep))
+                Text(timestamp.format(DatePattern.MonthShortDayOrdinal))
             },
             enabled = !locked,
             trailingContent = {

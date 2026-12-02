@@ -72,23 +72,12 @@ class DateUtilTest {
         assertThat(DateUtil.parseDateTimeOrNull("30/06/2026")).isNull()
         assertThat(DateUtil.parseDateTimeOrNull("")).isNull()
     }
-
-    @Test
-    fun formatterWithDefault_fillsMissingFieldsFromReferenceDateTime() {
-        val reference = LocalDateTime.of(2026, 1, 1, 10, 20, 30)
-        val formatter = DateUtil.Formatters.formatterWithDefault(
-            pattern = java.time.format.DateTimeFormatter.ofPattern("dd/MM"),
-            dateTime = reference
-        )
-        assertThat(LocalDateTime.parse("05/07", formatter))
-            .isEqualTo(LocalDateTime.of(2026, 7, 5, 10, 20, 30))
-    }
     // endregion
 
     // region formatters
     @Test
     fun dayOfMonthOrdinal_coversSpecialSuffixes() {
-        fun ordinal(day: Int) = LocalDate.of(2026, 7, day).format(DateUtil.Formatters.dayOfMonthOrdinal)
+        fun ordinal(day: Int) = LocalDate.of(2026, 7, day).format(DatePattern.DayOfMonthOrdinal)
         assertThat((1..31).map(::ordinal)).containsExactly(
             "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th",
             "11th", "12th", "13th", "14th", "15th", "16th", "17th", "18th", "19th", "20th",
@@ -98,23 +87,34 @@ class DateUtilTest {
 
     @Test
     fun patternFormatters_produceExpectedText() {
-        assertThat(date.format(DateUtil.Formatters.ddth)).isEqualTo("30th")
-        assertThat(date.format(DateUtil.Formatters.EEE)).isEqualTo("Tue")
-        assertThat(date.format(DateUtil.Formatters.MMM)).isEqualTo("Jun")
-        assertThat(date.format(DateUtil.Formatters.MMM_yy_spaceSep)).isEqualTo("Jun 26")
-        assertThat(date.format(DateUtil.Formatters.MMM_ddth_spaceSep)).isEqualTo("Jun 30th")
-        assertThat(date.format(DateUtil.Formatters.ddth_MMM_yyyy_spaceSep)).isEqualTo("30th Jun 2026")
-        assertThat(dateTime.format(DateUtil.Formatters.isoLocalDateTime)).isEqualTo("2026-06-30T10:30:00")
+        assertThat(date.format(DatePattern.DayOfMonthOrdinal)).isEqualTo("30th")
+        assertThat(date.format(DatePattern.DayOfWeekShort)).isEqualTo("Tue")
+        assertThat(date.format(DatePattern.MonthShort)).isEqualTo("Jun")
+        assertThat(date.format(DatePattern.MonthShortDayOrdinal)).isEqualTo("Jun 30th")
+        assertThat(date.format(DatePattern.DayOrdinalMonthShortYear)).isEqualTo("30th Jun 2026")
+        assertThat(dateTime.format(DatePattern.IsoLocalDateTime)).isEqualTo("2026-06-30T10:30:00")
     }
 
     @Test
     fun localizedFormatters_useUsLocale() {
-        assertThat(date.format(DateUtil.Formatters.localizedDateMedium)).isEqualTo("Jun 30, 2026")
-        assertThat(date.format(DateUtil.Formatters.localizedDateLong)).isEqualTo("June 30, 2026")
+        assertThat(date.format(DatePattern.MediumDate)).isEqualTo("Jun 30, 2026")
+        assertThat(date.format(DatePattern.LongDate)).isEqualTo("June 30, 2026")
         // Time separator whitespace varies by JDK/CLDR version, so only pin the meaningful parts
-        val mediumWithTime = dateTime.format(DateUtil.Formatters.localizedDateMediumTimeShort)
+        val mediumWithTime = dateTime.format(DatePattern.MediumDateShortTime)
         assertThat(mediumWithTime).startsWith("Jun 30, 2026, 10:30")
         assertThat(mediumWithTime).endsWith("AM")
+    }
+
+    @Test
+    fun formatShortTime_12Hour_keepsMeridiem() {
+        val result = DateUtil.formatShortTime(dateTime.withHour(14), is24HourFormat = false)
+        assertThat(result).startsWith("2:30")
+        assertThat(result).endsWith("PM")
+    }
+
+    @Test
+    fun formatShortTime_24Hour_dropsMeridiem() {
+        assertThat(DateUtil.formatShortTime(dateTime.withHour(14), is24HourFormat = true)).isEqualTo("14:30")
     }
 
     @Test
@@ -132,14 +132,14 @@ class DateUtilTest {
     // region prettyDateAgo
     @Test
     fun prettyDateAgo_today() {
-        val result = DateUtil.Formatters.prettyDateAgo(DateUtil.dateNow())
+        val result = DateUtil.prettyDateAgo(DateUtil.dateNow())
         assertThat(result).isInstanceOf(UiText.StringResource::class.java)
         assertThat((result as UiText.StringResource).resId).isEqualTo(R.string.today)
     }
 
     @Test
     fun prettyDateAgo_withinThreeDays_isPlural() {
-        val result = DateUtil.Formatters.prettyDateAgo(DateUtil.dateNow().minusDays(2))
+        val result = DateUtil.prettyDateAgo(DateUtil.dateNow().minusDays(2))
         assertThat(result).isInstanceOf(UiText.PluralResource::class.java)
         result as UiText.PluralResource
         assertThat(result.resId).isEqualTo(R.plurals.days_past)
@@ -150,13 +150,13 @@ class DateUtilTest {
     @Test
     fun prettyDateAgo_older_isLongDate() {
         val older = DateUtil.dateNow().minusDays(10)
-        val result = DateUtil.Formatters.prettyDateAgo(older)
-        assertThat(result).isEqualTo(UiText.DynamicString(older.format(DateUtil.Formatters.localizedDateLong)))
+        val result = DateUtil.prettyDateAgo(older)
+        assertThat(result).isEqualTo(UiText.DynamicString(older.format(DatePattern.LongDate)))
     }
 
     @Test
     fun prettyDateAgo_future_isEmpty() {
-        val result = DateUtil.Formatters.prettyDateAgo(DateUtil.dateNow().plusDays(1))
+        val result = DateUtil.prettyDateAgo(DateUtil.dateNow().plusDays(1))
         assertThat(result).isEqualTo(UiText.DynamicString(""))
     }
     // endregion

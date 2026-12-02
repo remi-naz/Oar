@@ -74,9 +74,11 @@ import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.creditOrDebitLabel
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.domain.util.UtilConstants
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.ConfirmationDialog
 import dev.ridill.oar.core.ui.components.OarDatePickerDialog
@@ -390,7 +392,7 @@ private fun ScheduleTimestamp(
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = timestamp.format(DateUtil.Formatters.localizedDateMediumTimeShort),
+                text = timestamp.format(DatePattern.MediumDateShortTime),
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

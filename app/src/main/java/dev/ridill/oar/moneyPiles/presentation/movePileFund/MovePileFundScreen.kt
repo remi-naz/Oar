@@ -45,8 +45,10 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.LocaleUtil
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.OarDatePickerDialog
@@ -243,7 +245,7 @@ private fun PileInfoField(
     }
     val targetDateLabel = pile.targetDate
         ?.takeIf { targetLabel != null }
-        ?.format(DateUtil.Formatters.localizedDateMedium)
+        ?.format(DatePattern.MediumDate)
 
     val summary = buildString {
         append(contributionModeHelpText)
@@ -290,7 +292,7 @@ private fun MovePileFundTimestamp(
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = timestamp.format(DateUtil.Formatters.localizedDateMediumTimeShort),
+                text = timestamp.format(DatePattern.MediumDateShortTime),
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

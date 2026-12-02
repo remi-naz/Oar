@@ -10,10 +10,12 @@ import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.ChartSlice
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.core.ui.util.UiText
@@ -285,7 +287,7 @@ class StatisticsViewModel @Inject constructor(
                             !it.folderName.isNullOrEmpty() -> UiText.DynamicString(it.folderName)
                             !it.tagName.isNullOrEmpty() -> UiText.DynamicString(it.tagName)
                             else -> UiText.DynamicString(
-                                it.timestamp.format(DateUtil.Formatters.MMM_ddth_spaceSep)
+                                it.timestamp.format(DatePattern.MonthShortDayOrdinal)
                             )
                         }
                     )

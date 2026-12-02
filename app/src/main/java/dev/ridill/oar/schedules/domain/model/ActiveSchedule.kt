@@ -2,7 +2,8 @@ package dev.ridill.oar.schedules.domain.model
 
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
-import dev.ridill.oar.core.domain.util.DateUtil
+import dev.ridill.oar.core.domain.util.DatePattern
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.util.TextFormat
 import java.time.LocalDateTime
 
@@ -18,5 +19,5 @@ data class ActiveSchedule(
         get() = TextFormat.currency(amount, currency)
 
     val dayFormatted: String
-        get() = nextPaymentDateTime.format(DateUtil.Formatters.dayOfMonthOrdinal)
+        get() = nextPaymentDateTime.format(DatePattern.DayOfMonthOrdinal)
 }

@@ -1,9 +1,11 @@
 package dev.ridill.oar.folders.presentation.folderDetails
 
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Empty
 import dev.ridill.oar.core.domain.util.LocaleUtil
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.transactions.domain.model.AggregateAmountItem
 import java.time.LocalDateTime
 
@@ -24,5 +26,5 @@ data class FolderDetailsState(
     val showRemoveTransactionsConfirmation: Boolean = false
 ) {
     val createdTimestampFormatted: String
-        get() = createdTimestamp.format(DateUtil.Formatters.localizedDateMedium)
+        get() = createdTimestamp.format(DatePattern.MediumDate)
 }

@@ -25,8 +25,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.FundMovement
-import dev.ridill.oar.core.domain.util.DateUtil
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.WhiteSpace
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.components.AmountWithMovementIndicator
 import dev.ridill.oar.core.ui.components.ExcludedIconSmall
 import dev.ridill.oar.core.ui.components.ListItemLeadingTwoLineTextWithColorIndicator
@@ -114,7 +115,7 @@ private fun buildContributionContentDesc(
     append(
         stringResource(
             R.string.cd_content_desc_on_date_append,
-            timestamp.format(DateUtil.Formatters.localizedDateLong)
+            timestamp.format(DatePattern.LongDate)
         )
     )
 
@@ -136,8 +137,8 @@ internal fun PileContributionItem(
     modifier: Modifier = Modifier,
     excluded: Boolean = false,
     enabled: Boolean = true,
-    leadingContentLine1: String = timestamp.format(DateUtil.Formatters.EEE),
-    leadingContentLine2: String = timestamp.format(DateUtil.Formatters.dayOfMonthOrdinal),
+    leadingContentLine1: String = timestamp.format(DatePattern.DayOfWeekShort),
+    leadingContentLine2: String = timestamp.format(DatePattern.DayOfMonthOrdinal),
     colors: ListItemColors = ListItemDefaults.colors(),
     elevation: ListItemElevation = ListItemDefaults.elevation(),
 ) {
@@ -189,8 +190,8 @@ internal fun PileContributionItem(
     source: ContributionSource,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    leadingContentLine1: String = timestamp.format(DateUtil.Formatters.EEE),
-    leadingContentLine2: String = timestamp.format(DateUtil.Formatters.dayOfMonthOrdinal),
+    leadingContentLine1: String = timestamp.format(DatePattern.DayOfWeekShort),
+    leadingContentLine2: String = timestamp.format(DatePattern.DayOfMonthOrdinal),
     colors: ListItemColors = ListItemDefaults.colors(),
     elevation: ListItemElevation = ListItemDefaults.elevation(),
 ) {

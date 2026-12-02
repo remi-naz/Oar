@@ -18,7 +18,7 @@ data class SettingsState(
     val isClearingLocalData: Boolean = false
 ) {
     val lastBackupDateFormatted: UiText?
-        get() = lastBackupDateTime?.let { DateUtil.Formatters.prettyDateAgo(it.toLocalDate()) }
+        get() = lastBackupDateTime?.let { DateUtil.prettyDateAgo(it.toLocalDate()) }
 }
 
 enum class LogoutDialog {
