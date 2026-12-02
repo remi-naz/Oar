@@ -2,10 +2,10 @@ package dev.ridill.oar.moneyPiles.presentation.movePileFund
 
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.ZoneOffset
-import java.time.ZonedDateTime
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlin.time.Instant
 
 data class MovePileFundState(
     val loading: Boolean = false,
@@ -16,6 +16,6 @@ data class MovePileFundState(
     val cycleDescription: String? = null,
     val selectedCycleId: Long? = null,
 ) {
-    val timestampUtc: ZonedDateTime
-        get() = timestamp.atZone(ZoneId.systemDefault()).withZoneSameInstant(ZoneOffset.UTC)
+    val timestampUtc: Instant
+        get() = timestamp.toInstant(TimeZone.currentSystemDefault())
 }

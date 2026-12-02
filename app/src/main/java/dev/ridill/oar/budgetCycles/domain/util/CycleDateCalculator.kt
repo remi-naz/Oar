@@ -1,8 +1,13 @@
 package dev.ridill.oar.budgetCycles.domain.util
 
 import dev.ridill.oar.budgetCycles.domain.model.CycleStartDay
-import java.time.LocalDate
-import java.time.YearMonth
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.minus
+import kotlinx.datetime.onDay
+import kotlinx.datetime.plus
+import kotlinx.datetime.yearMonth
 
 /**
  * Pure date arithmetic for budget cycle periods. Dependency-free (no clock access) so it can be
@@ -20,21 +25,21 @@ class CycleDateCalculator {
      * Days that don't exist in a month (e.g. the 31st in April) are clamped to its last day.
      */
     fun periodForMonth(startDay: CycleStartDay, month: YearMonth): Period {
-        val previousMonth = month.minusMonths(1L)
+        val previousMonth = month.minus(1L, DateTimeUnit.MONTH)
         return when (startDay) {
             CycleStartDay.FirstDayOfMonth -> Period(
-                start = month.atDay(1),
-                end = month.atEndOfMonth()
+                start = month.firstDay,
+                end = month.lastDay
             )
 
             CycleStartDay.LastDayOfMonth -> Period(
-                start = previousMonth.atEndOfMonth(),
-                end = month.atEndOfMonth().minusDays(1L)
+                start = previousMonth.lastDay,
+                end = month.lastDay.minus(1, DateTimeUnit.DAY)
             )
 
             is CycleStartDay.SpecificDayOfMonth -> Period(
                 start = previousMonth.atClampedDay(startDay.dayOfMonth),
-                end = month.atClampedDay(startDay.dayOfMonth).minusDays(1L)
+                end = month.atClampedDay(startDay.dayOfMonth).minus(1L, DateTimeUnit.DAY)
             )
         }
     }
@@ -52,13 +57,13 @@ class CycleDateCalculator {
         completedCycleScheduledEnd: LocalDate,
         today: LocalDate
     ): YearMonth {
-        var month = YearMonth.from(completedCycleScheduledEnd.plusMonths(1L))
-        while (periodForMonth(startDay, month).end.isBefore(today)) {
-            month = month.plusMonths(1L)
+        var month = completedCycleScheduledEnd.plus(1, DateTimeUnit.MONTH).yearMonth
+        while (periodForMonth(startDay, month).end < today) {
+            month = month.plus(1L, DateTimeUnit.MONTH)
         }
         return month
     }
 
     private fun YearMonth.atClampedDay(day: Int): LocalDate =
-        atDay(day.coerceIn(1, lengthOfMonth()))
+        onDay(day.coerceIn(1, numberOfDays))
 }

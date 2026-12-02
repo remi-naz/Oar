@@ -72,7 +72,8 @@ import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.ridill.oar.R
 import dev.ridill.oar.aggregations.presentation.AmountAggregatesList
-import dev.ridill.oar.core.domain.util.DateUtil
+import dev.ridill.oar.core.domain.util.DatePattern
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.ConfirmationDialog
 import dev.ridill.oar.core.ui.components.CreateFloatingActionMenu
@@ -539,8 +540,8 @@ private fun AllTransactionsTopAppBar(
                                             item.currency
                                         ),
                                         timestamp = item.timestamp,
-                                        leadingContentLine1 = item.timestamp.format(DateUtil.Formatters.ddth),
-                                        leadingContentLine2 = item.timestamp.format(DateUtil.Formatters.MMM),
+                                        leadingContentLine1 = item.timestamp.format(DatePattern.DayOfMonthOrdinal),
+                                        leadingContentLine2 = item.timestamp.format(DatePattern.MonthShort),
                                         movement = item.type,
                                         tag = item.tag,
                                         folder = item.folder,
@@ -566,8 +567,8 @@ private fun AllTransactionsTopAppBar(
                                             item.currency
                                         ),
                                         timestamp = item.timestamp,
-                                        leadingContentLine1 = item.timestamp.format(DateUtil.Formatters.ddth),
-                                        leadingContentLine2 = item.timestamp.format(DateUtil.Formatters.MMM),
+                                        leadingContentLine1 = item.timestamp.format(DatePattern.DayOfMonthOrdinal),
+                                        leadingContentLine2 = item.timestamp.format(DatePattern.MonthShort),
                                         movement = item.movement,
                                         colors = ListItemDefaults.colors(
                                             containerColor = SearchBarDefaults.colors().containerColor

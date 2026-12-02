@@ -71,7 +71,9 @@ import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.core.ui.util.isNotEmpty
 import dev.ridill.oar.core.ui.util.plus
 import kotlinx.coroutines.flow.flowOf
-import java.time.LocalDate
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 
 @Composable
 fun BudgetCyclesScreenContent(
@@ -293,7 +295,7 @@ private fun PreviewActiveCycleInfo() {
         Surface {
             ActiveCycleDetails(
                 startDate = DateUtil.dateNow(),
-                endDate = DateUtil.dateNow().plusMonths(1L),
+                endDate = DateUtil.dateNow().plus(1L, DateTimeUnit.MONTH),
                 budget = 1000L.toString(),
                 aggregate = 500L.toString(),
                 cycleProgressFraction = { 0.5f },
@@ -363,7 +365,7 @@ private fun PreviewCycleHistoryScreenContent() {
                 activeCycle = CycleHistoryEntry(
                     id = 1L,
                     startDate = DateUtil.dateNow(),
-                    endDate = DateUtil.dateNow().plusMonths(1L),
+                    endDate = DateUtil.dateNow().plus(1L, DateTimeUnit.MONTH),
                     budget = 1000L,
                     currency = LocaleUtil.defaultCurrency,
                     active = true,
@@ -376,7 +378,7 @@ private fun PreviewCycleHistoryScreenContent() {
                         CycleHistoryEntry(
                             id = it.toLong(),
                             startDate = DateUtil.dateNow(),
-                            endDate = DateUtil.dateNow().plusMonths(1L),
+                            endDate = DateUtil.dateNow().plus(1L, DateTimeUnit.MONTH),
                             budget = 1000L,
                             currency = LocaleUtil.defaultCurrency,
                             active = true,

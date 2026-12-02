@@ -24,6 +24,7 @@ import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.domain.util.textAsFlow
+import dev.ridill.oar.core.domain.util.withHourAndMinute
 import dev.ridill.oar.core.ui.navigation.AddEditTransactionRoute
 import dev.ridill.oar.core.ui.navigation.AddEditTxResult
 import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
@@ -41,7 +42,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.ZoneOffset
+import kotlinx.datetime.TimeZone
 
 @HiltViewModel(assistedFactory = AddEditTransactionViewModel.Factory::class)
 class AddEditTransactionViewModel @AssistedInject constructor(
@@ -274,8 +275,8 @@ class AddEditTransactionViewModel @AssistedInject constructor(
         savedStateHandle[TX_INPUT] = txInput.value?.copy(
             timestamp = DateUtil.dateFromMillisWithTime(
                 millis = millis,
-                time = txInput.value?.timestamp?.toLocalTime() ?: DateUtil.timeNow(),
-                zoneId = ZoneOffset.UTC
+                time = txInput.value?.timestamp?.time ?: DateUtil.timeNow(),
+                timeZone = TimeZone.UTC
             )
         )
         savedStateHandle[SHOW_DATE_PICKER] = false
@@ -293,8 +294,7 @@ class AddEditTransactionViewModel @AssistedInject constructor(
     override fun onTimeSelectionConfirm(hour: Int, minute: Int) {
         savedStateHandle[TX_INPUT] = txInput.value?.copy(
             timestamp = txInput.value?.timestamp
-                ?.withHour(hour)
-                ?.withMinute(minute)
+                ?.withHourAndMinute(hour, minute)
                 ?: DateUtil.now()
         )
         savedStateHandle[SHOW_TIME_PICKER] = false

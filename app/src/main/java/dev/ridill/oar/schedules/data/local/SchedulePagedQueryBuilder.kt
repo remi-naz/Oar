@@ -6,7 +6,7 @@ import dev.ridill.oar.core.data.db.KeysetPagedQuery
 import dev.ridill.oar.core.data.db.PageLoadDirection
 import dev.ridill.oar.core.data.db.SortDirection
 import dev.ridill.oar.core.domain.util.UtilConstants
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * Mirrors the original paged list's CASE-based bucket order (this-month=0, past-due=1,
@@ -27,7 +27,7 @@ object SchedulePagedQueryBuilder {
 
     const val NULL_TIMESTAMP_SENTINEL = "9999-99-99 99:99:99"
 
-    fun monthYearKey(date: LocalDate): String = "%02d-%04d".format(date.monthValue, date.year)
+    fun monthYearKey(date: LocalDate): String = "%02d-%04d".format(date.monthNumber, date.year)
 
     fun bucketFor(nextPaymentMonthKey: String?, nowMonthKey: String): Long = when {
         nextPaymentMonthKey == null -> 3L

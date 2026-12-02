@@ -4,10 +4,10 @@ import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.LocaleUtil
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.ZoneOffset
-import java.time.ZonedDateTime
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlin.time.Instant
 
 data class AddEditTransactionState(
     val menuOptions: Set<AddEditTxOption> = emptySet(),
@@ -26,6 +26,6 @@ data class AddEditTransactionState(
     val cycleDescription: String? = null,
     val selectedCycleId: Long? = null,
 ) {
-    val timestampUtc: ZonedDateTime
-        get() = timestamp.atZone(ZoneId.systemDefault()).withZoneSameInstant(ZoneOffset.UTC)
+    val timestampUtc: Instant
+        get() = timestamp.toInstant(TimeZone.currentSystemDefault())
 }

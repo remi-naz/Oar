@@ -54,8 +54,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
-import java.time.YearMonth
-import java.time.format.TextStyle
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.yearMonth
 import kotlin.math.absoluteValue
 
 private const val TAG = "BudgetCycleRepository"
@@ -227,8 +231,8 @@ class BudgetCycleRepositoryImpl(
         .scheduleCycleCompletion(
             cycleId = cycle.id,
             endDate = cycle.endDate
-                .plusDays(1)
-                .atStartOfDay()
+                .plus(1, DateTimeUnit.DAY)
+                .atTime(0, 0)
         )
 
     override suspend fun scheduleLastCycleOrNew(): Result<Unit, BudgetCycleError> =
@@ -237,7 +241,7 @@ class BudgetCycleRepositoryImpl(
                 val lastCycle = getLastCycle()
                 val dateNow = DateUtil.dateNow()
                 logD(TAG) { "lastCycle ID = ${lastCycle?.id}" }
-                if (lastCycle?.active == true && lastCycle.endDate.isBefore(dateNow)) {
+                if (lastCycle?.active == true && (lastCycle.endDate < dateNow)) {
                     logI(TAG) { "Last cycle is overdue, completing it" }
                     return@withContext when (val result = completeOverdueCycleIfAny()) {
                         is Result.Success -> Result.Success(Unit)
@@ -247,7 +251,7 @@ class BudgetCycleRepositoryImpl(
 
                 // Last day of a cycle is still part of it
                 val isLastCycleActiveRightNow = lastCycle?.active == true
-                        && !lastCycle.endDate.isBefore(dateNow)
+                        && !(lastCycle.endDate < dateNow)
                 logD(TAG) { "isLastCycleActiveRightNow = $isLastCycleActiveRightNow" }
 
                 return@withContext if (isLastCycleActiveRightNow) {
@@ -257,7 +261,7 @@ class BudgetCycleRepositoryImpl(
                     scheduleCycleCompletion(lastCycle)
                 } else {
                     logI(TAG) { "Creating new cycle" }
-                    createNewCycleAndScheduleCompletion(month = YearMonth.from(dateNow))
+                    createNewCycleAndScheduleCompletion(month = dateNow.yearMonth)
                 }
             } catch (t: Throwable) {
                 t.rethrowIfCoroutineCancellation()
@@ -272,7 +276,7 @@ class BudgetCycleRepositoryImpl(
     override suspend fun completeOverdueCycleIfAny(): Result<BudgetCycleSummary?, BudgetCycleError> =
         withContext(Dispatchers.IO) {
             val activeCycle = getActiveCycle() ?: return@withContext Result.Success(null)
-            if (!activeCycle.endDate.isBefore(DateUtil.dateNow())) {
+            if (!(activeCycle.endDate < DateUtil.dateNow())) {
                 // Still running; (re)schedule its alarm in case it was lost
                 return@withContext when (val result = scheduleCycleCompletion(activeCycle)) {
                     is Result.Success -> Result.Success(null)
@@ -359,8 +363,8 @@ class BudgetCycleRepositoryImpl(
 
                 if (!cycleById.active) throw CycleNotActiveThrowable(id)
 
-                val enforcedCycleEndDate = DateUtil.dateNow().minusDays(1L)
-                if (cycleById.startDate.isAfter(enforcedCycleEndDate))
+                val enforcedCycleEndDate = DateUtil.dateNow().minus(1L, DateTimeUnit.DAY)
+                if ((cycleById.startDate > enforcedCycleEndDate))
                     throw IllegalCycleThrowable()
 
                 if (cycleById.endDate != enforcedCycleEndDate) {
@@ -494,13 +498,11 @@ class BudgetCycleRepositoryImpl(
             pagingData.filter {
                 it.description.contains(query, ignoreCase = true)
                         || query.contains(
-                    other = it.startDate.month
-                        .getDisplayName(TextStyle.SHORT_STANDALONE, LocaleUtil.defaultLocale),
+                    other = DateUtil.monthShortName(it.startDate.month),
                     ignoreCase = true
                 )
                         || query.contains(
-                    other = it.endDate.month
-                        .getDisplayName(TextStyle.SHORT_STANDALONE, LocaleUtil.defaultLocale),
+                    other = DateUtil.monthShortName(it.endDate.month),
                     ignoreCase = true
                 )
                         || query.contains(it.startDate.year.toString())

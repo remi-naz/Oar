@@ -26,7 +26,8 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.ridill.oar.R
-import dev.ridill.oar.core.domain.util.DateUtil
+import dev.ridill.oar.core.domain.util.DatePattern
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.components.ExcludedIconSmall
 import dev.ridill.oar.core.ui.components.ListItemLeadingContentContainer
 import dev.ridill.oar.core.ui.components.ListSearchSheetContent
@@ -103,7 +104,7 @@ fun FolderSelectionSheet(
                     name = folder.name,
                     excluded = folder.excluded,
                     onClick = { onFolderSelect(folder.id) },
-                    createdTimestamp = folder.createdTimestamp.format(DateUtil.Formatters.localizedDateMedium),
+                    createdTimestamp = folder.createdTimestamp.format(DatePattern.MediumDate),
                     selected = folder.id == selectedId,
                     modifier = Modifier
                         .animateItem()

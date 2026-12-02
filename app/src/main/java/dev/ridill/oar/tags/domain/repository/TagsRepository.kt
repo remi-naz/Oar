@@ -9,8 +9,8 @@ import dev.ridill.oar.tags.domain.model.TagInfo
 import dev.ridill.oar.tags.domain.model.TagSearchResult
 import dev.ridill.oar.tags.domain.util.FuzzyConfig
 import kotlinx.coroutines.flow.Flow
-import java.time.LocalDate
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 
 interface TagsRepository {
     fun getAllTagsPagingData(

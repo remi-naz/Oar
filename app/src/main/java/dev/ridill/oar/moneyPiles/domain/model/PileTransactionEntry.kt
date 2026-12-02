@@ -1,7 +1,7 @@
 package dev.ridill.oar.moneyPiles.domain.model
 
 import dev.ridill.oar.core.domain.model.FundMovement
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 data class PileTransactionEntry(
     val id: Long,

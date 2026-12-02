@@ -41,8 +41,9 @@ import dev.ridill.oar.transactions.data.local.TransactionDao
 import dev.ridill.oar.transactions.data.local.entity.TransactionEntity
 import dev.ridill.oar.transactions.data.local.entity.TransactionFtsEntity
 import dev.ridill.oar.transactions.data.local.views.TransactionDetailsView
-import java.time.LocalDateTime
-import java.time.ZoneId
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 
 @Database(
     entities = [
@@ -170,7 +171,7 @@ private const val MIGRATION_TAG = "OarDatabaseMigration"
 val MIGRATION_5_6 = object : Migration(5, 6) {
     override fun migrate(db: SupportSQLiteDatabase) {
         logI(MIGRATION_TAG) { "Migrating database 5 -> 6" }
-        val zone = ZoneId.systemDefault()
+        val zone = TimeZone.currentSystemDefault()
         migrateColumn(db, zone, "transaction_table", "id", "timestamp")
         migrateColumn(db, zone, "schedules_table", "id", "last_payment_timestamp")
         migrateColumn(db, zone, "schedules_table", "id", "next_payment_timestamp")
@@ -181,7 +182,7 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
 
     private fun migrateColumn(
         db: SupportSQLiteDatabase,
-        zone: ZoneId,
+        zone: TimeZone,
         table: String,
         idColumn: String,
         column: String
@@ -199,8 +200,7 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
                 if (value.endsWith('Z') || value.contains('+')) continue
                 val utcStr = runCatching {
                     LocalDateTime.parse(value)
-                        .atZone(zone)
-                        .toInstant()
+                        .toInstant(zone)
                         .toString()
                 }.getOrNull() ?: run {
                     unparsableCount++

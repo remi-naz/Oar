@@ -1,6 +1,6 @@
 package dev.ridill.oar.tags.domain.model
 
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 sealed class TagSelectionEntry {
     data class Tag(

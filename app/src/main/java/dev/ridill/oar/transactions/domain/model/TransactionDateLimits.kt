@@ -1,6 +1,6 @@
 package dev.ridill.oar.transactions.domain.model
 
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 data class TransactionDateLimits(
     val maxDate: LocalDate,
