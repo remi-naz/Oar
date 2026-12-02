@@ -12,12 +12,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDateTime
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
-import java.time.LocalDateTime
 
 class PreferencesManagerResetTest {
 
@@ -48,7 +48,7 @@ class PreferencesManagerResetTest {
         manager.updateAppLockEnabled(true)
         manager.updateScreenSecurityEnabled(true)
         manager.concludeOnboarding()
-        manager.updateLastBackupTimestamp(LocalDateTime.of(2026, 1, 1, 10, 0))
+        manager.updateLastBackupTimestamp(LocalDateTime(2026, 1, 1, 10, 0))
         manager.updateFatalBackupError(FatalBackupError.entries.first())
         manager.updateAllTransactionsShowExcludedOption(false)
 

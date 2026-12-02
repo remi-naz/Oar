@@ -10,7 +10,7 @@ import dev.ridill.oar.core.data.db.BaseDao
 import dev.ridill.oar.tags.data.local.entity.TagEntity
 import dev.ridill.oar.transactions.data.local.relation.TagAndAggregateRelation
 import kotlinx.coroutines.flow.Flow
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 @Dao
 interface TagsDao : BaseDao<TagEntity> {

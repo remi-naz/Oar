@@ -4,8 +4,8 @@ import androidx.room.DatabaseView
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.moneyPiles.domain.model.ContributionSource
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
-import java.time.LocalDate
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 
 @DatabaseView(
     value = """SELECT tx.id AS transactionId,

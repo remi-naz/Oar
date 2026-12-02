@@ -23,7 +23,9 @@ import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.orZero
+import dev.ridill.oar.core.domain.util.plus
 import dev.ridill.oar.core.domain.util.textAsFlow
+import dev.ridill.oar.core.domain.util.withHourAndMinute
 import dev.ridill.oar.core.ui.navigation.AddEditScheduleResult
 import dev.ridill.oar.core.ui.navigation.AddEditScheduleRoute
 import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
@@ -40,7 +42,9 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.ZoneOffset
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
 
 @HiltViewModel(assistedFactory = AddEditScheduleViewModel.Factory::class)
 class AddEditScheduleViewModel @AssistedInject constructor(
@@ -88,7 +92,7 @@ class AddEditScheduleViewModel @AssistedInject constructor(
         .distinctUntilChanged()
 
     private val timestamp = scheduleInput
-        .mapLatest { it?.nextPaymentTimestamp ?: DateUtil.now().plusDays(1) }
+        .mapLatest { it?.nextPaymentTimestamp ?: DateUtil.now().plus(1, DateTimeUnit.DAY) }
         .distinctUntilChanged()
 
     private val scheduleFolderId = scheduleInput
@@ -191,8 +195,8 @@ class AddEditScheduleViewModel @AssistedInject constructor(
 
             val dateNow = DateUtil.now()
             val nextPaymentTimestamp = schedule.nextPaymentTimestamp
-                ?.takeIf { it.isAfter(dateNow) }
-                ?: dateNow.plusDays(1)
+                ?.takeIf { (it > dateNow) }
+                ?: dateNow.plus(1, DateTimeUnit.DAY)
 
             savedStateHandle[SCHEDULE_INPUT] = schedule.copy(
                 nextPaymentTimestamp = nextPaymentTimestamp
@@ -270,9 +274,9 @@ class AddEditScheduleViewModel @AssistedInject constructor(
         savedStateHandle[SCHEDULE_INPUT] = scheduleInput.value?.copy(
             nextPaymentTimestamp = DateUtil.dateFromMillisWithTime(
                 millis = millis,
-                time = scheduleInput.value?.nextPaymentTimestamp?.toLocalTime()
+                time = scheduleInput.value?.nextPaymentTimestamp?.time
                     ?: DateUtil.timeNow(),
-                zoneId = ZoneOffset.UTC
+                timeZone = TimeZone.UTC
             )
         )
         savedStateHandle[SHOW_DATE_PICKER] = false
@@ -290,9 +294,8 @@ class AddEditScheduleViewModel @AssistedInject constructor(
     override fun onTimeSelectionConfirm(hour: Int, minute: Int) {
         savedStateHandle[SCHEDULE_INPUT] = scheduleInput.value?.copy(
             nextPaymentTimestamp = scheduleInput.value?.nextPaymentTimestamp
-                ?.withHour(hour)
-                ?.withMinute(minute)
-                ?: DateUtil.now().plusDays(1)
+                ?.withHourAndMinute(hour, minute)
+                ?: DateUtil.now().plus(1, DateTimeUnit.DAY)
         )
         savedStateHandle[SHOW_TIME_PICKER] = false
     }

@@ -13,7 +13,7 @@ import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.util.Empty
 import kotlinx.coroutines.flow.Flow
-import java.time.YearMonth
+import kotlinx.datetime.YearMonth
 import kotlin.jvm.Throws
 
 interface BudgetCycleRepository {

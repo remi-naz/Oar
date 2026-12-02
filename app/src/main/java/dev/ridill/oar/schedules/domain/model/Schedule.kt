@@ -7,9 +7,9 @@ import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.ui.util.CurrencyParceler
+import kotlinx.datetime.LocalDateTime
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.TypeParceler
-import java.time.LocalDateTime
 
 @Parcelize
 @TypeParceler<Currency, CurrencyParceler>

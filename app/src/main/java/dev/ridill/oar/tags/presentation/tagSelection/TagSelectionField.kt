@@ -1,7 +1,5 @@
 package dev.ridill.oar.tags.presentation.tagSelection
 
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.layout.Arrangement
@@ -44,9 +42,11 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.input.ImeAction
@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.ui.components.CollectFlowEffect
 import dev.ridill.oar.core.ui.components.ComponentViewModelScope
 import dev.ridill.oar.core.ui.components.slideInVerticallyWithFadeIn
@@ -70,7 +71,6 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.tags.domain.model.Tag
 import dev.ridill.oar.tags.domain.model.TagSelectionEntry
 import dev.ridill.oar.tags.presentation.components.TagChip
-import java.time.LocalDateTime
 
 @Composable
 fun TagSelectionField(
@@ -427,7 +427,7 @@ private fun PreviewTagSelectionField() {
                         id = 1L,
                         name = LoremIpsum(1).values.joinToString(),
                         colorCode = Color.Red.toArgb(),
-                        createdTimestamp = LocalDateTime.now(),
+                        createdTimestamp = DateUtil.now(),
                         excluded = false
                     )
                 ),
@@ -436,7 +436,7 @@ private fun PreviewTagSelectionField() {
                         id = 2L,
                         name = LoremIpsum(1).values.joinToString(),
                         colorCode = Color.Red.toArgb(),
-                        createdTimestamp = LocalDateTime.now(),
+                        createdTimestamp = DateUtil.now(),
                         excluded = false
                     )
                 ),

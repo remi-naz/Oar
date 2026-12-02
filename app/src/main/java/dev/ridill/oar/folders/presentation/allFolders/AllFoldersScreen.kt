@@ -41,7 +41,9 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.EmptyListIndicator
 import dev.ridill.oar.core.ui.components.OarScaffold
@@ -171,7 +173,7 @@ fun AllFoldersScreen(
                                 ) {
                                     FolderCard(
                                         name = item.name,
-                                        created = item.createdTimestamp.format(DateUtil.Formatters.localizedDateMedium),
+                                        created = item.createdTimestamp.format(DatePattern.MediumDate),
                                         excluded = item.excluded,
                                         archived = item.isArchived,
                                         onClick = { navigateToFolderDetails(item.id) },

@@ -1,7 +1,7 @@
 package dev.ridill.oar.moneyPiles.domain.repository
 
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 interface PileReminderRepository {
     suspend fun getPileDetails(id: Long): MoneyPileDetails?

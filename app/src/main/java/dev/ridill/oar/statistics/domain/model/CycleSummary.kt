@@ -2,7 +2,7 @@ package dev.ridill.oar.statistics.domain.model
 
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.DateUtil
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 data class CycleSummary(
     val cycleId: Long,

@@ -20,10 +20,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import java.io.IOException
-import java.time.Instant
-import java.time.LocalDateTime
-import java.time.ZoneId
+import kotlin.time.Instant
 
 class PreferencesManagerImpl(
     private val dataStore: DataStore<Preferences>
@@ -45,7 +47,7 @@ class PreferencesManagerImpl(
             val lastBackupDateTime = preferences[Keys.LAST_BACKUP_TIMESTAMP]
                 ?.let { str ->
                     tryOrNull {
-                        Instant.parse(str).atZone(ZoneId.systemDefault()).toLocalDateTime()
+                        Instant.parse(str).toLocalDateTime(TimeZone.currentSystemDefault())
                     }
                         ?: DateUtil.parseDateTimeOrNull(str)
                 }
@@ -105,8 +107,7 @@ class PreferencesManagerImpl(
         withContext(Dispatchers.IO) {
             dataStore.edit { preferences ->
                 preferences[Keys.LAST_BACKUP_TIMESTAMP] = localDateTime
-                    .atZone(ZoneId.systemDefault())
-                    .toInstant()
+                    .toInstant(TimeZone.currentSystemDefault())
                     .toString()
             }
         }

@@ -7,7 +7,7 @@ import dev.ridill.oar.folders.domain.model.Folder
 import dev.ridill.oar.folders.domain.repository.AddEditFolderRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 class AddEditFolderRepositoryImpl(
     private val dao: FolderDao

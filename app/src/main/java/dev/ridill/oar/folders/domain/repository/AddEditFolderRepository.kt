@@ -1,7 +1,7 @@
 package dev.ridill.oar.folders.domain.repository
 
 import dev.ridill.oar.folders.domain.model.Folder
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 interface AddEditFolderRepository {
     suspend fun getFolderDetails(id: Long): Folder?

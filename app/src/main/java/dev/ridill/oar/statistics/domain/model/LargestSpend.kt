@@ -2,7 +2,7 @@ package dev.ridill.oar.statistics.domain.model
 
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.ui.util.TextFormat
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 data class LargestSpend(
     val amount: Double,

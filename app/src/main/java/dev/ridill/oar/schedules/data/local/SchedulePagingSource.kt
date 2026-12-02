@@ -5,7 +5,7 @@ import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.db.PageLoadDirection
 import dev.ridill.oar.schedules.data.local.entity.ScheduleEntity
 import kotlinx.coroutines.CoroutineScope
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * Keyset-paginated alternative to Room's generated OFFSET-based PagingSource, mirroring

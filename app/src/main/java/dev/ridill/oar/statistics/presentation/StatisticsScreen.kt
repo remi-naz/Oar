@@ -55,6 +55,7 @@ import dev.ridill.oar.core.domain.model.ChartSlice
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.LocaleUtil
+import dev.ridill.oar.core.domain.util.withDayOfMonth
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.OarScaffold
 import dev.ridill.oar.core.ui.components.SnackbarController
@@ -74,6 +75,9 @@ import dev.ridill.oar.statistics.presentation.components.StatTileGrid
 import dev.ridill.oar.statistics.presentation.components.StatisticsEmptyState
 import dev.ridill.oar.statistics.presentation.components.TagDonutChart
 import dev.ridill.oar.statistics.presentation.components.rememberGridDragState
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 
 @Composable
 fun StatisticsScreen(
@@ -376,7 +380,7 @@ private val PreviewActions = object : StatisticsActions {
 private fun previewStatisticsState(): StatisticsState {
     val currency = LocaleUtil.currencyForCode("INR")
     val startDate = DateUtil.dateNow().withDayOfMonth(1)
-    val endDate = startDate.plusMonths(1).minusDays(1)
+    val endDate = startDate.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY)
 
     val cycle = BudgetCycleEntry(
         id = 5L,

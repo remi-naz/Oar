@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import dev.ridill.oar.core.data.db.FtsQueryFormatter
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.tags.data.local.TagPagedQueryBuilder
 import dev.ridill.oar.tags.domain.model.Tag
 import dev.ridill.oar.tags.domain.model.TagSearchResult
@@ -21,7 +22,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.time.LocalDateTime
 
 @RunWith(RobolectricTestRunner::class)
 class TagsRepositoryFuzzySearchTest {
@@ -60,7 +60,7 @@ class TagsRepositoryFuzzySearchTest {
             name = name,
             colorCode = 0,
             excluded = false,
-            timestamp = LocalDateTime.now()
+            timestamp = DateUtil.now()
         )
     }
 
@@ -212,7 +212,7 @@ class TagsRepositoryFuzzySearchTest {
         val id = saveTag("Food Out")
         val before = trigramCountForTag(id)
 
-        runBlocking { repository.saveTag(id, "Groceries", 0, false, LocalDateTime.now()) }
+        runBlocking { repository.saveTag(id, "Groceries", 0, false, DateUtil.now()) }
 
         assertThat(search("Groceries").all.map(Tag::name)).contains("Groceries")
         assertThat(search("Food Out").all.map(Tag::id)).doesNotContain(id)

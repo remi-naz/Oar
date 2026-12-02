@@ -3,7 +3,7 @@ package dev.ridill.oar.settings.domain.repositoty
 import androidx.work.WorkInfo
 import dev.ridill.oar.settings.domain.modal.BackupInterval
 import kotlinx.coroutines.flow.Flow
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 interface BackupSettingsRepository {
     fun getLastBackupTime(): Flow<LocalDateTime?>

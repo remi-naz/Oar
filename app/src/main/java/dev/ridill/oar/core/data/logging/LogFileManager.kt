@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
 import dev.ridill.oar.core.domain.util.BuildUtil
+import dev.ridill.oar.core.domain.util.DateUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
@@ -13,10 +14,11 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format
+import kotlinx.datetime.format.char
 import java.io.File
 import java.io.FileOutputStream
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -73,7 +75,7 @@ class LogFileManager(
                 deleteRecursively()
                 mkdirs()
             }
-            val timestamp = LocalDateTime.now().format(EXPORT_FILE_TIMESTAMP_FORMATTER)
+            val timestamp = DateUtil.now().format(EXPORT_FILE_TIMESTAMP_FORMAT)
             val zipFile = File(exportDir, "oar-logs-$timestamp.zip")
 
             ZipOutputStream(zipFile.outputStream().buffered()).use { zip ->
@@ -138,7 +140,7 @@ class LogFileManager(
         appendLine("Flavor: ${BuildUtil.flavor}, build type: ${BuildUtil.buildType}")
         appendLine("Android: ${BuildUtil.androidVersion} (API ${BuildUtil.apiLevel})")
         appendLine("Device: ${BuildUtil.deviceManufacturer} ${BuildUtil.deviceModel}")
-        appendLine("Exported at: ${LocalDateTime.now()}")
+        appendLine("Exported at: ${DateUtil.now()}")
     }
 }
 
@@ -150,4 +152,13 @@ private const val FILE_PROVIDER_SUFFIX = ".fileprovider"
 private const val BUFFER_CAPACITY = 1_000
 private const val MAX_FILE_SIZE_BYTES = 1_024L * 1_024L
 private const val MAX_FILE_COUNT = 3
-private val EXPORT_FILE_TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
+// Eg. 20260630-103015
+private val EXPORT_FILE_TIMESTAMP_FORMAT = LocalDateTime.Format {
+    year()
+    monthNumber()
+    day()
+    char('-')
+    hour()
+    minute()
+    second()
+}

@@ -7,7 +7,7 @@ import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import dev.ridill.oar.moneyPiles.domain.pileReminder.PileReminder
 import dev.ridill.oar.schedules.domain.model.Schedule
 import dev.ridill.oar.schedules.domain.scheduleReminder.ScheduleReminder
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 class FakeScheduleReminder : ScheduleReminder {
     val cancelledIds = mutableSetOf<Long>()

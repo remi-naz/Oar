@@ -45,7 +45,7 @@ class BudgetCyclesViewModel @Inject constructor(
         (currentDateMillis - startDateMillis).toFloat() / (endDateMillis - startDateMillis)
     }.distinctUntilChanged()
     private val canCompleteCycle = activeCycle
-        .mapLatest { it?.startDate?.isBefore(DateUtil.dateNow()) == true }
+        .mapLatest { it?.startDate?.let { start -> start < DateUtil.dateNow() } == true }
         .distinctUntilChanged()
     private val showCycleCompletionWarning = savedStateHandle
         .getStateFlow(SHOW_CYCLE_COMPLETION_WARNING, false)

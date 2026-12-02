@@ -8,8 +8,8 @@ import dev.ridill.oar.core.data.db.BaseDao
 import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.schedules.data.local.entity.ScheduleEntity
 import kotlinx.coroutines.flow.Flow
-import java.time.LocalDate
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 
 @Dao
 interface SchedulesDao : BaseDao<ScheduleEntity> {

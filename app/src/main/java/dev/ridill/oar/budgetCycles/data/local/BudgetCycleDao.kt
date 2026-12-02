@@ -10,7 +10,7 @@ import dev.ridill.oar.budgetCycles.domain.model.CycleSelector
 import dev.ridill.oar.core.data.db.BaseDao
 import dev.ridill.oar.settings.data.local.ConfigKey
 import kotlinx.coroutines.flow.Flow
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 @Dao
 interface BudgetCycleDao : BaseDao<BudgetCycleEntity> {

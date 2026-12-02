@@ -14,6 +14,7 @@ import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.core.domain.util.isSameMonthAs
 import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
+import dev.ridill.oar.core.domain.util.withDayOfMonth
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.di.ApplicationScope
 import dev.ridill.oar.schedules.data.local.SchedulePagingSource
@@ -32,6 +33,9 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.atTime
+import kotlinx.datetime.plus
 
 class AllSchedulesRepositoryImpl(
     private val dao: SchedulesDao,
@@ -62,17 +66,17 @@ class AllSchedulesRepositoryImpl(
             ).flow.mapLatest { pagingData ->
                 val currentMonthStartDateTime = dateNow
                     .withDayOfMonth(1)
-                    .atStartOfDay()
+                    .atTime(0, 0)
                 val nextMonthStartDateTime = dateNow
                     .withDayOfMonth(1)
-                    .plusMonths(1)
-                    .atStartOfDay()
+                    .plus(1, DateTimeUnit.MONTH)
+                    .atTime(0, 0)
 
                 pagingData.map { entity ->
                     ScheduleListItemUiModel.ScheduleItem(
                         scheduleItem = entity,
                         canMarkPaid = entity.nextPaymentTimestamp?.isSameMonthAs(dateNow) == true
-                                || entity.nextPaymentTimestamp?.isBefore(currentMonthStartDateTime) == true
+                                || entity.nextPaymentTimestamp?.let { it < currentMonthStartDateTime } == true
                     )
                 }
                     .insertSeparators<ScheduleListItemUiModel.ScheduleItem, ScheduleListItemUiModel> { before, after ->
@@ -83,16 +87,12 @@ class AllSchedulesRepositoryImpl(
                                 ?.isSameMonthAs(currentMonthStartDateTime) == true
                                 -> ScheduleListItemUiModel.TypeSeparator(UiText.StringResource(R.string.this_month))
 
-                            before?.nextPaymentTimestamp
-                                ?.isBefore(currentMonthStartDateTime) != true
-                                    && after?.nextPaymentTimestamp
-                                ?.isBefore(currentMonthStartDateTime) == true
+                            before?.nextPaymentTimestamp?.let { it < currentMonthStartDateTime } != true
+                                    && after?.nextPaymentTimestamp?.let { it < currentMonthStartDateTime } == true
                                 -> ScheduleListItemUiModel.TypeSeparator(UiText.StringResource(R.string.past_due))
 
-                            before?.nextPaymentTimestamp
-                                ?.isAfter(nextMonthStartDateTime) != true
-                                    && after?.nextPaymentTimestamp
-                                ?.isAfter(nextMonthStartDateTime) == true
+                            before?.nextPaymentTimestamp?.let { it > nextMonthStartDateTime } != true
+                                    && after?.nextPaymentTimestamp?.let { it > nextMonthStartDateTime } == true
                                 -> ScheduleListItemUiModel.TypeSeparator(UiText.StringResource(R.string.upcoming))
 
                             (before == null

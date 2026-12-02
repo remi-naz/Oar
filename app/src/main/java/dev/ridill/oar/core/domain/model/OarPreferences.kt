@@ -3,7 +3,7 @@ package dev.ridill.oar.core.domain.model
 import dev.ridill.oar.settings.domain.appLock.AppAutoLockInterval
 import dev.ridill.oar.settings.domain.modal.AppTheme
 import dev.ridill.oar.settings.domain.repositoty.FatalBackupError
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 data class OarPreferences(
     val showOnboarding: Boolean,

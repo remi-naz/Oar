@@ -19,8 +19,10 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.datasource.LoremIpsum
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.WhiteSpace
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.components.BooleanPreviewParameterProvider
 import dev.ridill.oar.core.ui.components.ExcludedIconSmall
 import dev.ridill.oar.core.ui.theme.OarTheme
@@ -172,7 +174,7 @@ private fun PreviewTagListItem(
             name = LoremIpsum(2).values.joinToString(),
             color = Color.Red,
             excluded = excluded,
-            createdTimestamp = DateUtil.dateNow().format(DateUtil.Formatters.localizedDateMedium)
+            createdTimestamp = DateUtil.dateNow().format(DatePattern.MediumDate)
         )
     }
 }

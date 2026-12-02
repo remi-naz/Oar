@@ -6,7 +6,7 @@ import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.transactions.domain.model.DateSeparatedTransactionEntryUiModel
 import dev.ridill.oar.transactions.domain.model.TransactionEntryUiModel
 import kotlinx.coroutines.flow.Flow
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 interface AllTransactionsRepository {
     fun getAllTransactionsPaged(

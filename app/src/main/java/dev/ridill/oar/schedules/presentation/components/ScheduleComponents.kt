@@ -36,9 +36,11 @@ import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.creditOrDebitLabel
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.domain.util.WhiteSpace
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.components.AmountWithMovementIndicator
 import dev.ridill.oar.core.ui.components.BodyMediumText
 import dev.ridill.oar.core.ui.components.BodySmallText
@@ -49,7 +51,7 @@ import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.mergedContentDescription
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 @Composable
 private fun LeadingContent(
@@ -59,8 +61,8 @@ private fun LeadingContent(
     ListItemLeadingContentWithColorIndicator(color = null, modifier = modifier) {
         if (nextPaymentTimestamp != null) {
             TwoLineDateText(
-                dateLine1 = nextPaymentTimestamp.format(DateUtil.Formatters.MMM),
-                dateLine2 = nextPaymentTimestamp.format(DateUtil.Formatters.dayOfMonthOrdinal)
+                dateLine1 = nextPaymentTimestamp.format(DatePattern.MonthShort),
+                dateLine2 = nextPaymentTimestamp.format(DatePattern.DayOfMonthOrdinal)
             )
         } else {
             Icon(
@@ -128,7 +130,7 @@ private fun buildScheduleContentDesc(
         append(
             stringResource(
                 R.string.cd_schedule_list_item_due_append,
-                it.format(DateUtil.Formatters.localizedDateLong)
+                it.format(DatePattern.LongDate)
             )
         )
     }
@@ -139,7 +141,7 @@ private fun buildScheduleContentDesc(
         append(
             stringResource(
                 R.string.cd_schedule_list_item_last_payment_append,
-                it.format(DateUtil.Formatters.localizedDateLong)
+                it.format(DatePattern.LongDate)
             )
         )
     }
@@ -179,7 +181,7 @@ internal fun ScheduleListItem(
                 Text(
                     text = stringResource(
                         R.string.last_payment_colon_value,
-                        timestamp.format(DateUtil.Formatters.localizedDateMedium)
+                        timestamp.format(DatePattern.MediumDate)
                     )
                 )
             }
@@ -230,7 +232,7 @@ internal fun ScheduleListItem(
                 Text(
                     text = stringResource(
                         R.string.last_payment_colon_value,
-                        timestamp.format(DateUtil.Formatters.localizedDateMedium)
+                        timestamp.format(DatePattern.MediumDate)
                     )
                 )
             }

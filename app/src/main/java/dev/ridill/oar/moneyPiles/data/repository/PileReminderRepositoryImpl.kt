@@ -17,7 +17,7 @@ import dev.ridill.oar.moneyPiles.domain.repository.MoneyPileRepository
 import dev.ridill.oar.moneyPiles.domain.repository.PileReminderRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 internal class PileReminderRepositoryImpl(
     private val db: OarDatabase,
@@ -58,7 +58,7 @@ internal class PileReminderRepositoryImpl(
             .map { it.toMoneyPileDetails() }
             .forEach { pile ->
                 val nextReminder = pile.nextReminderTimestamp
-                    ?.takeIf { it.isAfter(now) }
+                    ?.takeIf { (it > now) }
                     ?: pile.reminderCadence.nextReminderFrom(now)
                         .also { pileDao.setNextReminderTimestampForPile(pile.id, it) }
                 reminder.setReminder(pile.copy(nextReminderTimestamp = nextReminder))

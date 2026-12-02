@@ -2,10 +2,12 @@ package dev.ridill.oar.core.data.db
 
 import androidx.room.TypeConverter
 import dev.ridill.oar.core.domain.util.tryOrNull
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneId
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 class DateTimeConverter {
 
@@ -14,14 +16,14 @@ class DateTimeConverter {
         value?.let {
             // Try parsing as a UTC instant first (new format: "2026-06-30T05:00:00Z"),
             // then fall back to plain local datetime for existing records ("2026-06-30T10:30:00").
-            tryOrNull { Instant.parse(it).atZone(ZoneId.systemDefault()).toLocalDateTime() }
+            tryOrNull { Instant.parse(it).toLocalDateTime(TimeZone.currentSystemDefault()) }
                 ?: LocalDateTime.parse(it)
         }
     }
 
     @TypeConverter
     fun toDateTimeString(dateTime: LocalDateTime?): String? = tryOrNull {
-        dateTime?.atZone(ZoneId.systemDefault())?.toInstant()?.toString()
+        dateTime?.toInstant(TimeZone.currentSystemDefault())?.toString()
     }
 
     @TypeConverter

@@ -1,6 +1,6 @@
 package dev.ridill.oar.transactions.data.local.relation
 
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 data class TagAndAggregateRelation(
     val id: Long,

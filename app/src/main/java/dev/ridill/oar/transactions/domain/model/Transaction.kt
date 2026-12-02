@@ -8,9 +8,9 @@ import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Empty
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.ui.util.CurrencyParceler
+import kotlinx.datetime.LocalDateTime
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.TypeParceler
-import java.time.LocalDateTime
 
 @Parcelize
 @TypeParceler<Currency, CurrencyParceler>

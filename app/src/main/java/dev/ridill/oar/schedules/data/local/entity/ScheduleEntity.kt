@@ -4,9 +4,9 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import dev.ridill.oar.core.data.db.OarDatabase
-import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
 import dev.ridill.oar.core.domain.model.FundMovement
-import java.time.LocalDateTime
+import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
+import kotlinx.datetime.LocalDateTime
 
 @Entity(tableName = "schedules_table")
 data class ScheduleEntity(

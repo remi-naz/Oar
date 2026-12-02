@@ -45,9 +45,12 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.LocaleUtil
+import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.orZero
+import dev.ridill.oar.core.domain.util.plus
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.OarDatePickerDialog
 import dev.ridill.oar.core.ui.components.OarScaffold
@@ -66,9 +69,10 @@ import dev.ridill.oar.moneyPiles.domain.model.PileReminderCadence
 import dev.ridill.oar.settings.presentation.components.SimplePreference
 import dev.ridill.oar.transactions.presentation.components.AmountInput
 import kotlinx.coroutines.delay
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -90,15 +94,15 @@ internal fun MovePileFundScreen(
 
     val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-    val dateNowUtc = remember { DateUtil.dateNow(ZoneId.of(ZoneOffset.UTC.id)) }
+    val dateNowUtc = remember { DateUtil.dateNow(TimeZone.UTC) }
     val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = DateUtil.toMillis(state.timestampUtc),
         yearRange = IntRange(DatePickerDefaults.YearRange.first, dateNowUtc.year),
         selectableDates = object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long): Boolean =
                 utcTimeMillis < DateUtil.toMillis(
-                    date = dateNowUtc.plusDays(1),
-                    zoneId = ZoneId.of(ZoneOffset.UTC.id)
+                    date = dateNowUtc.plus(1, DateTimeUnit.DAY),
+                    timeZone = TimeZone.UTC
                 )
         }
     )
@@ -243,7 +247,7 @@ private fun PileInfoField(
     }
     val targetDateLabel = pile.targetDate
         ?.takeIf { targetLabel != null }
-        ?.format(DateUtil.Formatters.localizedDateMedium)
+        ?.format(DatePattern.MediumDate)
 
     val summary = buildString {
         append(contributionModeHelpText)
@@ -290,7 +294,7 @@ private fun MovePileFundTimestamp(
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = timestamp.format(DateUtil.Formatters.localizedDateMediumTimeShort),
+                text = timestamp.format(DatePattern.MediumDateShortTime),
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

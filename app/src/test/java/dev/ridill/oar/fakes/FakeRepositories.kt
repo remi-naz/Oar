@@ -21,7 +21,7 @@ import dev.ridill.oar.settings.domain.repositoty.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 class FakeAuthRepository(
     initialState: AuthState = AuthState.UnAuthenticated

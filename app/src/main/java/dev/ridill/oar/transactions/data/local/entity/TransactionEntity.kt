@@ -7,11 +7,11 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import dev.ridill.oar.budgetCycles.data.local.entity.BudgetCycleEntity
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.folders.data.local.entity.FolderEntity
 import dev.ridill.oar.schedules.data.local.entity.ScheduleEntity
 import dev.ridill.oar.tags.data.local.entity.TagEntity
-import dev.ridill.oar.core.domain.model.FundMovement
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 @Entity(
     tableName = "transaction_table",

@@ -23,13 +23,13 @@ import dev.ridill.oar.moneyPiles.domain.model.PileReminderCadence
 import dev.ridill.oar.schedules.data.local.entity.ScheduleEntity
 import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.time.LocalDate
-import java.time.LocalDateTime
 
 @RunWith(RobolectricTestRunner::class)
 class DataResetRepositoryImplTest {
@@ -121,14 +121,14 @@ class DataResetRepositoryImplTest {
         targetAmount = null,
         targetRemainingAmount = null,
         targetDate = null,
-        createdTimestamp = LocalDateTime.of(2026, 1, 1, 0, 0),
+        createdTimestamp = LocalDateTime(2026, 1, 1, 0, 0),
         completionTimestamp = null,
         nextReminderTimestamp = null
     )
 
     private fun cycle(startDay: Int, endDay: Int) = BudgetCycleEntity(
-        startDate = LocalDate.of(2026, 1, startDay),
-        endDate = LocalDate.of(2026, 1, endDay),
+        startDate = LocalDate(2026, 1, startDay),
+        endDate = LocalDate(2026, 1, endDay),
         budget = 1_000L,
         currencyCode = "INR"
     )

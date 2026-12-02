@@ -4,7 +4,7 @@ import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.model.DataError
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.settings.domain.modal.BackupDetails
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 interface BackupRepository {
     suspend fun checkForBackup(): Result<BackupDetails, DataError>
