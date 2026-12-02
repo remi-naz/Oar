@@ -2,7 +2,7 @@ package dev.ridill.oar.budgetCycles.data.local.view
 
 import androidx.room.DatabaseView
 import dev.ridill.oar.settings.data.local.ConfigKey
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 @DatabaseView(
     value = """

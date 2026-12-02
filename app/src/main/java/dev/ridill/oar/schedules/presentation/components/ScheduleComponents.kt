@@ -51,7 +51,7 @@ import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.mergedContentDescription
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 @Composable
 private fun LeadingContent(

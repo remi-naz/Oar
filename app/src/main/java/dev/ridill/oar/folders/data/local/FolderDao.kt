@@ -8,7 +8,7 @@ import androidx.room.Transaction
 import dev.ridill.oar.core.data.db.BaseDao
 import dev.ridill.oar.folders.data.local.entity.FolderEntity
 import kotlinx.coroutines.flow.Flow
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 @Dao
 interface FolderDao : BaseDao<FolderEntity> {

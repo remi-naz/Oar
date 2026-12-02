@@ -10,7 +10,7 @@ import dev.ridill.oar.settings.domain.modal.AppTheme
 import dev.ridill.oar.settings.domain.repositoty.FatalBackupError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 /**
  * Only [resetDataPreferences] is observable; the other writers are accepted and ignored.

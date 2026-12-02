@@ -36,11 +36,20 @@ class FileLogWriterTest {
         context.noBackupFilesDir.deleteRecursively()
     }
 
-    private fun persistedLog(): String {
-        logFileManager.flushBlocking()
-        return context.noBackupFilesDir.walkTopDown()
-            .filter { it.isFile }
-            .joinToString("\n") { it.readText() }
+    // LogFileManager writes on a background coroutine, so a line can still be in flight after a
+    // flush; poll until the expected text has landed instead of reading once.
+    private fun persistedLog(until: String): String {
+        val deadline = System.currentTimeMillis() + 3_000
+        var log: String
+        do {
+            logFileManager.flushBlocking()
+            log = context.noBackupFilesDir.walkTopDown()
+                .filter { it.isFile }
+                .joinToString("\n") { it.readText() }
+            if (log.contains(until)) break
+            Thread.sleep(10)
+        } while (System.currentTimeMillis() < deadline)
+        return log
     }
 
     @Test
@@ -48,7 +57,7 @@ class FileLogWriterTest {
         logger.i(tag = "Tag") { "hello" }
         logger.e(tag = "Tag") { "boom" }
 
-        val log = persistedLog()
+        val log = persistedLog(until = " E/Tag: boom")
         assertThat(log).contains(" I/Tag: hello")
         assertThat(log).contains(" E/Tag: boom")
     }
@@ -57,15 +66,17 @@ class FileLogWriterTest {
     fun debugAndVerbose_areNotPersisted() {
         logger.d { "debug-only" }
         logger.v { "verbose-only" }
+        logger.i { "sentinel" }
 
-        assertThat(persistedLog()).doesNotContain("-only")
+        // The sentinel is written after the filtered lines, so once it lands they would have too
+        assertThat(persistedLog(until = "sentinel")).doesNotContain("-only")
     }
 
     @Test
     fun messageIsRedacted() {
         logger.w { "token Bearer ya29.a0AfH6SMB-xyz" }
 
-        val log = persistedLog()
+        val log = persistedLog(until = "token")
         assertThat(log).contains("Bearer [REDACTED]")
         assertThat(log).doesNotContain("ya29")
     }
@@ -74,7 +85,7 @@ class FileLogWriterTest {
     fun throwableStackTrace_isAppendedAndRedacted() {
         logger.e(throwable = IllegalStateException("user a.b@example.com failed")) { "failure" }
 
-        val log = persistedLog()
+        val log = persistedLog(until = "[EMAIL]")
         assertThat(log).contains("failure\njava.lang.IllegalStateException")
         assertThat(log).contains("[EMAIL]")
         assertThat(log).doesNotContain("a.b@example.com")
@@ -84,6 +95,7 @@ class FileLogWriterTest {
     fun throwableWithEmptyMessage_logsStackTraceOnly() {
         logger.e(throwable = IllegalStateException("oops")) { "" }
 
-        assertThat(persistedLog()).contains(" E/Tag".replace("Tag", "Test") + ": java.lang.IllegalStateException: oops")
+        val expected = " E/Test: java.lang.IllegalStateException: oops"
+        assertThat(persistedLog(until = expected)).contains(expected)
     }
 }

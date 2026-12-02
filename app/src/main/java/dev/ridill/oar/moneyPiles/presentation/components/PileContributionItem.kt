@@ -26,6 +26,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DatePattern
+import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.WhiteSpace
 import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.components.AmountWithMovementIndicator
@@ -37,7 +38,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.exclusionGraphicsLayer
 import dev.ridill.oar.core.ui.util.mergedContentDescription
 import dev.ridill.oar.moneyPiles.domain.model.ContributionSource
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 @Composable
 private fun Content(
@@ -241,7 +242,7 @@ private fun PreviewPileContributionItem() {
             pileName = "Emergency Fund 2026",
             pileColor = Color(0xFF457BE6),
             amount = "$200",
-            timestamp = LocalDateTime.now(),
+            timestamp = DateUtil.now(),
             movement = FundMovement.OUT,
             modifier = Modifier,
             source = ContributionSource.MANUAL

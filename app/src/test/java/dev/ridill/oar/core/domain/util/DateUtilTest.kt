@@ -4,14 +4,16 @@ import com.google.common.truth.Truth.assertThat
 import dev.ridill.oar.R
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.util.DefaultTimeZoneRule
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import org.junit.Rule
 import org.junit.Test
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
+import kotlin.time.Instant
 
 /**
  * Characterization of [DateUtil] (Asia/Kolkata, US locale) so the java.time to kotlinx-datetime
@@ -22,42 +24,47 @@ class DateUtilTest {
     @get:Rule
     val timeZoneRule = DefaultTimeZoneRule("Asia/Kolkata")
 
-    private val date = LocalDate.of(2026, 6, 30)
-    private val dateTime = LocalDateTime.of(2026, 6, 30, 10, 30)
+    private val date = LocalDate(2026, 6, 30)
+    private val dateTime = LocalDateTime(2026, 6, 30, 10, 30)
 
     // region millis conversions
     @Test
     fun toMillis_localDateTime_usesSystemZone() {
-        val expected = Instant.parse("2026-06-30T05:00:00Z").toEpochMilli()
+        val expected = Instant.parse("2026-06-30T05:00:00Z").toEpochMilliseconds()
         assertThat(DateUtil.toMillis(dateTime)).isEqualTo(expected)
     }
 
     @Test
     fun toMillis_localDate_isStartOfDayInZone() {
-        val expected = Instant.parse("2026-06-29T18:30:00Z").toEpochMilli()
+        val expected = Instant.parse("2026-06-29T18:30:00Z").toEpochMilliseconds()
         assertThat(DateUtil.toMillis(date)).isEqualTo(expected)
     }
 
     @Test
-    fun toMillis_zonedDateTime_usesItsOwnZone() {
-        val zoned = ZonedDateTime.of(dateTime, ZoneId.of("UTC"))
-        val expected = Instant.parse("2026-06-30T10:30:00Z").toEpochMilli()
-        assertThat(DateUtil.toMillis(zoned)).isEqualTo(expected)
+    fun toMillis_instant_isEpochMillis() {
+        val instant = Instant.parse("2026-06-30T10:30:00Z")
+        assertThat(DateUtil.toMillis(instant)).isEqualTo(instant.toEpochMilliseconds())
+    }
+
+    @Test
+    fun toMillis_localDateTime_withExplicitZone() {
+        val expected = Instant.parse("2026-06-30T10:30:00Z").toEpochMilliseconds()
+        assertThat(DateUtil.toMillis(dateTime, TimeZone.UTC)).isEqualTo(expected)
     }
 
     @Test
     fun dateFromMillisWithTime_keepsLocalDateAndReplacesTime() {
-        val millis = DateUtil.toMillis(LocalDate.of(2026, 6, 30))
-        val result = DateUtil.dateFromMillisWithTime(millis, LocalTime.of(14, 45, 10, 500_000_000))
-        assertThat(result).isEqualTo(LocalDateTime.of(2026, 6, 30, 14, 45, 10, 500_000_000))
+        val millis = DateUtil.toMillis(LocalDate(2026, 6, 30))
+        val result = DateUtil.dateFromMillisWithTime(millis, LocalTime(14, 45, 10, 500_000_000))
+        assertThat(result).isEqualTo(LocalDateTime(2026, 6, 30, 14, 45, 10, 500_000_000))
     }
 
     @Test
     fun dateFromMillisWithTime_midnightUtcPickerValueMapsToSameLocalDate() {
         // Material date pickers return UTC midnight millis; 2026-06-30T00:00Z is 05:30 IST same day
-        val utcMidnight = Instant.parse("2026-06-30T00:00:00Z").toEpochMilli()
-        val result = DateUtil.dateFromMillisWithTime(utcMidnight, LocalTime.of(8, 0))
-        assertThat(result).isEqualTo(LocalDateTime.of(2026, 6, 30, 8, 0))
+        val utcMidnight = Instant.parse("2026-06-30T00:00:00Z").toEpochMilliseconds()
+        val result = DateUtil.dateFromMillisWithTime(utcMidnight, LocalTime(8, 0))
+        assertThat(result).isEqualTo(LocalDateTime(2026, 6, 30, 8, 0))
     }
     // endregion
 
@@ -77,7 +84,7 @@ class DateUtilTest {
     // region formatters
     @Test
     fun dayOfMonthOrdinal_coversSpecialSuffixes() {
-        fun ordinal(day: Int) = LocalDate.of(2026, 7, day).format(DatePattern.DayOfMonthOrdinal)
+        fun ordinal(day: Int) = LocalDate(2026, 7, day).format(DatePattern.DayOfMonthOrdinal)
         assertThat((1..31).map(::ordinal)).containsExactly(
             "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th",
             "11th", "12th", "13th", "14th", "15th", "16th", "17th", "18th", "19th", "20th",
@@ -107,14 +114,14 @@ class DateUtilTest {
 
     @Test
     fun formatShortTime_12Hour_keepsMeridiem() {
-        val result = DateUtil.formatShortTime(dateTime.withHour(14), is24HourFormat = false)
+        val result = DateUtil.formatShortTime(dateTime.withHourAndMinute(14, 30), is24HourFormat = false)
         assertThat(result).startsWith("2:30")
         assertThat(result).endsWith("PM")
     }
 
     @Test
     fun formatShortTime_24Hour_dropsMeridiem() {
-        assertThat(DateUtil.formatShortTime(dateTime.withHour(14), is24HourFormat = true)).isEqualTo("14:30")
+        assertThat(DateUtil.formatShortTime(dateTime.withHourAndMinute(14, 30), is24HourFormat = true)).isEqualTo("14:30")
     }
 
     @Test
@@ -124,7 +131,7 @@ class DateUtilTest {
 
     @Test
     fun prettyDateRange_range_usesOrdinalDays() {
-        assertThat(DateUtil.prettyDateRange(LocalDate.of(2026, 6, 1), date))
+        assertThat(DateUtil.prettyDateRange(LocalDate(2026, 6, 1), date))
             .isEqualTo("1st Jun 2026 - 30th Jun 2026")
     }
     // endregion
@@ -139,7 +146,7 @@ class DateUtilTest {
 
     @Test
     fun prettyDateAgo_withinThreeDays_isPlural() {
-        val result = DateUtil.prettyDateAgo(DateUtil.dateNow().minusDays(2))
+        val result = DateUtil.prettyDateAgo(DateUtil.dateNow().minus(2, DateTimeUnit.DAY))
         assertThat(result).isInstanceOf(UiText.PluralResource::class.java)
         result as UiText.PluralResource
         assertThat(result.resId).isEqualTo(R.plurals.days_past)
@@ -149,23 +156,23 @@ class DateUtilTest {
 
     @Test
     fun prettyDateAgo_older_isLongDate() {
-        val older = DateUtil.dateNow().minusDays(10)
+        val older = DateUtil.dateNow().minus(10, DateTimeUnit.DAY)
         val result = DateUtil.prettyDateAgo(older)
         assertThat(result).isEqualTo(UiText.DynamicString(older.format(DatePattern.LongDate)))
     }
 
     @Test
     fun prettyDateAgo_future_isEmpty() {
-        val result = DateUtil.prettyDateAgo(DateUtil.dateNow().plusDays(1))
+        val result = DateUtil.prettyDateAgo(DateUtil.dateNow().plus(1, DateTimeUnit.DAY))
         assertThat(result).isEqualTo(UiText.DynamicString(""))
     }
     // endregion
 
     @Test
     fun isSameMonthAs_comparesYearAndMonth() {
-        assertThat(dateTime.isSameMonthAs(LocalDateTime.of(2026, 6, 1, 0, 0))).isTrue()
-        assertThat(dateTime.isSameMonthAs(LocalDateTime.of(2025, 6, 30, 0, 0))).isFalse()
-        assertThat(dateTime.isSameMonthAs(LocalDate.of(2026, 7, 30))).isFalse()
+        assertThat(dateTime.isSameMonthAs(LocalDateTime(2026, 6, 1, 0, 0))).isTrue()
+        assertThat(dateTime.isSameMonthAs(LocalDateTime(2025, 6, 30, 0, 0))).isFalse()
+        assertThat(dateTime.isSameMonthAs(LocalDate(2026, 7, 30))).isFalse()
         assertThat(dateTime.isSameMonthAs(null as LocalDate?)).isFalse()
     }
 }

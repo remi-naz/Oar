@@ -7,7 +7,7 @@ import dev.ridill.oar.core.domain.util.Empty
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.transactions.domain.model.AggregateAmountItem
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 data class FolderDetailsState(
     val folderName: String = String.Empty,

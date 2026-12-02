@@ -1,7 +1,7 @@
 package dev.ridill.oar.budgetCycles.domain.model
 
 import dev.ridill.oar.core.domain.util.DateUtil
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 data class CycleSelector(
     val id: Long,

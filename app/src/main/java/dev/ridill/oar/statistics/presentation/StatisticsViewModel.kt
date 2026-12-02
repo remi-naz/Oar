@@ -33,7 +33,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.temporal.ChronoUnit
+import kotlinx.datetime.daysUntil
 import javax.inject.Inject
 
 @HiltViewModel
@@ -107,19 +107,16 @@ class StatisticsViewModel @Inject constructor(
     ).mapLatest { (currentDate, cycle) ->
         when {
             cycle == null -> 0
-            currentDate.isBefore(cycle.startDate) -> 0
-            currentDate.isAfter(cycle.endDate) -> ChronoUnit.DAYS.between(
-                cycle.startDate,
-                cycle.endDate
-            ).toInt()
+            currentDate < cycle.startDate -> 0
+            currentDate > cycle.endDate -> cycle.startDate.daysUntil(cycle.endDate)
 
-            else -> ChronoUnit.DAYS.between(cycle.startDate, currentDate).toInt()
+            else -> cycle.startDate.daysUntil(currentDate)
         }
     }.distinctUntilChanged()
     private val cycleTotalDays = resolvedCycle
         .mapLatest {
             if (it == null) 0
-            else ChronoUnit.DAYS.between(it.startDate, it.endDate).toInt()
+            else it.startDate.daysUntil(it.endDate)
         }.distinctUntilChanged()
 
     private val cycleSummary = combineTuple(

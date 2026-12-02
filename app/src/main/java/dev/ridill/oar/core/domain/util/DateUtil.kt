@@ -3,24 +3,38 @@ package dev.ridill.oar.core.domain.util
 import androidx.annotation.StringRes
 import dev.ridill.oar.R
 import dev.ridill.oar.core.ui.util.UiText
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.Month
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toJavaLocalDateTime
+import kotlinx.datetime.toJavaMonth
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.todayIn
 import java.time.chrono.IsoChronology
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatterBuilder
 import java.time.format.FormatStyle
+import java.time.format.TextStyle
 import java.time.temporal.ChronoField
-import java.time.temporal.ChronoUnit
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 object DateUtil {
-    fun now(zoneId: ZoneId = ZoneId.systemDefault()): LocalDateTime = LocalDateTime.now(zoneId)
+    fun systemTimeZone(): TimeZone = TimeZone.currentSystemDefault()
 
-    fun dateNow(zoneId: ZoneId = ZoneId.systemDefault()): LocalDate = LocalDate.now(zoneId)
-    fun timeNow(zoneId: ZoneId = ZoneId.systemDefault()): LocalTime = LocalTime.now(zoneId)
+    fun now(timeZone: TimeZone = systemTimeZone()): LocalDateTime =
+        Clock.System.now().toLocalDateTime(timeZone)
+
+    fun dateNow(timeZone: TimeZone = systemTimeZone()): LocalDate =
+        Clock.System.todayIn(timeZone)
+
+    fun timeNow(timeZone: TimeZone = systemTimeZone()): LocalTime = now(timeZone).time
 
     fun parseDateTime(value: String): LocalDateTime = LocalDateTime.parse(value)
 
@@ -35,37 +49,28 @@ object DateUtil {
 
     fun toMillis(
         dateTime: LocalDateTime,
-        zoneId: ZoneId = ZoneId.systemDefault()
+        timeZone: TimeZone = systemTimeZone()
     ): Long = dateTime
-        .atZone(zoneId)
-        .toInstant()
-        .toEpochMilli()
+        .toInstant(timeZone)
+        .toEpochMilliseconds()
 
-    fun toMillis(
-        zonedDateTime: ZonedDateTime,
-    ): Long = zonedDateTime
-        .toInstant()
-        .toEpochMilli()
+    fun toMillis(instant: Instant): Long = instant.toEpochMilliseconds()
 
     fun toMillis(
         date: LocalDate,
-        zoneId: ZoneId = ZoneId.systemDefault()
+        timeZone: TimeZone = systemTimeZone()
     ): Long = date
-        .atStartOfDay(zoneId)
-        .toInstant()
-        .toEpochMilli()
+        .atStartOfDayIn(timeZone)
+        .toEpochMilliseconds()
 
     fun dateFromMillisWithTime(
         millis: Long,
         time: LocalTime = timeNow(),
-        zoneId: ZoneId = ZoneId.systemDefault()
-    ): LocalDateTime = Instant.ofEpochMilli(millis)
-        .atZone(zoneId)
-        .withHour(time.hour)
-        .withMinute(time.minute)
-        .withSecond(time.second)
-        .withNano(time.nano)
-        .toLocalDateTime()
+        timeZone: TimeZone = systemTimeZone()
+    ): LocalDateTime = LocalDateTime(
+        date = Instant.fromEpochMilliseconds(millis).toLocalDateTime(timeZone).date,
+        time = time
+    )
 
     fun prettyDateRange(
         start: LocalDate,
@@ -77,11 +82,17 @@ object DateUtil {
         append(end.format(DatePattern.DayOrdinalMonthShortYear))
     }
 
+    /**
+     * Localized short month name, standalone form. Eg. Jun
+     */
+    fun monthShortName(month: Month): String = month.toJavaMonth()
+        .getDisplayName(TextStyle.SHORT_STANDALONE, LocaleUtil.defaultLocale)
+
     fun format(date: LocalDate, pattern: DatePattern): String =
-        JavaFormatters.of(pattern).format(date)
+        JavaFormatters.of(pattern).format(date.toJavaLocalDate())
 
     fun format(dateTime: LocalDateTime, pattern: DatePattern): String =
-        JavaFormatters.of(pattern).format(dateTime)
+        JavaFormatters.of(pattern).format(dateTime.toJavaLocalDateTime())
 
     /**
      * Localized short time, optionally forced to 24-hour style. Eg. 10:30 AM / 10:30
@@ -99,7 +110,7 @@ object DateUtil {
                 .replace("a", "").trim()
         }
 
-        return DateTimeFormatter.ofPattern(pattern).format(dateTime)
+        return DateTimeFormatter.ofPattern(pattern).format(dateTime.toJavaLocalDateTime())
     }
 
     /**
@@ -107,11 +118,10 @@ object DateUtil {
      */
     fun prettyDateAgo(date: LocalDate): UiText {
         val currentDate = now()
-        if (date.isAfter(currentDate.toLocalDate())) return UiText.DynamicString(String.Empty)
+        if (date > currentDate.date) return UiText.DynamicString(String.Empty)
 
-        val daysDiff = ChronoUnit.DAYS.between(date, currentDate)
-            .coerceAtLeast(Long.Zero)
-            .toInt()
+        val daysDiff = date.daysUntil(currentDate.date)
+            .coerceAtLeast(Int.Zero)
 
         if (daysDiff < 1)
             return UiText.StringResource(R.string.today)
@@ -123,7 +133,7 @@ object DateUtil {
     }
 
     /**
-     * The only place `java.time` formatters live. Replaced wholesale when the date/time library
+     * The only place `java.time` formatters live (the JVM seam for localized text). Replaced wholesale when the date/time library
      * changes; call sites only know [DatePattern].
      */
     private object JavaFormatters {
@@ -168,12 +178,6 @@ object DateUtil {
 fun LocalDate.format(pattern: DatePattern): String = DateUtil.format(this, pattern)
 
 fun LocalDateTime.format(pattern: DatePattern): String = DateUtil.format(this, pattern)
-
-fun LocalDateTime.isSameMonthAs(other: LocalDateTime?): Boolean =
-    this.year == other?.year && this.month == other.month
-
-fun LocalDateTime.isSameMonthAs(other: LocalDate?): Boolean =
-    this.year == other?.year && this.month == other.month
 
 enum class PartOfDay(
     @StringRes val labelRes: Int

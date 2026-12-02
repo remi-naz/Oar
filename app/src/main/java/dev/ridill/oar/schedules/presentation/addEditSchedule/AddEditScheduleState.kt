@@ -5,10 +5,10 @@ import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.ZoneOffset
-import java.time.ZonedDateTime
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlin.time.Instant
 
 data class AddEditScheduleState(
     val menuOptions: Set<AddEditScheduleOption> = emptySet(),
@@ -25,6 +25,6 @@ data class AddEditScheduleState(
     val linkedFolderName: String? = null,
     val selectedRepetition: ScheduleRepetition = ScheduleRepetition.NO_REPEAT,
 ) {
-    val timestampUtc: ZonedDateTime
-        get() = timestamp.atZone(ZoneId.systemDefault()).withZoneSameInstant(ZoneOffset.UTC)
+    val timestampUtc: Instant
+        get() = timestamp.toInstant(TimeZone.currentSystemDefault())
 }

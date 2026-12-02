@@ -35,6 +35,7 @@ import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.creditOrDebitLabel
 import dev.ridill.oar.core.domain.util.DatePattern
+import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.WhiteSpace
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.format
@@ -47,7 +48,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.exclusionGraphicsLayer
 import dev.ridill.oar.transactions.domain.model.FolderIndicator
 import dev.ridill.oar.transactions.domain.model.TagIndicator
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 @Composable
 private fun LeadingContent(
@@ -420,7 +421,7 @@ private fun PreviewTransactionListItem() {
         TransactionListItem(
             note = "Note",
             amount = "Rs.1000",
-            timestamp = LocalDateTime.now(),
+            timestamp = DateUtil.now(),
             movement = FundMovement.IN,
             modifier = Modifier,
             tag = TagIndicator(id = Long.Zero, name = "Test", color = Color.Yellow),

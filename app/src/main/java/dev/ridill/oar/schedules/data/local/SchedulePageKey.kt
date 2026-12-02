@@ -3,7 +3,7 @@ package dev.ridill.oar.schedules.data.local
 import dev.ridill.oar.core.data.db.KeysetPageKey
 import dev.ridill.oar.core.data.db.toSqliteUtcDateTimeString
 import dev.ridill.oar.schedules.data.local.entity.ScheduleEntity
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * Keyset cursor mirroring SchedulePagedQueryBuilder's ORDER BY (bucket ASC,
@@ -20,7 +20,7 @@ data class SchedulePageKey(
 fun ScheduleEntity.toPageKey(dateNow: LocalDate): SchedulePageKey {
     val nowMonthKey = SchedulePagedQueryBuilder.monthYearKey(dateNow)
     val nextMonthKey = nextPaymentTimestamp?.let {
-        SchedulePagedQueryBuilder.monthYearKey(it.toLocalDate())
+        SchedulePagedQueryBuilder.monthYearKey(it.date)
     }
     return SchedulePageKey(
         bucket = SchedulePagedQueryBuilder.bucketFor(nextMonthKey, nowMonthKey),

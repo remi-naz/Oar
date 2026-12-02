@@ -1,9 +1,9 @@
 package dev.ridill.oar.core.data.db
 
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 
 /**
  * Matches SQLite's DATETIME() output (space-separated, UTC, whole-second) for a domain
@@ -11,8 +11,19 @@ import java.time.format.DateTimeFormatter
  * so they compare correctly against DATETIME(column) in a raw paged query - using the local-time
  * string directly would shift the cursor boundary by the user's UTC offset.
  */
-private val SQLITE_UTC_DATETIME_FORMATTER: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneOffset.UTC)
-
-fun LocalDateTime.toSqliteUtcDateTimeString(): String =
-    SQLITE_UTC_DATETIME_FORMATTER.format(this.atZone(ZoneId.systemDefault()).toInstant())
+fun LocalDateTime.toSqliteUtcDateTimeString(): String {
+    val utc = toInstant(TimeZone.currentSystemDefault()).toLocalDateTime(TimeZone.UTC)
+    return buildString {
+        append(utc.year.toString().padStart(4, '0'))
+        append('-')
+        append(utc.monthNumber.toString().padStart(2, '0'))
+        append('-')
+        append(utc.dayOfMonth.toString().padStart(2, '0'))
+        append(' ')
+        append(utc.hour.toString().padStart(2, '0'))
+        append(':')
+        append(utc.minute.toString().padStart(2, '0'))
+        append(':')
+        append(utc.second.toString().padStart(2, '0'))
+    }
+}

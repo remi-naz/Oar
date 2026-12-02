@@ -5,7 +5,7 @@ import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.util.TextFormat
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 data class ActiveSchedule(
     val id: Long,

@@ -35,7 +35,7 @@ internal class AddEditPileRepositoryImpl(
             .takeIf { it != PileReminderCadence.NO_REMIND }
             ?.let {
                 pile.nextReminderTimestamp
-                    ?.takeIf { existing -> existing.isAfter(DateUtil.now()) }
+                    ?.takeIf { existing -> existing > DateUtil.now() }
                     ?: it.nextReminderFrom(DateUtil.now())
             }
         val pileToSave = pile.copy(nextReminderTimestamp = nextReminderTimestamp)

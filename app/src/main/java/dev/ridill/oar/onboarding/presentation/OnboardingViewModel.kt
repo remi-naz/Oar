@@ -47,7 +47,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.YearMonth
+import kotlinx.datetime.yearMonth
 import javax.inject.Inject
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -423,7 +423,7 @@ class OnboardingViewModel @Inject constructor(
                 budget = budgetValue,
                 currency = currency.value,
                 startDay = startDayType,
-                month = YearMonth.now(),
+                month = DateUtil.dateNow().yearMonth,
                 duration = 1L,
                 durationUnit = CycleDurationUnit.MONTH // TODO: Change fixed values
             )

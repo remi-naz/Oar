@@ -68,7 +68,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
 import dev.ridill.oar.moneyPiles.presentation.components.PileIconIndicator
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 @Composable
 internal fun PileGridItem(

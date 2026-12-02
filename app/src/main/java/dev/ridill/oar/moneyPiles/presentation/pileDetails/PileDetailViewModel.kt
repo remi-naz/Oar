@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
 import kotlin.math.ceil
 import kotlin.math.roundToLong
 
@@ -99,7 +101,7 @@ class PileDetailViewModel @AssistedInject constructor(
         val cyclesUntilCompletion = ceil(remaining / reminderAmount).roundToLong().coerceAtLeast(1)
 
         return@mapLatest dateNow
-            .plusDays(cyclesUntilCompletion * cycleDuration.inWholeDays)
+            .plus(cyclesUntilCompletion * cycleDuration.inWholeDays, DateTimeUnit.DAY)
     }
     private val canWithdraw = combineTuple(
         details.mapLatest { it?.locked == false }.distinctUntilChanged(),

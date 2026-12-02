@@ -1,9 +1,16 @@
 package dev.ridill.oar.schedules.domain.util
 
+import dev.ridill.oar.core.domain.util.isLeapYear
+import dev.ridill.oar.core.domain.util.lengthIn
+import dev.ridill.oar.core.domain.util.minus
+import dev.ridill.oar.core.domain.util.plus
+import dev.ridill.oar.core.domain.util.withDayOfMonth
 import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
-import java.time.LocalDateTime
-import java.time.Month
-import java.time.Year
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.Month
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 
 /**
  * Pure date arithmetic for schedule recurrence. Kept dependency-free so it can be
@@ -43,10 +50,10 @@ class ScheduleDateCalculator {
         val base = expectedTimestamp ?: anchor
         val shifted = when (repetition) {
             ScheduleRepetition.NO_REPEAT -> return null
-            ScheduleRepetition.WEEKLY -> base.plusWeeks(1)
-            ScheduleRepetition.MONTHLY -> base.plusMonths(1)
-            ScheduleRepetition.BI_MONTHLY -> base.plusMonths(2)
-            ScheduleRepetition.YEARLY -> base.plusYears(1)
+            ScheduleRepetition.WEEKLY -> base.plus(1, DateTimeUnit.WEEK)
+            ScheduleRepetition.MONTHLY -> base.plus(1, DateTimeUnit.MONTH)
+            ScheduleRepetition.BI_MONTHLY -> base.plus(2, DateTimeUnit.MONTH)
+            ScheduleRepetition.YEARLY -> base.plus(1, DateTimeUnit.YEAR)
         }
         return restoreCanonicalDay(shifted, originalDueDate ?: base, repetition)
     }
@@ -67,10 +74,10 @@ class ScheduleDateCalculator {
         val base = expectedTimestamp ?: anchor
         val shifted = when (repetition) {
             ScheduleRepetition.NO_REPEAT -> return null
-            ScheduleRepetition.WEEKLY -> base.minusWeeks(1)
-            ScheduleRepetition.MONTHLY -> base.minusMonths(1)
-            ScheduleRepetition.BI_MONTHLY -> base.minusMonths(2)
-            ScheduleRepetition.YEARLY -> base.minusYears(1)
+            ScheduleRepetition.WEEKLY -> base.minus(1, DateTimeUnit.WEEK)
+            ScheduleRepetition.MONTHLY -> base.minus(1, DateTimeUnit.MONTH)
+            ScheduleRepetition.BI_MONTHLY -> base.minus(2, DateTimeUnit.MONTH)
+            ScheduleRepetition.YEARLY -> base.minus(1, DateTimeUnit.YEAR)
         }
         return restoreCanonicalDay(shifted, originalDueDate ?: base, repetition)
     }
@@ -88,31 +95,28 @@ class ScheduleDateCalculator {
         repetition: ScheduleRepetition
     ): LocalDateTime = when (repetition) {
         ScheduleRepetition.MONTHLY, ScheduleRepetition.BI_MONTHLY -> {
-            val isLeapYear = Year.isLeap(shifted.year.toLong())
-            val clampedDay = canonical.dayOfMonth.coerceAtMost(shifted.month.length(isLeapYear))
-            shifted
-                .withDayOfMonth(clampedDay)
-                .withHour(canonical.hour)
-                .withMinute(canonical.minute)
-                .withSecond(canonical.second)
-                .withNano(canonical.nano)
+            val clampedDay = canonical.dayOfMonth.coerceAtMost(shifted.month.lengthIn(shifted.year))
+            LocalDateTime(
+                date = shifted.date.withDayOfMonth(clampedDay),
+                time = canonical.time
+            )
         }
 
         ScheduleRepetition.YEARLY -> {
-            val isLeapYear = Year.isLeap(shifted.year.toLong())
+            val isLeapYear = isLeapYear(shifted.year)
             val clampedDay = if (canonical.month == Month.FEBRUARY && canonical.dayOfMonth == 29 && !isLeapYear) {
                 28
             } else {
                 canonical.dayOfMonth
             }
-            LocalDateTime.of(
+            LocalDateTime(
                 shifted.year,
                 canonical.month,
                 clampedDay,
                 canonical.hour,
                 canonical.minute,
                 canonical.second,
-                canonical.nano
+                canonical.nanosecond
             )
         }
 
