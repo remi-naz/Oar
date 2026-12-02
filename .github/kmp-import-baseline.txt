@@ -1,0 +1,8 @@
+java_time=103
+java_util_currency=63
+hilt_dagger_inject=69
+timber=3
+retrofit_okhttp=6
+parcelize=8
+android_in_domain=43
+support_sqlite=2
