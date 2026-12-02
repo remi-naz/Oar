@@ -1,0 +1,17 @@
+name: KMP Guardrails
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  import-ratchet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check JVM/Android-only API usage has not grown
+        run: .github/scripts/check_kmp_imports.sh
