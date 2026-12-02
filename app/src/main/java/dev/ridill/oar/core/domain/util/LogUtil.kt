@@ -1,9 +1,11 @@
 package dev.ridill.oar.core.domain.util
 
-import timber.log.Timber
+import co.touchlab.kermit.Logger
+
+const val DEFAULT_LOG_TAG = "AppDebug"
 
 inline fun logI(tag: String? = null, crossinline message: () -> String) {
-    Timber.tag(tag ?: "AppDebug").i(message())
+    Logger.i(tag = tag ?: DEFAULT_LOG_TAG) { message() }
 }
 
 inline fun logE(
@@ -11,11 +13,11 @@ inline fun logE(
     tag: String? = null,
     crossinline message: () -> String = { String.Empty }
 ) {
-    Timber.tag(tag ?: "AppDebug").e(throwable, message())
+    Logger.e(throwable = throwable, tag = tag ?: DEFAULT_LOG_TAG) { message() }
 }
 
 inline fun logD(tag: String? = null, crossinline message: () -> String) {
-    Timber.tag(tag ?: "AppDebug").d(message())
+    Logger.d(tag = tag ?: DEFAULT_LOG_TAG) { message() }
 }
 
 /**
@@ -23,5 +25,5 @@ inline fun logD(tag: String? = null, crossinline message: () -> String) {
  * Prefer this with the exception class name over logE when a throwable's message could hold personal data.
  */
 inline fun logW(tag: String? = null, crossinline message: () -> String) {
-    Timber.tag(tag ?: "AppDebug").w(message())
+    Logger.w(tag = tag ?: DEFAULT_LOG_TAG) { message() }
 }
