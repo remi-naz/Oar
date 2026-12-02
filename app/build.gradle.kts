@@ -248,7 +248,7 @@ dependencies {
     implementation(libs.io.coil.kt.compose)
     implementation(libs.com.airbnb.android.lottie.compose)
     implementation(libs.com.github.zhuinden.flow.combinetuple.kt)
-    implementation(libs.com.jakewharton.timber)
+    implementation(libs.co.touchlab.kermit)
     implementation(libs.com.notkamui.keval)
     implementation(libs.org.mindrot.jbcrypt)
     implementation(libs.com.lambdapioneer.argon2kt)
