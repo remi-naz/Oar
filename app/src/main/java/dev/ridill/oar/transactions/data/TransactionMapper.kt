@@ -30,7 +30,7 @@ fun TransactionEntity.toTransaction(): Transaction = Transaction(
     tagId = tagId,
     excluded = isExcluded,
     scheduleId = scheduleId,
-    currency = LocaleUtil.currencyForCode(currencyCode),
+    currencyCode = currencyCode,
     cycleId = cycleId
 )
 

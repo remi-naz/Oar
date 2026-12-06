@@ -777,7 +777,7 @@ private fun PreviewPileDetailScreen() {
                     name = "Japan trip",
                     icon = PileIcon.Travel,
                     colorCode = SelectableColorsList.random().toArgb(),
-                    currency = LocaleUtil.defaultCurrency,
+                    currencyCode = LocaleUtil.defaultCurrency.currencyCode,
                     contributionMode = PileContributionMode.FROM_BALANCE,
                     targetAmount = 5000.0,
                     locked = false,

@@ -9,14 +9,11 @@ import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Empty
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.ui.theme.SelectableColorsList
-import dev.ridill.oar.core.ui.util.CurrencyParceler
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.parcelize.Parcelize
-import kotlinx.parcelize.TypeParceler
 
 @Parcelize
-@TypeParceler<Currency, CurrencyParceler>
 data class MoneyPileDetails(
     val id: Long,
     val name: String,
@@ -26,7 +23,7 @@ data class MoneyPileDetails(
     val targetAmount: Double?,
     val targetDate: LocalDate?,
     val locked: Boolean,
-    val currency: Currency,
+    val currencyCode: String,
     val reminderCadence: PileReminderCadence,
     val reminderBehavior: PileReminderBehavior,
     val reminderAmount: Double?,
@@ -34,6 +31,9 @@ data class MoneyPileDetails(
     val completionTimestamp: LocalDateTime?,
     val nextReminderTimestamp: LocalDateTime?,
 ) : Parcelable {
+    val currency: Currency
+        get() = Currency(currencyCode)
+
     val color: Color
         get() = Color(colorCode)
 
@@ -52,7 +52,7 @@ data class MoneyPileDetails(
                 reminderBehavior = PileReminderBehavior.REMIND,
                 reminderAmount = 0.0,
                 createdTimestamp = DateUtil.now(),
-                currency = LocaleUtil.defaultCurrency,
+                currencyCode = LocaleUtil.defaultCurrency.currencyCode,
                 completionTimestamp = null,
                 nextReminderTimestamp = null
             )

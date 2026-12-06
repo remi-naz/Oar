@@ -1,7 +1,6 @@
 package dev.ridill.oar.core.ui.navigation
 
 import dev.ridill.oar.core.data.db.OarDatabase
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.schedules.domain.model.Schedule
 import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
@@ -32,7 +31,7 @@ fun ScheduleInputs.toSchedule(): Schedule = Schedule(
     id = OarDatabase.DEFAULT_ID_LONG,
     amount = amount,
     note = note,
-    currency = LocaleUtil.currencyForCode(currencyCode),
+    currencyCode = currencyCode,
     type = type,
     tagId = tagId,
     folderId = folderId,

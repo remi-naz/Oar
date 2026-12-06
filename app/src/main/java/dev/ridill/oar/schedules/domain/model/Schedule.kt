@@ -6,18 +6,15 @@ import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
-import dev.ridill.oar.core.ui.util.CurrencyParceler
 import kotlinx.datetime.LocalDateTime
 import kotlinx.parcelize.Parcelize
-import kotlinx.parcelize.TypeParceler
 
 @Parcelize
-@TypeParceler<Currency, CurrencyParceler>
 data class Schedule(
     val id: Long,
     val amount: Double,
     val note: String?,
-    val currency: Currency,
+    val currencyCode: String,
     val type: FundMovement,
     val tagId: Long?,
     val folderId: Long?,
@@ -32,12 +29,15 @@ data class Schedule(
      */
     val originalDueDate: LocalDateTime?
 ) : Parcelable {
+    val currency: Currency
+        get() = Currency(currencyCode)
+
     companion object {
         val DEFAULT = Schedule(
             id = OarDatabase.DEFAULT_ID_LONG,
             amount = Double.Zero,
             note = null,
-            currency = LocaleUtil.defaultCurrency,
+            currencyCode = LocaleUtil.defaultCurrency.currencyCode,
             type = FundMovement.OUT,
             tagId = null,
             folderId = null,

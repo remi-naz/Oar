@@ -46,7 +46,8 @@ class StatisticsViewModel @Inject constructor(
     private val currentDate = MutableStateFlow(DateUtil.dateNow())
     private val selectedCycleId = savedStateHandle.getStateFlow<Long?>(SELECTED_CYCLE_ID, null)
     private val selectedCurrency = savedStateHandle
-        .getStateFlow<Currency?>(SELECTED_CURRENCY, LocaleUtil.defaultCurrency)
+        .getStateFlow(SELECTED_CURRENCY, LocaleUtil.defaultCurrency.currencyCode)
+        .mapLatest { Currency(it) }
     private val showExcluded = savedStateHandle.getStateFlow(SHOW_EXCLUDED, false)
 
     private var lastResolvedCycleId: Long? = null
@@ -59,7 +60,7 @@ class StatisticsViewModel @Inject constructor(
             // so a user selected currency is kept across updates to the same cycle
             if (cycle == null || cycle.id == lastResolvedCycleId) return@onEach
             lastResolvedCycleId = cycle.id
-            savedStateHandle[SELECTED_CURRENCY] = cycle.currency
+            savedStateHandle[SELECTED_CURRENCY] = cycle.currency.currencyCode
         }
     private val resolvedCycleId = resolvedCycle
         .mapLatest { it?.id ?: OarDatabase.INVALID_ID_LONG }
@@ -275,7 +276,7 @@ class StatisticsViewModel @Inject constructor(
             )
             largestSpend?.let {
                 add(
-                StatTile(
+                    StatTile(
                         key = "LargestSpend",
                         label = UiText.StringResource(R.string.statistics_largest_spend),
                         value = it.amountFormatted,
@@ -292,7 +293,7 @@ class StatisticsViewModel @Inject constructor(
             }
             busiestTag?.let {
                 add(
-                StatTile(
+                    StatTile(
                         key = "BusiestTag",
                         label = UiText.StringResource(R.string.statistics_busiest_tag),
                         value = it.name,
@@ -305,18 +306,21 @@ class StatisticsViewModel @Inject constructor(
             }
         }
     }.distinctUntilChanged()
-    
+
     // Card layout. The draft only exists while reordering and is persisted on Done
     /** Layout as persisted, defaults filled in for cards that were never saved. */
     private val savedCardLayout = statisticsRepo.getCardLayout()
+
     /** Unsaved layout being edited, `null` when not in reorder mode. */
     private val draftCardLayout = MutableStateFlow<List<StatisticsCardConfig>?>(null)
+
     /** The layout the UI shows: the draft while reordering, the saved layout otherwise. */
     private val cardLayout = combineTuple(
         savedCardLayout,
         draftCardLayout
     ).mapLatest { (saved, draft) -> draft ?: saved }
         .distinctUntilChanged()
+
     /** Reorder mode is exactly the period during which a draft exists. */
     private val isReordering = draftCardLayout
         .mapLatest { it != null }
@@ -368,7 +372,7 @@ class StatisticsViewModel @Inject constructor(
     }
 
     override fun onCurrencySelect(currency: Currency) {
-        savedStateHandle[SELECTED_CURRENCY] = currency
+        savedStateHandle[SELECTED_CURRENCY] = currency.currencyCode
     }
 
     override fun onReorderStart() {

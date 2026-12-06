@@ -256,7 +256,7 @@ private fun PreviewPileSweepOutConfirmationSheet() {
                         name = "Japan trip",
                         icon = PileIcon.Travel,
                         colorCode = 0,
-                        currency = LocaleUtil.defaultCurrency,
+                        currencyCode = LocaleUtil.defaultCurrency.currencyCode,
                         contributionMode = PileContributionMode.FROM_BALANCE,
                         targetAmount = 5000.0,
                         locked = false,

@@ -192,7 +192,7 @@ class AddEditTransactionViewModel @AssistedInject constructor(
                 .getTransactionById(route.transactionId) ?: (txInput.value
                 ?: Transaction.DEFAULT).copy(
                 cycleId = activeCycle?.id ?: OarDatabase.INVALID_ID_LONG,
-                currency = activeCycle?.currency ?: LocaleUtil.defaultCurrency,
+                currencyCode = (activeCycle?.currency ?: LocaleUtil.defaultCurrency).currencyCode,
             )
             if (route.isDuplicateMode) {
                 transaction = transaction.copy(id = OarDatabase.DEFAULT_ID_LONG)
@@ -220,7 +220,7 @@ class AddEditTransactionViewModel @AssistedInject constructor(
     }
 
     override fun onCurrencySelect(currency: Currency) {
-        savedStateHandle[TX_INPUT] = txInput.value?.copy(currency = currency)
+        savedStateHandle[TX_INPUT] = txInput.value?.copy(currencyCode = currency.currencyCode)
     }
 
     fun onCycleSelect(id: Long?) {

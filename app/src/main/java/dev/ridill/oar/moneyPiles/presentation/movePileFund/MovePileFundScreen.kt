@@ -330,7 +330,7 @@ private fun PreviewMovePileFundScreen() {
                     reminderAmount = 150.0,
                     createdTimestamp = DateUtil.now(),
                     targetDate = null,
-                    currency = LocaleUtil.defaultCurrency,
+                    currencyCode = LocaleUtil.defaultCurrency.currencyCode,
                     completionTimestamp = null,
                     nextReminderTimestamp = null,
                 ),
