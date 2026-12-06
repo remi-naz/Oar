@@ -241,10 +241,12 @@ dependencies {
     implementation(libs.androidx.credentials.playServicesAuth)
     implementation(libs.com.google.identity.googleId)
 
-    // Retrofit
-    implementation(libs.com.squareup.retrofit2.retrofit)
-    implementation(libs.com.squareup.retrofit2.converter.kotlinx.serialization)
-    implementation(libs.com.squareup.okhhtp3.logging.interceptor)
+    // Ktor
+    implementation(libs.io.ktor.client.core)
+    implementation(libs.io.ktor.client.okhttp)
+    implementation(libs.io.ktor.client.contentNegotiation)
+    implementation(libs.io.ktor.client.logging)
+    implementation(libs.io.ktor.serialization.kotlinxJson)
 
     implementation(libs.io.coil.kt.compose)
     implementation(libs.com.airbnb.android.lottie.compose)
@@ -259,6 +261,7 @@ dependencies {
     androidTestImplementation(libs.com.google.truth)
     testImplementation(libs.robolectric)
     testImplementation(libs.org.jetbrains.kotlinx.coroutines.test)
+    testImplementation(libs.io.ktor.client.mock)
     testImplementation(libs.androidx.room.testing)
     testImplementation(libs.androidx.junit)
 }
