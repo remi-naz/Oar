@@ -20,7 +20,6 @@ import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.di.Argon2PasswordBasedCryptoManager
 import dev.ridill.oar.settings.data.local.ConfigDao
 import dev.ridill.oar.settings.data.remote.GDriveApi
-import dev.ridill.oar.settings.data.remote.MEDIA_PART_KEY
 import dev.ridill.oar.settings.data.remote.dto.CreateGDriveFolderRequestDto
 import dev.ridill.oar.settings.data.remote.dto.GDriveFileMetadataDto
 import dev.ridill.oar.settings.data.toBackupDetails
@@ -39,10 +38,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.Json
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.asRequestBody
-import okhttp3.RequestBody.Companion.toRequestBody
+import io.ktor.utils.io.jvm.javaio.toInputStream
 import java.io.IOException
 import javax.crypto.BadPaddingException
 import javax.crypto.IllegalBlockSizeException
@@ -112,9 +108,7 @@ class BackupRepositoryImpl(
         logD { "Backup folder exists: ${backupFolder != null}" }
         if (backupFolder == null) {
             val createBackupFolderRequest = CreateGDriveFolderRequestDto(backupFolderName(email))
-            val createBackupFolderMetadataPart = json.encodeToString(createBackupFolderRequest)
-                .toRequestBody(JSON_MIME_TYPE.toMediaTypeOrNull())
-            backupFolder = gDriveApi.createFolder(createBackupFolderMetadataPart)
+            backupFolder = gDriveApi.createFolder(json.encodeToString(createBackupFolderRequest))
             logI { "Created backup folder: ${backupFolder.id}" }
         }
         val backupFile = backupService.buildBackupFile(
@@ -132,19 +126,12 @@ class BackupRepositoryImpl(
             )
         )
         val metadataJson = json.encodeToString(metadataDto)
-        val metadataPart = metadataJson.toRequestBody(JSON_MIME_TYPE.toMediaTypeOrNull())
-
-        val fileBody = backupFile.asRequestBody(BACKUP_MIME_TYPE.toMediaTypeOrNull())
-        val mediaPart = MultipartBody.Part.createFormData(
-            MEDIA_PART_KEY,
-            backupFile.name,
-            fileBody
-        )
 
         logD { "Backup file generated, size = ${backupFile.length()} bytes" }
         val gDriveBackup = gDriveApi.uploadFile(
-            metadata = metadataPart,
-            file = mediaPart
+            metadataJson = metadataJson,
+            file = backupFile,
+            mimeType = BACKUP_MIME_TYPE
         )
         logI { "Backup file uploaded: ${gDriveBackup.id}" }
 
@@ -178,11 +165,10 @@ class BackupRepositoryImpl(
         }
 
         logI { "Downloading data from GDrive" }
-        val response = gDriveApi.downloadFile(fileId)
-        val fileBody = response.body()
-            ?: throw BackupDownloadFailedThrowable()
+        gDriveApi.downloadFile(fileId) { channel ->
+            backupService.cacheDownloadedRestoreData(channel.toInputStream(), timestamp)
+        }
         logI { "Downloaded backup data" }
-        backupService.cacheDownloadedRestoreData(fileBody.byteStream(), timestamp)
         logI { "Cached restore data" }
     }
 
@@ -249,7 +235,6 @@ class BackupRepositoryImpl(
 
 }
 
-const val JSON_MIME_TYPE = "application/json"
 const val BACKUP_MIME_TYPE = "application/octet-stream"
 const val APP_DATA_SPACE = "appDataFolder"
 const val G_DRIVE_FOLDER_MIME_TYPE = "application/vnd.google-apps.folder"
