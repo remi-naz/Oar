@@ -190,7 +190,7 @@ class AddEditScheduleViewModel @AssistedInject constructor(
 
             val isFreshSchedule = loadedSchedule == null
             val schedule = loadedSchedule ?: Schedule.DEFAULT.copy(
-                currency = activeCycle?.currency ?: LocaleUtil.defaultCurrency
+                currencyCode = (activeCycle?.currency ?: LocaleUtil.defaultCurrency).currencyCode
             )
 
             val dateNow = DateUtil.now()
@@ -223,7 +223,7 @@ class AddEditScheduleViewModel @AssistedInject constructor(
     }
 
     override fun onCurrencySelect(currency: Currency) {
-        savedStateHandle[SCHEDULE_INPUT] = scheduleInput.value?.copy(currency = currency)
+        savedStateHandle[SCHEDULE_INPUT] = scheduleInput.value?.copy(currencyCode = currency.currencyCode)
     }
 
     override fun refreshCurrentDateTime() {

@@ -16,7 +16,7 @@ fun ScheduleEntity.toSchedule(): Schedule = Schedule(
     folderId = folderId,
     lastPaymentTimestamp = lastPaymentTimestamp,
     originalDueDate = originalDueDate,
-    currency = LocaleUtil.currencyForCode(currencyCode)
+    currencyCode = currencyCode
 )
 
 fun Schedule.toEntity(): ScheduleEntity = ScheduleEntity(

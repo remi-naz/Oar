@@ -166,7 +166,7 @@ class AddEditPileViewModel @AssistedInject constructor(
         viewModelScope.launch {
             val activeCycle = cycleRepo.getActiveCycle()
             val pile = repo.getPileById(route.pileId) ?: MoneyPileDetails.NEW.copy(
-                currency = activeCycle?.currency ?: LocaleUtil.defaultCurrency
+                currencyCode = (activeCycle?.currency ?: LocaleUtil.defaultCurrency).currencyCode
             )
             savedStateHandle[PILE_INPUT] = pile
             nameState.setTextAndPlaceCursorAtEnd(pile.name)
@@ -191,7 +191,7 @@ class AddEditPileViewModel @AssistedInject constructor(
     }
 
     override fun onCurrencySelect(currency: Currency) {
-        savedStateHandle[PILE_INPUT] = pileInput.value?.copy(currency = currency)
+        savedStateHandle[PILE_INPUT] = pileInput.value?.copy(currencyCode = currency.currencyCode)
     }
 
     override fun onIconIndicatorClick() {
