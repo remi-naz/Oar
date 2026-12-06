@@ -78,7 +78,7 @@ class OnboardingViewModel @Inject constructor(
         .getStateFlow(CYCLE_START_DAY_TYPE, CycleStartDayType.FIRST_DAY_OF_MONTH)
     private val specificStartDate = savedStateHandle.getStateFlow(
         SPECIFIC_CYCLE_START_DATE,
-        DateUtil.dateNow().dayOfMonth
+        DateUtil.dateNow().day
     )
     private val selectedStartOfDay = combineTuple(
         cycleStartDayType,
@@ -96,8 +96,9 @@ class OnboardingViewModel @Inject constructor(
         init = { TextFieldState() }
     )
 
-    private val currency = savedStateHandle
-        .getStateFlow(SELECTED_CURRENCY, LocaleUtil.defaultCurrency)
+    private val currencyCode = savedStateHandle
+        .getStateFlow(SELECTED_CURRENCY, LocaleUtil.defaultCurrency.currencyCode)
+    private val currency = currencyCode.mapLatest { Currency(it) }
 
     private val _isLoading = MutableStateFlow(false)
 
@@ -400,7 +401,7 @@ class OnboardingViewModel @Inject constructor(
     }
 
     fun onCurrencySelected(currency: Currency) = viewModelScope.launch {
-        savedStateHandle[SELECTED_CURRENCY] = currency
+        savedStateHandle[SELECTED_CURRENCY] = currency.currencyCode
     }
 
     var startBudgetingJob: Job? = null
@@ -421,7 +422,7 @@ class OnboardingViewModel @Inject constructor(
             val startDayType = selectedStartOfDay.first()
             val result = cycleRepo.updateConfigAndCreateNewCycle(
                 budget = budgetValue,
-                currency = currency.value,
+                currency = currency.first(),
                 startDay = startDayType,
                 month = DateUtil.dateNow().yearMonth,
                 duration = 1L,
