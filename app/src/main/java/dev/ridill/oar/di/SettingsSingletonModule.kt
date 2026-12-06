@@ -16,10 +16,20 @@ import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
 import dev.ridill.oar.core.domain.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.BuildUtil
 import dev.ridill.oar.settings.data.local.ConfigDao
+import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.settings.data.remote.GDriveApi
-import dev.ridill.oar.settings.data.remote.interceptors.GoogleAccessTokenInterceptor
+import dev.ridill.oar.settings.data.remote.GoogleAccessTokenPlugin
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.request.url
+import io.ktor.http.HttpHeaders
+import io.ktor.serialization.kotlinx.json.json
 import dev.ridill.oar.settings.data.repository.BackupRepositoryImpl
-import dev.ridill.oar.settings.data.repository.JSON_MIME_TYPE
 import dev.ridill.oar.settings.domain.appInit.AppInitWorkManager
 import dev.ridill.oar.settings.domain.appInit.AppInitWorkManagerImpl
 import dev.ridill.oar.settings.domain.appLock.AppLockScheduler
@@ -30,11 +40,6 @@ import dev.ridill.oar.settings.domain.notification.AppInitNotificationHelper
 import dev.ridill.oar.settings.domain.notification.BackupNotificationHelper
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import kotlinx.serialization.json.Json
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
-import retrofit2.Retrofit
-import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
@@ -46,48 +51,28 @@ object SettingsSingletonModule {
     fun provideConfigDao(database: OarDatabase): ConfigDao = database.configDao()
 
     @GoogleApis
-    @Provides
-    fun provideGoogleAccessTokenInterceptor(
-        authorizationService: AuthorizationService
-    ): GoogleAccessTokenInterceptor = GoogleAccessTokenInterceptor(
-        authorizationService = authorizationService
-    )
-
-    @Provides
-    fun provideLoggingInterceptor(): HttpLoggingInterceptor = HttpLoggingInterceptor().apply {
-        // Bodies carry backup payloads, so only log request lines and headers in debug builds
-        level = if (BuildUtil.isDebug) HttpLoggingInterceptor.Level.HEADERS
-        else HttpLoggingInterceptor.Level.NONE
-        redactHeader("Authorization")
-    }
-
-    @GoogleApis
-    @Provides
-    fun provideGoogleApisHttpClient(
-        @GoogleApis googleAccessTokenInterceptor: GoogleAccessTokenInterceptor,
-        loggingInterceptor: HttpLoggingInterceptor
-    ): OkHttpClient = OkHttpClient.Builder()
-        .addInterceptor(googleAccessTokenInterceptor)
-        .addInterceptor(loggingInterceptor)
-        .build()
-
-    @GoogleApis
     @Singleton
     @Provides
-    fun provideGoogleApisRetrofit(
-        @GoogleApis client: OkHttpClient,
+    fun provideGoogleApisHttpClient(
+        authorizationService: AuthorizationService,
         json: Json
-    ): Retrofit = Retrofit.Builder()
-        .addConverterFactory(
-            json.asConverterFactory(JSON_MIME_TYPE.toMediaType())
-        )
-        .baseUrl(BuildConfig.GOOGLE_APIS_BASE_URL)
-        .client(client)
-        .build()
+    ): HttpClient = HttpClient(OkHttp) {
+        expectSuccess = true
+        defaultRequest { url(BuildConfig.GOOGLE_APIS_BASE_URL) }
+        install(ContentNegotiation) { json(json) }
+        install(GoogleAccessTokenPlugin) { this.authorizationService = authorizationService }
+        install(Logging) {
+            // Bodies carry backup payloads, so only log request lines and headers in debug builds
+            level = if (BuildUtil.isDebug) LogLevel.HEADERS else LogLevel.NONE
+            sanitizeHeader { it == HttpHeaders.Authorization }
+            logger = object : Logger {
+                override fun log(message: String) = logD { message }
+            }
+        }
+    }
 
     @Provides
-    fun provideGDriveApi(@GoogleApis retrofit: Retrofit): GDriveApi =
-        retrofit.create(GDriveApi::class.java)
+    fun provideGDriveApi(@GoogleApis client: HttpClient): GDriveApi = GDriveApi(client)
 
     @Provides
     fun provideBackupService(

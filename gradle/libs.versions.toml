@@ -44,8 +44,7 @@ play-services-auth = "22.0.0"
 androidx-credentials = "1.6.0"
 google-identity-googleId = "1.2.1"
 
-retrofit = "3.0.0"
-logging-interceptor = "5.5.1"
+ktor = "3.6.0"
 
 coil-compose = "2.7.0"
 lottie-compose = "6.7.1"
@@ -143,10 +142,13 @@ androidx-credentials = { group = "androidx.credentials", name = "credentials", v
 androidx-credentials-playServicesAuth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "androidx-credentials" }
 com-google-identity-googleId = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "google-identity-googleId" }
 
-# Retrofit
-com-squareup-retrofit2-retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
-com-squareup-retrofit2-converter-kotlinx-serialization = { group = "com.squareup.retrofit2", name = "converter-kotlinx-serialization", version.ref = "retrofit" }
-com-squareup-okhhtp3-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "logging-interceptor" }
+# Ktor
+io-ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
+io-ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }
+io-ktor-client-contentNegotiation = { group = "io.ktor", name = "ktor-client-content-negotiation", version.ref = "ktor" }
+io-ktor-client-logging = { group = "io.ktor", name = "ktor-client-logging", version.ref = "ktor" }
+io-ktor-serialization-kotlinxJson = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
+io-ktor-client-mock = { group = "io.ktor", name = "ktor-client-mock", version.ref = "ktor" }
 
 io-coil-kt-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil-compose" }
 com-airbnb-android-lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie-compose" }

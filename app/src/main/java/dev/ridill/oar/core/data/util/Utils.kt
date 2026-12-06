@@ -9,7 +9,7 @@ import dev.ridill.oar.core.ui.util.UiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okio.IOException
-import retrofit2.HttpException
+import io.ktor.client.plugins.ResponseException
 import java.net.SocketTimeoutException
 
 suspend inline fun <T, E : DataError> tryNetworkCall(
@@ -29,9 +29,9 @@ suspend inline fun <T, E : DataError> tryNetworkCall(
             DataError.Network.REQUEST_TIMEOUT,
             UiText.StringResource(R.string.error_request_timeout)
         )
-    } catch (e: HttpException) {
+    } catch (e: ResponseException) {
         logE(e, "tryNetworkCall")
-        when (e.code()) {
+        when (e.response.status.value) {
             in (500..599) -> Result.Error(
                 DataError.Network.SERVER_ERROR,
                 UiText.StringResource(R.string.error_server_error)

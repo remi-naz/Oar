@@ -3,20 +3,30 @@ package dev.ridill.oar.settings.data.remote
 import dev.ridill.oar.settings.data.remote.dto.GDriveFileDto
 import dev.ridill.oar.settings.data.remote.dto.GDriveFilesListResponse
 import dev.ridill.oar.settings.data.repository.APP_DATA_SPACE
-import okhttp3.MultipartBody
-import okhttp3.RequestBody
-import okhttp3.ResponseBody
-import retrofit2.Response
-import retrofit2.http.DELETE
-import retrofit2.http.GET
-import retrofit2.http.Multipart
-import retrofit2.http.POST
-import retrofit2.http.Part
-import retrofit2.http.Path
-import retrofit2.http.Query
-import retrofit2.http.Streaming
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.delete
+import io.ktor.client.request.forms.InputProvider
+import io.ktor.client.request.forms.formData
+import io.ktor.client.request.forms.submitFormWithBinaryData
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
+import io.ktor.client.request.prepareGet
+import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.ContentType
+import io.ktor.http.Headers
+import io.ktor.http.HttpHeaders
+import io.ktor.utils.io.ByteReadChannel
+import io.ktor.utils.io.streams.asInput
+import java.io.File
 
-interface GDriveApi {
+/**
+ * Google Drive REST calls used for backups.
+ * Any non-2xx response throws a Ktor `ResponseException` (the client is configured with `expectSuccess`).
+ */
+class GDriveApi(
+    private val client: HttpClient
+) {
 
     companion object {
         const val APP_PROPERTIES_KEY_HASH_SALT = "hashSalt"
@@ -24,38 +34,72 @@ interface GDriveApi {
         const val APP_PROPERTIES_KEY_ENCRYPTION_SCHEME = "encryptionScheme"
     }
 
-    @Multipart
-    @POST("upload/drive/v3/files?spaces=$APP_DATA_SPACE&fields=$QUERY_PARAM_FIELDS_FOLDER")
-    suspend fun createFolder(
-        @Part(METADATA_PART_KEY) metadata: RequestBody
-    ): GDriveFileDto
+    /** @param metadataJson JSON body describing the folder to create */
+    suspend fun createFolder(metadataJson: String): GDriveFileDto = client.submitFormWithBinaryData(
+        url = "upload/drive/v3/files",
+        formData = formData {
+            append(METADATA_PART_KEY, metadataJson, jsonPartHeaders())
+        }
+    ) {
+        parameter("spaces", APP_DATA_SPACE)
+        parameter("fields", QUERY_PARAM_FIELDS_FOLDER)
+    }.body()
 
-    @Multipart
-    @POST("upload/drive/v3/files?uploadType=multipart&spaces=$APP_DATA_SPACE&&fields=$QUERY_PARAM_FIELDS_FILE")
+    /** @param metadataJson JSON body describing the file (name, parents, appProperties) */
     suspend fun uploadFile(
-        @Part(METADATA_PART_KEY) metadata: RequestBody,
-        @Part file: MultipartBody.Part
-    ): GDriveFileDto
+        metadataJson: String,
+        file: File,
+        mimeType: String
+    ): GDriveFileDto = client.submitFormWithBinaryData(
+        url = "upload/drive/v3/files",
+        formData = formData {
+            append(METADATA_PART_KEY, metadataJson, jsonPartHeaders())
+            append(
+                MEDIA_PART_KEY,
+                InputProvider(file.length()) { file.inputStream().asInput() },
+                Headers.build {
+                    append(HttpHeaders.ContentType, mimeType)
+                    append(
+                        HttpHeaders.ContentDisposition,
+                        "form-data; name=\"$MEDIA_PART_KEY\"; filename=\"${file.name}\""
+                    )
+                }
+            )
+        }
+    ) {
+        parameter("uploadType", "multipart")
+        parameter("spaces", APP_DATA_SPACE)
+        parameter("fields", QUERY_PARAM_FIELDS_FILE)
+    }.body()
 
-    @GET("drive/v3/files?spaces=$APP_DATA_SPACE&fields=$QUERY_PARAM_FILE_FIELDS")
-    suspend fun getFilesList(
-        @Query("q") q: String,
-        @Query("orderBy") orderByConditions: String = DEFAULT_ORDER_BY
-    ): GDriveFilesListResponse
+    suspend fun getFilesList(q: String): GDriveFilesListResponse = client.get("drive/v3/files") {
+        parameter("spaces", APP_DATA_SPACE)
+        parameter("fields", QUERY_PARAM_FILE_FIELDS)
+        parameter("q", q)
+        parameter("orderBy", ORDER_BY_NEWEST_FIRST)
+    }.body()
 
-    @Streaming
-    @GET("drive/v3/files/{fileId}?alt=media&acknowledgeAbuse=true")
-    suspend fun downloadFile(
-        @Path("fileId") fileId: String
-    ): Response<ResponseBody>
+    /**
+     * Streams the file content into [consume]. The connection stays open only for the duration of [consume].
+     */
+    suspend fun <T> downloadFile(
+        fileId: String,
+        consume: suspend (ByteReadChannel) -> T
+    ): T = client.prepareGet("drive/v3/files/$fileId") {
+        parameter("alt", "media")
+        parameter("acknowledgeAbuse", true)
+    }.execute { response -> consume(response.bodyAsChannel()) }
 
-    @DELETE("drive/v3/files/{fileId}")
-    suspend fun deleteFile(
-        @Path("fileId") fileId: String
-    ): Response<Void>
+    suspend fun deleteFile(fileId: String) {
+        client.delete("drive/v3/files/$fileId")
+    }
+
+    private fun jsonPartHeaders() = Headers.build {
+        append(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+    }
 }
 
-private const val DEFAULT_ORDER_BY = "createdTime desc"
+private const val ORDER_BY_NEWEST_FIRST = "createdTime desc"
 private const val QUERY_PARAM_FILE_FIELDS = "files(id,name,parents,appProperties)"
 private const val QUERY_PARAM_FIELDS_FOLDER = "id,name,parents"
 private const val QUERY_PARAM_FIELDS_FILE = "id,name,parents,appProperties"

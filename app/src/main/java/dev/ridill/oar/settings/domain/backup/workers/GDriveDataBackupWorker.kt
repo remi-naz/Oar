@@ -15,7 +15,7 @@ import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
 import dev.ridill.oar.di.BackupFeature
 import dev.ridill.oar.settings.data.remote.dto.GDriveErrorDto
-import dev.ridill.oar.settings.data.remote.interceptors.GoogleAuthorizationRequiredException
+import dev.ridill.oar.settings.data.remote.GoogleAuthorizationRequiredException
 import dev.ridill.oar.settings.data.repository.InvalidEncryptionPasswordThrowable
 import dev.ridill.oar.settings.domain.backup.BackupCachingFailedThrowable
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager
@@ -24,7 +24,8 @@ import dev.ridill.oar.settings.domain.repositoty.FatalBackupError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import retrofit2.HttpException
+import io.ktor.client.plugins.ResponseException
+import io.ktor.client.statement.bodyAsText
 
 @HiltWorker
 class GDriveDataBackupWorker @AssistedInject constructor(
@@ -65,11 +66,11 @@ class GDriveDataBackupWorker @AssistedInject constructor(
         } catch (e: GoogleAuthorizationRequiredException) {
             logE(e, GDriveDataBackupWorker::class.simpleName) { "GoogleAuthorizationRequiredException" }
             authFailureResult()
-        } catch (e: HttpException) {
+        } catch (e: ResponseException) {
             logE(e, GDriveDataBackupWorker::class.simpleName) { "HttpException" }
-            val errorBody = e.response()?.errorBody()?.charStream()?.let {
-                json.decodeFromString<GDriveErrorDto>(it.readText())
-            }
+            val errorBody = runCatching {
+                json.decodeFromString<GDriveErrorDto>(e.response.bodyAsText())
+            }.getOrNull()
 
             val error = when (errorBody?.data?.reasons?.first()?.reason) {
                 "authError" -> FatalBackupError.GOOGLE_AUTH_FAILURE
@@ -77,15 +78,15 @@ class GDriveDataBackupWorker @AssistedInject constructor(
                 "teamDriveFileLimitExceeded" -> FatalBackupError.STORAGE_QUOTA_EXCEEDED
                 else -> null
             }
-            if (e.code() == 401 || error == FatalBackupError.GOOGLE_AUTH_FAILURE) {
-                logW(GDriveDataBackupWorker::class.simpleName) { "Backup failed with auth error, http = ${e.code()}" }
+            if (e.response.status.value == 401 || error == FatalBackupError.GOOGLE_AUTH_FAILURE) {
+                logW(GDriveDataBackupWorker::class.simpleName) { "Backup failed with auth error, http = ${e.response.status.value}" }
                 return@withContext authFailureResult()
             }
 
             repo.setBackupError(error)
-            resultForHttpCode(e.code()).also {
+            resultForHttpCode(e.response.status.value).also {
                 logW(GDriveDataBackupWorker::class.simpleName) {
-                    "Backup failed, http = ${e.code()}, error = $error, " +
+                    "Backup failed, http = ${e.response.status.value}, error = $error, " +
                             "result = ${it::class.simpleName}, attempt = $runAttemptCount"
                 }
             }
