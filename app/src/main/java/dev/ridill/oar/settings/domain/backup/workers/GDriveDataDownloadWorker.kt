@@ -18,7 +18,7 @@ import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
 import dev.ridill.oar.di.BackupFeature
-import dev.ridill.oar.settings.data.remote.interceptors.GoogleAuthorizationRequiredException
+import dev.ridill.oar.settings.data.remote.GoogleAuthorizationRequiredException
 import dev.ridill.oar.settings.data.repository.BackupDownloadFailedThrowable
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
