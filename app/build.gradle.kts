@@ -93,8 +93,8 @@ android {
 
         create("production") {
             dimension = "env"
-            versionCode = 46
-            versionName = "1.13.0-beta.1"
+            versionCode = 47
+            versionName = "1.13.0-beta.2"
         }
     }
 
