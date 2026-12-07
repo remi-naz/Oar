@@ -22,6 +22,10 @@ import dev.ridill.oar.settings.domain.backup.BackupWorkManager
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import dev.ridill.oar.settings.domain.repositoty.FatalBackupError
 import kotlinx.coroutines.Dispatchers
+import io.ktor.client.plugins.HttpRequestTimeoutException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import io.ktor.client.plugins.ResponseException
@@ -55,24 +59,30 @@ class GDriveDataBackupWorker @AssistedInject constructor(
             repo.setBackupError(FatalBackupError.PASSWORD_CORRUPTED)
             notificationHelper.postNotification(
                 BackupWorkManager.BACKUP_WORKER_NOTIFICATION_ID.hashCode(),
-                appContext.getString(R.string.error_download_backup_failed)
+                appContext.getString(R.string.error_app_data_backup_failed)
             )
             workManager.cancelPeriodicBackupWork()
             Result.failure(
                 workDataOf(
-                    BackupWorkManager.KEY_MESSAGE to appContext.getString(R.string.error_download_backup_failed)
+                    BackupWorkManager.KEY_MESSAGE to appContext.getString(R.string.error_app_data_backup_failed)
                 )
             )
         } catch (e: GoogleAuthorizationRequiredException) {
             logE(e, GDriveDataBackupWorker::class.simpleName) { "GoogleAuthorizationRequiredException" }
             authFailureResult()
         } catch (e: ResponseException) {
-            logE(e, GDriveDataBackupWorker::class.simpleName) { "HttpException" }
+            logE(e, GDriveDataBackupWorker::class.simpleName) { "ResponseException" }
             val errorBody = runCatching {
                 json.decodeFromString<GDriveErrorDto>(e.response.bodyAsText())
             }.getOrNull()
 
-            val error = when (errorBody?.data?.reasons?.first()?.reason) {
+            logW(GDriveDataBackupWorker::class.simpleName) {
+                "Drive error: code = ${errorBody?.data?.code}, " +
+                        "reasons = ${errorBody?.data?.reasons?.map { it.reason }}, " +
+                        "message = ${errorBody?.data?.message}"
+            }
+
+            val error = when (errorBody?.data?.reasons?.firstOrNull()?.reason) {
                 "authError" -> FatalBackupError.GOOGLE_AUTH_FAILURE
                 "storageQuotaExceeded" -> FatalBackupError.STORAGE_QUOTA_EXCEEDED
                 "teamDriveFileLimitExceeded" -> FatalBackupError.STORAGE_QUOTA_EXCEEDED
@@ -84,11 +94,20 @@ class GDriveDataBackupWorker @AssistedInject constructor(
             }
 
             repo.setBackupError(error)
-            resultForHttpCode(e.response.status.value).also {
-                logW(GDriveDataBackupWorker::class.simpleName) {
-                    "Backup failed, http = ${e.response.status.value}, error = $error, " +
-                            "result = ${it::class.simpleName}, attempt = $runAttemptCount"
-                }
+            val code = e.response.status.value
+            val isFinal = isNonRetryableHttpCode(code)
+            logW(GDriveDataBackupWorker::class.simpleName) {
+                "Backup failed, http = $code, error = $error, " +
+                        "result = ${if (isFinal) "failure" else "retry"}, attempt = $runAttemptCount"
+            }
+            if (isFinal) {
+                Result.failure(
+                    workDataOf(
+                        BackupWorkManager.KEY_MESSAGE to appContext.getString(R.string.error_app_data_backup_failed)
+                    )
+                )
+            } else {
+                Result.retry()
             }
         } catch (t: BackupCachingFailedThrowable) {
             logE(t, GDriveDataBackupWorker::class.simpleName) {
@@ -98,12 +117,24 @@ class GDriveDataBackupWorker @AssistedInject constructor(
             Result.retry()
         } catch (t: Throwable) {
             t.rethrowIfCoroutineCancellation()
-            logE(t, GDriveDataBackupWorker::class.simpleName) {
-                "Throwable, retrying, attempt = $runAttemptCount"
+            if (t.isNetworkFailure()) {
+                // Expected when connectivity drops; the class name is enough, no stack trace needed
+                logW(GDriveDataBackupWorker::class.simpleName) {
+                    "${t::class.simpleName}, retrying, attempt = $runAttemptCount"
+                }
+            } else {
+                logE(t, GDriveDataBackupWorker::class.simpleName) {
+                    "Throwable, retrying, attempt = $runAttemptCount"
+                }
             }
             repo.setBackupError(null)
             Result.retry()
         } finally {
+            if (isStopped) {
+                logW(GDriveDataBackupWorker::class.simpleName) {
+                    "Backup stopped by WorkManager, stopReason = $stopReason, attempt = $runAttemptCount"
+                }
+            }
             repo.tryClearLocalCache()
         }
     }
@@ -122,8 +153,10 @@ class GDriveDataBackupWorker @AssistedInject constructor(
         )
     }
 
-    private fun resultForHttpCode(code: Int): Result = when (code) {
-        in listOf(400, 401, 404, 429) -> Result.failure()
-        else -> Result.retry()
-    }
+    private fun Throwable.isNetworkFailure(): Boolean = this is UnknownHostException ||
+            this is ConnectException ||
+            this is SocketTimeoutException ||
+            this is HttpRequestTimeoutException
+
+    private fun isNonRetryableHttpCode(code: Int): Boolean = code in listOf(400, 401, 404, 429)
 }
