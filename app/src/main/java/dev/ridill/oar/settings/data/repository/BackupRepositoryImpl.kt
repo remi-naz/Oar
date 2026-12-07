@@ -8,6 +8,7 @@ import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPreferencesManager
 import dev.ridill.oar.core.data.util.tryNetworkCall
 import dev.ridill.oar.core.data.util.trySuspend
+import dev.ridill.oar.core.domain.crypto.DecryptionFailedException
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
 import dev.ridill.oar.core.domain.model.DataError
@@ -40,8 +41,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.Json
 import io.ktor.utils.io.jvm.javaio.toInputStream
 import java.io.IOException
-import javax.crypto.BadPaddingException
-import javax.crypto.IllegalBlockSizeException
 
 class BackupRepositoryImpl(
     private val context: Context,
@@ -86,9 +85,7 @@ class BackupRepositoryImpl(
         BackupCachingFailedThrowable::class,
         IOException::class,
         UserRecoverableAuthException::class,
-        GoogleAuthException::class,
-        IllegalBlockSizeException::class,
-        BadPaddingException::class
+        GoogleAuthException::class
     )
     override suspend fun performAppDataBackup() = withContext(Dispatchers.IO) {
         logI { "Performing Data Backup" }
@@ -176,8 +173,7 @@ class BackupRepositoryImpl(
         RestoreFailedThrowable::class,
         BackupDownloadFailedThrowable::class,
         BackupCachingFailedThrowable::class,
-        IllegalBlockSizeException::class,
-        BadPaddingException::class
+        DecryptionFailedException::class
     )
     override suspend fun performAppDataRestoreFromCache(
         password: String,
