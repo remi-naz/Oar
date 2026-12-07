@@ -22,6 +22,10 @@ import dev.ridill.oar.settings.domain.backup.BackupWorkManager
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import dev.ridill.oar.settings.domain.repositoty.FatalBackupError
 import kotlinx.coroutines.Dispatchers
+import io.ktor.client.plugins.HttpRequestTimeoutException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import io.ktor.client.plugins.ResponseException
@@ -67,12 +71,18 @@ class GDriveDataBackupWorker @AssistedInject constructor(
             logE(e, GDriveDataBackupWorker::class.simpleName) { "GoogleAuthorizationRequiredException" }
             authFailureResult()
         } catch (e: ResponseException) {
-            logE(e, GDriveDataBackupWorker::class.simpleName) { "HttpException" }
+            logE(e, GDriveDataBackupWorker::class.simpleName) { "ResponseException" }
             val errorBody = runCatching {
                 json.decodeFromString<GDriveErrorDto>(e.response.bodyAsText())
             }.getOrNull()
 
-            val error = when (errorBody?.data?.reasons?.first()?.reason) {
+            logW(GDriveDataBackupWorker::class.simpleName) {
+                "Drive error: code = ${errorBody?.data?.code}, " +
+                        "reasons = ${errorBody?.data?.reasons?.map { it.reason }}, " +
+                        "message = ${errorBody?.data?.message}"
+            }
+
+            val error = when (errorBody?.data?.reasons?.firstOrNull()?.reason) {
                 "authError" -> FatalBackupError.GOOGLE_AUTH_FAILURE
                 "storageQuotaExceeded" -> FatalBackupError.STORAGE_QUOTA_EXCEEDED
                 "teamDriveFileLimitExceeded" -> FatalBackupError.STORAGE_QUOTA_EXCEEDED
@@ -87,7 +97,7 @@ class GDriveDataBackupWorker @AssistedInject constructor(
             resultForHttpCode(e.response.status.value).also {
                 logW(GDriveDataBackupWorker::class.simpleName) {
                     "Backup failed, http = ${e.response.status.value}, error = $error, " +
-                            "result = ${it::class.simpleName}, attempt = $runAttemptCount"
+                            "result = ${it.label()}, attempt = $runAttemptCount"
                 }
             }
         } catch (t: BackupCachingFailedThrowable) {
@@ -98,12 +108,24 @@ class GDriveDataBackupWorker @AssistedInject constructor(
             Result.retry()
         } catch (t: Throwable) {
             t.rethrowIfCoroutineCancellation()
-            logE(t, GDriveDataBackupWorker::class.simpleName) {
-                "Throwable, retrying, attempt = $runAttemptCount"
+            if (t.isNetworkFailure()) {
+                // Expected when connectivity drops; the class name is enough, no stack trace needed
+                logW(GDriveDataBackupWorker::class.simpleName) {
+                    "${t::class.simpleName}, retrying, attempt = $runAttemptCount"
+                }
+            } else {
+                logE(t, GDriveDataBackupWorker::class.simpleName) {
+                    "Throwable, retrying, attempt = $runAttemptCount"
+                }
             }
             repo.setBackupError(null)
             Result.retry()
         } finally {
+            if (isStopped) {
+                logW(GDriveDataBackupWorker::class.simpleName) {
+                    "Backup stopped by WorkManager, stopReason = $stopReason, attempt = $runAttemptCount"
+                }
+            }
             repo.tryClearLocalCache()
         }
     }
@@ -120,6 +142,19 @@ class GDriveDataBackupWorker @AssistedInject constructor(
                 BackupWorkManager.KEY_MESSAGE to appContext.getString(R.string.error_google_auth_failed)
             )
         )
+    }
+
+    private fun Throwable.isNetworkFailure(): Boolean = this is UnknownHostException ||
+            this is ConnectException ||
+            this is SocketTimeoutException ||
+            this is HttpRequestTimeoutException
+
+    // Result subclasses are obfuscated in release builds, so log a fixed label
+    private fun Result.label(): String = when (this) {
+        is Result.Success -> "success"
+        is Result.Retry -> "retry"
+        is Result.Failure -> "failure"
+        else -> "unknown"
     }
 
     private fun resultForHttpCode(code: Int): Result = when (code) {
