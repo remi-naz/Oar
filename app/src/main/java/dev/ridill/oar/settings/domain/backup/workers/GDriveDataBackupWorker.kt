@@ -59,12 +59,12 @@ class GDriveDataBackupWorker @AssistedInject constructor(
             repo.setBackupError(FatalBackupError.PASSWORD_CORRUPTED)
             notificationHelper.postNotification(
                 BackupWorkManager.BACKUP_WORKER_NOTIFICATION_ID.hashCode(),
-                appContext.getString(R.string.error_download_backup_failed)
+                appContext.getString(R.string.error_app_data_backup_failed)
             )
             workManager.cancelPeriodicBackupWork()
             Result.failure(
                 workDataOf(
-                    BackupWorkManager.KEY_MESSAGE to appContext.getString(R.string.error_download_backup_failed)
+                    BackupWorkManager.KEY_MESSAGE to appContext.getString(R.string.error_app_data_backup_failed)
                 )
             )
         } catch (e: GoogleAuthorizationRequiredException) {
@@ -158,7 +158,12 @@ class GDriveDataBackupWorker @AssistedInject constructor(
     }
 
     private fun resultForHttpCode(code: Int): Result = when (code) {
-        in listOf(400, 401, 404, 429) -> Result.failure()
+        in listOf(400, 401, 404, 429) -> Result.failure(
+            workDataOf(
+                BackupWorkManager.KEY_MESSAGE to appContext.getString(R.string.error_app_data_backup_failed)
+            )
+        )
+
         else -> Result.retry()
     }
 }
