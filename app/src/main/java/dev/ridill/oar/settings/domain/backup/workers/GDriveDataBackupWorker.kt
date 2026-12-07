@@ -94,11 +94,20 @@ class GDriveDataBackupWorker @AssistedInject constructor(
             }
 
             repo.setBackupError(error)
-            resultForHttpCode(e.response.status.value).also {
-                logW(GDriveDataBackupWorker::class.simpleName) {
-                    "Backup failed, http = ${e.response.status.value}, error = $error, " +
-                            "result = ${it.label()}, attempt = $runAttemptCount"
-                }
+            val code = e.response.status.value
+            val isFinal = isNonRetryableHttpCode(code)
+            logW(GDriveDataBackupWorker::class.simpleName) {
+                "Backup failed, http = $code, error = $error, " +
+                        "result = ${if (isFinal) "failure" else "retry"}, attempt = $runAttemptCount"
+            }
+            if (isFinal) {
+                Result.failure(
+                    workDataOf(
+                        BackupWorkManager.KEY_MESSAGE to appContext.getString(R.string.error_app_data_backup_failed)
+                    )
+                )
+            } else {
+                Result.retry()
             }
         } catch (t: BackupCachingFailedThrowable) {
             logE(t, GDriveDataBackupWorker::class.simpleName) {
@@ -149,21 +158,5 @@ class GDriveDataBackupWorker @AssistedInject constructor(
             this is SocketTimeoutException ||
             this is HttpRequestTimeoutException
 
-    // Result subclasses are obfuscated in release builds, so log a fixed label
-    private fun Result.label(): String = when (this) {
-        is Result.Success -> "success"
-        is Result.Retry -> "retry"
-        is Result.Failure -> "failure"
-        else -> "unknown"
-    }
-
-    private fun resultForHttpCode(code: Int): Result = when (code) {
-        in listOf(400, 401, 404, 429) -> Result.failure(
-            workDataOf(
-                BackupWorkManager.KEY_MESSAGE to appContext.getString(R.string.error_app_data_backup_failed)
-            )
-        )
-
-        else -> Result.retry()
-    }
+    private fun isNonRetryableHttpCode(code: Int): Boolean = code in listOf(400, 401, 404, 429)
 }
