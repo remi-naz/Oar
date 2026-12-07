@@ -127,11 +127,14 @@ class GDriveApiTest {
         assertThat(request.url.encodedPath).isEqualTo("/upload/drive/v3/files")
         assertThat(request.url.parameters["uploadType"]).isEqualTo("multipart")
         val body = String(request.body.toByteArray())
-        assertThat(body).contains("name=\"Metadata\"")
-        assertThat(body).contains("""{"name":"n"}""")
-        assertThat(body).contains("name=\"Media\"")
-        assertThat(body).contains("PAYLOAD")
-        assertThat(request.body.contentType.toString()).startsWith("multipart/form-data")
+        val boundary = request.body.contentType!!.parameter("boundary")!!
+        assertThat(request.body.contentType.toString()).startsWith("multipart/related")
+        assertThat(body).isEqualTo(
+            "--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
+                    """{"name":"n"}""" + "\r\n--$boundary\r\n" +
+                    "Content-Type: application/octet-stream\r\n\r\nPAYLOAD\r\n--$boundary--\r\n"
+        )
+        assertThat(body).doesNotContain("form-data")
     }
 
     @Test
@@ -142,7 +145,8 @@ class GDriveApiTest {
 
         val request = requests.single()
         assertThat(request.url.parameters["fields"]).isEqualTo("id,name,parents")
-        assertThat(String(request.body.toByteArray())).doesNotContain("name=\"Media\"")
+        assertThat(request.url.encodedPath).isEqualTo("/drive/v3/files")
+        assertThat(String(request.body.toByteArray())).isEqualTo("""{"name":"n"}""")
     }
 
     @Test

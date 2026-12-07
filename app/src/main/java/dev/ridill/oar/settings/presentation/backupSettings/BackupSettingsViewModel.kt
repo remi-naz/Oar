@@ -23,6 +23,7 @@ import dev.ridill.oar.settings.domain.repositoty.BackupSettingsRepository
 import dev.ridill.oar.settings.presentation.backupEncryption.ENCRYPTION_PASSWORD_UPDATED
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
@@ -53,7 +54,14 @@ class BackupSettingsViewModel @Inject constructor(
     private val lastBackupDateTime = backupSettingsRepo.getLastBackupTime()
         .distinctUntilChanged()
 
-    private val isBackupRunning = MutableStateFlow(false)
+    private val isImmediateBackupRunning = MutableStateFlow(false)
+    private val isPeriodicBackupRunning = MutableStateFlow(false)
+
+    // Both jobs report separately; one finishing must not hide the other's progress
+    private val isBackupRunning = combine(
+        isImmediateBackupRunning,
+        isPeriodicBackupRunning
+    ) { immediate, periodic -> immediate || periodic }
 
     private val isEncryptionPasswordAvailable = backupSettingsRepo.isEncryptionPasswordAvailable()
 
@@ -95,33 +103,60 @@ class BackupSettingsViewModel @Inject constructor(
         collectPeriodicBackupWorkInfo()
     }
 
-    private var hasBackupJobRunThisSession: Boolean = false
+    // Set while a run observed on this screen has not reported its outcome yet.
+    // Prevents showing the output of a run that finished before the screen was opened,
+    // and showing the same outcome twice when WorkInfo is re-emitted.
+    private var awaitingImmediateBackupOutcome: Boolean = false
+
     private fun collectImmediateBackupWorkInfo() = viewModelScope.launch {
         backupSettingsRepo.getImmediateBackupWorkInfo().collectLatest { info ->
             logD { "Immediate Backup Work Info - $info" }
-            val isRunning = info?.state == WorkInfo.State.RUNNING
-            isBackupRunning.update { isRunning }
-            if (isRunning) {
-                hasBackupJobRunThisSession = true
-            }
+            val state = info?.state
+            isImmediateBackupRunning.update { state == WorkInfo.State.RUNNING }
 
-            // if check to prevent showing message without running backup job at least once.
-            // hasBackupJobRunThisSession boolean is set to true when backup job is running.
-            // Without this check WorkInfo output message will be shown everytime user arrives at screen
-            // Even if backup was run long back
-            if (hasBackupJobRunThisSession) {
-                info?.outputData?.getString(BackupWorkManager.KEY_MESSAGE)?.let {
-                    eventBus.send(BackupSettingsEvent.ShowUiMessage(UiText.DynamicString(it)))
+            when (state) {
+                WorkInfo.State.RUNNING -> awaitingImmediateBackupOutcome = true
+
+                // A run that returned Result.retry() goes back to ENQUEUED
+                WorkInfo.State.ENQUEUED -> if (awaitingImmediateBackupOutcome) {
+                    awaitingImmediateBackupOutcome = false
+                    showUiMessage(UiText.StringResource(R.string.error_backup_failed_will_retry))
                 }
+
+                WorkInfo.State.SUCCEEDED -> if (awaitingImmediateBackupOutcome) {
+                    awaitingImmediateBackupOutcome = false
+                    showUiMessage(
+                        info.outputMessage()
+                            ?: UiText.StringResource(R.string.backup_complete)
+                    )
+                }
+
+                WorkInfo.State.FAILED -> if (awaitingImmediateBackupOutcome) {
+                    awaitingImmediateBackupOutcome = false
+                    showUiMessage(
+                        info.outputMessage()
+                            ?: UiText.StringResource(R.string.error_app_data_backup_failed)
+                    )
+                }
+
+                else -> awaitingImmediateBackupOutcome = false
             }
         }
+    }
+
+    private fun WorkInfo.outputMessage(): UiText? = outputData
+        .getString(BackupWorkManager.KEY_MESSAGE)
+        ?.let { UiText.DynamicString(it) }
+
+    private suspend fun showUiMessage(uiText: UiText) {
+        eventBus.send(BackupSettingsEvent.ShowUiMessage(uiText))
     }
 
     private fun collectPeriodicBackupWorkInfo() = viewModelScope.launch {
         backupSettingsRepo.getPeriodicBackupWorkInfo().collectLatest { info ->
             updateBackupInterval(info)
             logD { "Periodic Backup Work Info - $info" }
-            isBackupRunning.update {
+            isPeriodicBackupRunning.update {
                 info?.state == WorkInfo.State.RUNNING
             }
         }

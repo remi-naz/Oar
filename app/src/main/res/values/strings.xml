@@ -122,6 +122,7 @@
     <string name="error_invalid_amount">Please enter a valid amount</string>
     <string name="error_invalid_tag_name">Invalid tag name</string>
     <string name="error_app_data_backup_failed">Failed to backup App Data</string>
+    <string name="error_backup_failed_will_retry">Backup failed. It will be retried automatically.</string>
     <string name="error_sign_in_failed">Failed to sign in to your account</string>
     <string name="error_sign_out_failed">Sign out failed</string>
     <string name="error_clear_local_data_failed">Failed to clear local data</string>
