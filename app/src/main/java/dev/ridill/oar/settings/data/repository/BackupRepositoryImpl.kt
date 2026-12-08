@@ -18,6 +18,7 @@ import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logI
+import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.di.Argon2PasswordBasedCryptoManager
 import dev.ridill.oar.settings.data.local.ConfigDao
 import dev.ridill.oar.settings.data.remote.GDriveApi
@@ -90,6 +91,13 @@ class BackupRepositoryImpl(
     override suspend fun performAppDataBackup() = withContext(Dispatchers.IO) {
         logI { "Performing Data Backup" }
         val backupEncryptionPreferences = backupEncryptionPreferencesManager.preferences.first()
+        // Backups are always encrypted with Argon2, keyed from the stored hash and salt. A hash
+        // still stored with the legacy scheme (set before v1.4.1 and never re-hashed) can't feed
+        // Argon2, so ask the user to set the password again, which re-hashes it with Argon2.
+        if (backupEncryptionPreferences.backupEncryptionScheme != EncryptionScheme.ARGON2_GCM) {
+            logW { "Backup encryption hash uses a legacy scheme, a new password is required" }
+            throw InvalidEncryptionPasswordThrowable()
+        }
         val passwordHash = backupEncryptionPreferences
             .backupEncryptionHash.orEmpty()
             .ifEmpty { throw InvalidEncryptionPasswordThrowable() }
