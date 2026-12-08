@@ -18,4 +18,5 @@ val oarModules: List<Module> = listOf(
     statisticsModule,
     tagModule,
     transactionModule,
+    workerModule,
 )

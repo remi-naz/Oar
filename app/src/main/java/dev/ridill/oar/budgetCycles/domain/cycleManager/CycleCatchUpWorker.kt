@@ -1,11 +1,8 @@
 package dev.ridill.oar.budgetCycles.domain.cycleManager
 
 import android.content.Context
-import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleError
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
@@ -20,10 +17,9 @@ private const val TAG = "CycleCatchUpWorker"
  * Safety net for a lost cycle-completion alarm (force stop, OEM battery management, etc).
  * Completes the active cycle if it is overdue, otherwise re-schedules its alarm.
  */
-@HiltWorker
-class CycleCatchUpWorker @AssistedInject constructor(
-    @Assisted private val appContext: Context,
-    @Assisted workerParams: WorkerParameters,
+class CycleCatchUpWorker(
+    private val appContext: Context,
+    workerParams: WorkerParameters,
     private val repo: BudgetCycleRepository,
     private val notificationHelper: NotificationHelper<BudgetCycleEntry>
 ) : CoroutineWorker(appContext, workerParams) {

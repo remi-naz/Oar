@@ -2,11 +2,9 @@ package dev.ridill.oar.application
 
 import android.app.Application
 import androidx.datastore.preferences.preferencesDataStoreFile
-import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.platformLogWriter
-import dagger.hilt.android.HiltAndroidApp
 import dev.ridill.oar.core.data.logging.FileLogWriter
 import dev.ridill.oar.core.data.logging.LogFileManager
 import dev.ridill.oar.core.domain.crypto.KeystoreCryptoManager
@@ -16,44 +14,31 @@ import dev.ridill.oar.core.domain.util.BuildUtil
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
-import dev.ridill.oar.di.ApplicationScope
+import dev.ridill.oar.di.OarQualifier
 import dev.ridill.oar.di.oarModules
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+import org.koin.android.ext.android.inject
 import org.koin.android.ext.koin.androidContext
+import org.koin.androidx.workmanager.factory.KoinWorkerFactory
 import org.koin.core.context.startKoin
 
-@HiltAndroidApp
 class OarApplication : Application(), Configuration.Provider {
 
-    @Inject
-    lateinit var workerFactory: HiltWorkerFactory
-
-    @ApplicationScope
-    @Inject
-    lateinit var applicationScope: CoroutineScope
-
-    @Inject
-    lateinit var logFileManager: LogFileManager
-
-    @Inject
-    lateinit var logRedactor: LogRedactor
-
-    @Inject
-    lateinit var pushMessagingManager: PushMessagingManager
-
-    @Inject
-    lateinit var keystoreCryptoManager: KeystoreCryptoManager
+    private val applicationScope: CoroutineScope by inject(OarQualifier.ApplicationScope)
+    private val logFileManager: LogFileManager by inject()
+    private val logRedactor: LogRedactor by inject()
+    private val pushMessagingManager: PushMessagingManager by inject()
+    private val keystoreCryptoManager: KeystoreCryptoManager by inject()
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
-            .setWorkerFactory(workerFactory)
+            .setWorkerFactory(KoinWorkerFactory())
             .build()
 
     override fun onCreate() {
-        // Before super.onCreate(): Hilt injects there, and its singleton providers read from Koin
+        // First, so everything created from here on can resolve its dependencies
         startKoin {
             androidContext(this@OarApplication)
             modules(oarModules)

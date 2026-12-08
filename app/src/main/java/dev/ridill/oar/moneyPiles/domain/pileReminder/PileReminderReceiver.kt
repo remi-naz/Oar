@@ -3,32 +3,26 @@ package dev.ridill.oar.moneyPiles.domain.pileReminder
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import dagger.hilt.android.AndroidEntryPoint
 import dev.ridill.oar.core.domain.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.logI
-import dev.ridill.oar.di.ApplicationScope
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import dev.ridill.oar.moneyPiles.domain.repository.PileReminderRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+import dev.ridill.oar.di.OarQualifier
 
-@AndroidEntryPoint
-class PileReminderReceiver : BroadcastReceiver() {
+class PileReminderReceiver : BroadcastReceiver(), KoinComponent {
 
-    @ApplicationScope
-    @Inject
-    lateinit var applicationScope: CoroutineScope
+    private val applicationScope: CoroutineScope by inject(OarQualifier.ApplicationScope)
 
-    @Inject
-    lateinit var repo: PileReminderRepository
+    private val repo: PileReminderRepository by inject()
 
-    @Inject
-    lateinit var notificationHelper: NotificationHelper<MoneyPileDetails>
+    private val notificationHelper: NotificationHelper<MoneyPileDetails> by inject(OarQualifier.PileReminderNotifications)
 
-    @Inject
-    lateinit var pileReminder: PileReminder
+    private val pileReminder: PileReminder by inject()
 
     override fun onReceive(context: Context?, intent: Intent?) {
         logI(PileReminderReceiver::class.simpleName) { "onReceive() called" }

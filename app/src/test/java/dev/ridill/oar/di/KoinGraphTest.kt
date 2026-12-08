@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.navigation3.runtime.NavKey
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.ListenableWorker
+import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.google.common.truth.Truth.assertWithMessage
 import dev.ridill.oar.account.domain.model.AuthState
@@ -49,6 +51,7 @@ import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.android.ext.koin.androidContext
+import org.koin.androidx.workmanager.factory.KoinWorkerFactory
 import org.koin.core.Koin
 import org.koin.core.annotation.KoinInternalApi
 import org.koin.core.context.startKoin
@@ -59,6 +62,7 @@ import org.koin.core.parameter.emptyParametersHolder
 import org.koin.core.parameter.parametersOf
 import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
+import java.io.File
 import kotlin.reflect.KClass
 import kotlin.reflect.full.isSubclassOf
 
@@ -84,17 +88,13 @@ class KoinGraphTest {
     @OptIn(KoinInternalApi::class)
     @Test
     fun everyDefinitionResolves() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        WorkManagerTestInitHelper.initializeTestWorkManager(context)
-        koin = startKoin {
-            androidContext(context)
-            allowOverride(true)
-            modules(oarModules + platformFakes)
-        }.koin
+        koin = startTestKoin(ApplicationProvider.getApplicationContext())
 
         val definitions = koin.instanceRegistry.instances.values
             .map { it.beanDefinition }
             .distinct()
+            // Workers need WorkerParameters, so they're built through WorkManager's path below
+            .filterNot { it.primaryType.isSubclassOf(ListenableWorker::class) }
         val failures = definitions.mapNotNull { definition ->
             runCatching {
                 val instance = koin.get<Any>(definition.primaryType, definition.qualifier) {
@@ -108,6 +108,69 @@ class KoinGraphTest {
             .that(failures)
             .isEmpty()
         assertWithMessage("No definitions were checked").that(definitions.size).isGreaterThan(50)
+    }
+
+    @OptIn(KoinInternalApi::class)
+    @Test
+    fun everyWorkerIsCreatedByKoinWorkerFactory() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        koin = startTestKoin(context)
+
+        val workerClasses = koin.instanceRegistry.instances.values
+            .map { it.beanDefinition.primaryType }
+            .filter { it.isSubclassOf(ListenableWorker::class) }
+            .distinct()
+            .map {
+                @Suppress("UNCHECKED_CAST")
+                it.java as Class<out ListenableWorker>
+            }
+        val failures = workerClasses.mapNotNull { workerClass ->
+            runCatching {
+                // Falls back to reflection if Koin returns null, which fails for these constructors
+                TestListenableWorkerBuilder.from(context, workerClass)
+                    .setWorkerFactory(KoinWorkerFactory())
+                    .build()
+            }.exceptionOrNull()?.let { "${workerClass.simpleName}: ${it.rootCause()}" }
+        }
+
+        assertWithMessage("Workers Koin failed to create:\n${failures.joinToString("\n")}")
+            .that(failures)
+            .isEmpty()
+        assertWithMessage("No workers were checked").that(workerClasses).isNotEmpty()
+    }
+
+    /**
+     * Koin only fails when a class is first requested, so a ViewModel or worker that was never
+     * registered would crash its screen or job at runtime. This catches it from the source tree.
+     */
+    @OptIn(KoinInternalApi::class)
+    @Test
+    fun everyViewModelAndWorkerIsRegistered() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        koin = startTestKoin(context)
+        val registered = koin.instanceRegistry.instances.values
+            .map { it.beanDefinition.primaryType.simpleName }
+            .toSet()
+
+        val declared = File("src/main/java").walkTopDown()
+            .filter { it.extension == "kt" }
+            .flatMap { file -> DECLARATION.findAll(file.readText()).map { it.groupValues[1] } }
+            .toSet()
+
+        assertWithMessage("Source scan found nothing; is the working directory the app module?")
+            .that(declared).isNotEmpty()
+        assertWithMessage("ViewModels or workers with no Koin definition")
+            .that(declared - registered)
+            .isEmpty()
+    }
+
+    private fun startTestKoin(context: Context): Koin {
+        WorkManagerTestInitHelper.initializeTestWorkManager(context)
+        return startKoin {
+            androidContext(context)
+            allowOverride(true)
+            modules(oarModules + platformFakes)
+        }.koin
     }
 
     /**
@@ -189,6 +252,10 @@ private object UnusedPasswordBasedCryptoManager : PasswordBasedCryptoManager {
 }
 
 private fun unused(): Nothing = error("Not used by the graph test")
+
+// A class extending ViewModel or a WorkManager worker type
+private val DECLARATION =
+    Regex("""class (\w+)\s*(?:\([^{]*?\))?\s*:\s*(?:ViewModel|CoroutineWorker|Worker|ListenableWorker)\(""")
 
 private fun BeanDefinition<*>.describe(): String =
     primaryType.simpleName + (qualifier?.let { " (${it.value})" } ?: "")

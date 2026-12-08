@@ -4,13 +4,10 @@ import android.content.Context
 import android.content.pm.ServiceInfo
 import android.os.Build
 import androidx.core.app.NotificationCompat
-import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.logE
@@ -23,10 +20,9 @@ import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-@HiltWorker
-class RestoreBackupJobsWorker @AssistedInject constructor(
-    @Assisted private val appContext: Context,
-    @Assisted params: WorkerParameters,
+class RestoreBackupJobsWorker(
+    private val appContext: Context,
+    params: WorkerParameters,
     private val repo: BackupRepository,
     @BackupFeature private val notificationHelper: NotificationHelper<String>,
 ) : CoroutineWorker(appContext, params) {

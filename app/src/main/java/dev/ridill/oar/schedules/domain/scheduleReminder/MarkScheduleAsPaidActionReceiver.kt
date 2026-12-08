@@ -3,33 +3,28 @@ package dev.ridill.oar.schedules.domain.scheduleReminder
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import dagger.hilt.android.AndroidEntryPoint
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.logW
-import dev.ridill.oar.di.ApplicationScope
 import dev.ridill.oar.schedules.domain.model.Schedule
 import dev.ridill.oar.schedules.domain.notification.ScheduleReminderNotificationHelper
 import dev.ridill.oar.schedules.domain.repository.SchedulesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+import dev.ridill.oar.di.OarQualifier
 
 private const val TAG = "SchedulePaidReceiver"
 
-@AndroidEntryPoint
-class MarkScheduleAsPaidActionReceiver : BroadcastReceiver() {
+class MarkScheduleAsPaidActionReceiver : BroadcastReceiver(), KoinComponent {
 
-    @ApplicationScope
-    @Inject
-    lateinit var applicationScope: CoroutineScope
+    private val applicationScope: CoroutineScope by inject(OarQualifier.ApplicationScope)
 
-    @Inject
-    lateinit var repo: SchedulesRepository
+    private val repo: SchedulesRepository by inject()
 
-    @Inject
-    lateinit var notificationHelper: NotificationHelper<Schedule>
+    private val notificationHelper: NotificationHelper<Schedule> by inject(OarQualifier.ScheduleReminderNotifications)
 
     override fun onReceive(context: Context?, intent: Intent?) {
         if (intent?.action != ScheduleReminderNotificationHelper.ACTION_MARK_SCHEDULED_AS_PAID)

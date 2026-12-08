@@ -3,7 +3,6 @@ package dev.ridill.oar.budgetCycles.domain.cycleManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import dagger.hilt.android.AndroidEntryPoint
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleError
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
@@ -12,23 +11,19 @@ import dev.ridill.oar.core.domain.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.logW
-import dev.ridill.oar.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+import dev.ridill.oar.di.OarQualifier
 
-@AndroidEntryPoint
-class CycleCompletionReceiver : BroadcastReceiver() {
+class CycleCompletionReceiver : BroadcastReceiver(), KoinComponent {
 
-    @ApplicationScope
-    @Inject
-    lateinit var applicationScope: CoroutineScope
+    private val applicationScope: CoroutineScope by inject(OarQualifier.ApplicationScope)
 
-    @Inject
-    lateinit var repo: BudgetCycleRepository
+    private val repo: BudgetCycleRepository by inject()
 
-    @Inject
-    lateinit var notificationHelper: NotificationHelper<BudgetCycleEntry>
+    private val notificationHelper: NotificationHelper<BudgetCycleEntry> by inject(OarQualifier.BudgetCycleNotifications)
 
     override fun onReceive(context: Context?, intent: Intent?) {
         if (context == null || intent?.action != CycleManager.completionAction(context)) return

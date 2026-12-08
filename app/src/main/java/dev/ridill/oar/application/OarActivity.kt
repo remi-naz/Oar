@@ -52,7 +52,6 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
-import dagger.hilt.android.AndroidEntryPoint
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.util.BiometricUtil
 import dev.ridill.oar.core.domain.util.BuildUtil
@@ -78,7 +77,6 @@ import dev.ridill.oar.settings.presentation.securitySettings.AppLockedOverlay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-@AndroidEntryPoint
 class OarActivity : AppCompatActivity() {
 
     private val viewModel: OarViewModel by viewModel()

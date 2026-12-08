@@ -2,18 +2,15 @@ package dev.ridill.oar.core.domain.messaging
 
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
-import dagger.hilt.android.AndroidEntryPoint
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logW
 import kotlinx.coroutines.runBlocking
-import javax.inject.Inject
+import org.koin.android.ext.android.inject
 
-@AndroidEntryPoint
 class OarFirebaseMessagingService : FirebaseMessagingService() {
 
-    @Inject
-    lateinit var preferencesManager: PreferencesManager
+    private val preferencesManager: PreferencesManager by inject()
 
     override fun onNewToken(token: String) {
         logD(OarFirebaseMessagingService::class.simpleName) { "onNewToken called with: token = $token" }
