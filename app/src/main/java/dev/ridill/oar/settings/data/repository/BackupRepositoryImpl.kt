@@ -19,7 +19,6 @@ import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.logW
-import dev.ridill.oar.di.Argon2PasswordBasedCryptoManager
 import dev.ridill.oar.settings.data.local.ConfigDao
 import dev.ridill.oar.settings.data.remote.GDriveApi
 import dev.ridill.oar.settings.data.remote.dto.CreateGDriveFolderRequestDto
@@ -33,6 +32,7 @@ import dev.ridill.oar.settings.domain.modal.BackupDetails
 import dev.ridill.oar.settings.domain.modal.BackupInterval
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import dev.ridill.oar.settings.domain.repositoty.FatalBackupError
+import io.ktor.utils.io.jvm.javaio.toInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -40,7 +40,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.Json
-import io.ktor.utils.io.jvm.javaio.toInputStream
 import java.io.IOException
 
 class BackupRepositoryImpl(
@@ -48,7 +47,7 @@ class BackupRepositoryImpl(
     private val backupService: BackupService,
     private val gDriveApi: GDriveApi,
     private val preferencesManager: PreferencesManager,
-    @Argon2PasswordBasedCryptoManager private val argon2CryptoManager: PasswordBasedCryptoManager,
+    private val argon2CryptoManager: PasswordBasedCryptoManager,
     private val defaultCryptoManager: PasswordBasedCryptoManager,
     private val backupEncryptionPreferencesManager: BackupEncryptionPreferencesManager,
     private val configDao: ConfigDao,

@@ -15,7 +15,14 @@ import dev.ridill.oar.account.domain.model.UserAccount
 import dev.ridill.oar.account.domain.service.AuthService
 import dev.ridill.oar.budgetCycles.presentation.cycleSelection.CycleSelectionViewModel
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.crashlytics.CrashlyticsManager
+import dev.ridill.oar.core.domain.crypto.EncryptionResult
+import dev.ridill.oar.core.domain.crypto.HashSalt
+import dev.ridill.oar.core.domain.crypto.KeystoreCryptoManager
+import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
+import dev.ridill.oar.core.domain.crypto.SaltedHash
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.remoteConfig.RemoteConfigService
 import dev.ridill.oar.core.ui.navigation.AddEditFolderSheetRoute
 import dev.ridill.oar.core.ui.navigation.AddEditMoneyPileRoute
 import dev.ridill.oar.core.ui.navigation.AddEditScheduleRoute
@@ -27,6 +34,7 @@ import dev.ridill.oar.core.ui.navigation.FolderSelectionSheetRoute
 import dev.ridill.oar.core.ui.navigation.MoneyPileDetailsRoute
 import dev.ridill.oar.core.ui.navigation.MoneyPileFundMovementRoute
 import dev.ridill.oar.core.ui.navigation.PileSweepOutConfirmationSheetRoute
+import dev.ridill.oar.fakes.FakeRemoteConfigService
 import dev.ridill.oar.folders.presentation.addEditFolder.AddEditFolderViewModel
 import dev.ridill.oar.folders.presentation.folderDetails.FolderDetailsViewModel
 import dev.ridill.oar.folders.presentation.folderSelection.FolderSelectionViewModel
@@ -37,14 +45,6 @@ import dev.ridill.oar.moneyPiles.presentation.sweepout.PileSweepOutViewModel
 import dev.ridill.oar.schedules.presentation.addEditSchedule.AddEditScheduleViewModel
 import dev.ridill.oar.tags.presentation.addEditTag.AddEditTagViewModel
 import dev.ridill.oar.transactions.presentation.addEditTransaction.AddEditTransactionViewModel
-import dev.ridill.oar.core.domain.crashlytics.CrashlyticsManager
-import dev.ridill.oar.core.domain.crypto.EncryptionResult
-import dev.ridill.oar.core.domain.crypto.HashSalt
-import dev.ridill.oar.core.domain.crypto.KeystoreCryptoManager
-import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
-import dev.ridill.oar.core.domain.crypto.SaltedHash
-import dev.ridill.oar.core.domain.remoteConfig.RemoteConfigService
-import dev.ridill.oar.fakes.FakeRemoteConfigService
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.After
@@ -64,7 +64,6 @@ import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import java.io.File
 import kotlin.reflect.KClass
-import kotlin.reflect.full.isSubclassOf
 
 /**
  * Replaces Hilt's compile-time graph check: every Koin definition must resolve, so a missing or
@@ -94,7 +93,7 @@ class KoinGraphTest {
             .map { it.beanDefinition }
             .distinct()
             // Workers need WorkerParameters, so they're built through WorkManager's path below
-            .filterNot { it.primaryType.isSubclassOf(ListenableWorker::class) }
+            .filterNot { it.primaryType.extends(ListenableWorker::class) }
         val failures = definitions.mapNotNull { definition ->
             runCatching {
                 val instance = koin.get<Any>(definition.primaryType, definition.qualifier) {
@@ -118,7 +117,7 @@ class KoinGraphTest {
 
         val workerClasses = koin.instanceRegistry.instances.values
             .map { it.beanDefinition.primaryType }
-            .filter { it.isSubclassOf(ListenableWorker::class) }
+            .filter { it.extends(ListenableWorker::class) }
             .distinct()
             .map {
                 @Suppress("UNCHECKED_CAST")
@@ -178,7 +177,7 @@ class KoinGraphTest {
      * SavedStateHandle to every ViewModel, and screens pass their route with parametersOf.
      */
     private fun parametersFor(definition: BeanDefinition<*>): ParametersHolder {
-        if (!definition.primaryType.isSubclassOf(ViewModel::class)) return emptyParametersHolder()
+        if (!definition.primaryType.extends(ViewModel::class)) return emptyParametersHolder()
         val route = routes[definition.primaryType]
         return if (route == null) parametersOf(SavedStateHandle())
         else parametersOf(SavedStateHandle(), route)
@@ -256,6 +255,8 @@ private fun unused(): Nothing = error("Not used by the graph test")
 // A class extending ViewModel or a WorkManager worker type
 private val DECLARATION =
     Regex("""class (\w+)\s*(?:\([^{]*?\))?\s*:\s*(?:ViewModel|CoroutineWorker|Worker|ListenableWorker)\(""")
+
+private fun KClass<*>.extends(type: KClass<*>): Boolean = type.java.isAssignableFrom(java)
 
 private fun BeanDefinition<*>.describe(): String =
     primaryType.simpleName + (qualifier?.let { " (${it.value})" } ?: "")

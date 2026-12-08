@@ -10,8 +10,6 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.IntOffset
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -50,6 +48,8 @@ import dev.ridill.oar.moneyPiles.presentation.pileDetails.PileDetailScreen
 import dev.ridill.oar.moneyPiles.presentation.pileDetails.PileDetailViewModel
 import dev.ridill.oar.moneyPiles.presentation.sweepout.PileSweepOutConfirmationSheet
 import dev.ridill.oar.moneyPiles.presentation.sweepout.PileSweepOutViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 fun EntryProviderScope<NavKey>.moneyPileEntries(
     navigator: OarNavigator,

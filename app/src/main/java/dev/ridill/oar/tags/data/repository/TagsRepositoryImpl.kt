@@ -4,11 +4,10 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.map
-import dev.ridill.oar.core.data.db.withWriteTransaction
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.db.PageLoadDirection
+import dev.ridill.oar.core.data.db.withWriteTransaction
 import dev.ridill.oar.core.domain.util.UtilConstants
-import dev.ridill.oar.di.ApplicationScope
 import dev.ridill.oar.tags.data.local.TagPagedQueryBuilder
 import dev.ridill.oar.tags.data.local.TagPagingSource
 import dev.ridill.oar.tags.data.local.TagTrigramDao
@@ -43,7 +42,7 @@ internal class TagsRepositoryImpl(
     private val trigramGenerator: TrigramGenerator,
     private val fuzzyTagScorer: FuzzyTagScorer,
     private val db: OarDatabase,
-    @ApplicationScope private val applicationScope: CoroutineScope,
+    private val applicationScope: CoroutineScope,
 ) : TagsRepository {
     override fun getAllTagsPagingData(
         searchQuery: String,

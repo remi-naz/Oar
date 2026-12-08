@@ -5,8 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -38,6 +36,8 @@ import dev.ridill.oar.folders.presentation.folderDetails.FolderDetailsScreen
 import dev.ridill.oar.folders.presentation.folderDetails.FolderDetailsViewModel
 import dev.ridill.oar.folders.presentation.folderSelection.FolderSelectionSheet
 import dev.ridill.oar.folders.presentation.folderSelection.FolderSelectionViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 // region Folders
 

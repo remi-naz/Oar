@@ -11,11 +11,11 @@ import dev.ridill.oar.core.domain.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.logW
+import dev.ridill.oar.di.OarQualifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import dev.ridill.oar.di.OarQualifier
 
 class CycleCompletionReceiver : BroadcastReceiver(), KoinComponent {
 

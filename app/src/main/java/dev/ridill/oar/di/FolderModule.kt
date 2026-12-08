@@ -9,13 +9,13 @@ import dev.ridill.oar.folders.domain.repository.AddEditFolderRepository
 import dev.ridill.oar.folders.domain.repository.FolderDetailsRepository
 import dev.ridill.oar.folders.domain.repository.FolderListRepository
 import dev.ridill.oar.folders.presentation.addEditFolder.AddEditFolderViewModel
+import dev.ridill.oar.folders.presentation.allFolders.AllFoldersViewModel
 import dev.ridill.oar.folders.presentation.folderDetails.FolderDetailsViewModel
+import dev.ridill.oar.folders.presentation.folderSelection.FolderSelectionViewModel
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
-import dev.ridill.oar.folders.presentation.allFolders.AllFoldersViewModel
-import dev.ridill.oar.folders.presentation.folderSelection.FolderSelectionViewModel
-import org.koin.core.module.dsl.viewModelOf
 
 val folderModule = module {
     factory { get<OarDatabase>().folderDao() }

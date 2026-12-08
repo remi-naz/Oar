@@ -57,7 +57,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.datasource.LoremIpsum
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.util.DateUtil
@@ -71,6 +70,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.tags.domain.model.Tag
 import dev.ridill.oar.tags.domain.model.TagSelectionEntry
 import dev.ridill.oar.tags.presentation.components.TagChip
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun TagSelectionField(

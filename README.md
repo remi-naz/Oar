@@ -85,7 +85,7 @@ on backup. No accounts required to get started, no data leaving your phone by de
 
 - **Kotlin** & **Jetpack Compose** for the UI, with **Navigation 3** for app navigation
 - **Room** (SQLite) for local persistence, with **Paging 3** for the transaction lists
-- **Hilt** for dependency injection
+- **Koin** for dependency injection
 - **WorkManager** for scheduled/background work (reminders, backups)
 - **DataStore Preferences** for app settings
 - **AndroidX Biometric & Security Crypto** for app lock and encrypted backups

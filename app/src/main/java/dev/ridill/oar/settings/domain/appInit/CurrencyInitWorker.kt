@@ -12,7 +12,6 @@ import dev.ridill.oar.core.domain.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
-import dev.ridill.oar.di.AppInitFeature
 import dev.ridill.oar.settings.domain.repositoty.CurrencyRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -20,7 +19,7 @@ import kotlinx.coroutines.withContext
 class CurrencyInitWorker(
     private val appContext: Context,
     params: WorkerParameters,
-    @AppInitFeature private val notificationHelper: NotificationHelper<Unit>,
+    private val notificationHelper: NotificationHelper<Unit>,
     private val currencyRepo: CurrencyRepository
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {

@@ -15,7 +15,6 @@ import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
-import dev.ridill.oar.di.BackupFeature
 import dev.ridill.oar.settings.data.repository.BackupDownloadFailedThrowable
 import dev.ridill.oar.settings.data.repository.InvalidEncryptionPasswordThrowable
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager
@@ -27,7 +26,7 @@ class GDriveDataRestoreWorker(
     private val appContext: Context,
     params: WorkerParameters,
     private val repo: BackupRepository,
-    @BackupFeature private val notificationHelper: NotificationHelper<String>
+    private val notificationHelper: NotificationHelper<String>
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         startForegroundService()

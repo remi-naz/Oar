@@ -13,8 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -68,6 +66,8 @@ import dev.ridill.oar.settings.presentation.securitySettings.SecuritySettingsScr
 import dev.ridill.oar.settings.presentation.securitySettings.SecuritySettingsViewModel
 import dev.ridill.oar.settings.presentation.settings.SettingsScreen
 import dev.ridill.oar.settings.presentation.settings.SettingsViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 // region Settings
 

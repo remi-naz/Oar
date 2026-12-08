@@ -7,6 +7,7 @@ import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.logW
+import dev.ridill.oar.di.OarQualifier
 import dev.ridill.oar.schedules.domain.model.Schedule
 import dev.ridill.oar.schedules.domain.notification.ScheduleReminderNotificationHelper
 import dev.ridill.oar.schedules.domain.repository.SchedulesRepository
@@ -14,7 +15,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import dev.ridill.oar.di.OarQualifier
 
 private const val TAG = "SchedulePaidReceiver"
 

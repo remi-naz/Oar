@@ -11,7 +11,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -31,6 +30,7 @@ import dev.ridill.oar.core.ui.util.restartApplication
 import dev.ridill.oar.onboarding.domain.model.OnboardingPage
 import dev.ridill.oar.onboarding.presentation.OnboardingScreen
 import dev.ridill.oar.onboarding.presentation.OnboardingViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 // region Onboarding
 @Suppress("LongMethod")

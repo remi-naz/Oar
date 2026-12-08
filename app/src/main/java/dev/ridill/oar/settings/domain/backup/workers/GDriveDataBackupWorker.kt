@@ -10,29 +10,28 @@ import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
-import dev.ridill.oar.di.BackupFeature
-import dev.ridill.oar.settings.data.remote.dto.GDriveErrorDto
 import dev.ridill.oar.settings.data.remote.GoogleAuthorizationRequiredException
+import dev.ridill.oar.settings.data.remote.dto.GDriveErrorDto
 import dev.ridill.oar.settings.data.repository.InvalidEncryptionPasswordThrowable
 import dev.ridill.oar.settings.domain.backup.BackupCachingFailedThrowable
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import dev.ridill.oar.settings.domain.repositoty.FatalBackupError
-import kotlinx.coroutines.Dispatchers
 import io.ktor.client.plugins.HttpRequestTimeoutException
+import io.ktor.client.plugins.ResponseException
+import io.ktor.client.statement.bodyAsText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
-import io.ktor.client.plugins.ResponseException
-import io.ktor.client.statement.bodyAsText
 
 class GDriveDataBackupWorker(
     private val appContext: Context,
     params: WorkerParameters,
     private val repo: BackupRepository,
-    @BackupFeature private val notificationHelper: NotificationHelper<String>,
+    private val notificationHelper: NotificationHelper<String>,
     private val workManager: BackupWorkManager,
     private val json: Json
 ) : CoroutineWorker(appContext, params) {

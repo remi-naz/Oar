@@ -13,7 +13,6 @@ import dev.ridill.oar.core.domain.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
-import dev.ridill.oar.di.BackupFeature
 import dev.ridill.oar.settings.domain.appInit.AppInitWorkManager
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
@@ -24,7 +23,7 @@ class RestoreBackupJobsWorker(
     private val appContext: Context,
     params: WorkerParameters,
     private val repo: BackupRepository,
-    @BackupFeature private val notificationHelper: NotificationHelper<String>,
+    private val notificationHelper: NotificationHelper<String>,
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         startForegroundService()

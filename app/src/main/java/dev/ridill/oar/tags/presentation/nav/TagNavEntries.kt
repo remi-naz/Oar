@@ -2,8 +2,6 @@ package dev.ridill.oar.tags.presentation.nav
 
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -26,6 +24,8 @@ import dev.ridill.oar.tags.presentation.addEditTag.AddEditTagViewModel
 import dev.ridill.oar.tags.presentation.allTags.AllTagsScreen
 import dev.ridill.oar.tags.presentation.allTags.AllTagsViewModel
 import dev.ridill.oar.tags.presentation.tagSelection.SingleTagSelectionSheetContent
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 // region Tags
 

@@ -6,6 +6,7 @@ import android.content.Intent
 import dev.ridill.oar.core.domain.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.logI
+import dev.ridill.oar.di.OarQualifier
 import dev.ridill.oar.schedules.domain.model.Schedule
 import dev.ridill.oar.schedules.domain.repository.SchedulesRepository
 import dev.ridill.oar.settings.domain.repositoty.CurrencyRepository
@@ -13,7 +14,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import dev.ridill.oar.di.OarQualifier
 
 class ScheduledPaymentReminderReceiver : BroadcastReceiver(), KoinComponent {
 

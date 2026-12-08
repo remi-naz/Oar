@@ -20,7 +20,7 @@ count() { # $1 = regex, $2 = optional path filter (grep -E on file path)
 current() {
   echo "java_time=$(count '^import java\.time\.')"
   echo "java_util_currency=$(count '^import java\.util\.Currency')"
-  echo "hilt_dagger_inject=$(count '^import (dagger|javax\.inject)\.')"
+  echo "hilt_dagger_inject=$(count '^import (dagger|javax\.inject|androidx\.hilt)\.')"
   echo "timber=$(count '^import timber\.')"
   echo "retrofit_okhttp=$(count '^import (retrofit2|okhttp3)\.')"
   echo "parcelize=$(count '^import (android\.os\.Parcelable|kotlinx\.parcelize)')"
