@@ -10,7 +10,8 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -73,15 +74,18 @@ object AppModule {
             klass = OarDatabase::class.java,
             name = OarDatabase.NAME
         )
+        // Platform SQLite through the KMP driver API: same SQLite build and FTS support as before
+        .setDriver(AndroidSQLiteDriver())
         .addMigrations(MIGRATION_5_6, MIGRATION_6_7)
         .fallbackToDestructiveMigration(dropAllTables = false)
         .addCallback(object : RoomDatabase.Callback() {
-            override fun onOpen(db: SupportSQLiteDatabase) {
-                logI(DB_TAG) { "Database opened, version = ${db.version}" }
+            // SQLiteConnection overrides: with a driver, Room never calls the SupportSQLiteDatabase ones
+            override fun onOpen(connection: SQLiteConnection) {
+                logI(DB_TAG) { "Database opened, version = ${connection.userVersion()}" }
             }
 
-            override fun onDestructiveMigration(db: SupportSQLiteDatabase) {
-                logW(DB_TAG) { "Destructive migration performed, version = ${db.version}" }
+            override fun onDestructiveMigration(connection: SQLiteConnection) {
+                logW(DB_TAG) { "Destructive migration performed, version = ${connection.userVersion()}" }
             }
         })
         .build()
@@ -249,3 +253,6 @@ annotation class BackupEncryptionPreferences
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class Argon2PasswordBasedCryptoManager
+
+private fun SQLiteConnection.userVersion(): Int =
+    prepare("PRAGMA user_version").use { if (it.step()) it.getInt(0) else 0 }
