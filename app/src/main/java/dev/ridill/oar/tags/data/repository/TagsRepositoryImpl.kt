@@ -4,7 +4,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.map
-import androidx.room.withTransaction
+import dev.ridill.oar.core.data.db.withWriteTransaction
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.db.PageLoadDirection
 import dev.ridill.oar.core.domain.util.UtilConstants
@@ -124,7 +124,7 @@ internal class TagsRepositoryImpl(
             isExcluded = excluded
         )
 
-        db.withTransaction {
+        db.withWriteTransaction {
             val insertedId = dao.upsert(entity).first()
             // Upsert returns -1 for the update branch (no row was inserted) - the entity's own
             // id is already the real one in that case, so fall back to it.
@@ -240,7 +240,7 @@ internal class TagsRepositoryImpl(
     }
 
     override suspend fun rebuildTrigramIndex() = withContext(Dispatchers.IO) {
-        db.withTransaction {
+        db.withWriteTransaction {
             trigramDao.clearAll()
             dao.getAllTagsSync().forEach { tag ->
                 val trigrams = trigramGenerator.forName(tag.name)
