@@ -1,9 +1,15 @@
-package dev.ridill.oar.core.domain.crypto
+package dev.ridill.oar.core.data.crypto
 
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import com.lambdapioneer.argon2kt.Argon2Kt
 import com.lambdapioneer.argon2kt.Argon2Mode
+import dev.ridill.oar.core.domain.crypto.DecryptionFailedException
+import dev.ridill.oar.core.domain.crypto.EncryptionResult
+import dev.ridill.oar.core.domain.crypto.Hash
+import dev.ridill.oar.core.domain.crypto.HashSalt
+import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
+import java.security.GeneralSecurityException
 import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.SecretKey
@@ -67,7 +73,7 @@ internal class Argon2CryptoManager : PasswordBasedCryptoManager {
         iv: ByteArray,
         password: String,
         salt: String
-    ): ByteArray {
+    ): ByteArray = try {
         val cipher = Cipher.getInstance(TRANSFORMATION).apply {
             init(
                 Cipher.DECRYPT_MODE,
@@ -75,7 +81,9 @@ internal class Argon2CryptoManager : PasswordBasedCryptoManager {
                 GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv)
             )
         }
-        return cipher.doFinal(encryptedData)
+        cipher.doFinal(encryptedData)
+    } catch (e: GeneralSecurityException) {
+        throw DecryptionFailedException(e)
     }
 
     override fun generateSalt(): HashSalt {

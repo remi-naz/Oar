@@ -20,7 +20,6 @@ import dev.ridill.oar.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import java.security.KeyStore
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -41,6 +40,9 @@ class OarApplication : Application(), Configuration.Provider {
 
     @Inject
     lateinit var pushMessagingManager: PushMessagingManager
+
+    @Inject
+    lateinit var keystoreCryptoManager: KeystoreCryptoManager
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -83,10 +85,7 @@ class OarApplication : Application(), Configuration.Provider {
                 .takeIf { it.exists() }
                 ?.delete()
 
-            val keyStore = KeyStore.getInstance(KeystoreCryptoManager.ANDROID_KEYSTORE)
-                .apply { load(null) }
-            if (keyStore.containsAlias(LEGACY_ACCESS_TOKEN_KEY_ALIAS))
-                keyStore.deleteEntry(LEGACY_ACCESS_TOKEN_KEY_ALIAS)
+            keystoreCryptoManager.deleteKey(LEGACY_ACCESS_TOKEN_KEY_ALIAS)
         } catch (t: Throwable) {
             t.rethrowIfCoroutineCancellation()
             logE(t) { "Failed to clear legacy access token cache" }

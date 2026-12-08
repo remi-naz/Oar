@@ -11,6 +11,7 @@ import androidx.work.workDataOf
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.crypto.DecryptionFailedException
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.DateUtil
@@ -24,7 +25,6 @@ import dev.ridill.oar.settings.domain.backup.BackupWorkManager
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import javax.crypto.AEADBadTagException
 
 @HiltWorker
 class GDriveDataRestoreWorker @AssistedInject constructor(
@@ -58,7 +58,7 @@ class GDriveDataRestoreWorker @AssistedInject constructor(
             repo.tryClearLocalCache()
             logI(GDriveDataRestoreWorker::class.simpleName) { "Cleared cache" }
             Result.success()
-        } catch (t: AEADBadTagException) {
+        } catch (t: DecryptionFailedException) {
             logE(
                 t,
                 GDriveDataRestoreWorker::class.simpleName

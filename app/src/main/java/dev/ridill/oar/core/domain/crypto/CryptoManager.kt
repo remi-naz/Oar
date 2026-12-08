@@ -1,9 +1,5 @@
 package dev.ridill.oar.core.domain.crypto
 
-import android.security.keystore.KeyProperties
-import javax.crypto.BadPaddingException
-import javax.crypto.IllegalBlockSizeException
-
 typealias Hash = String
 typealias HashSalt = String
 typealias SaltedHash = Pair<Hash, HashSalt>
@@ -23,15 +19,23 @@ enum class EncryptionScheme {
     }
 }
 
+/**
+ * Platform-independent contract for password based encryption and hashing.
+ * Platform implementations must keep key derivation and ciphertext formats stable,
+ * so data written by one version (or platform) stays readable by another.
+ */
 interface PasswordBasedCryptoManager {
-    @Throws(IllegalBlockSizeException::class, BadPaddingException::class)
     fun encrypt(
         rawData: ByteArray,
         password: String,
         salt: String
     ): EncryptionResult
 
-    @Throws(IllegalBlockSizeException::class, BadPaddingException::class)
+    /**
+     * @throws DecryptionFailedException when the data can't be decrypted,
+     * for example because of a wrong password or tampered data
+     */
+    @Throws(DecryptionFailedException::class)
     fun decrypt(
         encryptedData: ByteArray,
         iv: ByteArray,
@@ -46,10 +50,19 @@ interface PasswordBasedCryptoManager {
     ): SaltedHash
 
     fun areHashesMatch(value: String?, hash2: String?): Boolean
+}
 
-    companion object {
-        const val ALGORITHM = KeyProperties.KEY_ALGORITHM_AES
-    }
+/**
+ * Encrypts with keys held by the platform's secure key storage, identified by an alias.
+ */
+interface KeystoreCryptoManager {
+    fun encrypt(rawData: ByteArray, alias: String): EncryptionResult
+
+    @Throws(DecryptionFailedException::class)
+    fun decrypt(encryptedData: ByteArray, iv: ByteArray, alias: String): ByteArray
+
+    /** Deletes the key for [alias], if it exists */
+    fun deleteKey(alias: String)
 }
 
 data class EncryptionResult(
@@ -58,9 +71,7 @@ data class EncryptionResult(
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as EncryptionResult
+        if (other !is EncryptionResult) return false
 
         if (!data.contentEquals(other.data)) return false
         return iv.contentEquals(other.iv)
@@ -73,13 +84,6 @@ data class EncryptionResult(
     }
 }
 
-interface KeystoreCryptoManager {
-    fun encrypt(rawData: ByteArray, alias: String): EncryptionResult
-    fun decrypt(encryptedData: ByteArray, iv: ByteArray, alias: String): ByteArray
-
-    companion object {
-        const val ANDROID_KEYSTORE = "AndroidKeyStore"
-        const val TRANSFORMATION = "AES/GCM/NoPadding"
-        const val GCM_TAG_LENGTH = 128
-    }
-}
+/** Thrown when encrypted data can't be decrypted, eg. due to a wrong password or tampered data */
+class DecryptionFailedException(cause: Throwable? = null) :
+    Exception("Failed to decrypt data", cause)

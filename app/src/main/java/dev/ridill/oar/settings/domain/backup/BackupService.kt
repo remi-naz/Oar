@@ -3,6 +3,7 @@ package dev.ridill.oar.settings.domain.backup
 import android.content.Context
 import dev.ridill.oar.R
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.crypto.DecryptionFailedException
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.crypto.Hash
 import dev.ridill.oar.core.domain.crypto.HashSalt
@@ -20,8 +21,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
-import javax.crypto.BadPaddingException
-import javax.crypto.IllegalBlockSizeException
 
 class BackupService(
     private val context: Context,
@@ -38,8 +37,7 @@ class BackupService(
     @Throws(
         RestoreFailedThrowable::class,
         BackupCachingFailedThrowable::class,
-        IllegalBlockSizeException::class,
-        BadPaddingException::class
+        DecryptionFailedException::class
     )
     suspend fun restoreBackupFromCache(
         passwordHash: Hash,
@@ -158,11 +156,7 @@ class BackupService(
 
     }
 
-    @Throws(
-        BackupCachingFailedThrowable::class,
-        IllegalBlockSizeException::class,
-        BadPaddingException::class
-    )
+    @Throws(BackupCachingFailedThrowable::class)
     suspend fun buildBackupFile(
         password: String,
         passwordSalt: HashSalt,
