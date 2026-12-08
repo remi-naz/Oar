@@ -8,6 +8,7 @@ import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPreferencesManager
 import dev.ridill.oar.core.data.util.tryNetworkCall
 import dev.ridill.oar.core.data.util.trySuspend
+import dev.ridill.oar.core.domain.crypto.DecryptionFailedException
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
 import dev.ridill.oar.core.domain.model.DataError
@@ -17,6 +18,7 @@ import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logI
+import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.di.Argon2PasswordBasedCryptoManager
 import dev.ridill.oar.settings.data.local.ConfigDao
 import dev.ridill.oar.settings.data.remote.GDriveApi
@@ -40,8 +42,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.Json
 import io.ktor.utils.io.jvm.javaio.toInputStream
 import java.io.IOException
-import javax.crypto.BadPaddingException
-import javax.crypto.IllegalBlockSizeException
 
 class BackupRepositoryImpl(
     private val context: Context,
@@ -86,13 +86,18 @@ class BackupRepositoryImpl(
         BackupCachingFailedThrowable::class,
         IOException::class,
         UserRecoverableAuthException::class,
-        GoogleAuthException::class,
-        IllegalBlockSizeException::class,
-        BadPaddingException::class
+        GoogleAuthException::class
     )
     override suspend fun performAppDataBackup() = withContext(Dispatchers.IO) {
         logI { "Performing Data Backup" }
         val backupEncryptionPreferences = backupEncryptionPreferencesManager.preferences.first()
+        // Backups are always encrypted with Argon2, keyed from the stored hash and salt. A hash
+        // still stored with the legacy scheme (set before v1.4.1 and never re-hashed) can't feed
+        // Argon2, so ask the user to set the password again, which re-hashes it with Argon2.
+        if (backupEncryptionPreferences.backupEncryptionScheme != EncryptionScheme.ARGON2_GCM) {
+            logW { "Backup encryption hash uses a legacy scheme, a new password is required" }
+            throw InvalidEncryptionPasswordThrowable()
+        }
         val passwordHash = backupEncryptionPreferences
             .backupEncryptionHash.orEmpty()
             .ifEmpty { throw InvalidEncryptionPasswordThrowable() }
@@ -176,8 +181,7 @@ class BackupRepositoryImpl(
         RestoreFailedThrowable::class,
         BackupDownloadFailedThrowable::class,
         BackupCachingFailedThrowable::class,
-        IllegalBlockSizeException::class,
-        BadPaddingException::class
+        DecryptionFailedException::class
     )
     override suspend fun performAppDataRestoreFromCache(
         password: String,

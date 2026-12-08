@@ -1,7 +1,11 @@
-package dev.ridill.oar.core.domain.crypto
+package dev.ridill.oar.core.data.crypto
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import dev.ridill.oar.core.domain.crypto.DecryptionFailedException
+import dev.ridill.oar.core.domain.crypto.EncryptionResult
+import dev.ridill.oar.core.domain.crypto.KeystoreCryptoManager
+import java.security.GeneralSecurityException
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -10,7 +14,13 @@ import javax.crypto.spec.GCMParameterSpec
 
 class DefaultKeystoreCryptoManager : KeystoreCryptoManager {
 
-    private val keyStore: KeyStore = KeyStore.getInstance(KeystoreCryptoManager.ANDROID_KEYSTORE)
+    companion object {
+        const val ANDROID_KEYSTORE = "AndroidKeyStore"
+        private const val TRANSFORMATION = "AES/GCM/NoPadding"
+        private const val GCM_TAG_LENGTH = 128
+    }
+
+    private val keyStore: KeyStore = KeyStore.getInstance(ANDROID_KEYSTORE)
         .apply { load(null) }
 
     private fun getOrCreateKey(alias: String): SecretKey {
@@ -18,7 +28,7 @@ class DefaultKeystoreCryptoManager : KeystoreCryptoManager {
 
         val keyGenerator = KeyGenerator.getInstance(
             KeyProperties.KEY_ALGORITHM_AES,
-            KeystoreCryptoManager.ANDROID_KEYSTORE
+            ANDROID_KEYSTORE
         )
         val keyGenParameterSpec = KeyGenParameterSpec.Builder(
             alias,
@@ -32,7 +42,7 @@ class DefaultKeystoreCryptoManager : KeystoreCryptoManager {
     }
 
     override fun encrypt(rawData: ByteArray, alias: String): EncryptionResult {
-        val cipher = Cipher.getInstance(KeystoreCryptoManager.TRANSFORMATION).apply {
+        val cipher = Cipher.getInstance(TRANSFORMATION).apply {
             init(Cipher.ENCRYPT_MODE, getOrCreateKey(alias))
         }
         val encryptedData = cipher.doFinal(rawData)
@@ -42,14 +52,20 @@ class DefaultKeystoreCryptoManager : KeystoreCryptoManager {
         )
     }
 
-    override fun decrypt(encryptedData: ByteArray, iv: ByteArray, alias: String): ByteArray {
-        val cipher = Cipher.getInstance(KeystoreCryptoManager.TRANSFORMATION).apply {
+    override fun decrypt(encryptedData: ByteArray, iv: ByteArray, alias: String): ByteArray = try {
+        val cipher = Cipher.getInstance(TRANSFORMATION).apply {
             init(
                 Cipher.DECRYPT_MODE,
                 getOrCreateKey(alias),
-                GCMParameterSpec(KeystoreCryptoManager.GCM_TAG_LENGTH, iv)
+                GCMParameterSpec(GCM_TAG_LENGTH, iv)
             )
         }
-        return cipher.doFinal(encryptedData)
+        cipher.doFinal(encryptedData)
+    } catch (e: GeneralSecurityException) {
+        throw DecryptionFailedException(e)
+    }
+
+    override fun deleteKey(alias: String) {
+        if (keyStore.containsAlias(alias)) keyStore.deleteEntry(alias)
     }
 }

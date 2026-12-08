@@ -26,6 +26,7 @@ current() {
   echo "parcelize=$(count '^import (android\.os\.Parcelable|kotlinx\.parcelize)')"
   echo "android_in_domain=$(count '^import android\.' '/domain/')"
   echo "support_sqlite=$(count '^import androidx\.sqlite\.db\.')"
+  echo "jvm_crypto_in_domain=$(count '^import (javax\.crypto|java\.security)\.' '/domain/')"
 }
 
 if [[ "${1:-}" == "--update" ]]; then
