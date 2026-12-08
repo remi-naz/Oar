@@ -11,7 +11,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -36,7 +36,7 @@ import dev.ridill.oar.onboarding.presentation.OnboardingViewModel
 @Suppress("LongMethod")
 fun EntryProviderScope<NavKey>.onboardingEntries(navigator: OarNavigator) {
     entry<OnboardingRoute> {
-        val viewModel: OnboardingViewModel = hiltViewModel()
+        val viewModel: OnboardingViewModel = koinViewModel()
         val pagerState = androidx.compose.foundation.pager.rememberPagerState(
             pageCount = { OnboardingPage.entries.size }
         )

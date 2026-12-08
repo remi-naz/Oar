@@ -13,7 +13,8 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -58,7 +59,7 @@ fun EntryProviderScope<NavKey>.transactionEntries(
     motionScheme: MotionScheme,
 ) {
     entry<AllTransactionsRoute> {
-        val viewModel: AllTransactionsViewModel = hiltViewModel()
+        val viewModel: AllTransactionsViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val transactionsLazyPagingItems =
             viewModel.transactionsPagingData.collectAsLazyPagingItems()
@@ -195,9 +196,7 @@ fun EntryProviderScope<NavKey>.transactionEntries(
         }
     ) { key ->
         val viewModel =
-            hiltViewModel<AddEditTransactionViewModel, AddEditTransactionViewModel.Factory>(
-                creationCallback = { it.create(key) }
-            )
+            koinViewModel<AddEditTransactionViewModel> { parametersOf(key) }
         val amountInputState = viewModel.amountInputState
         val noteInputState = viewModel.noteInputState
         val state by viewModel.state.collectAsStateWithLifecycle()

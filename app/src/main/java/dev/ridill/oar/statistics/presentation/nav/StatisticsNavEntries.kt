@@ -1,7 +1,7 @@
 package dev.ridill.oar.statistics.presentation.nav
 
 import androidx.compose.runtime.getValue
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -20,7 +20,7 @@ fun EntryProviderScope<NavKey>.statisticsEntries(
     navigator: OarNavigator
 ) {
     entry<StatisticsRoute> {
-        val viewModel: StatisticsViewModel = hiltViewModel()
+        val viewModel: StatisticsViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val snackbarController = rememberSnackbarController()
 

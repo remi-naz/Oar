@@ -10,7 +10,8 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.IntOffset
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -55,7 +56,7 @@ fun EntryProviderScope<NavKey>.moneyPileEntries(
     motionScheme: MotionScheme,
 ) {
     entry<AllMoneyPilesRoute> {
-        val viewModel: AllPilesViewModel = hiltViewModel()
+        val viewModel: AllPilesViewModel = koinViewModel()
         val pilesPagingItems = viewModel.pilesPagingData.collectAsLazyPagingItems()
         val includeCompletedPiles by viewModel.includeCompletedPiles.collectAsStateWithLifecycle()
         val snackbarController = rememberSnackbarController()
@@ -97,9 +98,7 @@ fun EntryProviderScope<NavKey>.moneyPileEntries(
 
     entry<MoneyPileDetailsRoute> { route ->
         val viewModel: PileDetailViewModel =
-            hiltViewModel<PileDetailViewModel, PileDetailViewModel.Factory>(
-                creationCallback = { it.create(route) }
-            )
+            koinViewModel<PileDetailViewModel> { parametersOf(route) }
 
         val transactionPagingItems = viewModel.transactionPagingData.collectAsLazyPagingItems()
         val state by viewModel.state.collectAsStateWithLifecycle()
@@ -159,9 +158,7 @@ fun EntryProviderScope<NavKey>.moneyPileEntries(
 
     entry<AddEditMoneyPileRoute> { route ->
         val viewModel: AddEditPileViewModel =
-            hiltViewModel<AddEditPileViewModel, AddEditPileViewModel.Factory>(
-                creationCallback = { it.create(route) }
-            )
+            koinViewModel<AddEditPileViewModel> { parametersOf(route) }
         val resultBus = LocalResultBus.current
         val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -238,9 +235,7 @@ fun EntryProviderScope<NavKey>.moneyPileEntries(
         }
     ) { route ->
         val viewModel: MovePileFundViewModel =
-            hiltViewModel<MovePileFundViewModel, MovePileFundViewModel.Factory>(
-                creationCallback = { it.create(route) }
-            )
+            koinViewModel<MovePileFundViewModel> { parametersOf(route) }
         val state by viewModel.state.collectAsStateWithLifecycle()
         val resultBus = LocalResultBus.current
         val snackbarController = rememberSnackbarController()
@@ -287,9 +282,7 @@ fun EntryProviderScope<NavKey>.moneyPileEntries(
         metadata = BottomSheetSceneStrategy.bottomSheet()
     ) { route ->
         val viewModel: PileSweepOutViewModel =
-            hiltViewModel<PileSweepOutViewModel, PileSweepOutViewModel.Factory>(
-                creationCallback = { it.create(route) }
-            )
+            koinViewModel<PileSweepOutViewModel> { parametersOf(route) }
         val state by viewModel.state.collectAsStateWithLifecycle()
         val resultBus = LocalResultBus.current
         val snackbarController = rememberSnackbarController()

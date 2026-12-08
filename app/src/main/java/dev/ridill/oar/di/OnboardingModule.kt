@@ -1,15 +1,9 @@
 package dev.ridill.oar.di
 
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.android.components.ViewModelComponent
-import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.onboarding.presentation.OnboardingViewModel
+import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.module
 
-@Module
-@InstallIn(ViewModelComponent::class)
-object OnboardingModule {
-    @Provides
-    fun provideOnboardingEventBus(): EventBus<OnboardingViewModel.OnboardingEvent> = EventBus()
+val onboardingModule = module {
+    viewModelOf(::OnboardingViewModel)
 }

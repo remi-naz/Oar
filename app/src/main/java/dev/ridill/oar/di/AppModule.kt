@@ -64,6 +64,7 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import javax.inject.Qualifier
 import javax.inject.Singleton
+import org.koin.core.module.dsl.viewModel
 
 private const val DB_TAG = "OarDatabase"
 
@@ -231,6 +232,19 @@ val appModule = module {
     }
     singleOf(::FtsQueryFormatter)
     factoryOf(::PushMessagingManager)
+
+    viewModel {
+        OarViewModel(
+            preferencesManager = get(),
+            receiverService = get(),
+            appLockScheduler = get(),
+            applicationScope = get(OarQualifier.ApplicationScope),
+            appInitWorkManager = get(),
+            remoteConfigService = get(),
+            cycleRepo = get(),
+            eventBus = get()
+        )
+    }
 }
 
 private fun buildOarDatabase(context: Context): OarDatabase = Room

@@ -8,7 +8,7 @@ import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
+import org.koin.androidx.viewmodel.ext.android.viewModel
 import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -81,7 +81,7 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class OarActivity : AppCompatActivity() {
 
-    private val viewModel: OarViewModel by viewModels()
+    private val viewModel: OarViewModel by viewModel()
     private val pendingDeepLink = mutableStateOf<NavKey?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {

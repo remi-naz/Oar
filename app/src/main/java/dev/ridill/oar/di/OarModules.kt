@@ -12,6 +12,7 @@ val oarModules: List<Module> = listOf(
     dashboardModule,
     folderModule,
     moneyPileModule,
+    onboardingModule,
     schedulesModule,
     settingsModule,
     statisticsModule,

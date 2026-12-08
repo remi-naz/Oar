@@ -44,19 +44,20 @@ import javax.inject.Qualifier
 import javax.inject.Singleton
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.factoryOf
-import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
-import dev.ridill.oar.budgetCycles.domain.cycleManager.CycleManager
-import dev.ridill.oar.core.domain.util.EventBus
-import dev.ridill.oar.moneyPiles.domain.pileReminder.PileReminder
-import dev.ridill.oar.schedules.domain.scheduleReminder.ScheduleReminder
 import dev.ridill.oar.settings.data.repository.BackupSettingsRepositoryImpl
 import dev.ridill.oar.settings.data.repository.DataResetRepositoryImpl
 import dev.ridill.oar.settings.data.repository.SettingsRepositoryImpl
 import dev.ridill.oar.settings.domain.repositoty.DataResetRepository
 import dev.ridill.oar.settings.domain.repositoty.BackupSettingsRepository
 import dev.ridill.oar.settings.domain.repositoty.SettingsRepository
+import dev.ridill.oar.settings.presentation.backupEncryption.BackupEncryptionViewModel
+import dev.ridill.oar.settings.presentation.backupSettings.BackupSettingsViewModel
+import dev.ridill.oar.settings.presentation.help.HelpViewModel
+import dev.ridill.oar.settings.presentation.securitySettings.SecuritySettingsViewModel
+import dev.ridill.oar.settings.presentation.settings.SettingsViewModel
+import org.koin.core.module.dsl.viewModelOf
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -204,6 +205,12 @@ val settingsModule = module {
         )
     }
     factoryOf(::DataResetRepositoryImpl) bind DataResetRepository::class
+
+    viewModelOf(::BackupEncryptionViewModel)
+    viewModelOf(::BackupSettingsViewModel)
+    viewModelOf(::HelpViewModel)
+    viewModelOf(::SecuritySettingsViewModel)
+    viewModelOf(::SettingsViewModel)
 }
 
 private fun buildGoogleApisHttpClient(

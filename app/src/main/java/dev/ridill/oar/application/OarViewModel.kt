@@ -2,7 +2,6 @@ package dev.ridill.oar.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.domain.model.Result
@@ -24,10 +23,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class OarViewModel @Inject constructor(
+class OarViewModel(
     private val preferencesManager: PreferencesManager,
     private val receiverService: ReceiverService,
     private val appLockScheduler: AppLockScheduler,

@@ -5,7 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -43,7 +44,7 @@ import dev.ridill.oar.folders.presentation.folderSelection.FolderSelectionViewMo
 @Suppress("LongMethod")
 fun EntryProviderScope<NavKey>.folderEntries(navigator: OarNavigator) {
     entry<AllFoldersRoute> {
-        val viewModel: AllFoldersViewModel = hiltViewModel()
+        val viewModel: AllFoldersViewModel = koinViewModel()
         val foldersPagingItems = viewModel.folderListPagingData.collectAsLazyPagingItems()
 
         val showArchived by viewModel.showArchived.collectAsStateWithLifecycle()
@@ -75,9 +76,7 @@ fun EntryProviderScope<NavKey>.folderEntries(navigator: OarNavigator) {
     }
 
     entry<FolderDetailsRoute> { key ->
-        val viewModel = hiltViewModel<FolderDetailsViewModel, FolderDetailsViewModel.Factory>(
-            creationCallback = { it.create(key) }
-        )
+        val viewModel = koinViewModel<FolderDetailsViewModel> { parametersOf(key) }
         val state by viewModel.state.collectAsStateWithLifecycle()
         val transactionPagingItems = viewModel.transactionPagingData.collectAsLazyPagingItems()
 
@@ -160,9 +159,7 @@ fun EntryProviderScope<NavKey>.folderEntries(navigator: OarNavigator) {
     entry<AddEditFolderSheetRoute>(
         metadata = BottomSheetSceneStrategy.bottomSheet()
     ) { key ->
-        val viewModel = hiltViewModel<AddEditFolderViewModel, AddEditFolderViewModel.Factory>(
-            creationCallback = { it.create(key) }
-        )
+        val viewModel = koinViewModel<AddEditFolderViewModel> { parametersOf(key) }
         val input = viewModel.folderInput.collectAsStateWithLifecycle()
         val folderNameState = viewModel.folderNameState
         val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
@@ -191,9 +188,7 @@ fun EntryProviderScope<NavKey>.folderEntries(navigator: OarNavigator) {
     }
 
     entry<FolderSelectionSheetRoute>(metadata = BottomSheetSceneStrategy.bottomSheet()) { key ->
-        val viewModel = hiltViewModel<FolderSelectionViewModel, FolderSelectionViewModel.Factory>(
-            creationCallback = { it.create(key) }
-        )
+        val viewModel = koinViewModel<FolderSelectionViewModel> { parametersOf(key) }
         val searchQueryState = viewModel.searchQueryState
         val foldersList = viewModel.folderListPaged.collectAsLazyPagingItems()
         val selectedId by viewModel.selectedFolderId.collectAsStateWithLifecycle()

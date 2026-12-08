@@ -21,16 +21,15 @@ import dev.ridill.oar.schedules.domain.util.ScheduleDateCalculator
 import dev.ridill.oar.transactions.data.local.TransactionDao
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.factoryOf
-import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
-import dev.ridill.oar.core.data.preferences.animPreferences.AnimPreferencesManager
-import dev.ridill.oar.core.domain.util.EventBus
-import dev.ridill.oar.folders.domain.repository.FolderDetailsRepository
 import dev.ridill.oar.schedules.data.repository.AddEditScheduleRepositoryImpl
 import dev.ridill.oar.schedules.data.repository.AllSchedulesRepositoryImpl
 import dev.ridill.oar.schedules.domain.repository.AddEditScheduleRepository
 import dev.ridill.oar.schedules.domain.repository.AllSchedulesRepository
+import dev.ridill.oar.schedules.presentation.addEditSchedule.AddEditScheduleViewModel
+import dev.ridill.oar.schedules.presentation.allSchedules.AllSchedulesViewModel
+import org.koin.core.module.dsl.viewModelOf
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -93,4 +92,7 @@ val schedulesModule = module {
         )
     }
     factoryOf(::AddEditScheduleRepositoryImpl) bind AddEditScheduleRepository::class
+
+    viewModelOf(::AddEditScheduleViewModel)
+    viewModelOf(::AllSchedulesViewModel)
 }

@@ -32,7 +32,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.Currency
@@ -75,7 +75,7 @@ fun AmountInput(
     var showTransformationSheet by rememberSaveable { mutableStateOf(false) }
 
     ComponentViewModelScope("amount_input") {
-        val amountTransformationViewModel: AmountTransformationViewModel = hiltViewModel()
+        val amountTransformationViewModel: AmountTransformationViewModel = koinViewModel()
 
         OarTextField(
             state = inputState,

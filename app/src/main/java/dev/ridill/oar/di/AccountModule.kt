@@ -16,7 +16,6 @@ import dev.ridill.oar.account.presentation.util.DefaultAuthorizationService
 import dev.ridill.oar.account.presentation.util.DefaultCredentialService
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.factoryOf
-import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 

@@ -21,9 +21,12 @@ import dev.ridill.oar.core.domain.service.ReceiverService
 import dev.ridill.oar.settings.data.local.ConfigDao
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.factoryOf
-import org.koin.core.module.dsl.singleOf
-import org.koin.dsl.bind
 import org.koin.dsl.module
+import dev.ridill.oar.budgetCycles.presentation.budgetUpdate.UpdateBudgetViewModel
+import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelectionViewModel
+import dev.ridill.oar.budgetCycles.presentation.cycleHistory.BudgetCyclesViewModel
+import dev.ridill.oar.budgetCycles.presentation.cycleSelection.CycleSelectionViewModel
+import org.koin.core.module.dsl.viewModelOf
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -82,4 +85,9 @@ val budgetCycleModule = module {
     factory<NotificationHelper<BudgetCycleEntry>>(OarQualifier.BudgetCycleNotifications) {
         CycleNotificationHelper(androidContext())
     }
+
+    viewModelOf(::UpdateBudgetViewModel)
+    viewModelOf(::CurrencySelectionViewModel)
+    viewModelOf(::BudgetCyclesViewModel)
+    viewModelOf(::CycleSelectionViewModel)
 }
