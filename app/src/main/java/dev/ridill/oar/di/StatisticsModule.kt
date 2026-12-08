@@ -10,6 +10,11 @@ import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.statistics.data.local.StatisticsCardDao
 import dev.ridill.oar.statistics.data.repository.StatisticsRepositoryImpl
 import dev.ridill.oar.statistics.domain.repository.StatisticsRepository
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
+import org.koin.dsl.module
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -28,4 +33,9 @@ object StatisticsModule {
         cardDao = cardDao,
         cycleRepo = cycleRepo
     )
+}
+
+val statisticsModule = module {
+    factory { get<OarDatabase>().statisticsCardDao() }
+    factoryOf(::StatisticsRepositoryImpl) bind StatisticsRepository::class
 }

@@ -19,6 +19,11 @@ import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.notification.NotificationHelper
 import dev.ridill.oar.core.domain.service.ReceiverService
 import dev.ridill.oar.settings.data.local.ConfigDao
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
+import org.koin.dsl.module
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -58,4 +63,23 @@ object BudgetCycleSingletonModule {
     fun provideBudgetCycleNotificationHelper(
         @ApplicationContext context: Context
     ): NotificationHelper<BudgetCycleEntry> = CycleNotificationHelper(context)
+}
+
+val budgetCycleModule = module {
+    factory { get<OarDatabase>().budgetCycleDao() }
+    factory<CycleManager> { CycleAlarmManager(androidContext(), get()) }
+    factoryOf(::CycleDateCalculator)
+    factory<BudgetCycleRepository> {
+        BudgetCycleRepositoryImpl(
+            db = get(),
+            cycleDao = get(),
+            aggDao = get(),
+            manager = get(),
+            configDao = get(),
+            cycleDateCalculator = get()
+        )
+    }
+    factory<NotificationHelper<BudgetCycleEntry>>(OarQualifier.BudgetCycleNotifications) {
+        CycleNotificationHelper(androidContext())
+    }
 }

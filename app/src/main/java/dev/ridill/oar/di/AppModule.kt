@@ -56,6 +56,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
+import dev.ridill.oar.core.domain.messaging.PushMessagingManager
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.GlobalContext
+import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.module
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
@@ -64,39 +70,16 @@ private const val DB_TAG = "OarDatabase"
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
+    // Stateful singletons are owned by Koin while Hilt and Koin coexist, so both graphs share one instance
     @Singleton
     @Provides
-    fun provideDatabase(
-        @ApplicationContext context: Context
-    ): OarDatabase = Room
-        .databaseBuilder(
-            context = context,
-            klass = OarDatabase::class.java,
-            name = OarDatabase.NAME
-        )
-        // Platform SQLite through the KMP driver API: same SQLite build and FTS support as before
-        .setDriver(AndroidSQLiteDriver())
-        .addMigrations(MIGRATION_5_6, MIGRATION_6_7)
-        .fallbackToDestructiveMigration(dropAllTables = false)
-        .addCallback(object : RoomDatabase.Callback() {
-            // SQLiteConnection overrides: with a driver, Room never calls the SupportSQLiteDatabase ones
-            override fun onOpen(connection: SQLiteConnection) {
-                logI(DB_TAG) { "Database opened, version = ${connection.userVersion()}" }
-            }
-
-            override fun onDestructiveMigration(connection: SQLiteConnection) {
-                logW(DB_TAG) { "Destructive migration performed, version = ${connection.userVersion()}" }
-            }
-        })
-        .build()
+    fun provideDatabase(): OarDatabase = koin.get()
 
     @AppPreferences
     @Singleton
     @Provides
-    fun provideAppPrefDataStoreInstance(
-        @ApplicationContext context: Context
-    ): DataStore<Preferences> = context
-        .buildPreferencesDataStore(PreferencesManager.NAME)
+    fun provideAppPrefDataStoreInstance(): DataStore<Preferences> =
+        koin.get(OarQualifier.AppPreferences)
 
     @Provides
     fun providePreferencesManager(
@@ -106,10 +89,8 @@ object AppModule {
     @AnimPreferences
     @Singleton
     @Provides
-    fun provideAnimPrefDataStoreInstance(
-        @ApplicationContext context: Context
-    ): DataStore<Preferences> = context
-        .buildPreferencesDataStore(AnimPreferencesManager.NAME)
+    fun provideAnimPrefDataStoreInstance(): DataStore<Preferences> =
+        koin.get(OarQualifier.AnimPreferences)
 
     @Provides
     fun provideAnimPreferencesManager(
@@ -119,19 +100,8 @@ object AppModule {
     @BackupEncryptionPreferences
     @Singleton
     @Provides
-    fun provideBackupEncryptionPrefDataStoreInstance(
-        @ApplicationContext context: Context,
-        keystoreCryptoManager: KeystoreCryptoManager
-    ): DataStore<Preferences> = DataStore.Builder(
-        storage = FileStorage(
-            serializer = context.backupEncryptionPreferencesSerializer(),
-            produceFile = { context.preferencesDataStoreFile(BACKUP_ENCRYPTION_STORE_FILE_NAME) }
-        ),
-        context = Dispatchers.IO + SupervisorJob()
-    )
-        .setCorruptionHandler(ReplaceFileCorruptionHandler { emptyPreferences() })
-        .addMigrations(listOf(LegacyBackupEncryptionPreferencesMigration(context, keystoreCryptoManager)))
-        .build()
+    fun provideBackupEncryptionPrefDataStoreInstance(): DataStore<Preferences> =
+        koin.get(OarQualifier.BackupEncryptionPreferences)
 
     @Provides
     fun provideBackupEncryptionPreferencesManager(
@@ -145,20 +115,10 @@ object AppModule {
     @Provides
     fun provideDefaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
 
-    // Singleton so every injection site shares one process-wide scope. Never cancelled.
-    // The handler keeps an uncaught failure in a launch from crashing the app.
     @ApplicationScope
     @Singleton
     @Provides
-    fun provideApplicationScope(
-        @Dispatcher(OarDispatchers.Default) dispatcher: CoroutineDispatcher,
-        crashlyticsManager: CrashlyticsManager
-    ): CoroutineScope = CoroutineScope(
-        SupervisorJob() + dispatcher + CoroutineExceptionHandler { _, throwable ->
-            logE(throwable) { "Uncaught exception in application scope" }
-            crashlyticsManager.recordError(throwable)
-        }
-    )
+    fun provideApplicationScope(): CoroutineScope = koin.get(OarQualifier.ApplicationScope)
 
     @Provides
     fun provideReceiverService(
@@ -182,10 +142,7 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideJson(): Json = Json {
-        ignoreUnknownKeys = true
-        encodeDefaults = true
-    }
+    fun provideJson(): Json = koin.get()
 
     @Provides
     fun provideRemoteConfigService(): RemoteConfigService = FirebaseRemoteConfigService()
@@ -203,18 +160,124 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun provideLogFileManager(
-        @ApplicationContext context: Context,
-        @ApplicationScope applicationScope: CoroutineScope
-    ): LogFileManager = LogFileManager(
-        context = context,
-        applicationScope = applicationScope
-    )
+    fun provideLogFileManager(): LogFileManager = koin.get()
 
     @Singleton
     @Provides
-    fun provideFtsQueryFormatter(): FtsQueryFormatter = FtsQueryFormatter()
+    fun provideFtsQueryFormatter(): FtsQueryFormatter = koin.get()
 }
+
+/** The running Koin graph, for Hilt providers that hand out Koin-owned singletons. */
+internal val koin get() = GlobalContext.get()
+
+val appModule = module {
+    single { buildOarDatabase(androidContext()) }
+
+    single(OarQualifier.AppPreferences) {
+        androidContext().buildPreferencesDataStore(PreferencesManager.NAME)
+    }
+    factory<PreferencesManager> { PreferencesManagerImpl(get(OarQualifier.AppPreferences)) }
+
+    single(OarQualifier.AnimPreferences) {
+        androidContext().buildPreferencesDataStore(AnimPreferencesManager.NAME)
+    }
+    factory<AnimPreferencesManager> { AnimPreferencesManagerImpl(get(OarQualifier.AnimPreferences)) }
+
+    single(OarQualifier.BackupEncryptionPreferences) {
+        androidContext().buildBackupEncryptionDataStore(keystoreCryptoManager = get())
+    }
+    factory<BackupEncryptionPreferencesManager> {
+        BackupEncryptionPreferencesManagerImpl(get(OarQualifier.BackupEncryptionPreferences))
+    }
+
+    factoryOf(::ExpEvalService)
+
+    factory<CoroutineDispatcher>(OarQualifier.DefaultDispatcher) { Dispatchers.Default }
+
+    // Single so every injection site shares one process-wide scope. Never cancelled.
+    single(OarQualifier.ApplicationScope) {
+        buildApplicationScope(
+            dispatcher = get(OarQualifier.DefaultDispatcher),
+            crashlyticsManager = get()
+        )
+    }
+
+    factory { ReceiverService(androidContext()) }
+
+    // Koin keys definitions by class, so this one definition serves every EventBus<T>.
+    // Each injection gets its own bus, as with Hilt's unscoped providers.
+    factory { EventBus<Any?>() }
+
+    factory<PasswordBasedCryptoManager> { DefaultCryptoManager() }
+    factory<PasswordBasedCryptoManager>(OarQualifier.Argon2CryptoManager) { Argon2CryptoManager() }
+    factory<KeystoreCryptoManager> { DefaultKeystoreCryptoManager() }
+
+    single {
+        Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+        }
+    }
+
+    factory<RemoteConfigService> { FirebaseRemoteConfigService() }
+    factory<ConnectivityObserver> { AndroidConnectivityObserver(androidContext()) }
+    factory<CrashlyticsManager> { FirebaseCrashlyticsManager() }
+    factoryOf(::LogRedactor)
+    single {
+        LogFileManager(
+            context = androidContext(),
+            applicationScope = get(OarQualifier.ApplicationScope)
+        )
+    }
+    singleOf(::FtsQueryFormatter)
+    factoryOf(::PushMessagingManager)
+}
+
+private fun buildOarDatabase(context: Context): OarDatabase = Room
+    .databaseBuilder(
+        context = context,
+        klass = OarDatabase::class.java,
+        name = OarDatabase.NAME
+    )
+    // Platform SQLite through the KMP driver API: same SQLite build and FTS support as before
+    .setDriver(AndroidSQLiteDriver())
+    .addMigrations(MIGRATION_5_6, MIGRATION_6_7)
+    .fallbackToDestructiveMigration(dropAllTables = false)
+    .addCallback(object : RoomDatabase.Callback() {
+        // SQLiteConnection overrides: with a driver, Room never calls the SupportSQLiteDatabase ones
+        override fun onOpen(connection: SQLiteConnection) {
+            logI(DB_TAG) { "Database opened, version = ${connection.userVersion()}" }
+        }
+
+        override fun onDestructiveMigration(connection: SQLiteConnection) {
+            logW(DB_TAG) { "Destructive migration performed, version = ${connection.userVersion()}" }
+        }
+    })
+    .build()
+
+private fun Context.buildBackupEncryptionDataStore(
+    keystoreCryptoManager: KeystoreCryptoManager
+): DataStore<Preferences> = DataStore.Builder(
+    storage = FileStorage(
+        serializer = backupEncryptionPreferencesSerializer(),
+        produceFile = { preferencesDataStoreFile(BACKUP_ENCRYPTION_STORE_FILE_NAME) }
+    ),
+    context = Dispatchers.IO + SupervisorJob()
+)
+    .setCorruptionHandler(ReplaceFileCorruptionHandler { emptyPreferences() })
+    .addMigrations(listOf(LegacyBackupEncryptionPreferencesMigration(this, keystoreCryptoManager)))
+    .build()
+
+// The handler keeps an uncaught failure in a launch from crashing the app
+private fun buildApplicationScope(
+    dispatcher: CoroutineDispatcher,
+    crashlyticsManager: CrashlyticsManager
+): CoroutineScope = CoroutineScope(
+    SupervisorJob() + dispatcher + CoroutineExceptionHandler { _, throwable ->
+        logE(throwable) { "Uncaught exception in application scope" }
+        crashlyticsManager.recordError(throwable)
+    }
+)
 
 private fun Context.buildPreferencesDataStore(
     name: String

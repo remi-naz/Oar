@@ -17,10 +17,13 @@ import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
 import dev.ridill.oar.di.ApplicationScope
+import dev.ridill.oar.di.oarModules
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
 
 @HiltAndroidApp
 class OarApplication : Application(), Configuration.Provider {
@@ -50,6 +53,11 @@ class OarApplication : Application(), Configuration.Provider {
             .build()
 
     override fun onCreate() {
+        // Before super.onCreate(): Hilt injects there, and its singleton providers read from Koin
+        startKoin {
+            androidContext(this@OarApplication)
+            modules(oarModules)
+        }
         super.onCreate()
         setupLogging()
         clearLegacyAccessTokenCache()

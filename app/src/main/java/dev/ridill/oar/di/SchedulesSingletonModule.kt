@@ -19,6 +19,18 @@ import dev.ridill.oar.schedules.domain.scheduleReminder.AlarmManagerScheduleRemi
 import dev.ridill.oar.schedules.domain.scheduleReminder.ScheduleReminder
 import dev.ridill.oar.schedules.domain.util.ScheduleDateCalculator
 import dev.ridill.oar.transactions.data.local.TransactionDao
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
+import org.koin.dsl.module
+import dev.ridill.oar.core.data.preferences.animPreferences.AnimPreferencesManager
+import dev.ridill.oar.core.domain.util.EventBus
+import dev.ridill.oar.folders.domain.repository.FolderDetailsRepository
+import dev.ridill.oar.schedules.data.repository.AddEditScheduleRepositoryImpl
+import dev.ridill.oar.schedules.data.repository.AllSchedulesRepositoryImpl
+import dev.ridill.oar.schedules.domain.repository.AddEditScheduleRepository
+import dev.ridill.oar.schedules.domain.repository.AllSchedulesRepository
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -60,4 +72,25 @@ object SchedulesSingletonModule {
     fun provideScheduleReminderNotificationHelper(
         @ApplicationContext context: Context
     ): NotificationHelper<Schedule> = ScheduleReminderNotificationHelper(context)
+}
+
+val schedulesModule = module {
+    factory { get<OarDatabase>().schedulesDao() }
+    factoryOf(::ScheduleDateCalculator)
+    factoryOf(::SchedulesRepositoryImpl) bind SchedulesRepository::class
+    factory<ScheduleReminder> { AlarmManagerScheduleReminder(androidContext(), get()) }
+    factory<NotificationHelper<Schedule>>(OarQualifier.ScheduleReminderNotifications) {
+        ScheduleReminderNotificationHelper(androidContext())
+    }
+
+    factory<AllSchedulesRepository> {
+        AllSchedulesRepositoryImpl(
+            dao = get(),
+            repo = get(),
+            animPreferencesManager = get(),
+            db = get(),
+            applicationScope = get(OarQualifier.ApplicationScope)
+        )
+    }
+    factoryOf(::AddEditScheduleRepositoryImpl) bind AddEditScheduleRepository::class
 }

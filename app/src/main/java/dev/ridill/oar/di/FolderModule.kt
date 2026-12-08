@@ -21,6 +21,11 @@ import dev.ridill.oar.folders.presentation.folderDetails.FolderDetailsViewModel
 import dev.ridill.oar.transactions.data.local.TransactionDao
 import dev.ridill.oar.transactions.domain.repository.TransactionRepository
 import kotlinx.coroutines.CoroutineScope
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
+import org.koin.dsl.module
 
 @Module
 @InstallIn(ViewModelComponent::class)
@@ -74,4 +79,19 @@ object FolderModule {
     @Provides
     fun provideAddEditFolderEventBus(): EventBus<AddEditFolderViewModel.AddEditFolderEvent> =
         EventBus()
+}
+
+val folderModule = module {
+    factory { get<OarDatabase>().folderDao() }
+    factoryOf(::FolderPagedQueryBuilder)
+    factory<FolderListRepository> {
+        FolderListRepositoryImpl(
+            folderDao = get(),
+            queryBuilder = get(),
+            db = get(),
+            applicationScope = get(OarQualifier.ApplicationScope)
+        )
+    }
+    factoryOf(::FolderDetailsRepositoryImpl) bind FolderDetailsRepository::class
+    factoryOf(::AddEditFolderRepositoryImpl) bind AddEditFolderRepository::class
 }

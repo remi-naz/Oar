@@ -42,6 +42,21 @@ import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import kotlinx.serialization.json.Json
 import javax.inject.Qualifier
 import javax.inject.Singleton
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
+import org.koin.dsl.module
+import dev.ridill.oar.budgetCycles.domain.cycleManager.CycleManager
+import dev.ridill.oar.core.domain.util.EventBus
+import dev.ridill.oar.moneyPiles.domain.pileReminder.PileReminder
+import dev.ridill.oar.schedules.domain.scheduleReminder.ScheduleReminder
+import dev.ridill.oar.settings.data.repository.BackupSettingsRepositoryImpl
+import dev.ridill.oar.settings.data.repository.DataResetRepositoryImpl
+import dev.ridill.oar.settings.data.repository.SettingsRepositoryImpl
+import dev.ridill.oar.settings.domain.repositoty.DataResetRepository
+import dev.ridill.oar.settings.domain.repositoty.BackupSettingsRepository
+import dev.ridill.oar.settings.domain.repositoty.SettingsRepository
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -53,23 +68,7 @@ object SettingsSingletonModule {
     @GoogleApis
     @Singleton
     @Provides
-    fun provideGoogleApisHttpClient(
-        authorizationService: AuthorizationService,
-        json: Json
-    ): HttpClient = HttpClient(OkHttp) {
-        expectSuccess = true
-        defaultRequest { url(BuildConfig.GOOGLE_APIS_BASE_URL) }
-        install(ContentNegotiation) { json(json) }
-        install(GoogleAccessTokenPlugin) { this.authorizationService = authorizationService }
-        install(Logging) {
-            // Bodies carry backup payloads, so only log request lines and headers in debug builds
-            level = if (BuildUtil.isDebug) LogLevel.HEADERS else LogLevel.NONE
-            sanitizeHeader { it == HttpHeaders.Authorization }
-            logger = object : Logger {
-                override fun log(message: String) = logD { message }
-            }
-        }
-    }
+    fun provideGoogleApisHttpClient(): HttpClient = koin.get(OarQualifier.GoogleApis)
 
     @Provides
     fun provideGDriveApi(@GoogleApis client: HttpClient): GDriveApi = GDriveApi(client)
@@ -153,3 +152,74 @@ annotation class BackupFeature
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class AppInitFeature
+
+val settingsModule = module {
+    factory { get<OarDatabase>().configDao() }
+    single(OarQualifier.GoogleApis) {
+        buildGoogleApisHttpClient(authorizationService = get(), json = get())
+    }
+    factory { GDriveApi(get(OarQualifier.GoogleApis)) }
+    factory {
+        BackupService(
+            context = androidContext(),
+            database = get(),
+            argon2CryptoManager = get(OarQualifier.Argon2CryptoManager),
+            legacyCryptoManager = get()
+        )
+    }
+    factory<BackupRepository> {
+        BackupRepositoryImpl(
+            context = androidContext(),
+            backupService = get(),
+            gDriveApi = get(),
+            preferencesManager = get(),
+            backupEncryptionPreferencesManager = get(),
+            configDao = get(),
+            backupWorkManager = get(),
+            authRepo = get(),
+            argon2CryptoManager = get(OarQualifier.Argon2CryptoManager),
+            defaultCryptoManager = get(),
+            json = get(),
+        )
+    }
+    factory<BackupWorkManager> { BackupWorkManagerImpl(androidContext()) }
+    factory<NotificationHelper<String>>(OarQualifier.BackupNotifications) {
+        BackupNotificationHelper(androidContext())
+    }
+    factory { AppLockScheduler(androidContext()) }
+    factory<NotificationHelper<Unit>>(OarQualifier.AppInitNotifications) {
+        AppInitNotificationHelper(androidContext())
+    }
+    factory<AppInitWorkManager> { AppInitWorkManagerImpl(androidContext()) }
+
+    factoryOf(::SettingsRepositoryImpl) bind SettingsRepository::class
+    factory<BackupSettingsRepository> {
+        BackupSettingsRepositoryImpl(
+            dao = get(),
+            preferencesManager = get(),
+            backupWorkManager = get(),
+            backupEncryptionPreferencesManager = get(),
+            argon2CryptoManager = get(OarQualifier.Argon2CryptoManager),
+            legacyCryptoManager = get()
+        )
+    }
+    factoryOf(::DataResetRepositoryImpl) bind DataResetRepository::class
+}
+
+private fun buildGoogleApisHttpClient(
+    authorizationService: AuthorizationService,
+    json: Json
+): HttpClient = HttpClient(OkHttp) {
+    expectSuccess = true
+    defaultRequest { url(BuildConfig.GOOGLE_APIS_BASE_URL) }
+    install(ContentNegotiation) { json(json) }
+    install(GoogleAccessTokenPlugin) { this.authorizationService = authorizationService }
+    install(Logging) {
+        // Bodies carry backup payloads, so only log request lines and headers in debug builds
+        level = if (BuildUtil.isDebug) LogLevel.HEADERS else LogLevel.NONE
+        sanitizeHeader { it == HttpHeaders.Authorization }
+        logger = object : Logger {
+            override fun log(message: String) = logD { message }
+        }
+    }
+}

@@ -14,6 +14,11 @@ import dev.ridill.oar.account.presentation.util.AuthorizationService
 import dev.ridill.oar.account.presentation.util.CredentialService
 import dev.ridill.oar.account.presentation.util.DefaultAuthorizationService
 import dev.ridill.oar.account.presentation.util.DefaultCredentialService
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
+import org.koin.dsl.module
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -43,4 +48,11 @@ object AccountModule {
         authService = authService,
         authorizationService = authorizationService
     )
+}
+
+val accountModule = module {
+    factory<CredentialService> { DefaultCredentialService(androidContext()) }
+    factory<AuthService> { FirebaseAuthService() }
+    factory<AuthorizationService> { DefaultAuthorizationService(androidContext(), get()) }
+    factoryOf(::AuthRepositoryImpl) bind AuthRepository::class
 }

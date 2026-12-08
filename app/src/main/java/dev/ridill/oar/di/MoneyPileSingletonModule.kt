@@ -19,6 +19,27 @@ import dev.ridill.oar.moneyPiles.domain.pileReminder.AlarmManagerPileReminder
 import dev.ridill.oar.moneyPiles.domain.pileReminder.PileReminder
 import dev.ridill.oar.moneyPiles.domain.repository.MoneyPileRepository
 import dev.ridill.oar.moneyPiles.domain.repository.PileReminderRepository
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
+import org.koin.dsl.module
+import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
+import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
+import dev.ridill.oar.core.data.db.FtsQueryFormatter
+import dev.ridill.oar.core.domain.util.EventBus
+import dev.ridill.oar.moneyPiles.data.local.MoneyPilePagedQueryBuilder
+import dev.ridill.oar.moneyPiles.data.repository.AddEditPileRepositoryImpl
+import dev.ridill.oar.moneyPiles.data.repository.AllPilesRepositoryImpl
+import dev.ridill.oar.moneyPiles.data.repository.PileDetailRepositoryImpl
+import dev.ridill.oar.moneyPiles.data.repository.PileFundMovementRepositoryImpl
+import dev.ridill.oar.moneyPiles.domain.model.PileSweepOutRepositoryImpl
+import dev.ridill.oar.moneyPiles.domain.repository.AddEditPileRepository
+import dev.ridill.oar.moneyPiles.domain.repository.AllPilesRepository
+import dev.ridill.oar.moneyPiles.domain.repository.PileDetailRepository
+import dev.ridill.oar.moneyPiles.domain.repository.PileFundMovementRepository
+import dev.ridill.oar.moneyPiles.domain.repository.PileSweepOutRepository
+import dev.ridill.oar.transactions.domain.repository.TransactionRepository
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -68,4 +89,46 @@ object MoneyPileSingletonModule {
         pileRepo = pileRepo,
         reminder = reminder,
     )
+}
+
+val moneyPileModule = module {
+    factory { get<OarDatabase>().moneyPileDao() }
+    factory { get<OarDatabase>().moneyPileTransactionsDao() }
+    factoryOf(::MoneyPileRepositoryImpl) bind MoneyPileRepository::class
+    factory<PileReminder> { AlarmManagerPileReminder(androidContext(), get()) }
+    factory<NotificationHelper<MoneyPileDetails>>(OarQualifier.PileReminderNotifications) {
+        PileReminderNotificationHelper(androidContext())
+    }
+    factoryOf(::PileReminderRepositoryImpl) bind PileReminderRepository::class
+
+    factoryOf(::MoneyPilePagedQueryBuilder)
+    factory<AllPilesRepository> {
+        AllPilesRepositoryImpl(
+            db = get(),
+            applicationScope = get(OarQualifier.ApplicationScope),
+            dao = get(),
+            queryBuilder = get(),
+        )
+    }
+    factoryOf(::AddEditPileRepositoryImpl) bind AddEditPileRepository::class
+    factory<PileFundMovementRepository> {
+        PileFundMovementRepositoryImpl(
+            db = get(),
+            pileRepo = get(),
+            transactionRepo = get(),
+            context = androidContext(),
+        )
+    }
+    factory<PileDetailRepository> {
+        PileDetailRepositoryImpl(
+            db = get(),
+            applicationScope = get(OarQualifier.ApplicationScope),
+            dao = get(),
+            pileDao = get(),
+            pileRepo = get(),
+            aggregationsRepo = get(),
+            pileReminder = get(),
+        )
+    }
+    factoryOf(::PileSweepOutRepositoryImpl) bind PileSweepOutRepository::class
 }

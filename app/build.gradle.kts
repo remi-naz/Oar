@@ -202,6 +202,14 @@ dependencies {
     ksp(libs.kotlinx.metadata.jvm)
     implementation(libs.androidx.hilt.navigation.compose)
 
+    // Koin
+    implementation(platform(libs.io.insert.koin.bom))
+    implementation(libs.io.insert.koin.android)
+    implementation(libs.io.insert.koin.androidx.workmanager)
+    implementation(libs.io.insert.koin.compose.viewmodel)
+    testImplementation(platform(libs.io.insert.koin.bom))
+    testImplementation(libs.io.insert.koin.test.junit4)
+
     // Room Persistence
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
@@ -263,6 +271,7 @@ dependencies {
     testImplementation(libs.org.jetbrains.kotlinx.coroutines.test)
     testImplementation(libs.io.ktor.client.mock)
     testImplementation(libs.androidx.room.testing)
+    testImplementation(libs.androidx.work.testing)
     testImplementation(libs.androidx.junit)
 }
 

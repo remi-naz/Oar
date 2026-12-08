@@ -13,6 +13,11 @@ import dev.ridill.oar.dashboard.domain.repository.DashboardRepository
 import dev.ridill.oar.dashboard.presentation.DashboardViewModel
 import dev.ridill.oar.schedules.data.local.SchedulesDao
 import dev.ridill.oar.transactions.domain.repository.TransactionRepository
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
+import org.koin.dsl.module
 
 @Module
 @InstallIn(ViewModelComponent::class)
@@ -34,4 +39,8 @@ object DashboardModule {
 
     @Provides
     fun provideDashboardEventBus(): EventBus<DashboardViewModel.DashboardEvent> = EventBus()
+}
+
+val dashboardModule = module {
+    factoryOf(::DashboardRepositoryImpl) bind DashboardRepository::class
 }
