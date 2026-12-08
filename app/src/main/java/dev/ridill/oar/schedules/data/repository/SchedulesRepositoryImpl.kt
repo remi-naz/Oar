@@ -1,6 +1,6 @@
 package dev.ridill.oar.schedules.data.repository
 
-import androidx.room.withTransaction
+import dev.ridill.oar.core.data.db.withWriteTransaction
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.util.trySuspend
@@ -76,7 +76,7 @@ class SchedulesRepositoryImpl(
     override suspend fun addPaymentToSchedule(
         schedule: Schedule
     ) = withContext(Dispatchers.IO) {
-        db.withTransaction {
+        db.withWriteTransaction {
             val activeCycle = cycleRepo.getActiveCycle()
             val timestampNow = DateUtil.now()
             val transaction = TransactionEntity(

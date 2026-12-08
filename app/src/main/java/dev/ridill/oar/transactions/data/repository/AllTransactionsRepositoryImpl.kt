@@ -1,7 +1,7 @@
 package dev.ridill.oar.transactions.data.repository
 
 import androidx.paging.PagingData
-import androidx.room.withTransaction
+import dev.ridill.oar.core.data.db.withWriteTransaction
 import dev.ridill.oar.aggregations.data.local.AggregationsDao
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.OarDatabase
@@ -91,7 +91,7 @@ internal class AllTransactionsRepositoryImpl(
         ids: Set<Long>,
         dateTime: LocalDateTime
     ): Long = withContext(Dispatchers.IO) {
-        db.withTransaction {
+        db.withWriteTransaction {
             val currentCurrencyPref = cycleRepo.getActiveCycleFlow().first()?.currency
                 ?: LocaleUtil.defaultCurrency
             val aggregatedAmount = aggregationsDao.getAggregateAmountForCycle(-1L)

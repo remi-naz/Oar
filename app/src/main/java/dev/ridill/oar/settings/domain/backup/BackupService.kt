@@ -2,6 +2,7 @@ package dev.ridill.oar.settings.domain.backup
 
 import android.content.Context
 import dev.ridill.oar.R
+import androidx.room.useWriterConnection
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.crypto.DecryptionFailedException
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
@@ -45,8 +46,7 @@ class BackupService(
         scheme: EncryptionScheme,
         timestamp: LocalDateTime
     ) = withContext(Dispatchers.IO) {
-        val dbPath = database.openHelper.readableDatabase.path
-        val dbFile = dbPath?.let { File(it) } ?: throw BackupCachingFailedThrowable()
+        val dbFile = context.getDatabasePath(OarDatabase.NAME)
         val dbWalFile = File(dbFile.path + SQLITE_WAL_FILE_SUFFIX)
         val dbShmFile = File(dbFile.path + SQLITE_SHM_FILE_SUFFIX)
 
@@ -152,8 +152,8 @@ class BackupService(
                     }
                 }
             }
-        checkpointDb()
-
+        // No checkpoint here: the live connections still hold the replaced files open. The app
+        // restarts after a restore, and SQLite replays the restored WAL when it reopens the DB.
     }
 
     @Throws(BackupCachingFailedThrowable::class)
@@ -225,10 +225,11 @@ class BackupService(
         logI { "Cleared local cacheDir" }
     }
 
-    private fun checkpointDb() {
-        val writableDb = database.openHelper.writableDatabase
-        writableDb.query("PRAGMA wal_checkpoint(FULL);")
-        writableDb.query("PRAGMA wal_checkpoint(TRUNCATE);")
+    /** Folds the WAL into the main DB file, so the copied files hold every committed write. */
+    private suspend fun checkpointDb() {
+        database.useWriterConnection { transactor ->
+            transactor.usePrepared("PRAGMA wal_checkpoint(TRUNCATE)") { it.step() }
+        }
     }
 
     fun doesRestoreCacheExist(timestamp: LocalDateTime): Boolean {

@@ -5,5 +5,5 @@ timber=0
 retrofit_okhttp=0
 parcelize=8
 android_in_domain=39
-support_sqlite=2
+support_sqlite=0
 jvm_crypto_in_domain=0

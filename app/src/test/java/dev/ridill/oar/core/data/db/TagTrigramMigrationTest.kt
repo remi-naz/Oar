@@ -1,7 +1,6 @@
 package dev.ridill.oar.core.data.db
 
-import androidx.room.testing.MigrationTestHelper
-import androidx.test.platform.app.InstrumentationRegistry
+import androidx.sqlite.execSQL
 import com.google.common.truth.Truth.assertThat
 import dev.ridill.oar.tags.domain.util.TextNormalizer
 import dev.ridill.oar.tags.domain.util.TrigramGenerator
@@ -16,22 +15,20 @@ class TagTrigramMigrationTest {
     private val trigramGenerator = TrigramGenerator(TextNormalizer())
 
     @get:Rule
-    val helper = MigrationTestHelper(
-        InstrumentationRegistry.getInstrumentation(),
-        OarDatabase::class.java,
-        listOf(TagTrigramBackfillSpec())
+    val helper = driverMigrationTestHelper(
+        dbName = "tag-trigram-migration-test",
+        autoMigrationSpecs = listOf(TagTrigramBackfillSpec())
     )
 
     @Test
     fun migrate11To12_backfillsTrigramsForExistingTags() {
-        val dbName = "tag-trigram-migration-test"
         val tags = listOf(
             1L to "Food Out",
             2L to "Transport",
             3L to "Café"
         )
 
-        helper.createDatabase(dbName, 11).apply {
+        helper.createDatabase(11).apply {
             tags.forEach { (id, name) ->
                 execSQL(
                     "INSERT INTO tag_table (id, name, color_code, created_timestamp, is_excluded) " +
@@ -41,15 +38,13 @@ class TagTrigramMigrationTest {
             close()
         }
 
-        val migrated = helper.runMigrationsAndValidate(dbName, 12, true)
+        val migrated = helper.runMigrationsAndValidate(12, emptyList())
 
         tags.forEach { (id, name) ->
-            val expected = trigramGenerator.forName(name)
-            val actual = mutableSetOf<String>()
-            migrated.query("SELECT trigram FROM tag_trigram WHERE tagId = $id").use { cursor ->
-                while (cursor.moveToNext()) actual.add(cursor.getString(0))
-            }
-            assertThat(actual).isEqualTo(expected)
+            val actual = migrated
+                .queryAll("SELECT trigram FROM tag_trigram WHERE tagId = $id") { it.getText(0) }
+                .toSet()
+            assertThat(actual).isEqualTo(trigramGenerator.forName(name))
         }
     }
 }

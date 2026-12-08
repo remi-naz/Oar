@@ -2,6 +2,8 @@ package dev.ridill.oar.settings.data.repository
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import androidx.sqlite.driver.AndroidSQLiteDriver
+import dev.ridill.oar.core.data.db.queryAllBlocking
 import com.google.common.truth.Truth.assertThat
 import dev.ridill.oar.budgetCycles.data.local.entity.BudgetCycleEntity
 import dev.ridill.oar.core.data.db.OarDatabase
@@ -58,7 +60,7 @@ class DataResetRepositoryImplTest {
         db = Room.inMemoryDatabaseBuilder(
             ApplicationProvider.getApplicationContext(),
             OarDatabase::class.java
-        ).allowMainThreadQueries().build()
+        ).setDriver(AndroidSQLiteDriver()).allowMainThreadQueries().build()
 
         repo = DataResetRepositoryImpl(
             database = db,
@@ -134,10 +136,7 @@ class DataResetRepositoryImplTest {
     )
 
     private fun rowCount(table: String): Int =
-        db.query("SELECT COUNT(*) FROM $table", emptyArray()).use { cursor ->
-            cursor.moveToFirst()
-            cursor.getInt(0)
-        }
+        db.queryAllBlocking("SELECT COUNT(*) FROM $table") { it.getInt(0) }.single()
 
     private fun seededRowCount(): Int = SEEDED_TABLES.sumOf(::rowCount)
 

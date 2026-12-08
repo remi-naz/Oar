@@ -2,6 +2,8 @@ package dev.ridill.oar.tags.data.repository
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import androidx.sqlite.driver.AndroidSQLiteDriver
+import dev.ridill.oar.core.data.db.queryAllBlocking
 import com.google.common.truth.Truth.assertThat
 import dev.ridill.oar.core.data.db.FtsQueryFormatter
 import dev.ridill.oar.core.data.db.OarDatabase
@@ -34,7 +36,7 @@ class TagsRepositoryFuzzySearchTest {
         db = Room.inMemoryDatabaseBuilder(
             ApplicationProvider.getApplicationContext(),
             OarDatabase::class.java
-        ).allowMainThreadQueries().build()
+        ).setDriver(AndroidSQLiteDriver()).allowMainThreadQueries().build()
 
         val textNormalizer = TextNormalizer()
         repository = TagsRepositoryImpl(
@@ -73,10 +75,9 @@ class TagsRepositoryFuzzySearchTest {
     }
 
     private fun trigramCountForTag(tagId: Long): Int {
-        db.query("SELECT COUNT(*) FROM tag_trigram WHERE tagId = ?", arrayOf(tagId)).use { cursor ->
-            cursor.moveToFirst()
-            return cursor.getInt(0)
-        }
+        return db.queryAllBlocking("SELECT COUNT(*) FROM tag_trigram WHERE tagId = ?", tagId) {
+            it.getInt(0)
+        }.single()
     }
 
     @Test
@@ -225,11 +226,10 @@ class TagsRepositoryFuzzySearchTest {
 
         runBlocking { repository.deleteTagById(id) }
 
-        val remaining = db.query("SELECT COUNT(*) FROM tag_trigram WHERE tagId = ?", arrayOf(id))
-        remaining.use {
-            it.moveToFirst()
-            assertThat(it.getInt(0)).isEqualTo(0)
-        }
+        val remaining = db.queryAllBlocking("SELECT COUNT(*) FROM tag_trigram WHERE tagId = ?", id) {
+            it.getInt(0)
+        }.single()
+        assertThat(remaining).isEqualTo(0)
     }
 
     @Test
@@ -238,11 +238,9 @@ class TagsRepositoryFuzzySearchTest {
         saveTag("Transport")
 
         fun snapshot(): Set<Pair<String, Long>> {
-            val rows = mutableSetOf<Pair<String, Long>>()
-            db.query("SELECT trigram, tagId FROM tag_trigram", emptyArray()).use { cursor ->
-                while (cursor.moveToNext()) rows.add(cursor.getString(0) to cursor.getLong(1))
-            }
-            return rows
+            return db.queryAllBlocking("SELECT trigram, tagId FROM tag_trigram") {
+                it.getText(0) to it.getLong(1)
+            }.toSet()
         }
 
         val before = snapshot()

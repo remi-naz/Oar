@@ -6,7 +6,8 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.AutoMigrationSpec
 import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 import dev.ridill.oar.aggregations.data.local.AggregationsDao
 import dev.ridill.oar.budgetCycles.data.local.BudgetCycleDao
 import dev.ridill.oar.budgetCycles.data.local.entity.BudgetCycleEntity
@@ -113,9 +114,11 @@ abstract class OarDatabase : RoomDatabase() {
  * tables so existing rows are searchable immediately, not just after their next edit.
  */
 class FtsIndexRebuildSpec : AutoMigrationSpec {
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
+    // Overrides the SQLiteConnection variant: with a SQLiteDriver configured, Room never calls the
+    // SupportSQLiteDatabase one.
+    override fun onPostMigrate(connection: SQLiteConnection) {
         listOf("transaction_fts", "tag_fts", "folder_fts", "money_pile_fts").forEach { table ->
-            db.execSQL("INSERT INTO `$table`(`$table`) VALUES('rebuild')")
+            connection.execSQL("INSERT INTO `$table`(`$table`) VALUES('rebuild')")
         }
     }
 }
@@ -130,33 +133,26 @@ class TagTrigramBackfillSpec : AutoMigrationSpec {
     // constructor, so these are built directly rather than injected.
     private val trigramGenerator = TrigramGenerator(TextNormalizer())
 
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-        db.beginTransaction()
-        try {
-            db.query("SELECT id, name FROM tag_table").use { cursor ->
-                var batch = mutableListOf<Pair<Long, String>>()
-                while (cursor.moveToNext()) {
-                    batch.add(cursor.getLong(0) to cursor.getString(1))
-                    if (batch.size >= BACKFILL_BATCH_SIZE) {
-                        insertTrigramBatch(db, batch)
-                        batch = mutableListOf()
+    // Overrides the SQLiteConnection variant: with a SQLiteDriver configured, Room never calls the
+    // SupportSQLiteDatabase one. Room already runs auto-migrations inside a transaction.
+    override fun onPostMigrate(connection: SQLiteConnection) {
+        val tags = buildList {
+            connection.prepare("SELECT id, name FROM tag_table").use { statement ->
+                while (statement.step()) add(statement.getLong(0) to statement.getText(1))
+            }
+        }
+        connection.prepare(
+            "INSERT OR IGNORE INTO tag_trigram (trigram, tagId) VALUES (?, ?)"
+        ).use { insert ->
+            tags.chunked(BACKFILL_BATCH_SIZE).forEach { batch ->
+                batch.forEach { (tagId, name) ->
+                    trigramGenerator.forName(name).forEach { trigram ->
+                        insert.bindText(1, trigram)
+                        insert.bindLong(2, tagId)
+                        insert.step()
+                        insert.reset()
                     }
                 }
-                if (batch.isNotEmpty()) insertTrigramBatch(db, batch)
-            }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
-        }
-    }
-
-    private fun insertTrigramBatch(db: SupportSQLiteDatabase, batch: List<Pair<Long, String>>) {
-        batch.forEach { (tagId, name) ->
-            trigramGenerator.forName(name).forEach { trigram ->
-                db.execSQL(
-                    "INSERT OR IGNORE INTO tag_trigram (trigram, tagId) VALUES (?, ?)",
-                    arrayOf<Any>(trigram, tagId)
-                )
             }
         }
     }
@@ -169,48 +165,53 @@ class TagTrigramBackfillSpec : AutoMigrationSpec {
 private const val MIGRATION_TAG = "OarDatabaseMigration"
 
 val MIGRATION_5_6 = object : Migration(5, 6) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override fun migrate(connection: SQLiteConnection) {
         logI(MIGRATION_TAG) { "Migrating database 5 -> 6" }
         val zone = TimeZone.currentSystemDefault()
-        migrateColumn(db, zone, "transaction_table", "id", "timestamp")
-        migrateColumn(db, zone, "schedules_table", "id", "last_payment_timestamp")
-        migrateColumn(db, zone, "schedules_table", "id", "next_payment_timestamp")
-        migrateColumn(db, zone, "folder_table", "id", "created_timestamp")
-        migrateColumn(db, zone, "tag_table", "id", "created_timestamp")
+        migrateColumn(connection, zone, "transaction_table", "id", "timestamp")
+        migrateColumn(connection, zone, "schedules_table", "id", "last_payment_timestamp")
+        migrateColumn(connection, zone, "schedules_table", "id", "next_payment_timestamp")
+        migrateColumn(connection, zone, "folder_table", "id", "created_timestamp")
+        migrateColumn(connection, zone, "tag_table", "id", "created_timestamp")
         logI(MIGRATION_TAG) { "Migrated database 5 -> 6" }
     }
 
     private fun migrateColumn(
-        db: SupportSQLiteDatabase,
+        connection: SQLiteConnection,
         zone: TimeZone,
         table: String,
         idColumn: String,
         column: String
     ) {
-        val cursor = db.query(
-            "SELECT $idColumn, $column FROM $table WHERE $column IS NOT NULL"
-        )
         var convertedCount = 0
         var unparsableCount = 0
         try {
-            while (cursor.moveToNext()) {
-                val id = cursor.getLong(0)
-                val value = cursor.getString(1) ?: continue
-                // Skip rows that are already in UTC instant format
-                if (value.endsWith('Z') || value.contains('+')) continue
-                val utcStr = runCatching {
-                    LocalDateTime.parse(value)
-                        .toInstant(zone)
-                        .toString()
-                }.getOrNull() ?: run {
-                    unparsableCount++
-                    continue
+            // Read every row before updating, so the UPDATEs can't disturb the scan
+            val rows = buildList {
+                connection.prepare(
+                    "SELECT $idColumn, $column FROM $table WHERE $column IS NOT NULL"
+                ).use { statement ->
+                    while (statement.step()) add(statement.getLong(0) to statement.getText(1))
                 }
-                db.execSQL(
-                    "UPDATE $table SET $column = ? WHERE $idColumn = ?",
-                    arrayOf<Any>(utcStr, id)
-                )
-                convertedCount++
+            }
+            connection.prepare("UPDATE $table SET $column = ? WHERE $idColumn = ?").use { update ->
+                rows.forEach { (id, value) ->
+                    // Skip rows that are already in UTC instant format
+                    if (value.endsWith('Z') || value.contains('+')) return@forEach
+                    val utcStr = runCatching {
+                        LocalDateTime.parse(value)
+                            .toInstant(zone)
+                            .toString()
+                    }.getOrNull() ?: run {
+                        unparsableCount++
+                        return@forEach
+                    }
+                    update.bindText(1, utcStr)
+                    update.bindLong(2, id)
+                    update.step()
+                    update.reset()
+                    convertedCount++
+                }
             }
         } catch (t: Throwable) {
             // Swallowed so a bad row can't block the upgrade, but the skipped conversion must be traceable
@@ -219,7 +220,6 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
             logI(MIGRATION_TAG) {
                 "$table.$column: converted = $convertedCount, unparsable = $unparsableCount"
             }
-            cursor.close()
         }
     }
 }
@@ -227,18 +227,18 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
 // TransactionType(CREDIT, DEBIT) was renamed to FundMovement(IN, OUT); stored enum names must
 // be rewritten and the dependent views recreated with the updated column/literal references.
 val MIGRATION_6_7 = object : Migration(6, 7) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override fun migrate(connection: SQLiteConnection) {
         logI(MIGRATION_TAG) { "Migrating database 6 -> 7" }
         // Views reference the `type` column and old enum literals; drop dependents before views.
-        db.execSQL("DROP VIEW IF EXISTS `budget_cycle_details_view`")
-        db.execSQL("DROP VIEW IF EXISTS `transaction_details_view`")
+        connection.execSQL("DROP VIEW IF EXISTS `budget_cycle_details_view`")
+        connection.execSQL("DROP VIEW IF EXISTS `transaction_details_view`")
 
-        db.execSQL("UPDATE transaction_table SET type = 'IN' WHERE type = 'CREDIT'")
-        db.execSQL("UPDATE transaction_table SET type = 'OUT' WHERE type = 'DEBIT'")
-        db.execSQL("UPDATE schedules_table SET type = 'IN' WHERE type = 'CREDIT'")
-        db.execSQL("UPDATE schedules_table SET type = 'OUT' WHERE type = 'DEBIT'")
+        connection.execSQL("UPDATE transaction_table SET type = 'IN' WHERE type = 'CREDIT'")
+        connection.execSQL("UPDATE transaction_table SET type = 'OUT' WHERE type = 'DEBIT'")
+        connection.execSQL("UPDATE schedules_table SET type = 'IN' WHERE type = 'CREDIT'")
+        connection.execSQL("UPDATE schedules_table SET type = 'OUT' WHERE type = 'DEBIT'")
 
-        db.execSQL(
+        connection.execSQL(
             """CREATE VIEW `transaction_details_view` AS SELECT tx.id AS transactionId,
         tx.note AS transactionNote,
         tx.amount AS transactionAmount,
@@ -263,7 +263,7 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
         LEFT OUTER JOIN folder_table folder ON tx.folder_id = folder.id"""
         )
 
-        db.execSQL(
+        connection.execSQL(
             """CREATE VIEW `budget_cycle_details_view` AS SELECT bdgt.id AS id,
         bdgt.start_date AS startDate,
         bdgt.end_date as endDate,

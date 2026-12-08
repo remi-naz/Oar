@@ -1,6 +1,6 @@
 package dev.ridill.oar.moneyPiles.data.repository
 
-import androidx.room.withTransaction
+import dev.ridill.oar.core.data.db.withWriteTransaction
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
@@ -33,7 +33,7 @@ internal class PileReminderRepositoryImpl(
         pile: MoneyPileDetails,
         nextReminderTimestamp: LocalDateTime?
     ) = withContext(Dispatchers.IO) {
-        db.withTransaction {
+        db.withWriteTransaction {
             if (pile.reminderBehavior == PileReminderBehavior.AUTO_ADD &&
                 (pile.reminderAmount ?: Double.Zero) > Double.Zero
             ) {

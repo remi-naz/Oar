@@ -5,7 +5,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.filter
 import androidx.paging.map
-import androidx.room.withTransaction
+import dev.ridill.oar.core.data.db.withWriteTransaction
 import dev.ridill.oar.R
 import dev.ridill.oar.aggregations.data.local.AggregationsDao
 import dev.ridill.oar.budgetCycles.data.local.BudgetCycleDao
@@ -48,8 +48,6 @@ import dev.ridill.oar.settings.data.local.ConfigDao
 import dev.ridill.oar.settings.data.local.ConfigKey
 import dev.ridill.oar.settings.data.local.entity.ConfigEntity
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
@@ -129,74 +127,28 @@ class BudgetCycleRepositoryImpl(
         startDay: CycleStartDay,
         duration: Long,
         durationUnit: CycleDurationUnit
-    ): Unit = withContext(Dispatchers.IO) updateCycleConfig@{
-        db.withTransaction {
-            val budgetUpdate = this@updateCycleConfig.async {
-                val entity = ConfigEntity(
-                    configKey = ConfigKey.CYCLE_BUDGET_AMOUNT,
-                    configValue = budget.toString()
-                )
-                configDao.upsert(entity)
-            }
-
-            val currencyUpdate = this@updateCycleConfig.async {
-                val entity = ConfigEntity(
-                    configKey = ConfigKey.CYCLE_CURRENCY_CODE,
-                    configValue = currency.currencyCode
-                )
-                configDao.upsert(entity)
-            }
-
-            val startDayTypeUpdate = this@updateCycleConfig.async {
-                val entity = ConfigEntity(
-                    configKey = ConfigKey.CYCLE_START_DAY_TYPE,
-                    configValue = startDay.type.name
-                )
-                configDao.upsert(entity)
-            }
-
-            val startDayDataUpdate = this@updateCycleConfig.async {
-                val day = when (startDay) {
-                    is CycleStartDay.FirstDayOfMonth -> 1
-                    is CycleStartDay.SpecificDayOfMonth -> startDay.dayOfMonth
-                    is CycleStartDay.LastDayOfMonth -> -1
-                }
-                val entity = ConfigEntity(
-                    configKey = ConfigKey.CYCLE_START_DAY_OF_MONTH,
-                    configValue = day.toString()
-                )
-                configDao.upsert(entity)
-            }
-
-            val durationUpdate = this@updateCycleConfig.async {
-                val entity = ConfigEntity(
-                    configKey = ConfigKey.CYCLE_DURATION,
-                    configValue = duration.toString()
-                )
-                configDao.upsert(entity)
-            }
-
-            val durationUnitUpdate = this@updateCycleConfig.async {
-                val entity = ConfigEntity(
-                    configKey = ConfigKey.CYCLE_DURATION_UNIT,
-                    configValue = durationUnit.name
-                )
-                configDao.upsert(entity)
-            }
-
-            awaitAll(
-                budgetUpdate,
-                currencyUpdate,
-                startDayTypeUpdate,
-                startDayDataUpdate,
-                durationUpdate,
-                durationUnitUpdate
+    ): Unit = withContext(Dispatchers.IO) {
+        val startDayOfMonth = when (startDay) {
+            is CycleStartDay.FirstDayOfMonth -> 1
+            is CycleStartDay.SpecificDayOfMonth -> startDay.dayOfMonth
+            is CycleStartDay.LastDayOfMonth -> -1
+        }
+        // One upsert inside the transaction: coroutines launched outside the transaction's
+        // context can't use its connection, and would wait on it forever
+        db.withWriteTransaction {
+            configDao.upsert(
+                ConfigEntity(ConfigKey.CYCLE_BUDGET_AMOUNT, budget.toString()),
+                ConfigEntity(ConfigKey.CYCLE_CURRENCY_CODE, currency.currencyCode),
+                ConfigEntity(ConfigKey.CYCLE_START_DAY_TYPE, startDay.type.name),
+                ConfigEntity(ConfigKey.CYCLE_START_DAY_OF_MONTH, startDayOfMonth.toString()),
+                ConfigEntity(ConfigKey.CYCLE_DURATION, duration.toString()),
+                ConfigEntity(ConfigKey.CYCLE_DURATION_UNIT, durationUnit.name)
             )
         }
     }
 
     override suspend fun updateBudgetForActiveCycle(value: Long) = withContext(Dispatchers.IO) {
-        db.withTransaction {
+        db.withWriteTransaction {
             configDao.upsert(
                 ConfigEntity(
                     configKey = ConfigKey.CYCLE_BUDGET_AMOUNT,
@@ -210,7 +162,7 @@ class BudgetCycleRepositoryImpl(
     override suspend fun updateCurrencyForActiveCycle(
         currency: Currency
     ) = withContext(Dispatchers.IO) {
-        db.withTransaction {
+        db.withWriteTransaction {
             configDao.upsert(
                 ConfigEntity(
                     configKey = ConfigKey.CYCLE_CURRENCY_CODE,
@@ -356,7 +308,7 @@ class BudgetCycleRepositoryImpl(
     ): Result<BudgetCycleSummary, BudgetCycleError> = withContext(Dispatchers.IO) {
         logI(TAG) { "completeCurrentCycleAndStartNext() called with ID = $id" }
         try {
-            db.withTransaction {
+            db.withWriteTransaction {
                 val cycleById = cycleDao.getCycleById(id)
                     ?: throw CycleNotFoundThrowable(id)
                 logD(TAG) { "cycle found, active = ${cycleById.active}" }
@@ -391,7 +343,7 @@ class BudgetCycleRepositoryImpl(
                     startNow = true
                 )
 
-                return@withTransaction when (newCycleResult) {
+                return@withWriteTransaction when (newCycleResult) {
                     is Result.Error -> Result.Error(
                         error = newCycleResult.error,
                         message = newCycleResult.message
@@ -461,7 +413,7 @@ class BudgetCycleRepositoryImpl(
         durationUnit: CycleDurationUnit,
         startNow: Boolean
     ): Result<Unit, BudgetCycleError> = withContext(Dispatchers.IO) {
-        db.withTransaction {
+        db.withWriteTransaction {
             updateCycleConfig(
                 budget = budget,
                 currency = currency,
