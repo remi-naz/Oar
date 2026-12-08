@@ -1,6 +1,6 @@
 package dev.ridill.oar.moneyPiles.domain.model
 
-import androidx.room.withTransaction
+import dev.ridill.oar.core.data.db.withWriteTransaction
 import dev.ridill.oar.R
 import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
@@ -45,7 +45,7 @@ internal class PileSweepOutRepositoryImpl(
         sweepAmount: Double,
         createLinkedTransaction: Boolean
     ): Result<Unit, MoneyPileError> = withContext(Dispatchers.IO) {
-        db.withTransaction {
+        db.withWriteTransaction {
             try {
                 val pile = pileDao.getPileById(pileId)
                     ?: throw PileNotFoundThrowable()

@@ -1,7 +1,7 @@
 package dev.ridill.oar.moneyPiles.data.repository
 
 import android.content.Context
-import androidx.room.withTransaction
+import dev.ridill.oar.core.data.db.withWriteTransaction
 import dev.ridill.oar.R
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.BasicError
@@ -41,7 +41,7 @@ internal class PileFundMovementRepositoryImpl(
         cycleId: Long
     ): Result<Unit, RootError> = withContext(Dispatchers.IO) {
         try {
-            db.withTransaction {
+            db.withWriteTransaction {
                 val pile = pileRepo.getPileDetails(pileId)
                     ?: throw PileFundMovementThrowable(PileFundMovementError.PileNotFound)
                 var linkedTxId: Long? = null

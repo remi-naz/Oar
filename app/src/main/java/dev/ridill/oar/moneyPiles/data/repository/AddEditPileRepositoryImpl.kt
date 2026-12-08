@@ -1,6 +1,6 @@
 package dev.ridill.oar.moneyPiles.data.repository
 
-import androidx.room.withTransaction
+import dev.ridill.oar.core.data.db.withWriteTransaction
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
@@ -40,7 +40,7 @@ internal class AddEditPileRepositoryImpl(
             }
         val pileToSave = pile.copy(nextReminderTimestamp = nextReminderTimestamp)
 
-        val insertedPileId = db.withTransaction {
+        val insertedPileId = db.withWriteTransaction {
             val insertedPileId = pileDao.upsert(
                 pileToSave.toEntity(remainingAmount = pileToSave.targetAmount)
             ).first().takeIf { it > OarDatabase.DEFAULT_ID_LONG } ?: pileToSave.id
