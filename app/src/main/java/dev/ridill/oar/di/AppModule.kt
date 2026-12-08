@@ -8,7 +8,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.PreferencesFileSerializer
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
-import androidx.datastore.tink.AeadSerializer
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -27,19 +26,18 @@ import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.data.preferences.PreferencesManagerImpl
 import dev.ridill.oar.core.data.preferences.animPreferences.AnimPreferencesManager
 import dev.ridill.oar.core.data.preferences.animPreferences.AnimPreferencesManagerImpl
-import dev.ridill.oar.core.data.preferences.backupEncryption.DecryptionCorruptionSerializer
 import dev.ridill.oar.core.data.preferences.backupEncryption.LegacyBackupEncryptionPreferencesMigration
 import dev.ridill.oar.core.data.preferences.backupEncryption.BACKUP_ENCRYPTION_STORE_FILE_NAME
 import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPreferencesManager
 import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPreferencesManagerImpl
-import dev.ridill.oar.core.data.preferences.backupEncryption.buildBackupEncryptionAead
+import dev.ridill.oar.core.data.preferences.backupEncryption.backupEncryptionPreferencesSerializer
+import dev.ridill.oar.core.data.crypto.Argon2CryptoManager
+import dev.ridill.oar.core.data.crypto.DefaultCryptoManager
+import dev.ridill.oar.core.data.crypto.DefaultKeystoreCryptoManager
 import dev.ridill.oar.core.data.util.AndroidConnectivityObserver
 import dev.ridill.oar.core.data.util.ConnectivityObserver
 import dev.ridill.oar.core.domain.crashlytics.CrashlyticsManager
 import dev.ridill.oar.core.domain.crashlytics.FirebaseCrashlyticsManager
-import dev.ridill.oar.core.domain.crypto.Argon2CryptoManager
-import dev.ridill.oar.core.domain.crypto.DefaultCryptoManager
-import dev.ridill.oar.core.domain.crypto.DefaultKeystoreCryptoManager
 import dev.ridill.oar.core.domain.crypto.KeystoreCryptoManager
 import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
 import dev.ridill.oar.core.domain.logging.LogRedactor
@@ -122,13 +120,7 @@ object AppModule {
         keystoreCryptoManager: KeystoreCryptoManager
     ): DataStore<Preferences> = DataStore.Builder(
         storage = FileStorage(
-            serializer = DecryptionCorruptionSerializer(
-                AeadSerializer(
-                    aead = context.buildBackupEncryptionAead(),
-                    wrappedSerializer = PreferencesFileSerializer,
-                    associatedData = BACKUP_ENCRYPTION_STORE_FILE_NAME.encodeToByteArray()
-                )
-            ),
+            serializer = context.backupEncryptionPreferencesSerializer(),
             produceFile = { context.preferencesDataStoreFile(BACKUP_ENCRYPTION_STORE_FILE_NAME) }
         ),
         context = Dispatchers.IO + SupervisorJob()
