@@ -5,7 +5,6 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
 import androidx.compose.runtime.LaunchedEffect
@@ -13,12 +12,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.ridill.oar.R
+import dev.ridill.oar.account.presentation.util.IntentAuthorizationResponse
 import dev.ridill.oar.account.presentation.util.rememberCredentialService
+import dev.ridill.oar.account.presentation.util.toIntentSenderRequest
 import dev.ridill.oar.budgetCycles.presentation.budgetUpdate.UpdateBudgetSheet
 import dev.ridill.oar.budgetCycles.presentation.budgetUpdate.UpdateBudgetViewModel
 import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelectionSheet
@@ -139,7 +141,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
 
                 is HelpViewModel.HelpEvent.ShareLogs -> {
                     context.launchShareFile(
-                        uri = event.uri,
+                        uri = event.uri.toUri(),
                         mimeType = "application/zip",
                         chooserTitle = shareLogsChooserTitle
                     )
@@ -198,7 +200,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
             contract = ActivityResultContracts.StartIntentSenderForResult(),
             onResult = { result ->
                 if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
-                result.data?.let(viewModel::onAuthorizationResult)
+                result.data?.let { viewModel.onAuthorizationResult(IntentAuthorizationResponse(it)) }
             }
         )
 
@@ -217,7 +219,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
 
                 is BackupSettingsViewModel.BackupSettingsEvent.StartAuthorizationFlow -> {
                     authorizationResultLauncher.launch(
-                        IntentSenderRequest.Builder(event.pendingIntent).build()
+                        event.resolution.toIntentSenderRequest()
                     )
                 }
             }

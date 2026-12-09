@@ -1,7 +1,5 @@
 package dev.ridill.oar.onboarding.presentation
 
-import android.app.PendingIntent
-import android.content.Intent
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -13,7 +11,9 @@ import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.account.domain.model.AuthState
 import dev.ridill.oar.account.domain.repository.AuthRepository
-import dev.ridill.oar.account.presentation.util.AuthorizationService
+import dev.ridill.oar.account.domain.service.AuthorizationResolution
+import dev.ridill.oar.account.domain.service.AuthorizationResponse
+import dev.ridill.oar.account.domain.service.AuthorizationService
 import dev.ridill.oar.account.presentation.util.CredentialService
 import dev.ridill.oar.budgetCycles.domain.model.CycleDurationUnit
 import dev.ridill.oar.budgetCycles.domain.model.CycleStartDay
@@ -349,8 +349,8 @@ class OnboardingViewModel(
         }
     }
 
-    fun onAuthorizationResult(intent: Intent) = viewModelScope.launch {
-        when (val result = authRepo.decodeAuthorizationResult(intent)) {
+    fun onAuthorizationResult(response: AuthorizationResponse) = viewModelScope.launch {
+        when (val result = authRepo.decodeAuthorizationResult(response)) {
             is Result.Error -> {
                 eventBus.send(OnboardingEvent.ShowUiMessage(result.message))
             }
@@ -456,7 +456,7 @@ class OnboardingViewModel(
             OnboardingEvent
 
         data object StartManualSignInFlow : OnboardingEvent
-        data class StartAuthorizationFlow(val pendingIntent: PendingIntent) : OnboardingEvent
+        data class StartAuthorizationFlow(val resolution: AuthorizationResolution) : OnboardingEvent
         data object RestartApplication : OnboardingEvent
     }
 }

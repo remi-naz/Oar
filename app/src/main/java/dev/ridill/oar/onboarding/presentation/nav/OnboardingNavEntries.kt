@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Activity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -14,7 +13,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import dev.ridill.oar.account.presentation.util.IntentAuthorizationResponse
 import dev.ridill.oar.account.presentation.util.rememberCredentialService
+import dev.ridill.oar.account.presentation.util.toIntentSenderRequest
 import dev.ridill.oar.application.RUN_CONFIG_RESTORE_EXTRA
 import dev.ridill.oar.core.data.util.BuildUtil
 import dev.ridill.oar.core.domain.model.Currency
@@ -66,7 +67,7 @@ fun EntryProviderScope<NavKey>.onboardingEntries(navigator: OarNavigator) {
             contract = ActivityResultContracts.StartIntentSenderForResult(),
             onResult = { result ->
                 if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
-                result.data?.let(viewModel::onAuthorizationResult)
+                result.data?.let { viewModel.onAuthorizationResult(IntentAuthorizationResponse(it)) }
             }
         )
 
@@ -117,8 +118,7 @@ fun EntryProviderScope<NavKey>.onboardingEntries(navigator: OarNavigator) {
 
                 is OnboardingViewModel.OnboardingEvent.StartAuthorizationFlow -> {
                     authorizationResultLauncher.launch(
-                        IntentSenderRequest.Builder(event.pendingIntent)
-                            .build()
+                        event.resolution.toIntentSenderRequest()
                     )
                 }
 

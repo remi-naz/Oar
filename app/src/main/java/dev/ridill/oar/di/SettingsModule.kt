@@ -1,7 +1,7 @@
 package dev.ridill.oar.di
 
 import dev.ridill.oar.BuildConfig
-import dev.ridill.oar.account.presentation.util.AuthorizationService
+import dev.ridill.oar.account.domain.service.AuthorizationService
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.notification.NotificationHelper
 import dev.ridill.oar.core.data.util.BuildUtil

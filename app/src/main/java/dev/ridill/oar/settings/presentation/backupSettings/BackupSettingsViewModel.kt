@@ -1,7 +1,5 @@
 package dev.ridill.oar.settings.presentation.backupSettings
 
-import android.app.PendingIntent
-import android.content.Intent
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,7 +8,9 @@ import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.account.domain.model.AuthState
 import dev.ridill.oar.account.domain.repository.AuthRepository
-import dev.ridill.oar.account.presentation.util.AuthorizationService
+import dev.ridill.oar.account.domain.service.AuthorizationResolution
+import dev.ridill.oar.account.domain.service.AuthorizationResponse
+import dev.ridill.oar.account.domain.service.AuthorizationService
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.asStateFlow
@@ -217,8 +217,8 @@ class BackupSettingsViewModel(
         }
     }
 
-    fun onAuthorizationResult(intent: Intent) = viewModelScope.launch {
-        when (val result = authRepo.decodeAuthorizationResult(intent)) {
+    fun onAuthorizationResult(response: AuthorizationResponse) = viewModelScope.launch {
+        when (val result = authRepo.decodeAuthorizationResult(response)) {
             is Result.Error -> {
                 eventBus.send(BackupSettingsEvent.ShowUiMessage(result.message))
             }
@@ -250,7 +250,7 @@ class BackupSettingsViewModel(
     sealed interface BackupSettingsEvent {
         data class ShowUiMessage(val uiText: UiText) : BackupSettingsEvent
         data object NavigateToBackupEncryptionScreen : BackupSettingsEvent
-        data class StartAuthorizationFlow(val pendingIntent: PendingIntent) : BackupSettingsEvent
+        data class StartAuthorizationFlow(val resolution: AuthorizationResolution) : BackupSettingsEvent
     }
 }
 

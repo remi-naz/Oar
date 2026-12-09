@@ -1,6 +1,5 @@
 package dev.ridill.oar.settings.presentation.help
 
-import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.ridill.oar.R
@@ -68,6 +67,6 @@ class HelpViewModel(
 
     sealed interface HelpEvent {
         data class ShowUiMessage(val uiText: UiText) : HelpEvent
-        data class ShareLogs(val uri: Uri) : HelpEvent
+        data class ShareLogs(val uri: String) : HelpEvent
     }
 }
