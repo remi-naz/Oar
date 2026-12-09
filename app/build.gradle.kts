@@ -244,7 +244,9 @@ dependencies {
     implementation(libs.io.ktor.client.logging)
     implementation(libs.io.ktor.serialization.kotlinxJson)
 
-    implementation(libs.io.coil.kt.compose)
+    implementation(libs.io.coil.kt.coil3.compose)
+    // Loads remote images through the app's Ktor client engine
+    implementation(libs.io.coil.kt.coil3.network.ktor3)
     implementation(libs.com.airbnb.android.lottie.compose)
     implementation(libs.com.github.zhuinden.flow.combinetuple.kt)
     implementation(libs.co.touchlab.kermit)
