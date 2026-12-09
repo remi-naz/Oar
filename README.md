@@ -95,7 +95,7 @@ on backup. No accounts required to get started, no data leaving your phone by de
   sign-in and cloud backup
 - **Ktor** for networking with the Google APIs
 - **Coil** for image loading
-- **Lottie** for onboarding and empty-state animations
+- **Compottie** for Lottie animations in onboarding and empty states
 - **Kermit** for logging
 - **Keval** for expression evaluation in the amount input field
 

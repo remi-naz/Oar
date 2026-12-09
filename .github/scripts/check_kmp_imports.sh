@@ -49,6 +49,7 @@ current() {
   echo "android_in_domain=$(count '^import android\.' '/domain/' "$ENTRY_POINTS_REGEX")"
   echo "android_in_viewmodels=$(count '^import android\.' 'ViewModel\.kt$')"
   echo "support_sqlite=$(count '^import androidx\.sqlite\.db\.')"
+  echo "android_only_ui_libs=$(count '^import (coil\.|com\.airbnb\.lottie)')"
   echo "jvm_crypto_in_domain=$(count '^import (javax\.crypto|java\.security)\.' '/domain/')"
 }
 

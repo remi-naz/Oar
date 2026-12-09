@@ -139,6 +139,9 @@ convention is preserved.
 ### Phase 9: UI libraries (1-2 PRs)
 - Coil 2 to Coil 3 (1 file), Lottie to Compottie (7 files, `res/raw` JSON assets will move to
   Compose Resources later), `core/ui/components/Button.kt` has a GMS import to inspect.
+  - Done: Coil 3.7.0 with `coil-network-ktor3`, Compottie 2.4.0. Animation JSON is still read from
+    `res/raw`. `GoogleSignInButton` keeps the Play Services `SignInButton` as Android-only UI for now;
+    replace it with a Compose button when the onboarding sign-in page moves to shared code.
 - Material icons (`material-icons-extended`) still works in CMP but is deprecated for new versions;
   decide later whether to vendor the icons.
 

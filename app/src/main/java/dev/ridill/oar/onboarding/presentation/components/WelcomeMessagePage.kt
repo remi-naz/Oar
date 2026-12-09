@@ -9,16 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.airbnb.lottie.LottieProperty
-import com.airbnb.lottie.compose.rememberLottieDynamicProperties
-import com.airbnb.lottie.compose.rememberLottieDynamicProperty
 import dev.ridill.oar.R
 import dev.ridill.oar.core.ui.components.DisplayMediumText
 import dev.ridill.oar.core.ui.components.LottieAnim
 import dev.ridill.oar.core.ui.theme.spacing
+import io.github.alexzhirkevich.compottie.dynamic.rememberLottieDynamicProperties
 
 @Composable
 fun WelcomeMessagePage(
@@ -39,19 +36,17 @@ fun WelcomeMessagePage(
                 .padding(vertical = MaterialTheme.spacing.medium)
         )
 
-        val contentColor = MaterialTheme.colorScheme.onPrimary.toArgb()
-        val accentColor = MaterialTheme.colorScheme.inversePrimary.toArgb()
-        val dynamicProperties = rememberLottieDynamicProperties(
+        val contentColor = MaterialTheme.colorScheme.onPrimary
+        val accentColor = MaterialTheme.colorScheme.inversePrimary
+        val dynamicProperties = rememberLottieDynamicProperties(contentColor, accentColor) {
             // light blue "trait" layers
-            *(1..5).map { i ->
-                rememberLottieDynamicProperty(
-                    property = LottieProperty.STROKE_COLOR,
-                    value = accentColor,
-                    keyPath = arrayOf("trait | $i", "**", "Contour 1")
-                )
-            }.toTypedArray(),
+            (1..5).forEach { i ->
+                shapeLayer("trait | $i") {
+                    stroke("**", "Contour 1") { color { accentColor } }
+                }
+            }
             // everything else
-            *listOf(
+            listOf(
                 "rond",
                 "rectangle",
                 "rectangle 2",
@@ -59,14 +54,12 @@ fun WelcomeMessagePage(
                 "ligne 2",
                 "billet 1",
                 "billet 2"
-            ).map { layer ->
-                rememberLottieDynamicProperty(
-                    property = LottieProperty.STROKE_COLOR,
-                    value = contentColor,
-                    keyPath = arrayOf(layer, "**", "Contour 1")
-                )
-            }.toTypedArray()
-        )
+            ).forEach { layer ->
+                shapeLayer(layer) {
+                    stroke("**", "Contour 1") { color { contentColor } }
+                }
+            }
+        }
         LottieAnim(
             resId = R.raw.lottie_wallet,
             modifier = Modifier
