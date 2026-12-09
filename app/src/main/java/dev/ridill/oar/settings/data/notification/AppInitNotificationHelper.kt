@@ -1,4 +1,4 @@
-package dev.ridill.oar.settings.domain.notification
+package dev.ridill.oar.settings.data.notification
 
 import android.content.Context
 import androidx.core.app.NotificationChannelCompat
@@ -6,7 +6,7 @@ import androidx.core.app.NotificationChannelGroupCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import dev.ridill.oar.R
-import dev.ridill.oar.core.domain.notification.NotificationHelper
+import dev.ridill.oar.core.data.notification.NotificationHelper
 
 class AppInitNotificationHelper(
     private val context: Context

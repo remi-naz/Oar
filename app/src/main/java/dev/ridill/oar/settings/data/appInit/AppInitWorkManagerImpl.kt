@@ -1,4 +1,4 @@
-package dev.ridill.oar.settings.domain.appInit
+package dev.ridill.oar.settings.data.appInit
 
 import android.content.Context
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -11,6 +11,9 @@ import dev.ridill.oar.budgetCycles.domain.cycleManager.CycleCatchUpWorker
 import dev.ridill.oar.core.domain.util.toUUID
 import dev.ridill.oar.moneyPiles.domain.pileReminder.RestorePileRemindersWorker
 import dev.ridill.oar.schedules.domain.scheduleReminder.RestoreScheduleRemindersWorker
+import dev.ridill.oar.settings.domain.appInit.AppInitWorkManager
+import dev.ridill.oar.settings.domain.appInit.BudgetCycleInitWorker
+import dev.ridill.oar.settings.domain.appInit.CurrencyInitWorker
 import dev.ridill.oar.settings.domain.backup.workers.RestoreBackupJobsWorker
 import java.util.concurrent.TimeUnit
 

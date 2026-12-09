@@ -1,7 +1,7 @@
 package dev.ridill.oar.di
 
+import dev.ridill.oar.budgetCycles.data.cycleManager.CycleAlarmManager
 import dev.ridill.oar.budgetCycles.data.repository.BudgetCycleRepositoryImpl
-import dev.ridill.oar.budgetCycles.domain.cycleManager.CycleAlarmManager
 import dev.ridill.oar.budgetCycles.domain.cycleManager.CycleManager
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
@@ -12,7 +12,7 @@ import dev.ridill.oar.budgetCycles.presentation.cycleHistory.BudgetCyclesViewMod
 import dev.ridill.oar.budgetCycles.presentation.cycleSelection.CycleSelectionViewModel
 import dev.ridill.oar.budgetCycles.presentation.notification.CycleNotificationHelper
 import dev.ridill.oar.core.data.db.OarDatabase
-import dev.ridill.oar.core.domain.notification.NotificationHelper
+import dev.ridill.oar.core.data.notification.NotificationHelper
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf

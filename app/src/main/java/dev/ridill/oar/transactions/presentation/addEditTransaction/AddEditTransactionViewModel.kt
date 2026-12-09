@@ -4,8 +4,10 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
+import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
@@ -39,6 +41,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
+import kotlinx.serialization.builtins.nullable
 
 class AddEditTransactionViewModel(
     val route: AddEditTransactionRoute,
@@ -54,7 +57,10 @@ class AddEditTransactionViewModel(
     private val coercedIdArg: Long
         get() = route.transactionId.coerceAtLeast(OarDatabase.DEFAULT_ID_LONG)
 
-    private val txInput = savedStateHandle.getStateFlow<Transaction?>(TX_INPUT, null)
+    private val txInput: MutableStateFlow<Transaction?> by savedStateHandle.saved(
+        serializer = MutableStateFlowSerializer(Transaction.serializer().nullable),
+        key = TX_INPUT
+    ) { MutableStateFlow(null) }
     private val currency = txInput.mapLatest { it?.currency ?: LocaleUtil.defaultCurrency }
         .distinctUntilChanged()
 
@@ -188,9 +194,11 @@ class AddEditTransactionViewModel(
                 transaction = transaction.copy(id = OarDatabase.DEFAULT_ID_LONG)
             }
 
-            savedStateHandle[TX_INPUT] = transaction.copy(
-                folderId = route.linkFolderId ?: transaction.folderId,
-            )
+            txInput.update {
+                transaction.copy(
+                    folderId = route.linkFolderId ?: transaction.folderId,
+                )
+            }
             amountInputState.setTextAndPlaceCursorAtEnd(transaction.amount)
             noteInputState.setTextAndPlaceCursorAtEnd(transaction.note)
         }
@@ -210,12 +218,12 @@ class AddEditTransactionViewModel(
     }
 
     override fun onCurrencySelect(currency: Currency) {
-        savedStateHandle[TX_INPUT] = txInput.value?.copy(currencyCode = currency.currencyCode)
+        txInput.update { it?.copy(currencyCode = currency.currencyCode) }
     }
 
     fun onCycleSelect(id: Long?) {
         if (id == null) return
-        savedStateHandle[TX_INPUT] = txInput.value?.copy(cycleId = id)
+        txInput.update { it?.copy(cycleId = id) }
     }
 
     override fun onAmountFocusLost() {
@@ -248,9 +256,11 @@ class AddEditTransactionViewModel(
     }
 
     override fun onTagSelect(tagId: Long?) {
-        savedStateHandle[TX_INPUT] = txInput.value?.copy(
-            tagId = tagId?.takeIf { it != txInput.value?.tagId }
-        )
+        txInput.update { current ->
+            current?.copy(
+                tagId = tagId?.takeIf { it != current?.tagId }
+            )
+        }
     }
 
     override fun onTimestampClick() {
@@ -262,13 +272,15 @@ class AddEditTransactionViewModel(
     }
 
     override fun onDateSelectionConfirm(millis: Long) {
-        savedStateHandle[TX_INPUT] = txInput.value?.copy(
-            timestamp = DateUtil.dateFromMillisWithTime(
-                millis = millis,
-                time = txInput.value?.timestamp?.time ?: DateUtil.timeNow(),
-                timeZone = TimeZone.UTC
+        txInput.update {
+            it?.copy(
+                timestamp = DateUtil.dateFromMillisWithTime(
+                    millis = millis,
+                    time = it?.timestamp?.time ?: DateUtil.timeNow(),
+                    timeZone = TimeZone.UTC
+                )
             )
-        )
+        }
         savedStateHandle[SHOW_DATE_PICKER] = false
     }
 
@@ -282,11 +294,13 @@ class AddEditTransactionViewModel(
     }
 
     override fun onTimeSelectionConfirm(hour: Int, minute: Int) {
-        savedStateHandle[TX_INPUT] = txInput.value?.copy(
-            timestamp = txInput.value?.timestamp
-                ?.withHourAndMinute(hour, minute)
-                ?: DateUtil.now()
-        )
+        txInput.update {
+            it?.copy(
+                timestamp = it?.timestamp
+                    ?.withHourAndMinute(hour, minute)
+                    ?: DateUtil.now()
+            )
+        }
         savedStateHandle[SHOW_TIME_PICKER] = false
     }
 
@@ -296,15 +310,19 @@ class AddEditTransactionViewModel(
     }
 
     override fun onTypeChange(type: FundMovement) {
-        savedStateHandle[TX_INPUT] = txInput.value?.copy(
-            type = type
-        )
+        txInput.update {
+            it?.copy(
+                type = type
+            )
+        }
     }
 
     override fun onExclusionToggle(excluded: Boolean) {
-        savedStateHandle[TX_INPUT] = txInput.value?.copy(
-            excluded = excluded
-        )
+        txInput.update {
+            it?.copy(
+                excluded = excluded
+            )
+        }
     }
 
     override fun onOptionClick(option: AddEditTxOption) {
@@ -360,9 +378,11 @@ class AddEditTransactionViewModel(
     }
 
     fun onFolderSelectionResult(id: Long) {
-        savedStateHandle[TX_INPUT] = txInput.value?.copy(
-            folderId = id.takeIf { it != INVALID_ID_LONG }
-        )
+        txInput.update { current ->
+            current?.copy(
+                folderId = id.takeIf { it != INVALID_ID_LONG }
+            )
+        }
     }
 
     override fun onSaveClick() {

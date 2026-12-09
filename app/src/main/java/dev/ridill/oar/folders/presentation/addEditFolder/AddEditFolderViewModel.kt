@@ -4,8 +4,10 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
+import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.textAsFlow
@@ -15,11 +17,13 @@ import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.folders.domain.model.Folder
 import dev.ridill.oar.folders.domain.repository.AddEditFolderRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.builtins.nullable
 
 class AddEditFolderViewModel(
     val route: AddEditFolderSheetRoute,
@@ -31,13 +35,21 @@ class AddEditFolderViewModel(
     private val _isLoading = MutableStateFlow(false)
     val isLoading get() = _isLoading.asStateFlow()
 
-    val folderInput = savedStateHandle.getStateFlow(FOLDER_INPUT, Folder.NEW)
+    private val _folderInput: MutableStateFlow<Folder> by savedStateHandle.saved(
+        serializer = MutableStateFlowSerializer(Folder.serializer()),
+        key = FOLDER_INPUT
+    ) { MutableStateFlow(Folder.NEW) }
+    val folderInput: StateFlow<Folder> = _folderInput.asStateFlow()
     val folderNameState = savedStateHandle.saveable(
         key = "FOLDER_NAME_STATE",
         saver = TextFieldState.Saver,
         init = { TextFieldState() }
     )
-    val errorMessage = savedStateHandle.getStateFlow<UiText?>(ERROR_MESSAGE, null)
+    private val _errorMessage: MutableStateFlow<UiText?> by savedStateHandle.saved(
+        serializer = MutableStateFlowSerializer(UiText.serializer().nullable),
+        key = ERROR_MESSAGE
+    ) { MutableStateFlow(null) }
+    val errorMessage: StateFlow<UiText?> = _errorMessage.asStateFlow()
 
     val events = eventBus.eventFlow
 
@@ -49,19 +61,19 @@ class AddEditFolderViewModel(
     private fun onInit() = viewModelScope.launch {
         val folderId = route.folderId.takeIf { it != INVALID_ID_LONG }
         val folder = folderId?.let { repo.getFolderDetails(it) } ?: Folder.NEW
-        savedStateHandle[FOLDER_INPUT] = folder
+        _folderInput.update { folder }
         folderNameState.setTextAndPlaceCursorAtEnd(folder.name)
     }
 
     private fun collectFolderNameState() {
         folderNameState.textAsFlow()
             .onEach {
-                savedStateHandle[ERROR_MESSAGE] = null
+                _errorMessage.update { null }
             }.launchIn(viewModelScope)
     }
 
     override fun onExclusionChange(excluded: Boolean) {
-        savedStateHandle[FOLDER_INPUT] = folderInput.value.copy(excluded = excluded)
+        _folderInput.update { it.copy(excluded = excluded) }
     }
 
     override fun onConfirm() {
@@ -69,10 +81,12 @@ class AddEditFolderViewModel(
             val input = folderInput.value
             val name = folderNameState.text.trim()
             if (name.isEmpty()) {
-                savedStateHandle[ERROR_MESSAGE] = UiText.StringResource(
-                    R.string.error_invalid_folder_name,
-                    isErrorText = true
-                )
+                _errorMessage.update {
+                    UiText.StringResource(
+                        R.string.error_invalid_folder_name,
+                        isErrorText = true
+                    )
+                }
                 return@launch
             }
             _isLoading.update { true }

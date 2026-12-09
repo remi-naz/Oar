@@ -1,4 +1,4 @@
-package dev.ridill.oar.core.domain.util
+package dev.ridill.oar.core.data.util
 
 import android.os.Build
 import dev.ridill.oar.BuildConfig

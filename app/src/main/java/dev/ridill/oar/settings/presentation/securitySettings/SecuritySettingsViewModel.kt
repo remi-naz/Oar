@@ -11,6 +11,7 @@ import dev.ridill.oar.settings.domain.appLock.AppLockScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SecuritySettingsViewModel(
@@ -57,7 +58,7 @@ class SecuritySettingsViewModel(
     val events = eventBus.eventFlow
 
     fun refreshExactAlarmPermission() {
-        canScheduleExactAlarms.value = appLockScheduler.canScheduleExactAlarms()
+        canScheduleExactAlarms.update { appLockScheduler.canScheduleExactAlarms() }
     }
 
     override fun onAppLockToggle(enabled: Boolean) {

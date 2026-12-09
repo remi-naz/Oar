@@ -4,8 +4,10 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
+import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
@@ -41,6 +43,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
+import kotlinx.serialization.builtins.nullable
 
 class AddEditScheduleViewModel(
     val route: AddEditScheduleRoute,
@@ -56,7 +59,10 @@ class AddEditScheduleViewModel(
     private val coercedIdArg: Long
         get() = route.scheduleId.coerceAtLeast(OarDatabase.DEFAULT_ID_LONG)
 
-    private val scheduleInput = savedStateHandle.getStateFlow<Schedule?>(SCHEDULE_INPUT, null)
+    private val scheduleInput: MutableStateFlow<Schedule?> by savedStateHandle.saved(
+        serializer = MutableStateFlowSerializer(Schedule.serializer().nullable),
+        key = SCHEDULE_INPUT
+    ) { MutableStateFlow(null) }
     private val currency = scheduleInput
         .mapLatest { it?.currency ?: LocaleUtil.defaultCurrency }
         .distinctUntilChanged()
@@ -188,9 +194,11 @@ class AddEditScheduleViewModel(
                 ?.takeIf { (it > dateNow) }
                 ?: dateNow.plus(1, DateTimeUnit.DAY)
 
-            savedStateHandle[SCHEDULE_INPUT] = schedule.copy(
-                nextPaymentTimestamp = nextPaymentTimestamp
-            )
+            scheduleInput.update {
+                schedule.copy(
+                    nextPaymentTimestamp = nextPaymentTimestamp
+                )
+            }
             amountInputState.setTextAndPlaceCursorAtEnd(
                 if (isFreshSchedule) "" else TextFormat.number(
                     schedule.amount,
@@ -213,7 +221,7 @@ class AddEditScheduleViewModel(
     }
 
     override fun onCurrencySelect(currency: Currency) {
-        savedStateHandle[SCHEDULE_INPUT] = scheduleInput.value?.copy(currencyCode = currency.currencyCode)
+        scheduleInput.update { it?.copy(currencyCode = currency.currencyCode) }
     }
 
     override fun refreshCurrentDateTime() {
@@ -241,15 +249,19 @@ class AddEditScheduleViewModel(
     }
 
     override fun onRecommendedAmountClick(amount: Long) {
-        savedStateHandle[SCHEDULE_INPUT] = scheduleInput.value?.copy(
-            amount = amount.toDouble()
-        )
+        scheduleInput.update {
+            it?.copy(
+                amount = amount.toDouble()
+            )
+        }
     }
 
     override fun onTagSelect(tagId: Long?) {
-        savedStateHandle[SCHEDULE_INPUT] = scheduleInput.value?.copy(
-            tagId = tagId?.takeIf { it != scheduleInput.value?.tagId }
-        )
+        scheduleInput.update { current ->
+            current?.copy(
+                tagId = tagId?.takeIf { it != current?.tagId }
+            )
+        }
     }
 
     override fun onTimestampClick() {
@@ -261,14 +273,16 @@ class AddEditScheduleViewModel(
     }
 
     override fun onDateSelectionConfirm(millis: Long) {
-        savedStateHandle[SCHEDULE_INPUT] = scheduleInput.value?.copy(
-            nextPaymentTimestamp = DateUtil.dateFromMillisWithTime(
-                millis = millis,
-                time = scheduleInput.value?.nextPaymentTimestamp?.time
-                    ?: DateUtil.timeNow(),
-                timeZone = TimeZone.UTC
+        scheduleInput.update {
+            it?.copy(
+                nextPaymentTimestamp = DateUtil.dateFromMillisWithTime(
+                    millis = millis,
+                    time = it?.nextPaymentTimestamp?.time
+                        ?: DateUtil.timeNow(),
+                    timeZone = TimeZone.UTC
+                )
             )
-        )
+        }
         savedStateHandle[SHOW_DATE_PICKER] = false
     }
 
@@ -282,11 +296,13 @@ class AddEditScheduleViewModel(
     }
 
     override fun onTimeSelectionConfirm(hour: Int, minute: Int) {
-        savedStateHandle[SCHEDULE_INPUT] = scheduleInput.value?.copy(
-            nextPaymentTimestamp = scheduleInput.value?.nextPaymentTimestamp
-                ?.withHourAndMinute(hour, minute)
-                ?: DateUtil.now().plus(1, DateTimeUnit.DAY)
-        )
+        scheduleInput.update {
+            it?.copy(
+                nextPaymentTimestamp = it?.nextPaymentTimestamp
+                    ?.withHourAndMinute(hour, minute)
+                    ?: DateUtil.now().plus(1, DateTimeUnit.DAY)
+            )
+        }
         savedStateHandle[SHOW_TIME_PICKER] = false
     }
 
@@ -296,9 +312,11 @@ class AddEditScheduleViewModel(
     }
 
     override fun onTypeChange(type: FundMovement) {
-        savedStateHandle[SCHEDULE_INPUT] = scheduleInput.value?.copy(
-            type = type
-        )
+        scheduleInput.update {
+            it?.copy(
+                type = type
+            )
+        }
     }
 
     override fun onOptionClick(option: AddEditScheduleOption) {
@@ -330,13 +348,15 @@ class AddEditScheduleViewModel(
     }
 
     fun onFolderSelectionResult(id: Long) {
-        savedStateHandle[SCHEDULE_INPUT] = scheduleInput.value?.copy(
-            folderId = id.takeIf { it != INVALID_ID_LONG }
-        )
+        scheduleInput.update { current ->
+            current?.copy(
+                folderId = id.takeIf { it != INVALID_ID_LONG }
+            )
+        }
     }
 
     override fun onRepetitionSelect(repetition: ScheduleRepetition) {
-        savedStateHandle[SCHEDULE_INPUT] = scheduleInput.value?.copy(repetition = repetition)
+        scheduleInput.update { it?.copy(repetition = repetition) }
     }
 
     override fun onSaveClick() {

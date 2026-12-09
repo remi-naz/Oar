@@ -1,11 +1,17 @@
 package dev.ridill.oar.di
 
 import dev.ridill.oar.BuildConfig
-import dev.ridill.oar.account.presentation.util.AuthorizationService
+import dev.ridill.oar.account.domain.service.AuthorizationService
 import dev.ridill.oar.core.data.db.OarDatabase
-import dev.ridill.oar.core.domain.notification.NotificationHelper
-import dev.ridill.oar.core.domain.util.BuildUtil
+import dev.ridill.oar.core.data.notification.NotificationHelper
+import dev.ridill.oar.core.data.util.BuildUtil
 import dev.ridill.oar.core.domain.util.logD
+import dev.ridill.oar.settings.data.appInit.AppInitWorkManagerImpl
+import dev.ridill.oar.settings.data.appLock.AlarmManagerAppLockScheduler
+import dev.ridill.oar.settings.data.backup.BackupService
+import dev.ridill.oar.settings.data.backup.BackupWorkManagerImpl
+import dev.ridill.oar.settings.data.notification.AppInitNotificationHelper
+import dev.ridill.oar.settings.data.notification.BackupNotificationHelper
 import dev.ridill.oar.settings.data.remote.GDriveApi
 import dev.ridill.oar.settings.data.remote.GoogleAccessTokenPlugin
 import dev.ridill.oar.settings.data.repository.BackupRepositoryImpl
@@ -13,13 +19,8 @@ import dev.ridill.oar.settings.data.repository.BackupSettingsRepositoryImpl
 import dev.ridill.oar.settings.data.repository.DataResetRepositoryImpl
 import dev.ridill.oar.settings.data.repository.SettingsRepositoryImpl
 import dev.ridill.oar.settings.domain.appInit.AppInitWorkManager
-import dev.ridill.oar.settings.domain.appInit.AppInitWorkManagerImpl
 import dev.ridill.oar.settings.domain.appLock.AppLockScheduler
-import dev.ridill.oar.settings.domain.backup.BackupService
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager
-import dev.ridill.oar.settings.domain.backup.BackupWorkManagerImpl
-import dev.ridill.oar.settings.domain.notification.AppInitNotificationHelper
-import dev.ridill.oar.settings.domain.notification.BackupNotificationHelper
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import dev.ridill.oar.settings.domain.repositoty.BackupSettingsRepository
 import dev.ridill.oar.settings.domain.repositoty.DataResetRepository
@@ -79,7 +80,7 @@ val settingsModule = module {
     factory<NotificationHelper<String>>(OarQualifier.BackupNotifications) {
         BackupNotificationHelper(androidContext())
     }
-    factory { AppLockScheduler(androidContext()) }
+    factory<AppLockScheduler> { AlarmManagerAppLockScheduler(androidContext()) }
     factory<NotificationHelper<Unit>>(OarQualifier.AppInitNotifications) {
         AppInitNotificationHelper(androidContext())
     }

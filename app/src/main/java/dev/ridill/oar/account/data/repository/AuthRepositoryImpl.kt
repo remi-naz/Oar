@@ -1,15 +1,15 @@
 package dev.ridill.oar.account.data.repository
 
-import android.app.PendingIntent
-import android.content.Intent
 import dev.ridill.oar.R
 import dev.ridill.oar.account.domain.model.AuthState
 import dev.ridill.oar.account.domain.model.UserAccount
 import dev.ridill.oar.account.domain.repository.AuthRepository
 import dev.ridill.oar.account.domain.service.AuthService
-import dev.ridill.oar.account.presentation.util.AuthorizationFailedThrowable
-import dev.ridill.oar.account.presentation.util.AuthorizationNeedsResolutionThrowable
-import dev.ridill.oar.account.presentation.util.AuthorizationService
+import dev.ridill.oar.account.domain.service.AuthorizationFailedThrowable
+import dev.ridill.oar.account.domain.service.AuthorizationNeedsResolutionThrowable
+import dev.ridill.oar.account.domain.service.AuthorizationResolution
+import dev.ridill.oar.account.domain.service.AuthorizationResponse
+import dev.ridill.oar.account.domain.service.AuthorizationService
 import dev.ridill.oar.account.presentation.util.CredentialService
 import dev.ridill.oar.core.data.util.tryNetworkCall
 import dev.ridill.oar.core.domain.model.DataError
@@ -46,16 +46,16 @@ class AuthRepositoryImpl(
         Result.Success(Unit)
     }
 
-    override suspend fun authorizeUserAccount(): Result<PendingIntent?, AuthorizationService.AuthorizationError> =
+    override suspend fun authorizeUserAccount(): Result<AuthorizationResolution?, AuthorizationService.AuthorizationError> =
         try {
-            val result = authorizationService.getIntentSenderForAuthorization()
-            Result.Success(result.pendingIntent)
+            authorizationService.requestAuthorization()
+            Result.Success(null)
         } catch (t: AuthorizationNeedsResolutionThrowable) {
             logI { "Authorization needs user resolution" }
             Result.Error(
                 error = AuthorizationService.AuthorizationError.NEEDS_RESOLUTION,
                 message = UiText.StringResource(R.string.error_authorization_required, true),
-                data = t.pendingIntent
+                data = t.resolution
             )
         } catch (_: AuthorizationFailedThrowable) {
             logW { "Authorization request failed" }
@@ -72,9 +72,9 @@ class AuthRepositoryImpl(
             )
         }
 
-    override suspend fun decodeAuthorizationResult(intent: Intent): Result<Unit, AuthorizationService.AuthorizationError> =
+    override suspend fun decodeAuthorizationResult(response: AuthorizationResponse): Result<Unit, AuthorizationService.AuthorizationError> =
         try {
-            authorizationService.verifyAuthorizationResult(intent)
+            authorizationService.verifyAuthorizationResponse(response)
             Result.Success(Unit)
         } catch (_: AuthorizationNeedsResolutionThrowable) {
             logI { "Authorization result needs user resolution" }

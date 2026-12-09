@@ -30,6 +30,7 @@ import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPre
 import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPreferencesManagerImpl
 import dev.ridill.oar.core.data.preferences.backupEncryption.LegacyBackupEncryptionPreferencesMigration
 import dev.ridill.oar.core.data.preferences.backupEncryption.backupEncryptionPreferencesSerializer
+import dev.ridill.oar.core.data.service.AndroidReceiverService
 import dev.ridill.oar.core.data.util.AndroidConnectivityObserver
 import dev.ridill.oar.core.data.util.ConnectivityObserver
 import dev.ridill.oar.core.domain.crashlytics.CrashlyticsManager
@@ -92,7 +93,7 @@ val appModule = module {
         )
     }
 
-    factory { ReceiverService(androidContext()) }
+    factory<ReceiverService> { AndroidReceiverService(androidContext()) }
 
     // Koin keys definitions by class, so this one definition serves every EventBus<T>.
     // Each injection gets its own bus, as with Hilt's unscoped providers.

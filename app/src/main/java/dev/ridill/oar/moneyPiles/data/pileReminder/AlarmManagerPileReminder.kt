@@ -1,14 +1,16 @@
-package dev.ridill.oar.moneyPiles.domain.pileReminder
+package dev.ridill.oar.moneyPiles.data.pileReminder
 
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import dev.ridill.oar.core.data.util.DefaultPendingIntentFlags
 import dev.ridill.oar.core.domain.service.ReceiverService
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
+import dev.ridill.oar.moneyPiles.domain.pileReminder.PileReminder
+import dev.ridill.oar.moneyPiles.domain.pileReminder.PileReminderReceiver
 
 internal class AlarmManagerPileReminder(
     private val context: Context,
@@ -44,7 +46,7 @@ internal class AlarmManagerPileReminder(
             context,
             id.hashCode(),
             intent,
-            UtilConstants.pendingIntentFlags
+            DefaultPendingIntentFlags
         )
     }
 }

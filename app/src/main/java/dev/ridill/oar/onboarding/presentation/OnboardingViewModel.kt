@@ -1,10 +1,9 @@
 package dev.ridill.oar.onboarding.presentation
 
-import android.app.PendingIntent
-import android.content.Intent
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.work.WorkInfo
@@ -12,7 +11,9 @@ import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.account.domain.model.AuthState
 import dev.ridill.oar.account.domain.repository.AuthRepository
-import dev.ridill.oar.account.presentation.util.AuthorizationService
+import dev.ridill.oar.account.domain.service.AuthorizationResolution
+import dev.ridill.oar.account.domain.service.AuthorizationResponse
+import dev.ridill.oar.account.domain.service.AuthorizationService
 import dev.ridill.oar.account.presentation.util.CredentialService
 import dev.ridill.oar.budgetCycles.domain.model.CycleDurationUnit
 import dev.ridill.oar.budgetCycles.domain.model.CycleStartDay
@@ -47,6 +48,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.yearMonth
+import kotlinx.serialization.builtins.nullable
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -65,6 +67,11 @@ class OnboardingViewModel(
     val signInAndDataRestoreState = savedStateHandle
         .getStateFlow(SIGN_IN_AND_DATA_RESTORE_STATE, SignInAndDataRestoreState.SIGN_IN)
     private val authState = authRepo.getAuthState()
+    private var availableBackup: BackupDetails? by savedStateHandle.saved(
+        serializer = BackupDetails.serializer().nullable,
+        key = AVAILABLE_BACKUP
+    ) { null }
+
     private val _dataRestoreState = MutableStateFlow(DataRestoreState.IDLE)
     private val dataRestoreState get() = _dataRestoreState.asStateFlow()
     private val showEncryptionPasswordInput = savedStateHandle
@@ -160,7 +167,7 @@ class OnboardingViewModel(
                 when {
                     restoreInfo?.state == WorkInfo.State.SUCCEEDED -> {
                         _dataRestoreState.update { DataRestoreState.COMPLETED }
-                        savedStateHandle[AVAILABLE_BACKUP] = null
+                        availableBackup = null
                         preferencesManager.concludeOnboarding()
                         startAppRestartProcedure()
                     }
@@ -342,8 +349,8 @@ class OnboardingViewModel(
         }
     }
 
-    fun onAuthorizationResult(intent: Intent) = viewModelScope.launch {
-        when (val result = authRepo.decodeAuthorizationResult(intent)) {
+    fun onAuthorizationResult(response: AuthorizationResponse) = viewModelScope.launch {
+        when (val result = authRepo.decodeAuthorizationResult(response)) {
             is Result.Error -> {
                 eventBus.send(OnboardingEvent.ShowUiMessage(result.message))
             }
@@ -355,7 +362,7 @@ class OnboardingViewModel(
     }
 
     private suspend fun checkIfBackupExists() {
-        if (savedStateHandle.get<BackupDetails?>(AVAILABLE_BACKUP) != null) {
+        if (availableBackup != null) {
             _dataRestoreState.update { DataRestoreState.PASSWORD_VERIFICATION }
             savedStateHandle[SHOW_ENCRYPTION_PASSWORD_INPUT] = true
             return
@@ -371,7 +378,7 @@ class OnboardingViewModel(
             is Result.Success -> {
                 _dataRestoreState.update { DataRestoreState.PASSWORD_VERIFICATION }
                 savedStateHandle[SHOW_ENCRYPTION_PASSWORD_INPUT] = true
-                savedStateHandle[AVAILABLE_BACKUP] = result.data
+                availableBackup = result.data
             }
         }
     }
@@ -381,7 +388,7 @@ class OnboardingViewModel(
     }
 
     override fun onEncryptionPasswordSubmit(password: String) {
-        val backupDetails = savedStateHandle.get<BackupDetails?>(AVAILABLE_BACKUP)
+        val backupDetails = availableBackup
             ?: return
         savedStateHandle[SHOW_ENCRYPTION_PASSWORD_INPUT] = false
         backupWorkManager.runImmediateRestoreWork(
@@ -393,7 +400,7 @@ class OnboardingViewModel(
     override fun onDataRestoreSkip() {
         viewModelScope.launch {
             eventBus.send(OnboardingEvent.NavigateToPage(OnboardingPage.SETUP_BUDGET_CYCLES))
-            savedStateHandle[AVAILABLE_BACKUP] = null
+            availableBackup = null
         }
     }
 
@@ -449,7 +456,7 @@ class OnboardingViewModel(
             OnboardingEvent
 
         data object StartManualSignInFlow : OnboardingEvent
-        data class StartAuthorizationFlow(val pendingIntent: PendingIntent) : OnboardingEvent
+        data class StartAuthorizationFlow(val resolution: AuthorizationResolution) : OnboardingEvent
         data object RestartApplication : OnboardingEvent
     }
 }

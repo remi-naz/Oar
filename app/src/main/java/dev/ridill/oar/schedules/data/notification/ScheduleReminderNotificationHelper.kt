@@ -1,4 +1,4 @@
-package dev.ridill.oar.schedules.domain.notification
+package dev.ridill.oar.schedules.data.notification
 
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -11,8 +11,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import dev.ridill.oar.R
 import dev.ridill.oar.application.OarDeepLink
-import dev.ridill.oar.core.domain.notification.NotificationHelper
-import dev.ridill.oar.core.domain.util.UtilConstants
+import dev.ridill.oar.core.data.notification.NotificationHelper
+import dev.ridill.oar.core.data.util.DefaultPendingIntentFlags
 import dev.ridill.oar.schedules.domain.model.Schedule
 import dev.ridill.oar.schedules.domain.scheduleReminder.MarkScheduleAsPaidActionReceiver
 import dev.ridill.oar.schedules.domain.scheduleReminder.ScheduleReminder
@@ -100,7 +100,7 @@ class ScheduleReminderNotificationHelper(
             context,
             CONTENT_INTENT_REQUEST_CODE.hashCode(),
             intent,
-            UtilConstants.pendingIntentFlags
+            DefaultPendingIntentFlags
         )
     }
 
@@ -116,7 +116,7 @@ class ScheduleReminderNotificationHelper(
                 context,
                 id.hashCode(),
                 intent,
-                UtilConstants.pendingIntentFlags
+                DefaultPendingIntentFlags
             )
         ).build()
     }

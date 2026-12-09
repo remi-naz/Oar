@@ -1,4 +1,4 @@
-package dev.ridill.oar.settings.domain.backup
+package dev.ridill.oar.settings.data.backup
 
 import android.content.Context
 import androidx.room.useWriterConnection

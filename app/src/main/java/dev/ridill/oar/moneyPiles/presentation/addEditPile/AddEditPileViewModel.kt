@@ -6,8 +6,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
+import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
@@ -36,6 +38,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.builtins.nullable
 
 class AddEditPileViewModel(
     val route: AddEditMoneyPileRoute,
@@ -50,7 +53,10 @@ class AddEditPileViewModel(
     private val _isLoading = MutableStateFlow(false)
     val isLoading get() = _isLoading.asStateFlow()
 
-    private val pileInput = savedStateHandle.getStateFlow<MoneyPileDetails?>(PILE_INPUT, null)
+    private val pileInput: MutableStateFlow<MoneyPileDetails?> by savedStateHandle.saved(
+        serializer = MutableStateFlowSerializer(MoneyPileDetails.serializer().nullable),
+        key = PILE_INPUT
+    ) { MutableStateFlow(null) }
     val nameState = savedStateHandle.saveable(
         key = "NAME_STATE",
         saver = TextFieldState.Saver,
@@ -158,7 +164,7 @@ class AddEditPileViewModel(
             val pile = repo.getPileById(route.pileId) ?: MoneyPileDetails.NEW.copy(
                 currencyCode = (activeCycle?.currency ?: LocaleUtil.defaultCurrency).currencyCode
             )
-            savedStateHandle[PILE_INPUT] = pile
+            pileInput.update { pile }
             nameState.setTextAndPlaceCursorAtEnd(pile.name)
             targetAmountState.setTextAndPlaceCursorAtEnd(
                 pile.targetAmount
@@ -181,7 +187,7 @@ class AddEditPileViewModel(
     }
 
     override fun onCurrencySelect(currency: Currency) {
-        savedStateHandle[PILE_INPUT] = pileInput.value?.copy(currencyCode = currency.currencyCode)
+        pileInput.update { it?.copy(currencyCode = currency.currencyCode) }
     }
 
     override fun onIconIndicatorClick() {
@@ -196,31 +202,29 @@ class AddEditPileViewModel(
         icon: PileIcon,
         color: Color
     ) {
-        savedStateHandle[PILE_INPUT] = pileInput.value?.copy(
-            icon = icon,
-            colorCode = color.toArgb()
-        )
+        pileInput.update {
+            it?.copy(
+                icon = icon,
+                colorCode = color.toArgb()
+            )
+        }
         savedStateHandle[SHOW_ICON_COLOR_SELECTION] = false
     }
 
     override fun onModeChange(mode: PileContributionMode) {
-        savedStateHandle[PILE_INPUT] = pileInput.value
-            ?.copy(contributionMode = mode)
+        pileInput.update { it?.copy(contributionMode = mode) }
     }
 
     override fun onCadenceChange(cadence: PileReminderCadence) {
-        savedStateHandle[PILE_INPUT] = pileInput.value
-            ?.copy(reminderCadence = cadence)
+        pileInput.update { it?.copy(reminderCadence = cadence) }
     }
 
     override fun onBehaviorChange(behavior: PileReminderBehavior) {
-        savedStateHandle[PILE_INPUT] = pileInput.value
-            ?.copy(reminderBehavior = behavior)
+        pileInput.update { it?.copy(reminderBehavior = behavior) }
     }
 
     override fun onLockToggle(value: Boolean) {
-        savedStateHandle[PILE_INPUT] = pileInput.value
-            ?.copy(locked = value)
+        pileInput.update { it?.copy(locked = value) }
     }
 
     override fun onSaveClick() {

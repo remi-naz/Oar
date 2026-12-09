@@ -4,8 +4,10 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
+import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.Result
@@ -26,6 +28,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.builtins.nullable
 
 class PileSweepOutViewModel(
     val route: PileSweepOutConfirmationSheetRoute,
@@ -51,8 +54,10 @@ class PileSweepOutViewModel(
         .mapLatest { it.orZero() }
         .distinctUntilChanged()
 
-    private val amountInputError = savedStateHandle
-        .getStateFlow<UiText?>(AMOUNT_ERROR, null)
+    private val amountInputError: MutableStateFlow<UiText?> by savedStateHandle.saved(
+        serializer = MutableStateFlowSerializer(UiText.serializer().nullable),
+        key = AMOUNT_ERROR
+    ) { MutableStateFlow(null) }
 
     private val createLinkedTransaction = savedStateHandle
         .getStateFlow(CREATE_LINKED_TX, false)
@@ -129,9 +134,11 @@ class PileSweepOutViewModel(
                               aggregate
                           ) ->
 
-            savedStateHandle[AMOUNT_ERROR] = if (amount > aggregate) UiText
-                .StringResource(R.string.error_amount_greater_than_pile_aggregate)
-            else null
+            amountInputError.update {
+                if (amount > aggregate) UiText
+                    .StringResource(R.string.error_amount_greater_than_pile_aggregate)
+                else null
+            }
         }
     }
 

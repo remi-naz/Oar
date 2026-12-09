@@ -1,8 +1,5 @@
 package dev.ridill.oar.core.ui.navigation
 
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
-
 // Transaction add/edit nav result
 enum class AddEditTxResult {
     TRANSACTION_DELETED,
@@ -16,36 +13,27 @@ enum class AddEditScheduleResult {
 }
 
 // Folder nav results
-@Parcelize
-data class FolderSelectedResult(val id: Long) : Parcelable
+data class FolderSelectedResult(val id: Long)
 
-@Parcelize
-data class FolderSavedResult(val id: Long) : Parcelable
+data class FolderSavedResult(val id: Long)
 
-@Parcelize
-data object FolderDeletedResult : Parcelable
+data object FolderDeletedResult
 
-@Parcelize
-data object FolderArchivedResult : Parcelable
+data object FolderArchivedResult
 
 // Cycle selection result
-@Parcelize
-data class CycleSelectedResult(val id: Long?) : Parcelable
+data class CycleSelectedResult(val id: Long?)
 
 // Tag nav results
-@Parcelize
-data class TagSelectedResult(val id: Long?) : Parcelable
+data class TagSelectedResult(val id: Long?)
 
-@Parcelize
-data class TagSavedResult(val id: Long) : Parcelable
+data class TagSavedResult(val id: Long)
 
 // Budget update result
-@Parcelize
-data object BudgetUpdatedResult : Parcelable
+data object BudgetUpdatedResult
 
 // Backup encryption result
-@Parcelize
-data object EncryptionPasswordUpdatedResult : Parcelable
+data object EncryptionPasswordUpdatedResult
 
 // Money Pile nav results
 enum class AddEditMoneyPileResult {
@@ -58,5 +46,4 @@ enum class PileFundMovementResult {
     FUND_WITHDRAWN
 }
 
-@Parcelize
-data object PileSweptOutResult : Parcelable
+data object PileSweptOutResult

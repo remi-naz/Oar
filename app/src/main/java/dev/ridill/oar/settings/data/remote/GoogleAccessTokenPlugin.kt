@@ -1,6 +1,6 @@
 package dev.ridill.oar.settings.data.remote
 
-import dev.ridill.oar.account.presentation.util.AuthorizationService
+import dev.ridill.oar.account.domain.service.AuthorizationService
 import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
 import io.ktor.client.plugins.api.createClientPlugin

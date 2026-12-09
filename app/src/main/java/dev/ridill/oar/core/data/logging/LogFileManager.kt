@@ -3,7 +3,7 @@ package dev.ridill.oar.core.data.logging
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
-import dev.ridill.oar.core.domain.util.BuildUtil
+import dev.ridill.oar.core.data.util.BuildUtil
 import dev.ridill.oar.core.domain.util.DateUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -65,9 +65,10 @@ class LogFileManager(
     }
 
     /**
-     * Zips the log files along with non-identifying device info and returns a shareable content [Uri].
+     * Zips the log files along with non-identifying device info and returns a shareable
+     * content URI, as a string so callers outside the Android layer don't depend on [Uri].
      */
-    suspend fun exportLogs(): Uri = withContext(Dispatchers.IO) {
+    suspend fun exportLogs(): String = withContext(Dispatchers.IO) {
         fileMutex.withLock {
             writeLines(drainPendingLines())
 
@@ -94,7 +95,7 @@ class LogFileManager(
                 context,
                 "${context.packageName}$FILE_PROVIDER_SUFFIX",
                 zipFile
-            )
+            ).toString()
         }
     }
 

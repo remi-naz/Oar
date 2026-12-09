@@ -1,15 +1,14 @@
 package dev.ridill.oar.schedules.domain.model
 
-import android.os.Parcelable
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import kotlinx.datetime.LocalDateTime
-import kotlinx.parcelize.Parcelize
+import kotlinx.serialization.Serializable
 
-@Parcelize
+@Serializable
 data class Schedule(
     val id: Long,
     val amount: Double,
@@ -28,7 +27,7 @@ data class Schedule(
      * calendar period (e.g. February), instead of permanently losing it.
      */
     val originalDueDate: LocalDateTime?
-) : Parcelable {
+) {
     val currency: Currency
         get() = Currency(currencyCode)
 

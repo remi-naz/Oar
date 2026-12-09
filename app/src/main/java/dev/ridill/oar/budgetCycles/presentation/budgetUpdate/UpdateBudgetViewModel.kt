@@ -3,19 +3,26 @@ package dev.ridill.oar.budgetCycles.presentation.budgetUpdate
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
+import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.domain.util.textAsFlow
 import dev.ridill.oar.core.ui.util.UiText
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.builtins.nullable
 
 class UpdateBudgetViewModel(
     private val savedStateHandle: SavedStateHandle,
@@ -33,8 +40,11 @@ class UpdateBudgetViewModel(
         init = { TextFieldState() }
     )
 
-    val budgetInputError = savedStateHandle
-        .getStateFlow<UiText?>(BUDGET_INPUT_ERROR, null)
+    private val _budgetInputError: MutableStateFlow<UiText?> by savedStateHandle.saved(
+        serializer = MutableStateFlowSerializer(UiText.serializer().nullable),
+        key = BUDGET_INPUT_ERROR
+    ) { MutableStateFlow(null) }
+    val budgetInputError: StateFlow<UiText?> = _budgetInputError.asStateFlow()
 
     val events = eventBus.eventFlow
 
@@ -45,10 +55,12 @@ class UpdateBudgetViewModel(
     fun onConfirm() = viewModelScope.launch {
         val longValue = budgetInputState.text.toString().toLongOrNull() ?: -1L
         if (longValue <= -1L) {
-            savedStateHandle[BUDGET_INPUT_ERROR] = UiText.StringResource(
-                R.string.error_invalid_amount,
-                true
-            )
+            _budgetInputError.update {
+                UiText.StringResource(
+                    R.string.error_invalid_amount,
+                    true
+                )
+            }
             return@launch
         }
         cycleRepo.updateBudgetForActiveCycle(longValue)
@@ -58,7 +70,7 @@ class UpdateBudgetViewModel(
     private fun collectBudgetInputState() {
         budgetInputState.textAsFlow()
             .onEach {
-                savedStateHandle[BUDGET_INPUT_ERROR] = null
+                _budgetInputError.update { null }
             }.launchIn(viewModelScope)
 
     }

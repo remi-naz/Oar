@@ -1,12 +1,12 @@
 package dev.ridill.oar.fakes
 
-import android.app.PendingIntent
-import android.content.Intent
 import androidx.work.WorkInfo
 import dev.ridill.oar.account.domain.model.AuthState
 import dev.ridill.oar.account.domain.model.UserAccount
 import dev.ridill.oar.account.domain.repository.AuthRepository
-import dev.ridill.oar.account.presentation.util.AuthorizationService
+import dev.ridill.oar.account.domain.service.AuthorizationResolution
+import dev.ridill.oar.account.domain.service.AuthorizationResponse
+import dev.ridill.oar.account.domain.service.AuthorizationService
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.model.DataError
 import dev.ridill.oar.core.domain.model.Result
@@ -47,10 +47,10 @@ class FakeAuthRepository(
         return signOutResult
     }
 
-    override suspend fun authorizeUserAccount(): Result<PendingIntent?, AuthorizationService.AuthorizationError> =
+    override suspend fun authorizeUserAccount(): Result<AuthorizationResolution?, AuthorizationService.AuthorizationError> =
         TODO("Not needed by any test yet")
 
-    override suspend fun decodeAuthorizationResult(intent: Intent): Result<Unit, AuthorizationService.AuthorizationError> =
+    override suspend fun decodeAuthorizationResult(response: AuthorizationResponse): Result<Unit, AuthorizationService.AuthorizationError> =
         TODO("Not needed by any test yet")
 
     override suspend fun deleteAccount(): Result<Unit, DataError> =

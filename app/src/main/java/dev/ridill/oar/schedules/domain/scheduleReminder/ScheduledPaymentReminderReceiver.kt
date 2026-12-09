@@ -3,7 +3,7 @@ package dev.ridill.oar.schedules.domain.scheduleReminder
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import dev.ridill.oar.core.domain.notification.NotificationHelper
+import dev.ridill.oar.core.data.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.di.OarQualifier
