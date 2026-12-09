@@ -6,8 +6,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
+import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.capitalizeFirstChar
@@ -18,11 +20,13 @@ import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.tags.domain.model.Tag
 import dev.ridill.oar.tags.domain.repository.TagsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.builtins.nullable
 
 class AddEditTagViewModel(
     val route: AddEditTagSheetRoute,
@@ -34,13 +38,21 @@ class AddEditTagViewModel(
     private val _isLoading = MutableStateFlow(false)
     val isLoading get() = _isLoading.asStateFlow()
 
-    val tagInput = savedStateHandle.getStateFlow<Tag>(TAG_INPUT, Tag.NEW)
+    private val _tagInput: MutableStateFlow<Tag> by savedStateHandle.saved(
+        serializer = MutableStateFlowSerializer(Tag.serializer()),
+        key = TAG_INPUT
+    ) { MutableStateFlow(Tag.NEW) }
+    val tagInput: StateFlow<Tag> = _tagInput.asStateFlow()
     val nameInputState = savedStateHandle.saveable(
         key = "NAME_INPUT_STATE",
         saver = TextFieldState.Saver,
         init = { TextFieldState() }
     )
-    val tagInputError = savedStateHandle.getStateFlow<UiText?>(NEW_TAG_ERROR, null)
+    private val _tagInputError: MutableStateFlow<UiText?> by savedStateHandle.saved(
+        serializer = MutableStateFlowSerializer(UiText.serializer().nullable),
+        key = NEW_TAG_ERROR
+    ) { MutableStateFlow(null) }
+    val tagInputError: StateFlow<UiText?> = _tagInputError.asStateFlow()
 
     val showTagDeleteConfirmation = savedStateHandle
         .getStateFlow(SHOW_DELETE_TAG_CONFIRMATION, false)
@@ -54,7 +66,7 @@ class AddEditTagViewModel(
 
     private fun onInit() = viewModelScope.launch {
         val tag = repo.getTagById(route.tagId) ?: Tag.NEW
-        savedStateHandle[TAG_INPUT] = tag
+        _tagInput.update { tag }
         if (route.tagId == INVALID_ID_LONG) {
             nameInputState.setTextAndPlaceCursorAtEnd(route.prefilledName.capitalizeFirstChar())
         } else {
@@ -65,16 +77,16 @@ class AddEditTagViewModel(
     private fun collectNameState() {
         nameInputState.textAsFlow()
             .onEach {
-                savedStateHandle[NEW_TAG_ERROR] = null
+                _tagInputError.update { null }
             }.launchIn(viewModelScope)
     }
 
     override fun onColorSelect(color: Color) {
-        savedStateHandle[TAG_INPUT] = tagInput.value.copy(colorCode = color.toArgb())
+        _tagInput.update { it.copy(colorCode = color.toArgb()) }
     }
 
     override fun onExclusionChange(excluded: Boolean) {
-        savedStateHandle[TAG_INPUT] = tagInput.value.copy(excluded = excluded)
+        _tagInput.update { it.copy(excluded = excluded) }
     }
 
     override fun onConfirm() {
@@ -82,10 +94,12 @@ class AddEditTagViewModel(
             val tagInput = tagInput.value
             val name = nameInputState.text.toString().trim()
             if (name.isEmpty()) {
-                savedStateHandle[NEW_TAG_ERROR] = UiText.StringResource(
-                    R.string.error_invalid_tag_name,
-                    isErrorText = true
-                )
+                _tagInputError.update {
+                    UiText.StringResource(
+                        R.string.error_invalid_tag_name,
+                        isErrorText = true
+                    )
+                }
                 return@launch
             }
             _isLoading.update { true }

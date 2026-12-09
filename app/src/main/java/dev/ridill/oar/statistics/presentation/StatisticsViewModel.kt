@@ -375,7 +375,7 @@ class StatisticsViewModel(
     override fun onReorderStart() {
         viewModelScope.launch {
             if (draftCardLayout.value != null) return@launch
-            draftCardLayout.value = state.value.cardLayout
+            draftCardLayout.update { state.value.cardLayout }
         }
     }
 
@@ -410,12 +410,12 @@ class StatisticsViewModel(
         val draft = draftCardLayout.value ?: return
         viewModelScope.launch {
             statisticsRepo.saveCardLayout(draft)
-            draftCardLayout.value = null
+            draftCardLayout.update { null }
         }
     }
 
     override fun onReorderCancel() {
-        draftCardLayout.value = null
+        draftCardLayout.update { null }
     }
 
     override fun onCycleSelect(

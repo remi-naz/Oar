@@ -15,6 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class HelpViewModel(
@@ -61,8 +62,8 @@ class HelpViewModel(
 
     private fun refreshConfigs() = viewModelScope.launch {
         val config = remoteConfigService.getConfig()
-        websiteUrl.value = config.websiteUrl
-        privacyPolicyUrl.value = config.privacyPolicyUrl
+        websiteUrl.update { config.websiteUrl }
+        privacyPolicyUrl.update { config.privacyPolicyUrl }
     }
 
     sealed interface HelpEvent {
