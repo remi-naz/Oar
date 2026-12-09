@@ -52,8 +52,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import dev.ridill.oar.R
-import dev.ridill.oar.core.domain.util.BiometricUtil
-import dev.ridill.oar.core.domain.util.BuildUtil
+import dev.ridill.oar.core.data.util.BuildUtil
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.ui.components.CollectFlowEffect
@@ -68,6 +67,7 @@ import dev.ridill.oar.core.ui.navigation.buildOarEntryProvider
 import dev.ridill.oar.core.ui.navigation.rememberNavResultBusNavEntryDecorator
 import dev.ridill.oar.core.ui.navigation.rememberOarNavigator
 import dev.ridill.oar.core.ui.theme.OarTheme
+import dev.ridill.oar.core.ui.util.BiometricUtil
 import dev.ridill.oar.core.ui.util.LocalCurrencyPreference
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.core.ui.util.isPermissionGranted

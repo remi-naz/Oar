@@ -1,4 +1,4 @@
-package dev.ridill.oar.settings.domain.appLock
+package dev.ridill.oar.settings.data.appLock
 
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test

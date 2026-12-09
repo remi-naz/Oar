@@ -8,7 +8,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
-import dev.ridill.oar.core.domain.notification.NotificationHelper
+import dev.ridill.oar.core.data.notification.NotificationHelper
 
 @SuppressLint("MissingPermission")
 class CycleNotificationHelper(

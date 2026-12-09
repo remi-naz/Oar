@@ -1,4 +1,4 @@
-package dev.ridill.oar.moneyPiles.domain.notification
+package dev.ridill.oar.moneyPiles.data.notification
 
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -10,8 +10,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import dev.ridill.oar.R
 import dev.ridill.oar.application.OarDeepLink
-import dev.ridill.oar.core.domain.notification.NotificationHelper
-import dev.ridill.oar.core.domain.util.UtilConstants
+import dev.ridill.oar.core.data.notification.NotificationHelper
+import dev.ridill.oar.core.data.util.DefaultPendingIntentFlags
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
@@ -111,7 +111,7 @@ class PileReminderNotificationHelper(
             context,
             CONTENT_INTENT_REQUEST_CODE.hashCode(),
             intent,
-            UtilConstants.pendingIntentFlags
+            DefaultPendingIntentFlags
         )
     }
 }

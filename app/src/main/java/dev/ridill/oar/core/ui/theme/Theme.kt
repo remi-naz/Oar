@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import dev.ridill.oar.core.domain.util.BuildUtil
+import dev.ridill.oar.core.data.util.BuildUtil
 
 private val lightScheme = lightColorScheme(
     primary = primaryLight,

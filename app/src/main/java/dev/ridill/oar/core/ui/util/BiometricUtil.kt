@@ -1,4 +1,4 @@
-package dev.ridill.oar.core.domain.util
+package dev.ridill.oar.core.ui.util
 
 import android.content.Context
 import androidx.appcompat.app.AppCompatActivity

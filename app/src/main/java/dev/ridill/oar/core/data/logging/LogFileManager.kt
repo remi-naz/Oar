@@ -3,7 +3,7 @@ package dev.ridill.oar.core.data.logging
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
-import dev.ridill.oar.core.domain.util.BuildUtil
+import dev.ridill.oar.core.data.util.BuildUtil
 import dev.ridill.oar.core.domain.util.DateUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

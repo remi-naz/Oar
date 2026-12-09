@@ -16,8 +16,8 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import dev.ridill.oar.account.presentation.util.rememberCredentialService
 import dev.ridill.oar.application.RUN_CONFIG_RESTORE_EXTRA
+import dev.ridill.oar.core.data.util.BuildUtil
 import dev.ridill.oar.core.domain.model.Currency
-import dev.ridill.oar.core.domain.util.BuildUtil
 import dev.ridill.oar.core.ui.components.CollectFlowEffect
 import dev.ridill.oar.core.ui.components.rememberMultiplePermissionsState
 import dev.ridill.oar.core.ui.components.rememberSnackbarController

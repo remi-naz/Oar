@@ -9,7 +9,7 @@ import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import dev.ridill.oar.R
-import dev.ridill.oar.core.domain.notification.NotificationHelper
+import dev.ridill.oar.core.data.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
