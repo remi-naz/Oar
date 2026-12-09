@@ -131,6 +131,10 @@ convention is preserved.
   legitimately Android-only; the goal is just that nothing in `domain/` or `presentation/` VMs
   imports `android.*`.
 - Workers stay Android-only, behind the existing `*WorkManager` interfaces.
+- Done: workers and broadcast receivers under `domain/` keep their class names (WorkManager's DB,
+  pending alarms and receiver enabled-state persist them); `check_kmp_imports.sh` lists them by
+  name and they move to `androidMain` unchanged. Everything else in `domain/` and every ViewModel
+  is free of `android.*`.
 
 ### Phase 9: UI libraries (1-2 PRs)
 - Coil 2 to Coil 3 (1 file), Lottie to Compottie (7 files, `res/raw` JSON assets will move to

@@ -1,6 +1,5 @@
 package dev.ridill.oar.transactions.domain.model
 
-import android.os.Parcelable
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
@@ -8,9 +7,9 @@ import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Empty
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import kotlinx.datetime.LocalDateTime
-import kotlinx.parcelize.Parcelize
+import kotlinx.serialization.Serializable
 
-@Parcelize
+@Serializable
 data class Transaction(
     val id: Long,
     val amount: String,
@@ -23,7 +22,7 @@ data class Transaction(
     val scheduleId: Long?,
     val excluded: Boolean,
     val cycleId: Long
-) : Parcelable {
+) {
     val currency: Currency
         get() = Currency(currencyCode)
 

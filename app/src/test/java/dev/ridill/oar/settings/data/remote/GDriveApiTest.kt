@@ -1,9 +1,8 @@
 package dev.ridill.oar.settings.data.remote
 
 import com.google.common.truth.Truth.assertThat
-import android.content.Intent
-import dev.ridill.oar.account.presentation.util.AuthorizationResult
-import dev.ridill.oar.account.presentation.util.AuthorizationService
+import dev.ridill.oar.account.domain.service.AuthorizationResponse
+import dev.ridill.oar.account.domain.service.AuthorizationService
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -40,10 +39,8 @@ class GDriveApiTest {
         handler: suspend io.ktor.client.engine.mock.MockRequestHandleScope.(HttpRequestData) -> io.ktor.client.request.HttpResponseData
     ): GDriveApi {
         val authService = object : AuthorizationService {
-            override suspend fun getIntentSenderForAuthorization(): AuthorizationResult =
-                throw UnsupportedOperationException()
-
-            override fun verifyAuthorizationResult(intent: Intent?) = Unit
+            override suspend fun requestAuthorization() = throw UnsupportedOperationException()
+            override fun verifyAuthorizationResponse(response: AuthorizationResponse) = Unit
             override suspend fun getAccessToken(): String = token()
         }
         val client = HttpClient(MockEngine { request ->

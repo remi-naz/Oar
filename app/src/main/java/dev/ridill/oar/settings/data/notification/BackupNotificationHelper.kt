@@ -1,4 +1,4 @@
-package dev.ridill.oar.settings.domain.notification
+package dev.ridill.oar.settings.data.notification
 
 import android.annotation.SuppressLint
 import android.app.PendingIntent
@@ -9,8 +9,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import dev.ridill.oar.R
 import dev.ridill.oar.application.OarDeepLink
-import dev.ridill.oar.core.domain.notification.NotificationHelper
-import dev.ridill.oar.core.domain.util.UtilConstants
+import dev.ridill.oar.core.data.notification.NotificationHelper
+import dev.ridill.oar.core.data.util.DefaultPendingIntentFlags
 
 class BackupNotificationHelper(
     private val context: Context
@@ -69,7 +69,7 @@ class BackupNotificationHelper(
             context,
             CONTENT_INTENT_REQUEST_CODE.hashCode(),
             intent,
-            UtilConstants.pendingIntentFlags
+            DefaultPendingIntentFlags
         )
     }
 }

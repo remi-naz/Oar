@@ -1,6 +1,5 @@
 package dev.ridill.oar.tags.domain.model
 
-import android.os.Parcelable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import dev.ridill.oar.core.data.db.OarDatabase
@@ -10,16 +9,16 @@ import dev.ridill.oar.core.domain.util.Empty
 import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.theme.SelectableColorsList
 import kotlinx.datetime.LocalDateTime
-import kotlinx.parcelize.Parcelize
+import kotlinx.serialization.Serializable
 
-@Parcelize
+@Serializable
 data class Tag(
     val id: Long,
     val name: String,
     val colorCode: Int,
     val createdTimestamp: LocalDateTime,
     val excluded: Boolean
-) : Parcelable {
+) {
     val color: Color
         get() = Color(colorCode)
 

@@ -1,4 +1,4 @@
-package dev.ridill.oar.core.domain.notification
+package dev.ridill.oar.core.data.notification
 
 import android.app.Notification
 import android.content.Context

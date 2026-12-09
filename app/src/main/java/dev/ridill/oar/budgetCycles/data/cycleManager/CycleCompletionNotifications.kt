@@ -1,11 +1,11 @@
-package dev.ridill.oar.budgetCycles.domain.cycleManager
+package dev.ridill.oar.budgetCycles.data.cycleManager
 
 import android.content.Context
 import androidx.core.app.NotificationCompat
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleSummary
-import dev.ridill.oar.core.domain.notification.NotificationHelper
+import dev.ridill.oar.core.data.notification.NotificationHelper
 import dev.ridill.oar.core.ui.util.TextFormat
 
 fun NotificationHelper<BudgetCycleEntry>.postCycleCompleted(

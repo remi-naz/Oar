@@ -10,10 +10,32 @@ cd "$(git rev-parse --show-toplevel)"
 SRC="app/src/main"
 BASELINE=".github/kmp-import-baseline.txt"
 
-count() { # $1 = regex, $2 = optional path filter (grep -E on file path)
+# Workers and receivers under domain/ that stay Android-only at their current class names:
+# WorkManager's database, pending alarms and receiver enabled-state store those names, so moving
+# them would break existing installs. They move to androidMain unchanged later.
+ANDROID_ENTRY_POINTS=(
+  budgetCycles/domain/cycleManager/CycleCatchUpWorker.kt
+  budgetCycles/domain/cycleManager/CycleCompletionReceiver.kt
+  moneyPiles/domain/pileReminder/PileReminderReceiver.kt
+  moneyPiles/domain/pileReminder/RestorePileRemindersWorker.kt
+  schedules/domain/scheduleReminder/MarkScheduleAsPaidActionReceiver.kt
+  schedules/domain/scheduleReminder/RestoreScheduleRemindersWorker.kt
+  schedules/domain/scheduleReminder/ScheduledPaymentReminderReceiver.kt
+  settings/domain/appInit/BudgetCycleInitWorker.kt
+  settings/domain/appInit/CurrencyInitWorker.kt
+  settings/domain/appLock/AppLockReceiver.kt
+  settings/domain/backup/workers/GDriveDataBackupWorker.kt
+  settings/domain/backup/workers/GDriveDataDownloadWorker.kt
+  settings/domain/backup/workers/GDriveDataRestoreWorker.kt
+  settings/domain/backup/workers/RestoreBackupJobsWorker.kt
+)
+ENTRY_POINTS_REGEX="/oar/($(IFS='|'; echo "${ANDROID_ENTRY_POINTS[*]}"))$"
+
+count() { # $1 = regex, $2 = optional path filter, $3 = optional path exclusion (grep -E on file path)
   local files
   files=$(grep -rlE "$1" "$SRC" --include='*.kt' || true)
   if [[ -n "${2:-}" ]]; then files=$(grep -E "$2" <<<"$files" || true); fi
+  if [[ -n "${3:-}" ]]; then files=$(grep -vE "$3" <<<"$files" || true); fi
   if [[ -z "$files" ]]; then echo 0; else wc -l <<<"$files" | tr -d ' '; fi
 }
 
@@ -24,7 +46,8 @@ current() {
   echo "timber=$(count '^import timber\.')"
   echo "retrofit_okhttp=$(count '^import (retrofit2|okhttp3)\.')"
   echo "parcelize=$(count '^import (android\.os\.Parcelable|kotlinx\.parcelize)')"
-  echo "android_in_domain=$(count '^import android\.' '/domain/')"
+  echo "android_in_domain=$(count '^import android\.' '/domain/' "$ENTRY_POINTS_REGEX")"
+  echo "android_in_viewmodels=$(count '^import android\.' 'ViewModel\.kt$')"
   echo "support_sqlite=$(count '^import androidx\.sqlite\.db\.')"
   echo "jvm_crypto_in_domain=$(count '^import (javax\.crypto|java\.security)\.' '/domain/')"
 }

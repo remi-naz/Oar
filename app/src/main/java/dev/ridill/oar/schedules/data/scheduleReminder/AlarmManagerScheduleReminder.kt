@@ -1,14 +1,16 @@
-package dev.ridill.oar.schedules.domain.scheduleReminder
+package dev.ridill.oar.schedules.data.scheduleReminder
 
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import dev.ridill.oar.core.data.util.DefaultPendingIntentFlags
 import dev.ridill.oar.core.domain.service.ReceiverService
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.schedules.domain.model.Schedule
+import dev.ridill.oar.schedules.domain.scheduleReminder.ScheduleReminder
+import dev.ridill.oar.schedules.domain.scheduleReminder.ScheduledPaymentReminderReceiver
 
 class AlarmManagerScheduleReminder(
     private val context: Context,
@@ -44,7 +46,7 @@ class AlarmManagerScheduleReminder(
             context,
             id.hashCode(),
             intent,
-            UtilConstants.pendingIntentFlags
+            DefaultPendingIntentFlags
         )
     }
 }

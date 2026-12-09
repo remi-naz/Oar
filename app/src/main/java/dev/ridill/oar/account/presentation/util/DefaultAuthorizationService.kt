@@ -1,14 +1,17 @@
 package dev.ridill.oar.account.presentation.util
 
+import android.accounts.Account
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
-import android.accounts.Account
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.Scopes
 import com.google.android.gms.common.api.Scope
 import dev.ridill.oar.account.domain.service.AuthService
+import dev.ridill.oar.account.domain.service.AuthorizationFailedThrowable
+import dev.ridill.oar.account.domain.service.AuthorizationNeedsResolutionThrowable
+import dev.ridill.oar.account.domain.service.AuthorizationResponse
+import dev.ridill.oar.account.domain.service.AuthorizationService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
@@ -31,19 +34,16 @@ class DefaultAuthorizationService(
         .build()
 
     @Throws(AuthorizationNeedsResolutionThrowable::class)
-    override suspend fun getIntentSenderForAuthorization(): AuthorizationResult =
-        withContext(Dispatchers.IO) {
-            val result = authorizationClient.authorize(buildAuthorizationRequest()).await()
-            if (result.hasResolution())
-                throw AuthorizationNeedsResolutionThrowable(result.pendingIntent)
-
-            AuthorizationResult(result.pendingIntent)
-        }
+    override suspend fun requestAuthorization() = withContext(Dispatchers.IO) {
+        val result = authorizationClient.authorize(buildAuthorizationRequest()).await()
+        if (result.hasResolution()) throw needsResolution(result.pendingIntent)
+    }
 
     @Throws(AuthorizationNeedsResolutionThrowable::class, AuthorizationFailedThrowable::class)
-    override fun verifyAuthorizationResult(intent: Intent?) {
+    override fun verifyAuthorizationResponse(response: AuthorizationResponse) {
+        val intent = (response as IntentAuthorizationResponse).intent
         val result = authorizationClient.getAuthorizationResultFromIntent(intent)
-        if (result.hasResolution()) throw AuthorizationNeedsResolutionThrowable(result.pendingIntent)
+        if (result.hasResolution()) throw needsResolution(result.pendingIntent)
         if (result.accessToken == null) throw AuthorizationFailedThrowable()
     }
 
@@ -55,10 +55,10 @@ class DefaultAuthorizationService(
     @Throws(AuthorizationNeedsResolutionThrowable::class, AuthorizationFailedThrowable::class)
     override suspend fun getAccessToken(): String = withContext(Dispatchers.IO) {
         val result = authorizationClient.authorize(buildAuthorizationRequest()).await()
-        if (result.hasResolution()) throw AuthorizationNeedsResolutionThrowable(result.pendingIntent)
+        if (result.hasResolution()) throw needsResolution(result.pendingIntent)
         result.accessToken ?: throw AuthorizationFailedThrowable()
     }
 }
 
-class AuthorizationNeedsResolutionThrowable(val pendingIntent: PendingIntent?) : Throwable()
-class AuthorizationFailedThrowable : Throwable()
+private fun needsResolution(pendingIntent: PendingIntent?) =
+    AuthorizationNeedsResolutionThrowable(pendingIntent?.let(::PendingIntentResolution))

@@ -1,15 +1,17 @@
-package dev.ridill.oar.budgetCycles.domain.cycleManager
+package dev.ridill.oar.budgetCycles.data.cycleManager
 
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import dev.ridill.oar.R
+import dev.ridill.oar.budgetCycles.domain.cycleManager.CycleCompletionReceiver
+import dev.ridill.oar.budgetCycles.domain.cycleManager.CycleManager
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleError
+import dev.ridill.oar.core.data.util.DefaultPendingIntentFlags
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.service.ReceiverService
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.ui.util.UiText
@@ -53,14 +55,19 @@ class CycleAlarmManager(
 
     private fun buildPendingIntent(cycleId: Long): PendingIntent {
         val intent = Intent(context, CycleCompletionReceiver::class.java).apply {
-            this.action = CycleManager.completionAction(context)
+            this.action = completionAction(context)
             putExtra(CycleManager.EXTRA_CYCLE_ID, cycleId)
         }
         return PendingIntent.getBroadcast(
             context,
             cycleId.hashCode(),
             intent,
-            UtilConstants.pendingIntentFlags
+            DefaultPendingIntentFlags
         )
+    }
+
+    companion object {
+        fun completionAction(context: Context): String =
+            "${context.packageName}.budgetCycle.CYCLE_COMPLETE"
     }
 }
