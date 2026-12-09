@@ -16,7 +16,6 @@ plugins {
     alias(libs.plugins.com.android.application)
     alias(libs.plugins.org.jetbrains.kotlin.plugin.parcelize)
     alias(libs.plugins.org.jetbrains.kotlin.plugin.serialization)
-    alias(libs.plugins.com.google.dagger.hilt.android)
     alias(libs.plugins.com.google.gms.google.services)
     alias(libs.plugins.com.google.devtools.ksp)
     alias(libs.plugins.com.google.firebase.crashlytics)
@@ -196,11 +195,11 @@ dependencies {
     // Splash Screen
     implementation(libs.androidx.core.splashscreen)
 
-    // Dagger Hilt
-    implementation(libs.com.google.dagger.hilt.android)
-    ksp(libs.com.google.dagger.hilt.android.compiler)
-    ksp(libs.kotlinx.metadata.jvm)
-    implementation(libs.androidx.hilt.navigation.compose)
+    // Koin
+    implementation(platform(libs.io.insert.koin.bom))
+    implementation(libs.io.insert.koin.android)
+    implementation(libs.io.insert.koin.androidx.workmanager)
+    implementation(libs.io.insert.koin.compose.viewmodel)
 
     // Room Persistence
     implementation(libs.androidx.room.runtime)
@@ -214,9 +213,7 @@ dependencies {
     implementation(libs.androidx.paging.compose)
 
     // Work Manager
-    implementation(libs.androidx.hilt.work)
     implementation(libs.androidx.work.runtime.ktx)
-    ksp(libs.androidx.hilt.compiler)
 
     // Preferences DataStore
     implementation(libs.androidx.datastore.preferences)
@@ -263,6 +260,7 @@ dependencies {
     testImplementation(libs.org.jetbrains.kotlinx.coroutines.test)
     testImplementation(libs.io.ktor.client.mock)
     testImplementation(libs.androidx.room.testing)
+    testImplementation(libs.androidx.work.testing)
     testImplementation(libs.androidx.junit)
 }
 

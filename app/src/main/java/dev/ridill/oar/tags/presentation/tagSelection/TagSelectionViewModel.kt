@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
@@ -24,10 +23,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class TagSelectionViewModel @Inject constructor(
+class TagSelectionViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val repo: TagsRepository,
     private val eventBus: EventBus<TagSelectionEvent>,

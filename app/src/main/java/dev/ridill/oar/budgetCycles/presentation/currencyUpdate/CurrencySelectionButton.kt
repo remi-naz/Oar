@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.LocaleUtil
@@ -35,6 +34,7 @@ import dev.ridill.oar.core.ui.components.OarModalBottomSheet
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.plus
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun CurrencySelectionButton(
@@ -51,7 +51,7 @@ fun CurrencySelectionButton(
         )
     } else {
         ComponentViewModelScope("currency_selection_button") {
-            val viewModel: CurrencySelectionViewModel = hiltViewModel()
+            val viewModel: CurrencySelectionViewModel = koinViewModel()
             var showCurrencySelectionSheet by remember { mutableStateOf(false) }
             CurrencySelectionButton(
                 currency = currency,

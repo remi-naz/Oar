@@ -1,8 +1,8 @@
 package dev.ridill.oar.settings.domain.backup
 
 import android.content.Context
-import dev.ridill.oar.R
 import androidx.room.useWriterConnection
+import dev.ridill.oar.R
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.crypto.DecryptionFailedException
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
@@ -12,7 +12,6 @@ import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.toByteArray
 import dev.ridill.oar.core.domain.util.toInt
-import dev.ridill.oar.di.Argon2PasswordBasedCryptoManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -26,7 +25,7 @@ import java.io.OutputStream
 class BackupService(
     private val context: Context,
     private val database: OarDatabase,
-    @Argon2PasswordBasedCryptoManager private val argon2CryptoManager: PasswordBasedCryptoManager,
+    private val argon2CryptoManager: PasswordBasedCryptoManager,
     private val legacyCryptoManager: PasswordBasedCryptoManager
 ) {
 

@@ -7,10 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.model.FundMovement
@@ -34,19 +30,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 
-@HiltViewModel(assistedFactory = MovePileFundViewModel.Factory::class)
-class MovePileFundViewModel @AssistedInject constructor(
-    @Assisted val route: MoneyPileFundMovementRoute,
+class MovePileFundViewModel(
+    val route: MoneyPileFundMovementRoute,
     private val savedStateHandle: SavedStateHandle,
     private val repo: PileFundMovementRepository,
     private val cycleRepo: BudgetCycleRepository,
     private val eventBus: EventBus<MovePileFundEvent>
 ) : ViewModel(), MovePileFundActions {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(route: MoneyPileFundMovementRoute): MovePileFundViewModel
-    }
 
     private val pile = repo.getPileById(route.pileId)
         .asStateFlow(viewModelScope, null)

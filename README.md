@@ -85,17 +85,18 @@ on backup. No accounts required to get started, no data leaving your phone by de
 
 - **Kotlin** & **Jetpack Compose** for the UI, with **Navigation 3** for app navigation
 - **Room** (SQLite) for local persistence, with **Paging 3** for the transaction lists
-- **Hilt** for dependency injection
+- **Koin** for dependency injection
 - **WorkManager** for scheduled/background work (reminders, backups)
 - **DataStore Preferences** for app settings
-- **AndroidX Biometric & Security Crypto** for app lock and encrypted backups
-- **jBCrypt** for password/PIN hashing in the encrypted backup flow
+- **AndroidX Biometric** for app lock
+- **Argon2 (argon2kt)** and **jBCrypt** for password hashing and key derivation in the encrypted
+  backup flow
 - **Firebase** (Auth, Crashlytics, Analytics, Remote Config) & the **Google Drive API** for optional
   sign-in and cloud backup
-- **Retrofit & OkHttp** for networking with the Google APIs
+- **Ktor** for networking with the Google APIs
 - **Coil** for image loading
 - **Lottie** for onboarding and empty-state animations
-- **Timber** for logging
+- **Kermit** for logging
 - **Keval** for expression evaluation in the amount input field
 
 ## Getting Started

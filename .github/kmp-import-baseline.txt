@@ -1,6 +1,6 @@
 java_time=1
 java_util_currency=0
-hilt_dagger_inject=69
+hilt_dagger_inject=0
 timber=0
 retrofit_okhttp=0
 parcelize=8

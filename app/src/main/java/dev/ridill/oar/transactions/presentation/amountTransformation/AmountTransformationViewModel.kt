@@ -3,16 +3,13 @@ package dev.ridill.oar.transactions.presentation.amountTransformation
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.ifInfinite
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.transactions.domain.model.AmountTransformation
-import javax.inject.Inject
 
-@HiltViewModel
-class AmountTransformationViewModel @Inject constructor(
+class AmountTransformationViewModel(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     val selectedTransformation = savedStateHandle

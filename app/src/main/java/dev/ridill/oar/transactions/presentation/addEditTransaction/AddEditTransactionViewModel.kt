@@ -7,10 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.OarDatabase
@@ -44,20 +40,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 
-@HiltViewModel(assistedFactory = AddEditTransactionViewModel.Factory::class)
-class AddEditTransactionViewModel @AssistedInject constructor(
-    @Assisted val route: AddEditTransactionRoute,
+class AddEditTransactionViewModel(
+    val route: AddEditTransactionRoute,
     private val savedStateHandle: SavedStateHandle,
     private val cycleRepo: BudgetCycleRepository,
     private val transactionRepo: AddEditTransactionRepository,
     private val evalService: ExpEvalService,
     private val eventBus: EventBus<AddEditTransactionEvent>
 ) : ViewModel(), AddEditTransactionActions {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(route: AddEditTransactionRoute): AddEditTransactionViewModel
-    }
 
     private val isLoading = MutableStateFlow(false)
 

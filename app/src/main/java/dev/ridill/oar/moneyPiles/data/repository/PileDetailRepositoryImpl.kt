@@ -7,7 +7,6 @@ import androidx.paging.map
 import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.util.UtilConstants
-import dev.ridill.oar.di.ApplicationScope
 import dev.ridill.oar.moneyPiles.data.local.MoneyPileDao
 import dev.ridill.oar.moneyPiles.data.local.PileTransactionPagingSource
 import dev.ridill.oar.moneyPiles.data.local.entity.MoneyPileTransactionsEntity
@@ -27,7 +26,7 @@ import kotlinx.coroutines.withContext
 
 internal class PileDetailRepositoryImpl(
     private val db: OarDatabase,
-    @ApplicationScope private val applicationScope: CoroutineScope,
+    private val applicationScope: CoroutineScope,
     private val dao: MoneyPileTransactionDao,
     private val pileDao: MoneyPileDao,
     private val pileRepo: MoneyPileRepository,

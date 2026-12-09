@@ -7,7 +7,6 @@ import androidx.paging.insertSeparators
 import androidx.paging.map
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.util.UtilConstants
-import dev.ridill.oar.di.ApplicationScope
 import dev.ridill.oar.moneyPiles.data.local.MoneyPileDao
 import dev.ridill.oar.moneyPiles.data.local.MoneyPilePagedQueryBuilder
 import dev.ridill.oar.moneyPiles.data.local.MoneyPilesPagingSource
@@ -21,7 +20,7 @@ import kotlinx.coroutines.flow.mapLatest
 
 internal class AllPilesRepositoryImpl(
     private val db: OarDatabase,
-    @ApplicationScope private val applicationScope: CoroutineScope,
+    private val applicationScope: CoroutineScope,
     private val dao: MoneyPileDao,
     private val queryBuilder: MoneyPilePagedQueryBuilder,
 ) : AllPilesRepository {

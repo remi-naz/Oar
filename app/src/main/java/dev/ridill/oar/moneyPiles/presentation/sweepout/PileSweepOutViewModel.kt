@@ -7,10 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.util.DateUtil
@@ -31,18 +27,12 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel(assistedFactory = PileSweepOutViewModel.Factory::class)
-class PileSweepOutViewModel @AssistedInject constructor(
-    @Assisted val route: PileSweepOutConfirmationSheetRoute,
+class PileSweepOutViewModel(
+    val route: PileSweepOutConfirmationSheetRoute,
     private val savedStateHandle: SavedStateHandle,
     private val repo: PileSweepOutRepository,
     private val eventBus: EventBus<PileSweepOutEvent>,
 ) : ViewModel(), PileSweepOutActions {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(route: PileSweepOutConfirmationSheetRoute): PileSweepOutViewModel
-    }
 
     private val timestampNow = MutableStateFlow(DateUtil.now())
     private val _loading = MutableStateFlow(false)

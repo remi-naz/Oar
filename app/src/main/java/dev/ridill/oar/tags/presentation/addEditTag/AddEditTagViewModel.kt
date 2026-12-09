@@ -8,10 +8,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.capitalizeFirstChar
@@ -28,18 +24,12 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel(assistedFactory = AddEditTagViewModel.Factory::class)
-class AddEditTagViewModel @AssistedInject constructor(
-    @Assisted val route: AddEditTagSheetRoute,
+class AddEditTagViewModel(
+    val route: AddEditTagSheetRoute,
     private val savedStateHandle: SavedStateHandle,
     private val repo: TagsRepository,
     private val eventBus: EventBus<AddEditTagEvent>
 ) : ViewModel(), AddEditTagActions {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(route: AddEditTagSheetRoute): AddEditTagViewModel
-    }
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading get() = _isLoading.asStateFlow()

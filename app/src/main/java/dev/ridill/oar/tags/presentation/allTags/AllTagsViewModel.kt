@@ -9,7 +9,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.paging.cachedIn
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.textAsFlow
@@ -22,10 +21,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class AllTagsViewModel @Inject constructor(
+class AllTagsViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val repo: TagsRepository
 ) : ViewModel(), AllTagsActions {

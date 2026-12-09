@@ -9,9 +9,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.tasks.await
-import javax.inject.Inject
 
-class PushMessagingManager @Inject constructor() {
+class PushMessagingManager {
 
     /** Subscribes to all [PushTopic]s in parallel. Re-subscribing is a no-op and subscriptions persist across restarts. */
     suspend fun subscribeToTopics() = coroutineScope {

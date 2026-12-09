@@ -6,10 +6,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.textAsFlow
@@ -25,18 +21,12 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel(assistedFactory = AddEditFolderViewModel.Factory::class)
-class AddEditFolderViewModel @AssistedInject constructor(
-    @Assisted val route: AddEditFolderSheetRoute,
+class AddEditFolderViewModel(
+    val route: AddEditFolderSheetRoute,
     private val savedStateHandle: SavedStateHandle,
     private val repo: AddEditFolderRepository,
     private val eventBus: EventBus<AddEditFolderEvent>
 ) : ViewModel(), AddEditFolderActions {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(route: AddEditFolderSheetRoute): AddEditFolderViewModel
-    }
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading get() = _isLoading.asStateFlow()

@@ -2,7 +2,6 @@ package dev.ridill.oar.tags.presentation.nav
 
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -25,12 +24,14 @@ import dev.ridill.oar.tags.presentation.addEditTag.AddEditTagViewModel
 import dev.ridill.oar.tags.presentation.allTags.AllTagsScreen
 import dev.ridill.oar.tags.presentation.allTags.AllTagsViewModel
 import dev.ridill.oar.tags.presentation.tagSelection.SingleTagSelectionSheetContent
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 // region Tags
 
 fun EntryProviderScope<NavKey>.tagEntries(navigator: OarNavigator) {
     entry<AllTagsRoute> {
-        val viewModel: AllTagsViewModel = hiltViewModel()
+        val viewModel: AllTagsViewModel = koinViewModel()
         val searchQueryState = viewModel.searchQueryState
         val tagsLazyPagingItems = viewModel.allTagsPagingData.collectAsLazyPagingItems()
         val searchResults by viewModel.searchResults.collectAsStateWithLifecycle()
@@ -57,9 +58,7 @@ fun EntryProviderScope<NavKey>.tagEntries(navigator: OarNavigator) {
     }
 
     entry<AddEditTagSheetRoute>(metadata = BottomSheetSceneStrategy.bottomSheet()) { key ->
-        val viewModel = hiltViewModel<AddEditTagViewModel, AddEditTagViewModel.Factory>(
-            creationCallback = { it.create(key) }
-        )
+        val viewModel = koinViewModel<AddEditTagViewModel> { parametersOf(key) }
         val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
         val input = viewModel.tagInput.collectAsStateWithLifecycle()
         val nameState = viewModel.nameInputState

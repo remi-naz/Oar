@@ -3,26 +3,22 @@ package dev.ridill.oar.settings.domain.appLock
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import dagger.hilt.android.AndroidEntryPoint
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
-import dev.ridill.oar.di.ApplicationScope
+import dev.ridill.oar.di.OarQualifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
-@AndroidEntryPoint
-class AppLockReceiver : BroadcastReceiver() {
+class AppLockReceiver : BroadcastReceiver(), KoinComponent {
 
-    @ApplicationScope
-    @Inject
-    lateinit var applicationScope: CoroutineScope
+    private val applicationScope: CoroutineScope by inject(OarQualifier.ApplicationScope)
 
-    @Inject
-    lateinit var preferencesManager: PreferencesManager
+    private val preferencesManager: PreferencesManager by inject()
 
     override fun onReceive(context: Context?, intent: Intent?) {
         if (intent?.action != ACTION_LOCK_APP) return

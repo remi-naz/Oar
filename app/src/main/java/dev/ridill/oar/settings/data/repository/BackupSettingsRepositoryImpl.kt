@@ -5,7 +5,6 @@ import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPreferencesManager
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
-import dev.ridill.oar.di.Argon2PasswordBasedCryptoManager
 import dev.ridill.oar.settings.data.local.ConfigDao
 import dev.ridill.oar.settings.data.local.ConfigKey
 import dev.ridill.oar.settings.data.local.entity.ConfigEntity
@@ -26,7 +25,7 @@ class BackupSettingsRepositoryImpl(
     private val preferencesManager: PreferencesManager,
     private val backupEncryptionPreferencesManager: BackupEncryptionPreferencesManager,
     private val backupWorkManager: BackupWorkManager,
-    @Argon2PasswordBasedCryptoManager private val argon2CryptoManager: PasswordBasedCryptoManager,
+    private val argon2CryptoManager: PasswordBasedCryptoManager,
     private val legacyCryptoManager: PasswordBasedCryptoManager
 ) : BackupSettingsRepository {
 

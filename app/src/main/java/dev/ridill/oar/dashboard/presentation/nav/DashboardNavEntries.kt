@@ -4,7 +4,6 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -26,11 +25,12 @@ import dev.ridill.oar.core.ui.navigation.OarNavigator
 import dev.ridill.oar.core.ui.navigation.ResultEffect
 import dev.ridill.oar.dashboard.presentation.DashboardScreen
 import dev.ridill.oar.dashboard.presentation.DashboardViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 // region Dashboard
 fun EntryProviderScope<NavKey>.dashboardEntries(navigator: OarNavigator) {
     entry<DashboardRoute> {
-        val viewModel: DashboardViewModel = hiltViewModel()
+        val viewModel: DashboardViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val recentSpendsLazyPagingItems =
             viewModel.recentSpendsPagingData.collectAsLazyPagingItems()

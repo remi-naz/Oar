@@ -3,8 +3,8 @@
 Goal: make the existing single-module Android app *KMP-ready* while it keeps shipping, so the later
 Compose Multiplatform conversion is mostly moving files. Same repo, converted in place. DI target: **Koin**.
 
-Rule for every phase: one or more PRs to `main`, each leaves the Android build, unit tests and
-Room migration tests green. No phase changes user-visible behaviour.
+Rule for every phase: one or more PRs to the integration branch `323-multiplatform-migration`
+(not `main`), each leaves the Android build, unit tests and Room migration tests green. No phase changes user-visible behaviour.
 
 ## Scan results (app module, ~46k LOC Kotlin, 619 files)
 

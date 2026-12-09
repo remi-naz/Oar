@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.util.EventBus
@@ -20,10 +19,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class AllSchedulesViewModel @Inject constructor(
+class AllSchedulesViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val repo: AllSchedulesRepository,
     private val eventBus: EventBus<AllSchedulesEvent>

@@ -3,7 +3,6 @@ package dev.ridill.oar.settings.presentation.help
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.R
 import dev.ridill.oar.core.data.logging.LogFileManager
 import dev.ridill.oar.core.domain.remoteConfig.RemoteConfigService
@@ -17,10 +16,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class HelpViewModel @Inject constructor(
+class HelpViewModel(
     private val remoteConfigService: RemoteConfigService,
     private val logFileManager: LogFileManager,
     private val eventBus: EventBus<HelpEvent>

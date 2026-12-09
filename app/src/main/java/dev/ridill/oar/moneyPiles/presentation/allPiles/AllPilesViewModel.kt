@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.ui.navigation.AddEditMoneyPileResult
@@ -13,10 +12,8 @@ import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.moneyPiles.domain.repository.AllPilesRepository
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class AllPilesViewModel @Inject constructor(
+class AllPilesViewModel(
     private val savedStateHandle: SavedStateHandle,
     repo: AllPilesRepository,
     private val eventBus: EventBus<AllPilesEvent>,
