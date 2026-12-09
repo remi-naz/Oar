@@ -248,8 +248,8 @@ class AddEditTransactionViewModel @AssistedInject constructor(
     }
 
     override fun onRecommendedAmountClick(amount: Long) {
-        savedStateHandle[TX_INPUT] = txInput.value?.copy(
-            amount = TextFormat.number(
+        amountInputState.setTextAndPlaceCursorAtEnd(
+            TextFormat.number(
                 value = amount,
                 isGroupingUsed = false
             )
