@@ -6,16 +6,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import androidx.paging.insertSeparators
 import androidx.paging.map
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.folders.domain.model.FolderListItemUiModel
 import dev.ridill.oar.folders.domain.repository.FolderListRepository
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
 
-@HiltViewModel
-internal class AllFoldersViewModel @Inject constructor(
+internal class AllFoldersViewModel(
     private val savedStateHandle: SavedStateHandle,
     repo: FolderListRepository,
 ) : ViewModel() {

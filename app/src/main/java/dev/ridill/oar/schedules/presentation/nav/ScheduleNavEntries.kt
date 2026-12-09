@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -41,6 +40,8 @@ import dev.ridill.oar.schedules.presentation.addEditSchedule.AddEditScheduleScre
 import dev.ridill.oar.schedules.presentation.addEditSchedule.AddEditScheduleViewModel
 import dev.ridill.oar.schedules.presentation.allSchedules.AllSchedulesScreen
 import dev.ridill.oar.schedules.presentation.allSchedules.AllSchedulesViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 // region Schedules
 
@@ -49,7 +50,7 @@ fun EntryProviderScope<NavKey>.scheduleEntries(
     motionScheme: MotionScheme,
 ) {
     entry<AllSchedulesRoute> {
-        val viewModel: AllSchedulesViewModel = hiltViewModel()
+        val viewModel: AllSchedulesViewModel = koinViewModel()
         val allSchedulesPagingItems = viewModel.schedulesPagingData.collectAsLazyPagingItems()
         val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -134,9 +135,7 @@ fun EntryProviderScope<NavKey>.scheduleEntries(
         }
     ) { key ->
         val viewModel =
-            hiltViewModel<AddEditScheduleViewModel, AddEditScheduleViewModel.Factory>(
-                creationCallback = { it.create(key) }
-            )
+            koinViewModel<AddEditScheduleViewModel> { parametersOf(key) }
 
         OnLifecycleStartEffect(viewModel, block = viewModel::refreshCurrentDateTime)
         val amountInputState = viewModel.amountInputState

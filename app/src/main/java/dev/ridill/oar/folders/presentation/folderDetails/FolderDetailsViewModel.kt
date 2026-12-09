@@ -5,10 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.R
 import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
 import dev.ridill.oar.core.domain.util.DateUtil
@@ -28,19 +24,13 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 
-@HiltViewModel(assistedFactory = FolderDetailsViewModel.Factory::class)
-class FolderDetailsViewModel @AssistedInject constructor(
-    @Assisted val route: FolderDetailsRoute,
+class FolderDetailsViewModel(
+    val route: FolderDetailsRoute,
     private val savedStateHandle: SavedStateHandle,
     private val repo: FolderDetailsRepository,
     private val aggRepo: AggregationsRepository,
     private val eventBus: EventBus<FolderDetailsEvent>
 ) : ViewModel(), FolderDetailsActions {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(route: FolderDetailsRoute): FolderDetailsViewModel
-    }
 
     private val folderDetails = repo.getFolderDetailsById(route.folderId)
     private val folderName = folderDetails

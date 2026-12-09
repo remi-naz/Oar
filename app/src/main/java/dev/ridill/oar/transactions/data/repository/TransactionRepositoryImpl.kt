@@ -10,7 +10,6 @@ import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.UtilConstants
-import dev.ridill.oar.di.ApplicationScope
 import dev.ridill.oar.transactions.data.local.TransactionDao
 import dev.ridill.oar.transactions.data.local.TransactionPagedQueryBuilder
 import dev.ridill.oar.transactions.data.local.TransactionPagingSource
@@ -34,7 +33,7 @@ internal class TransactionRepositoryImpl(
     private val dao: TransactionDao,
     private val queryBuilder: TransactionPagedQueryBuilder,
     private val db: OarDatabase,
-    @ApplicationScope private val applicationScope: CoroutineScope
+    private val applicationScope: CoroutineScope
 ) : TransactionRepository {
     override fun getTransactionEntriesPaged(
         query: String?,

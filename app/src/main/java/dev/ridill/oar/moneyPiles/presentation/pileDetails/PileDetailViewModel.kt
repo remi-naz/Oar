@@ -5,10 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
@@ -31,18 +27,12 @@ import kotlinx.datetime.plus
 import kotlin.math.ceil
 import kotlin.math.roundToLong
 
-@HiltViewModel(assistedFactory = PileDetailViewModel.Factory::class)
-class PileDetailViewModel @AssistedInject constructor(
-    @Assisted val route: MoneyPileDetailsRoute,
+class PileDetailViewModel(
+    val route: MoneyPileDetailsRoute,
     private val savedStateHandle: SavedStateHandle,
     private val repo: PileDetailRepository,
     private val eventBus: EventBus<PileDetailEvent>,
 ) : ViewModel(), PileDetailActions {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(route: MoneyPileDetailsRoute): PileDetailViewModel
-    }
 
     private val includeLockedTransactions = savedStateHandle
         .getStateFlow(SHOW_LOCKED, false)

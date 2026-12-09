@@ -2,7 +2,6 @@ package dev.ridill.oar.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.domain.model.Result
@@ -13,7 +12,6 @@ import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.settings.domain.appInit.AppInitWorkManager
-import dev.ridill.oar.di.ApplicationScope
 import dev.ridill.oar.settings.domain.appLock.AppAutoLockInterval
 import dev.ridill.oar.settings.domain.appLock.AppLockScheduler
 import kotlinx.coroutines.CoroutineScope
@@ -24,14 +22,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class OarViewModel @Inject constructor(
+class OarViewModel(
     private val preferencesManager: PreferencesManager,
     private val receiverService: ReceiverService,
     private val appLockScheduler: AppLockScheduler,
-    @ApplicationScope private val applicationScope: CoroutineScope,
+    private val applicationScope: CoroutineScope,
     private val appInitWorkManager: AppInitWorkManager,
     private val remoteConfigService: RemoteConfigService,
     cycleRepo: BudgetCycleRepository,

@@ -3,36 +3,29 @@ package dev.ridill.oar.schedules.domain.scheduleReminder
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import dagger.hilt.android.AndroidEntryPoint
 import dev.ridill.oar.core.domain.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.logI
-import dev.ridill.oar.di.ApplicationScope
+import dev.ridill.oar.di.OarQualifier
 import dev.ridill.oar.schedules.domain.model.Schedule
 import dev.ridill.oar.schedules.domain.repository.SchedulesRepository
 import dev.ridill.oar.settings.domain.repositoty.CurrencyRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
-@AndroidEntryPoint
-class ScheduledPaymentReminderReceiver : BroadcastReceiver() {
+class ScheduledPaymentReminderReceiver : BroadcastReceiver(), KoinComponent {
 
-    @ApplicationScope
-    @Inject
-    lateinit var applicationScope: CoroutineScope
+    private val applicationScope: CoroutineScope by inject(OarQualifier.ApplicationScope)
 
-    @Inject
-    lateinit var currencyPrefRepo: CurrencyRepository
+    private val currencyPrefRepo: CurrencyRepository by inject()
 
-    @Inject
-    lateinit var repo: SchedulesRepository
+    private val repo: SchedulesRepository by inject()
 
-    @Inject
-    lateinit var notificationHelper: NotificationHelper<Schedule>
+    private val notificationHelper: NotificationHelper<Schedule> by inject(OarQualifier.ScheduleReminderNotifications)
 
-    @Inject
-    lateinit var scheduleReminder: ScheduleReminder
+    private val scheduleReminder: ScheduleReminder by inject()
 
     override fun onReceive(context: Context?, intent: Intent?) {
         logI(ScheduledPaymentReminderReceiver::class.simpleName) { "onReceive() called" }

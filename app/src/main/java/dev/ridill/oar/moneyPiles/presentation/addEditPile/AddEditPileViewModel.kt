@@ -9,10 +9,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.model.Currency
@@ -41,19 +37,13 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel(assistedFactory = AddEditPileViewModel.Factory::class)
-class AddEditPileViewModel @AssistedInject constructor(
-    @Assisted val route: AddEditMoneyPileRoute,
+class AddEditPileViewModel(
+    val route: AddEditMoneyPileRoute,
     private val savedStateHandle: SavedStateHandle,
     private val repo: AddEditPileRepository,
     private val cycleRepo: BudgetCycleRepository,
     private val eventBus: EventBus<AddEditPileEvent>,
 ) : ViewModel(), AddEditPileActions {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(route: AddEditMoneyPileRoute): AddEditPileViewModel
-    }
 
     val isEditMode get() = route.pileId != INVALID_ID_LONG
 

@@ -13,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -67,13 +66,15 @@ import dev.ridill.oar.settings.presentation.securitySettings.SecuritySettingsScr
 import dev.ridill.oar.settings.presentation.securitySettings.SecuritySettingsViewModel
 import dev.ridill.oar.settings.presentation.settings.SettingsScreen
 import dev.ridill.oar.settings.presentation.settings.SettingsViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 // region Settings
 
 @Suppress("LongMethod")
 fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
     entry<SettingsRoute> {
-        val viewModel: SettingsViewModel = hiltViewModel()
+        val viewModel: SettingsViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
 
         val context = LocalContext.current
@@ -120,7 +121,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
     }
 
     entry<HelpRoute> {
-        val viewModel: HelpViewModel = hiltViewModel()
+        val viewModel: HelpViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
 
         val context = LocalContext.current
@@ -158,7 +159,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
     }
 
     entry<UpdateBudgetSheetRoute>(metadata = BottomSheetSceneStrategy.bottomSheet()) {
-        val viewModel: UpdateBudgetViewModel = hiltViewModel()
+        val viewModel: UpdateBudgetViewModel = koinViewModel()
         val currentBudget by viewModel.currentBudget.collectAsStateWithLifecycle(0L)
         val inputState = viewModel.budgetInputState
         val inputError by viewModel.budgetInputError.collectAsStateWithLifecycle()
@@ -183,7 +184,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
     }
 
     entry<BackupSettingsRoute> {
-        val viewModel: BackupSettingsViewModel = hiltViewModel()
+        val viewModel: BackupSettingsViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
 
         val snackbarController = rememberSnackbarController()
@@ -232,7 +233,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
     }
 
     entry<BackupEncryptionRoute> {
-        val viewModel: BackupEncryptionViewModel = hiltViewModel()
+        val viewModel: BackupEncryptionViewModel = koinViewModel()
         val currentPasswordState = viewModel.currentPasswordState
         val newPasswordState = viewModel.newPasswordState
         val confirmNewPasswordState = viewModel.confirmNewPasswordState
@@ -283,7 +284,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
     }
 
     entry<SecuritySettingsRoute> {
-        val viewModel: SecuritySettingsViewModel = hiltViewModel()
+        val viewModel: SecuritySettingsViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
 
         val context = LocalContext.current
@@ -358,7 +359,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
     }
 
     entry<BudgetCyclesRoute> {
-        val viewModel: BudgetCyclesViewModel = hiltViewModel()
+        val viewModel: BudgetCyclesViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val cycleHistory = viewModel.history.collectAsLazyPagingItems()
         val currencyPreference = LocalCurrencyPreference.current
@@ -389,7 +390,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
     }
 
     entry<CurrencySelectionSheetRoute>(metadata = BottomSheetSceneStrategy.bottomSheet()) { key ->
-        val viewModel: CurrencySelectionViewModel = hiltViewModel()
+        val viewModel: CurrencySelectionViewModel = koinViewModel()
         val searchQueryState = viewModel.searchQueryState
         val currenciesLazyPagingItems = viewModel.currencyPagingData.collectAsLazyPagingItems()
 
@@ -407,9 +408,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
     }
 
     entry<CycleSelectionSheetRoute>(metadata = BottomSheetSceneStrategy.bottomSheet()) { key ->
-        val viewModel = hiltViewModel<CycleSelectionViewModel, CycleSelectionViewModel.Factory>(
-            creationCallback = { it.create(key) }
-        )
+        val viewModel = koinViewModel<CycleSelectionViewModel> { parametersOf(key) }
         val queryState = viewModel.query
         val cyclesLazyPagingItems = viewModel.cyclesPagingData.collectAsLazyPagingItems()
         val selectedId by viewModel.selectedId.collectAsStateWithLifecycle()

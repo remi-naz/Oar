@@ -16,7 +16,6 @@ import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
 import dev.ridill.oar.core.domain.util.withDayOfMonth
 import dev.ridill.oar.core.ui.util.UiText
-import dev.ridill.oar.di.ApplicationScope
 import dev.ridill.oar.schedules.data.local.SchedulePagingSource
 import dev.ridill.oar.schedules.data.local.SchedulesDao
 import dev.ridill.oar.schedules.domain.model.ScheduleListItemUiModel
@@ -42,7 +41,7 @@ class AllSchedulesRepositoryImpl(
     private val repo: SchedulesRepository,
     private val animPreferencesManager: AnimPreferencesManager,
     private val db: OarDatabase,
-    @ApplicationScope private val applicationScope: CoroutineScope,
+    private val applicationScope: CoroutineScope,
 ) : AllSchedulesRepository {
     private val _currentDate = MutableStateFlow(DateUtil.dateNow())
     private val currentDate = _currentDate.asStateFlow()
