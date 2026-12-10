@@ -145,6 +145,57 @@ convention is preserved.
 - Material icons (`material-icons-extended`) still works in CMP but is deprecated for new versions;
   decide later whether to vendor the icons.
 
+### Phase 10: Module split, scaffold `shared` and move the domain layer (staged commits, 1 PR)
+
+**Survey (2026-12-10).** 148 files live under `*/domain/`. 55 of them (models, repository and
+service interfaces) only depend on Kotlin, kotlinx and each other and can move as they are. The
+other 93 are held back by a few root causes:
+
+| Root cause | Files | Handling in this phase |
+|---|---|---|
+| Android resource IDs (`R.string`/`R.drawable`, `@StringRes`/`@DrawableRes`) in enums, `PartOfDay`, `BackupInterval` | ~22 | Domain enums drop resource IDs; presentation maps enum to resource (`val FundMovement.labelRes`) |
+| `Result.Error` carries `UiText`, whose `asString()` needs Android `Context`/Compose `stringResource` | 1 (blocks ~25) | `UiText` data moves to common; `asString()` stays in `app` as extensions |
+| Compose `Color` getters on models (`Tag`, `MoneyPileDetails`, transaction entries) | 7 | Models keep `colorCode: Int`; `color` becomes a presentation extension |
+| Android entry points (9 workers, 5 receivers) | 14 | Stay in `app` with unchanged fully qualified names |
+| Firebase wrappers, `OarFirebaseMessagingService`, `PushMessage` | 6 | Stay in `app` (move to a `data` package); interfaces go to common |
+| Implementations or `data` imports inside `domain` (eg. `PileSweepOutRepositoryImpl`, `OarDatabase`, `NotificationHelper`) | ~12 | Implementations move to `data` packages in `app`; interfaces stay in domain |
+| `WorkInfo` in `BackupWorkManager`/`BackupSettingsRepository` | 2 | Replace with a domain work-state type |
+| `WindowInsets` helper in `HelperExt` | 1 | Move that helper to `core/ui/util` |
+| `java.text.Normalizer` in `TextNormalizer` | 1 | Stays in `app` until its own issue |
+
+Keval and Kermit are multiplatform, so `ExpEvalService` and `LogUtil` only need their common
+artifacts.
+
+**Module layout.** One `shared` KMP module, keeping today's `dev.ridill.oar.*` packages so class
+names, R8 rules and serialized navigation keys do not change. `app` stays the Android application
+and depends on `shared`. Split `shared` into feature modules later only if build times call for it.
+
+- Plugins: `org.jetbrains.kotlin.multiplatform`, `com.android.kotlin.multiplatform.library`
+  (AGP 9's KMP Android target), kotlinx-serialization. Compose Multiplatform is not needed until
+  Phase 12/13, because domain will no longer use Compose types.
+- Targets: `android` plus `iosArm64` and `iosSimulatorArm64`, compile-only for now. Compiling for
+  iOS is what proves `commonMain` has no JVM-only API in it.
+- Source sets: `commonMain` (domain), `androidMain` (`JdkCurrencyInfoProvider`, `JdkNumberFormatter`,
+  `JdkDateFormatter`, other Android implementations of domain interfaces as they move).
+- Koin: `koin-core` in common. Definitions that need Android stay in `app` modules.
+- Tests: stay in `app` for this phase, testing `shared` classes through the dependency. Moving them
+  to `commonTest` is Phase 15.
+- Guard: `check_kmp_imports.sh` also scans `shared/src`, and fails on `android.*`/`java.*`
+  imports in `shared/src/commonMain`.
+
+**Commit order.**
+1. Scaffold `shared` (build files, targets, empty source sets) and make `app` depend on it.
+2. Decouple domain from Android inside `app`, per the table above. Behaviour stays the same.
+3. Move the clean domain files to `shared/commonMain` and the Jdk* formatters to `androidMain`.
+4. Common Koin module for what moved; `KoinGraphTest` still covers the whole graph.
+
+**Done when** the app builds and behaves as before (spot-checked on a device), unit tests pass, and
+`shared` compiles for Android and both iOS targets.
+
+**Alternative considered.** Do Compose Resources (Phase 12) first, so domain enums could reference
+`Res.string.*` from common code instead of losing their resource IDs. Rejected: it keeps domain tied
+to UI resources and puts the largest resource change before anything else has moved.
+
 ### Deferred (decide after base is ready)
 Firebase (Auth, Crashlytics, Remote Config, Messaging), Google sign-in/Credentials, biometrics,
 notifications/alarms/boot receivers on iOS, Compose Resources migration for `strings.xml`
