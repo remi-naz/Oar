@@ -31,9 +31,9 @@ ANDROID_ENTRY_POINTS=(
 )
 ENTRY_POINTS_REGEX="/oar/($(IFS='|'; echo "${ANDROID_ENTRY_POINTS[*]}"))$"
 
-count() { # $1 = regex, $2 = optional path filter, $3 = optional path exclusion (grep -E on file path)
+count() { # $1 = regex, $2 = optional path filter, $3 = optional path exclusion, $4 = optional root
   local files
-  files=$(grep -rlE "$1" "$SRC" --include='*.kt' || true)
+  files=$(grep -rlE "$1" "${4:-$SRC}" --include='*.kt' 2>/dev/null || true)
   if [[ -n "${2:-}" ]]; then files=$(grep -E "$2" <<<"$files" || true); fi
   if [[ -n "${3:-}" ]]; then files=$(grep -vE "$3" <<<"$files" || true); fi
   if [[ -z "$files" ]]; then echo 0; else wc -l <<<"$files" | tr -d ' '; fi
@@ -53,6 +53,8 @@ current() {
   echo "jvm_crypto_in_domain=$(count '^import (javax\.crypto|java\.security)\.' '/domain/')"
   # Locale-aware text stays behind CurrencyInfoProvider, NumberFormatter and DateFormatter
   echo "jvm_locale_text_outside_data=$(count '^import java\.(text\.|util\.Locale)' '' '/data/')"
+  # Shared code must build for every target; the compiler also enforces this for iOS
+  echo "platform_imports_in_common_main=$(count '^import (android|java|javax)\.' '' '' 'shared/src/commonMain')"
 }
 
 if [[ "${1:-}" == "--update" ]]; then
