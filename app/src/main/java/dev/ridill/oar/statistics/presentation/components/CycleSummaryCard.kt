@@ -30,6 +30,7 @@ import dev.ridill.oar.core.ui.components.SpacerExtraSmall
 import dev.ridill.oar.core.ui.components.SpacerSmall
 import dev.ridill.oar.core.ui.components.TitleMediumText
 import dev.ridill.oar.core.ui.components.VerticalNumberSpinnerContent
+import dev.ridill.oar.core.ui.resources.color
 import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.NegativeRed
 import dev.ridill.oar.core.ui.theme.OarTheme

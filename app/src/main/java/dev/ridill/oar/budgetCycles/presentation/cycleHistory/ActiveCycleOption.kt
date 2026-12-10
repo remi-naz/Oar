@@ -1,4 +1,4 @@
-package dev.ridill.oar.budgetCycles.domain.model
+package dev.ridill.oar.budgetCycles.presentation.cycleHistory
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes

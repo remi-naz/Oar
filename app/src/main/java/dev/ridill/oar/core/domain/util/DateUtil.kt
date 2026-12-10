@@ -1,7 +1,5 @@
 package dev.ridill.oar.core.domain.util
 
-import androidx.annotation.StringRes
-import dev.ridill.oar.R
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -61,11 +59,9 @@ object DateUtil {
     )
 }
 
-enum class PartOfDay(
-    @StringRes val labelRes: Int
-) {
-    MORNING(R.string.part_of_day_morning),
-    NOON(R.string.part_of_day_noon),
-    AFTERNOON(R.string.part_of_day_afternoon),
-    EVENING(R.string.part_of_day_evening)
+enum class PartOfDay {
+    MORNING,
+    NOON,
+    AFTERNOON,
+    EVENING
 }

@@ -74,7 +74,6 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.format
 import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.core.ui.util.isEmpty
-import dev.ridill.oar.folders.domain.model.FolderTransactionsMultiSelectionOption
 import dev.ridill.oar.moneyPiles.presentation.components.PileContributionItem
 import dev.ridill.oar.transactions.domain.model.DateSeparatedTransactionEntryUiModel
 import dev.ridill.oar.transactions.domain.model.TagIndicator

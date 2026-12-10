@@ -1,19 +1,14 @@
 package dev.ridill.oar.settings.domain.appLock
 
-import androidx.annotation.StringRes
-import dev.ridill.oar.R
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-enum class AppAutoLockInterval(
-    val duration: Duration,
-    @StringRes val labelRes: Int
-) {
-    IMMEDIATELY(duration = Duration.ZERO, labelRes = R.string.immediately),
-    FIVE_SECONDS(duration = 5.seconds, labelRes = R.string.five_seconds),
-    THIRTY_SECONDS(duration = 30.seconds, labelRes = R.string.thirty_seconds),
-    ONE_MINUTE(duration = 1.minutes, labelRes = R.string.one_minute);
+enum class AppAutoLockInterval(val duration: Duration) {
+    IMMEDIATELY(duration = Duration.ZERO),
+    FIVE_SECONDS(duration = 5.seconds),
+    THIRTY_SECONDS(duration = 30.seconds),
+    ONE_MINUTE(duration = 1.minutes);
 
     companion object {
         val Default = ONE_MINUTE

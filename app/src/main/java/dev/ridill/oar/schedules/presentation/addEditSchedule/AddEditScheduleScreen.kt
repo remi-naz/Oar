@@ -73,7 +73,7 @@ import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelection
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
-import dev.ridill.oar.core.domain.model.creditOrDebitLabel
+import dev.ridill.oar.core.ui.resources.creditOrDebitLabel
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.One
@@ -89,6 +89,9 @@ import dev.ridill.oar.core.ui.components.OarTimePickerDialog
 import dev.ridill.oar.core.ui.components.SnackbarController
 import dev.ridill.oar.core.ui.components.Spacer
 import dev.ridill.oar.core.ui.components.rememberSnackbarController
+import dev.ridill.oar.core.ui.resources.creditOrDebitLabel
+import dev.ridill.oar.core.ui.resources.iconRes
+import dev.ridill.oar.core.ui.resources.labelRes
 import dev.ridill.oar.core.ui.theme.IconSizeSmall
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd

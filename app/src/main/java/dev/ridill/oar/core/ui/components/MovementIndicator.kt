@@ -7,7 +7,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import dev.ridill.oar.core.domain.model.FundMovement
-import dev.ridill.oar.core.domain.model.creditOrDebitLabel
+import dev.ridill.oar.core.ui.resources.creditOrDebitLabel
+import dev.ridill.oar.core.ui.resources.color
+import dev.ridill.oar.core.ui.resources.creditOrDebitLabel
+import dev.ridill.oar.core.ui.resources.iconRes
 
 @Composable
 fun MovementIndicatorIcon(

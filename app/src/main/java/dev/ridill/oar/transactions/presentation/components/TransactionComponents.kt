@@ -33,7 +33,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.FundMovement
-import dev.ridill.oar.core.domain.model.creditOrDebitLabel
+import dev.ridill.oar.core.ui.resources.creditOrDebitLabel
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.WhiteSpace
@@ -41,6 +41,7 @@ import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.ui.components.AmountWithMovementIndicator
 import dev.ridill.oar.core.ui.components.ExcludedIconSmall
 import dev.ridill.oar.core.ui.components.ListItemLeadingTwoLineTextWithColorIndicator
+import dev.ridill.oar.core.ui.resources.creditOrDebitLabel
 import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing

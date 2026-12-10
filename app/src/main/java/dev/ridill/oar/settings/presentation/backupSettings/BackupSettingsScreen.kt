@@ -47,6 +47,7 @@ import dev.ridill.oar.core.ui.components.RadioOptionListDialog
 import dev.ridill.oar.core.ui.components.SnackbarController
 import dev.ridill.oar.core.ui.components.icons.Google
 import dev.ridill.oar.core.ui.components.rememberSnackbarController
+import dev.ridill.oar.core.ui.resources.labelRes
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.LocalDateFormatter
@@ -159,6 +160,7 @@ fun BackupSettingsScreen(
             RadioOptionListDialog(
                 titleRes = R.string.choose_backup_interval,
                 options = BackupInterval.entries,
+                optionLabelRes = { it.labelRes },
                 currentOption = state.backupInterval,
                 onDismiss = actions::onBackupIntervalSelectionDismiss,
                 onOptionSelect = actions::onBackupIntervalSelected

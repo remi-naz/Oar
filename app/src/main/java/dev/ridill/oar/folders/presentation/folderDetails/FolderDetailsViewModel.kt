@@ -16,7 +16,6 @@ import dev.ridill.oar.core.ui.navigation.AddEditScheduleResult
 import dev.ridill.oar.core.ui.navigation.AddEditTxResult
 import dev.ridill.oar.core.ui.navigation.FolderDetailsRoute
 import dev.ridill.oar.core.ui.util.UiText
-import dev.ridill.oar.folders.domain.model.FolderTransactionsMultiSelectionOption
 import dev.ridill.oar.folders.domain.repository.FolderDetailsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged

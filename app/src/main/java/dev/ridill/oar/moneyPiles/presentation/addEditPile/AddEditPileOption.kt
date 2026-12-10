@@ -1,4 +1,4 @@
-package dev.ridill.oar.moneyPiles.domain.model
+package dev.ridill.oar.moneyPiles.presentation.addEditPile
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes

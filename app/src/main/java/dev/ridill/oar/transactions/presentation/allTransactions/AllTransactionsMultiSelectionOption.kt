@@ -1,4 +1,4 @@
-package dev.ridill.oar.transactions.domain.model
+package dev.ridill.oar.transactions.presentation.allTransactions
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes

@@ -1,4 +1,4 @@
-package dev.ridill.oar.folders.domain.model
+package dev.ridill.oar.folders.presentation.folderDetails
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes

@@ -21,7 +21,6 @@ import androidx.compose.ui.text.style.TextAlign
 import dev.ridill.oar.R
 import dev.ridill.oar.core.ui.components.TextFieldSheetContent
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.transactions.domain.model.AmountTransformation
 
 @Composable
 fun AmountTransformationSheet(
