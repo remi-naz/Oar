@@ -7,6 +7,7 @@ import androidx.paging.cachedIn
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.asStateFlow
@@ -29,7 +30,8 @@ class FolderDetailsViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val repo: FolderDetailsRepository,
     private val aggRepo: AggregationsRepository,
-    private val eventBus: EventBus<FolderDetailsEvent>
+    private val eventBus: EventBus<FolderDetailsEvent>,
+    private val currencyInfo: CurrencyInfoProvider
 ) : ViewModel(), FolderDetailsActions {
 
     private val folderDetails = repo.getFolderDetailsById(route.folderId)
@@ -121,9 +123,10 @@ class FolderDetailsViewModel(
             aggregatesList = aggregatesList,
             showAggregates = showAggregates,
             showDeleteTransactionsConfirmation = showDeleteTransactionsConfirmation,
-            showRemoveTransactionsConfirmation = showRemoveTransactionsConfirmation
+            showRemoveTransactionsConfirmation = showRemoveTransactionsConfirmation,
+            currency = currencyInfo.deviceCurrency
         )
-    }.asStateFlow(viewModelScope, FolderDetailsState())
+    }.asStateFlow(viewModelScope, FolderDetailsState(currency = currencyInfo.deviceCurrency))
 
     val events = eventBus.eventFlow
 

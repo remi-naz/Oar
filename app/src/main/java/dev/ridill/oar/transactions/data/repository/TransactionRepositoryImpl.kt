@@ -8,7 +8,7 @@ import androidx.paging.map
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
-import dev.ridill.oar.core.domain.util.LocaleUtil
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.transactions.data.local.TransactionDao
 import dev.ridill.oar.transactions.data.local.TransactionPagedQueryBuilder
@@ -33,7 +33,8 @@ internal class TransactionRepositoryImpl(
     private val dao: TransactionDao,
     private val queryBuilder: TransactionPagedQueryBuilder,
     private val db: OarDatabase,
-    private val applicationScope: CoroutineScope
+    private val applicationScope: CoroutineScope,
+    private val currencyInfo: CurrencyInfoProvider
 ) : TransactionRepository {
     override fun getTransactionEntriesPaged(
         query: String?,
@@ -113,7 +114,7 @@ internal class TransactionRepositoryImpl(
         excluded: Boolean,
         currency: Currency?
     ): Transaction = withContext(Dispatchers.IO) {
-        val currencyPref = currency ?: LocaleUtil.defaultCurrency
+        val currencyPref = currency ?: currencyInfo.deviceCurrency
         val entity = TransactionEntity(
             id = id,
             note = note.orEmpty(),

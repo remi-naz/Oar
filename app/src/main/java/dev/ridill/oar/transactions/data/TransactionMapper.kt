@@ -2,8 +2,8 @@ package dev.ridill.oar.transactions.data
 
 import androidx.compose.ui.graphics.Color
 import dev.ridill.oar.budgetCycles.domain.model.CycleIndicator
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.transactions.data.local.entity.TransactionEntity
@@ -49,7 +49,7 @@ fun Transaction.toEntity(): TransactionEntity = TransactionEntity(
 )
 
 fun AmountAndCurrencyRelation.toAggregateAmountItem(): AggregateAmountItem = AggregateAmountItem(
-    currency = LocaleUtil.currencyForCode(currencyCode),
+    currency = Currency(currencyCode),
     amount = amount
 )
 
@@ -91,14 +91,14 @@ fun TransactionDetailsView.toTransactionEntryUiModel(): TransactionEntryUiModel 
         cycle = cycle,
         timestamp = transactionTimestamp,
         amount = transactionAmount,
-        currency = LocaleUtil.currencyForCode(currencyCode),
+        currency = Currency(currencyCode),
         excluded = excluded,
         source = contributionSource
     ) else TransactionEntryUiModel.TransactionItem(
         id = transactionId,
         note = transactionNote,
         amount = transactionAmount,
-        currency = LocaleUtil.currencyForCode(currencyCode),
+        currency = Currency(currencyCode),
         timestamp = transactionTimestamp,
         type = fundMovement,
         excluded = excluded,
@@ -147,14 +147,14 @@ fun TransactionDetailsView.toDateSeparatedTransactionEntryUiModel(): DateSeparat
         cycle = cycle,
         timestamp = transactionTimestamp,
         amount = transactionAmount,
-        currency = LocaleUtil.currencyForCode(currencyCode),
+        currency = Currency(currencyCode),
         excluded = excluded,
         source = contributionSource
     ) else DateSeparatedTransactionEntryUiModel.DateSeparatedTransactionItem(
         id = transactionId,
         note = transactionNote,
         amount = transactionAmount,
-        currency = LocaleUtil.currencyForCode(currencyCode),
+        currency = Currency(currencyCode),
         timestamp = transactionTimestamp,
         type = fundMovement,
         excluded = excluded,

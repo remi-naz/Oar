@@ -12,6 +12,7 @@ import dev.ridill.oar.budgetCycles.domain.model.CycleHistoryEntry
 import dev.ridill.oar.budgetCycles.domain.model.CycleSelector
 import dev.ridill.oar.budgetCycles.domain.model.CycleStartDay
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
+import dev.ridill.oar.core.data.service.JdkCurrencyInfoProvider
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.service.ExpEvalService
@@ -47,7 +48,8 @@ class AddEditTransactionViewModelTest {
         cycleRepo = FakeBudgetCycleRepository(),
         transactionRepo = transactionRepo,
         evalService = ExpEvalService(),
-        eventBus = EventBus()
+        eventBus = EventBus(),
+        currencyInfo = JdkCurrencyInfoProvider()
     )
 
     @Test

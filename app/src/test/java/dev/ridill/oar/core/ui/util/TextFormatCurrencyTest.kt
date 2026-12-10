@@ -1,7 +1,7 @@
 package dev.ridill.oar.core.ui.util
 
 import com.google.common.truth.Truth.assertThat
-import dev.ridill.oar.core.domain.util.LocaleUtil
+import dev.ridill.oar.core.domain.model.Currency
 import org.junit.Test
 import java.util.Locale
 
@@ -13,7 +13,7 @@ class TextFormatCurrencyTest {
     private fun format(amount: Number, code: String, locale: Locale): String =
         TextFormat.currency(
             amount = amount,
-            currency = LocaleUtil.currencyForCode(code),
+            currency = Currency(code),
             locale = locale
         )
 
@@ -43,12 +43,4 @@ class TextFormatCurrencyTest {
         assertThat(format(1.5, "KWD", Locale.US)).isEqualTo("KWD1.5")
     }
 
-    @Test
-    fun currencyMetadata_matchesJdk() {
-        assertThat(LocaleUtil.currencyForCode("JPY").defaultFractionDigits).isEqualTo(0)
-        assertThat(LocaleUtil.currencyForCode("USD").defaultFractionDigits).isEqualTo(2)
-        assertThat(LocaleUtil.currencyForCode("KWD").defaultFractionDigits).isEqualTo(3)
-        assertThat(LocaleUtil.currencyForCode("INR").currencyCode).isEqualTo("INR")
-        assertThat(LocaleUtil.currencyForCode("INR").toString()).isEqualTo("INR")
-    }
 }

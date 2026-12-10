@@ -54,7 +54,6 @@ import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelection
 import dev.ridill.oar.core.domain.model.ChartSlice
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.withDayOfMonth
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.OarScaffold
@@ -378,7 +377,7 @@ private val PreviewActions = object : StatisticsActions {
 }
 
 private fun previewStatisticsState(): StatisticsState {
-    val currency = LocaleUtil.currencyForCode("INR")
+    val currency = Currency("INR")
     val startDate = DateUtil.dateNow().withDayOfMonth(1)
     val endDate = startDate.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY)
 
@@ -424,6 +423,7 @@ private fun previewStatisticsState(): StatisticsState {
     }
 
     return StatisticsState(
+        currency = currency,
         selectedCycle = cycle,
         summary = summary,
         tagSlices = tagBreakdown,

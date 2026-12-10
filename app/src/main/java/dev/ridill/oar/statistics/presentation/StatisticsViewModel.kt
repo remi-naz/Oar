@@ -9,9 +9,9 @@ import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.ChartSlice
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.format
@@ -37,13 +37,14 @@ import kotlinx.datetime.daysUntil
 class StatisticsViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val cycleRepo: BudgetCycleRepository,
-    private val statisticsRepo: StatisticsRepository
+    private val statisticsRepo: StatisticsRepository,
+    private val currencyInfo: CurrencyInfoProvider
 ) : ViewModel(), StatisticsActions {
 
     private val currentDate = MutableStateFlow(DateUtil.dateNow())
     private val selectedCycleId = savedStateHandle.getStateFlow<Long?>(SELECTED_CYCLE_ID, null)
     private val selectedCurrency = savedStateHandle
-        .getStateFlow(SELECTED_CURRENCY, LocaleUtil.defaultCurrency.currencyCode)
+        .getStateFlow(SELECTED_CURRENCY, currencyInfo.deviceCurrency.currencyCode)
         .mapLatest { Currency(it) }
     private val showExcluded = savedStateHandle.getStateFlow(SHOW_EXCLUDED, false)
 
@@ -65,7 +66,7 @@ class StatisticsViewModel(
     private val resolvedCurrency = combineTuple(
         selectedCurrency,
         resolvedCycle
-    ).mapLatest { (currency, cycle) -> currency ?: cycle?.currency ?: LocaleUtil.defaultCurrency }
+    ).mapLatest { (currency, cycle) -> currency ?: cycle?.currency ?: currencyInfo.deviceCurrency }
         .distinctUntilChanged()
 
     // Cycle Summary
@@ -362,7 +363,7 @@ class StatisticsViewModel(
             cardLayout = cardLayout,
             isReordering = isReordering
         )
-    }.asStateFlow(viewModelScope, StatisticsState())
+    }.asStateFlow(viewModelScope, StatisticsState(currency = currencyInfo.deviceCurrency))
 
     override fun onExcludedToggle() {
         savedStateHandle[SHOW_EXCLUDED] = !showExcluded.value

@@ -43,7 +43,6 @@ import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.model.ActiveCycleOption
 import dev.ridill.oar.budgetCycles.domain.model.CycleHistoryEntry
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.domain.util.WhiteSpace
 import dev.ridill.oar.core.ui.components.BackArrowButton
@@ -67,6 +66,7 @@ import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.PositiveGreen
 import dev.ridill.oar.core.ui.theme.spacing
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.core.ui.util.isNotEmpty
 import dev.ridill.oar.core.ui.util.plus
@@ -367,7 +367,7 @@ private fun PreviewCycleHistoryScreenContent() {
                     startDate = DateUtil.dateNow(),
                     endDate = DateUtil.dateNow().plus(1L, DateTimeUnit.MONTH),
                     budget = 1000L,
-                    currency = LocaleUtil.defaultCurrency,
+                    currency = LocalCurrencyInfoProvider.current.deviceCurrency,
                     active = true,
                     aggregate = 500.0
                 )
@@ -380,7 +380,7 @@ private fun PreviewCycleHistoryScreenContent() {
                             startDate = DateUtil.dateNow(),
                             endDate = DateUtil.dateNow().plus(1L, DateTimeUnit.MONTH),
                             budget = 1000L,
-                            currency = LocaleUtil.defaultCurrency,
+                            currency = LocalCurrencyInfoProvider.current.deviceCurrency,
                             active = true,
                             aggregate = 500.0
                         )

@@ -64,7 +64,6 @@ import dev.ridill.oar.R
 import dev.ridill.oar.account.domain.model.UserAccount
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.domain.util.PartOfDay
 import dev.ridill.oar.core.domain.util.WhiteSpace
@@ -96,6 +95,7 @@ import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.elevation
 import dev.ridill.oar.core.ui.theme.spacing
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.core.ui.util.mergedContentDescription
@@ -668,7 +668,7 @@ private fun PreviewDashboardScreen() {
                         id = it.toLong(),
                         note = null, // "Really long transaction note",
                         amount = 200.0,
-                        currency = LocaleUtil.defaultCurrency,
+                        currency = LocalCurrencyInfoProvider.current.deviceCurrency,
                         type = FundMovement.OUT,
                         nextPaymentDateTime = DateUtil.now()
                     )

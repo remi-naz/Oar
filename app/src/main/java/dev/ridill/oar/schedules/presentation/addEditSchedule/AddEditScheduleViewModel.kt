@@ -14,10 +14,10 @@ import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.service.ExpEvalService
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.orZero
@@ -51,7 +51,8 @@ class AddEditScheduleViewModel(
     private val cycleRepo: BudgetCycleRepository,
     private val repo: AddEditScheduleRepository,
     private val evalService: ExpEvalService,
-    private val eventBus: EventBus<AddEditScheduleEvent>
+    private val eventBus: EventBus<AddEditScheduleEvent>,
+    private val currencyInfo: CurrencyInfoProvider
 ) : ViewModel(), AddEditScheduleActions {
 
     private val isLoading = MutableStateFlow(false)
@@ -64,7 +65,7 @@ class AddEditScheduleViewModel(
         key = SCHEDULE_INPUT
     ) { MutableStateFlow(null) }
     private val currency = scheduleInput
-        .mapLatest { it?.currency ?: LocaleUtil.defaultCurrency }
+        .mapLatest { it?.currency ?: currencyInfo.deviceCurrency }
         .distinctUntilChanged()
 
     val amountInputState = savedStateHandle.saveable(
@@ -163,7 +164,7 @@ class AddEditScheduleViewModel(
         )
     }
         .onStart { buildMenuOptions() }
-        .asStateFlow(viewModelScope, AddEditScheduleState())
+        .asStateFlow(viewModelScope, AddEditScheduleState(currency = currencyInfo.deviceCurrency))
 
     val events = eventBus.eventFlow
 
@@ -185,8 +186,8 @@ class AddEditScheduleViewModel(
             }
 
             val isFreshSchedule = loadedSchedule == null
-            val schedule = loadedSchedule ?: Schedule.DEFAULT.copy(
-                currencyCode = (activeCycle?.currency ?: LocaleUtil.defaultCurrency).currencyCode
+            val schedule = loadedSchedule ?: Schedule.new(currencyInfo.deviceCurrency).copy(
+                currencyCode = (activeCycle?.currency ?: currencyInfo.deviceCurrency).currencyCode
             )
 
             val dateNow = DateUtil.now()

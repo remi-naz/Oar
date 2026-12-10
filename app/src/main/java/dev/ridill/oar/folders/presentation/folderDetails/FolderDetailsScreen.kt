@@ -541,7 +541,7 @@ private fun PreviewFolderDetailsScreen() {
                     id = 1L,
                     note = "Sample Transaction",
                     amount = 100.0,
-                    currency = Currency.getInstance("INR"),
+                    currency = Currency("INR"),
                     timestamp = DateUtil.now(),
                     type = FundMovement.OUT,
                     excluded = false,
@@ -559,7 +559,8 @@ private fun PreviewFolderDetailsScreen() {
             snackbarController = rememberSnackbarController(),
             state = FolderDetailsState(
                 folderName = "Sample Folder",
-                createdTimestamp = DateUtil.now()
+                createdTimestamp = DateUtil.now(),
+                currency = Currency("INR")
             ),
             transactionPagingItems = transactionPagingItems,
             actions = object : FolderDetailsActions {

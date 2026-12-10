@@ -11,6 +11,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import dev.ridill.oar.R
 import dev.ridill.oar.core.ui.components.OutlinedTextFieldSheetContent
 import dev.ridill.oar.core.ui.components.rememberAmountOutputTransformation
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 import dev.ridill.oar.core.ui.util.LocalCurrencyPreference
 import dev.ridill.oar.core.ui.util.UiText
 
@@ -36,6 +37,6 @@ fun UpdateBudgetSheet(
         ),
         errorMessage = errorMessage,
         outputTransformation = rememberAmountOutputTransformation(),
-        prefix = { Text(localCurrency.symbol) }
+        prefix = { Text(LocalCurrencyInfoProvider.current.symbol(localCurrency)) }
     )
 }

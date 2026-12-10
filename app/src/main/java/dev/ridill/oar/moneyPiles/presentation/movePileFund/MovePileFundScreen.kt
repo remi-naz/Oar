@@ -47,7 +47,6 @@ import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.domain.util.plus
@@ -60,6 +59,7 @@ import dev.ridill.oar.core.ui.components.rememberSnackbarController
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.spacing
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import dev.ridill.oar.moneyPiles.domain.model.PileContributionMode
@@ -156,7 +156,7 @@ internal fun MovePileFundScreen(
                 keyboardOptions = KeyboardOptions(
                     imeAction = ImeAction.Done
                 ),
-                currency = state.pile?.currency ?: LocaleUtil.defaultCurrency,
+                currency = state.pile?.currency ?: LocalCurrencyInfoProvider.current.deviceCurrency,
                 modifier = Modifier
                     .focusRequester(focusRequester)
                     .padding(vertical = MaterialTheme.spacing.small),
@@ -330,7 +330,7 @@ private fun PreviewMovePileFundScreen() {
                     reminderAmount = 150.0,
                     createdTimestamp = DateUtil.now(),
                     targetDate = null,
-                    currencyCode = LocaleUtil.defaultCurrency.currencyCode,
+                    currencyCode = LocalCurrencyInfoProvider.current.deviceCurrency.currencyCode,
                     completionTimestamp = null,
                     nextReminderTimestamp = null,
                 ),

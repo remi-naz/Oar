@@ -23,7 +23,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.Currency
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.ui.components.BodySmallText
 import dev.ridill.oar.core.ui.components.DisplaySmallText
@@ -205,8 +204,8 @@ private fun PreviewCycleSummaryCard() {
                 spent = 41_280.0,
                 received = 8_400.0,
                 budget = 60_000L,
-                baseCurrency = LocaleUtil.currencyForCode("USD"),
-                currency = LocaleUtil.currencyForCode("INR"),
+                baseCurrency = Currency("USD"),
+                currency = Currency("INR"),
                 usageFraction = 0.50f,
                 totalDays = 30,
                 elapsedDays = 10,
@@ -228,8 +227,8 @@ private fun PreviewCycleSummaryCardOverBudget() {
                 spent = 41_280.0,
                 received = 8_400.0,
                 budget = 60_000L,
-                baseCurrency = LocaleUtil.currencyForCode("USD"),
-                currency = LocaleUtil.currencyForCode("INR"),
+                baseCurrency = Currency("USD"),
+                currency = Currency("INR"),
                 usageFraction = 0.50f,
                 totalDays = 30,
                 elapsedDays = 10,

@@ -63,7 +63,6 @@ import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.ui.components.AmountWithMovementIndicator
@@ -87,6 +86,7 @@ import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.SelectableColorsList
 import dev.ridill.oar.core.ui.theme.spacing
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.core.ui.util.excludeTop
 import dev.ridill.oar.core.ui.util.isEmpty
@@ -326,7 +326,7 @@ internal fun PileDetailScreen(
                             movement = item.movement,
                             amount = item.amount,
                             timestamp = item.timestamp,
-                            currency = pile?.currency ?: LocaleUtil.defaultCurrency,
+                            currency = pile?.currency ?: LocalCurrencyInfoProvider.current.deviceCurrency,
                             onDelete = { actions.onTransactionDelete(item.id) },
                             onActionRevealed = actions::onTransactionActionRevealed,
                             locked = item.locked || state.isComplete,
@@ -777,7 +777,7 @@ private fun PreviewPileDetailScreen() {
                     name = "Japan trip",
                     icon = PileIcon.Travel,
                     colorCode = SelectableColorsList.random().toArgb(),
-                    currencyCode = LocaleUtil.defaultCurrency.currencyCode,
+                    currencyCode = LocalCurrencyInfoProvider.current.deviceCurrency.currencyCode,
                     contributionMode = PileContributionMode.FROM_BALANCE,
                     targetAmount = 5000.0,
                     locked = false,

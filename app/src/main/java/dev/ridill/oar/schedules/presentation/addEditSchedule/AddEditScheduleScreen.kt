@@ -536,6 +536,7 @@ private fun PreviewScreenContent() {
             amountInputState = rememberTextFieldState(),
             noteInputState = rememberTextFieldState(),
             state = AddEditScheduleState(
+                currency = Currency("INR"),
                 selectedRepetition = ScheduleRepetition.MONTHLY
             ),
             actions = object : AddEditScheduleActions {

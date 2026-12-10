@@ -33,8 +33,8 @@ import dev.ridill.oar.budgetCycles.domain.util.CycleDateCalculator
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logE
@@ -68,7 +68,8 @@ class BudgetCycleRepositoryImpl(
     private val aggDao: AggregationsDao,
     private val configDao: ConfigDao,
     private val manager: CycleManager,
-    private val cycleDateCalculator: CycleDateCalculator
+    private val cycleDateCalculator: CycleDateCalculator,
+    private val currencyInfo: CurrencyInfoProvider
 ) : BudgetCycleRepository {
 
     override fun getActiveCycleFlow(): Flow<BudgetCycleEntry?> = cycleDao
@@ -87,8 +88,8 @@ class BudgetCycleRepositoryImpl(
     override suspend fun getCycleConfig(): BudgetCycleConfig = withContext(Dispatchers.IO) {
         val budgetAmount = configDao.getCycleBudget()?.toLongOrNull().orZero()
         val budgetCurrency = configDao.getCycleCurrencyCode()
-            ?.let { LocaleUtil.currencyForCode(it) }
-            ?: LocaleUtil.defaultCurrency
+            ?.let { Currency(it) }
+            ?: currencyInfo.deviceCurrency
 
         val type = configDao.getCycleStartDayType()
             ?.let { tryOrNull { CycleStartDayType.valueOf(it) } }

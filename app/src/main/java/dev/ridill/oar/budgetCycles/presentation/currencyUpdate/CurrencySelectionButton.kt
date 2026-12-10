@@ -28,11 +28,11 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.ridill.oar.core.domain.model.Currency
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.ui.components.ComponentViewModelScope
 import dev.ridill.oar.core.ui.components.OarModalBottomSheet
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 import dev.ridill.oar.core.ui.util.plus
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -115,7 +115,7 @@ private fun CurrencySelectionButton(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = currency.symbol,
+                    text = LocalCurrencyInfoProvider.current.symbol(currency),
                     style = ButtonDefaults.textStyleFor(iconContainerSize.height),
                     color = MaterialTheme.colorScheme.onPrimary
                 )
@@ -137,7 +137,7 @@ private val ContentPadding: PaddingValues = PaddingValues(4.dp)
 private fun PreviewCurrencySelectionButton() {
     OarTheme {
         CurrencySelectionButton(
-            currency = LocaleUtil.currencyForCode("QAR"),
+            currency = Currency("QAR"),
             onCurrencySelect = {}
         )
     }

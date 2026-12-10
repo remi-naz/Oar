@@ -14,8 +14,8 @@ import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.util.EventBus
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.ui.navigation.AddEditMoneyPileRoute
@@ -46,6 +46,7 @@ class AddEditPileViewModel(
     private val repo: AddEditPileRepository,
     private val cycleRepo: BudgetCycleRepository,
     private val eventBus: EventBus<AddEditPileEvent>,
+    private val currencyInfo: CurrencyInfoProvider,
 ) : ViewModel(), AddEditPileActions {
 
     val isEditMode get() = route.pileId != INVALID_ID_LONG
@@ -103,7 +104,7 @@ class AddEditPileViewModel(
         .mapLatest {
             it?.currency
                 ?: cycleRepo.getActiveCycle()?.currency
-                ?: LocaleUtil.defaultCurrency
+                ?: currencyInfo.deviceCurrency
         }.distinctUntilChanged()
 
     private val menuOptions = savedStateHandle
@@ -149,7 +150,7 @@ class AddEditPileViewModel(
         )
     }
         .onStart { buildOptions() }
-        .asStateFlow(viewModelScope, AddEditPileState())
+        .asStateFlow(viewModelScope, AddEditPileState(currency = currencyInfo.deviceCurrency))
 
     val events = eventBus.eventFlow
 
@@ -161,8 +162,8 @@ class AddEditPileViewModel(
         if (pileInput.value != null) return
         viewModelScope.launch {
             val activeCycle = cycleRepo.getActiveCycle()
-            val pile = repo.getPileById(route.pileId) ?: MoneyPileDetails.NEW.copy(
-                currencyCode = (activeCycle?.currency ?: LocaleUtil.defaultCurrency).currencyCode
+            val pile = repo.getPileById(route.pileId) ?: MoneyPileDetails.new(currencyInfo.deviceCurrency).copy(
+                currencyCode = (activeCycle?.currency ?: currencyInfo.deviceCurrency).currencyCode
             )
             pileInput.update { pile }
             nameState.setTextAndPlaceCursorAtEnd(pile.name)

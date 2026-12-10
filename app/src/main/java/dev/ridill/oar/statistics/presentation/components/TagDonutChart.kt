@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.ChartSlice
 import dev.ridill.oar.core.domain.model.Currency
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.ui.components.BodySmallText
 import dev.ridill.oar.core.ui.components.DonutChart
 import dev.ridill.oar.core.ui.components.TitleMediumText
@@ -191,7 +190,7 @@ private fun PreviewTagDonutChart() {
         Surface {
             TagDonutChart(
                 entries = entries,
-                currency = LocaleUtil.currencyForCode("INR"),
+                currency = Currency("INR"),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(MaterialTheme.spacing.medium)
@@ -239,7 +238,7 @@ private fun PreviewTagDonutChartManyEntries() {
             TagDonutChart(
                 entries = entries,
                 remainingFunds = remaining,
-                currency = LocaleUtil.currencyForCode("INR"),
+                currency = Currency("INR"),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(MaterialTheme.spacing.medium)

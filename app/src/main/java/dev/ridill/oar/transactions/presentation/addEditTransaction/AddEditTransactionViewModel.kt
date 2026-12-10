@@ -14,10 +14,10 @@ import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.service.ExpEvalService
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.orZero
@@ -49,7 +49,8 @@ class AddEditTransactionViewModel(
     private val cycleRepo: BudgetCycleRepository,
     private val transactionRepo: AddEditTransactionRepository,
     private val evalService: ExpEvalService,
-    private val eventBus: EventBus<AddEditTransactionEvent>
+    private val eventBus: EventBus<AddEditTransactionEvent>,
+    private val currencyInfo: CurrencyInfoProvider
 ) : ViewModel(), AddEditTransactionActions {
 
     private val isLoading = MutableStateFlow(false)
@@ -61,7 +62,7 @@ class AddEditTransactionViewModel(
         serializer = MutableStateFlowSerializer(Transaction.serializer().nullable),
         key = TX_INPUT
     ) { MutableStateFlow(null) }
-    private val currency = txInput.mapLatest { it?.currency ?: LocaleUtil.defaultCurrency }
+    private val currency = txInput.mapLatest { it?.currency ?: currencyInfo.deviceCurrency }
         .distinctUntilChanged()
 
     val amountInputState = savedStateHandle.saveable(
@@ -171,7 +172,7 @@ class AddEditTransactionViewModel(
         )
     }
         .onStart { buildMenuOptions() }
-        .asStateFlow(viewModelScope, AddEditTransactionState())
+        .asStateFlow(viewModelScope, AddEditTransactionState(currency = currencyInfo.deviceCurrency))
 
     val events = eventBus.eventFlow
 
@@ -186,9 +187,9 @@ class AddEditTransactionViewModel(
             val activeCycle = cycleRepo.getActiveCycle()
             var transaction = transactionRepo
                 .getTransactionById(route.transactionId) ?: (txInput.value
-                ?: Transaction.DEFAULT).copy(
+                ?: Transaction.new(currencyInfo.deviceCurrency)).copy(
                 cycleId = activeCycle?.id ?: OarDatabase.INVALID_ID_LONG,
-                currencyCode = (activeCycle?.currency ?: LocaleUtil.defaultCurrency).currencyCode,
+                currencyCode = (activeCycle?.currency ?: currencyInfo.deviceCurrency).currencyCode,
             )
             if (route.isDuplicateMode) {
                 transaction = transaction.copy(id = OarDatabase.DEFAULT_ID_LONG)

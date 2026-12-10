@@ -505,7 +505,7 @@ private fun PreviewScreenContent() {
             snackbarController = rememberSnackbarController(),
             amountInputState = rememberTextFieldState(),
             noteInputState = rememberTextFieldState(),
-            state = AddEditTransactionState(),
+            state = AddEditTransactionState(currency = Currency("INR")),
             actions = object : AddEditTransactionActions {
                 override fun onCurrencySelect(currency: Currency) {}
                 override fun onAmountFocusLost() {}

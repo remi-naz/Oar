@@ -1,8 +1,9 @@
 package dev.ridill.oar.core.ui.util
 
 import androidx.compose.runtime.Composable
+import dev.ridill.oar.core.data.service.JdkCurrencyInfoProvider
 import dev.ridill.oar.core.domain.model.Currency
-import dev.ridill.oar.core.domain.model.PlatformCurrencies
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.util.Empty
 import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.tryOrNull
@@ -12,15 +13,15 @@ import java.util.Locale
 object TextFormat {
     fun currency(
         amount: Number,
-        currency: Currency = LocaleUtil.defaultCurrency,
+        currency: Currency,
         locale: Locale = LocaleUtil.defaultLocale,
-        maxFractionDigits: Int = currency.defaultFractionDigits,
+        maxFractionDigits: Int = JdkCurrencyInfoProvider.jdkCurrency(currency).defaultFractionDigits,
         minFractionDigits: Int = DEFAULT_MIN_FRACTION_DIGITS
     ): String = NumberFormat.getCurrencyInstance(locale)
         .apply {
             maximumFractionDigits = maxFractionDigits
             minimumFractionDigits = minFractionDigits
-            setCurrency(PlatformCurrencies.jdkCurrency(currency.currencyCode))
+            setCurrency(JdkCurrencyInfoProvider.jdkCurrency(currency))
         }
         .format(amount)
 
@@ -29,13 +30,13 @@ object TextFormat {
         amount: Number,
         currency: Currency = LocalCurrencyPreference.current,
         locale: Locale = LocaleUtil.defaultLocale,
-        maxFractionDigits: Int = currency.defaultFractionDigits,
+        maxFractionDigits: Int = JdkCurrencyInfoProvider.jdkCurrency(currency).defaultFractionDigits,
         minFractionDigits: Int = DEFAULT_MIN_FRACTION_DIGITS
     ): String = NumberFormat.getCurrencyInstance(locale)
         .apply {
             maximumFractionDigits = maxFractionDigits
             minimumFractionDigits = minFractionDigits
-            setCurrency(PlatformCurrencies.jdkCurrency(currency.currencyCode))
+            setCurrency(JdkCurrencyInfoProvider.jdkCurrency(currency))
         }
         .format(amount)
 

@@ -24,7 +24,8 @@ val transactionModule = module {
             dao = get(),
             queryBuilder = get(),
             db = get(),
-            applicationScope = get(OarQualifier.ApplicationScope)
+            applicationScope = get(OarQualifier.ApplicationScope),
+            currencyInfo = get()
         )
     }
     factoryOf(::AddEditTransactionRepositoryImpl) bind AddEditTransactionRepository::class
