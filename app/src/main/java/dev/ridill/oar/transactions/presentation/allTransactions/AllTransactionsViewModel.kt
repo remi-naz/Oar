@@ -11,6 +11,7 @@ import androidx.paging.cachedIn
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.UtilConstants
@@ -20,7 +21,6 @@ import dev.ridill.oar.core.domain.util.textAsFlow
 import dev.ridill.oar.core.ui.navigation.AddEditScheduleResult
 import dev.ridill.oar.core.ui.navigation.AddEditTxResult
 import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.transactions.domain.repository.AllTransactionsRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -5,6 +5,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import dev.ridill.oar.R
 import dev.ridill.oar.core.data.service.JdkDateFormatter
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.service.DateFormatter
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil

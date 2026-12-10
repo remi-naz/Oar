@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.Zero
@@ -13,7 +14,6 @@ import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.ui.navigation.AddEditMoneyPileResult
 import dev.ridill.oar.core.ui.navigation.MoneyPileDetailsRoute
 import dev.ridill.oar.core.ui.navigation.PileFundMovementResult
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.moneyPiles.domain.model.PileReminderCadence
 import dev.ridill.oar.moneyPiles.domain.repository.PileDetailRepository
 import kotlinx.coroutines.flow.MutableStateFlow

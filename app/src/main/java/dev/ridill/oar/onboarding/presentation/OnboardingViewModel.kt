@@ -22,6 +22,7 @@ import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
@@ -29,7 +30,6 @@ import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logI
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.onboarding.domain.model.DataRestoreState
 import dev.ridill.oar.onboarding.domain.model.OnboardingPage
 import dev.ridill.oar.onboarding.domain.model.SignInAndDataRestoreState

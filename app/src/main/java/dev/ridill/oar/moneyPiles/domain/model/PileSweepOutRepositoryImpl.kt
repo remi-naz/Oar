@@ -8,10 +8,10 @@ import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.moneyPiles.data.local.MoneyPileDao
 import dev.ridill.oar.moneyPiles.data.local.entity.MoneyPileTransactionsEntity
 import dev.ridill.oar.moneyPiles.data.local.view.MoneyPileTransactionDao

@@ -1,6 +1,5 @@
 package dev.ridill.oar.core.domain.model
 
-import dev.ridill.oar.core.ui.util.UiText
 
 typealias RootError = Error
 

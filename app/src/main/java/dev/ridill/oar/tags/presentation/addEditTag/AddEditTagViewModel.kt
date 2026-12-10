@@ -11,12 +11,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.capitalizeFirstChar
 import dev.ridill.oar.core.domain.util.textAsFlow
 import dev.ridill.oar.core.ui.navigation.AddEditTagSheetRoute
 import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.tags.domain.model.Tag
 import dev.ridill.oar.tags.domain.repository.TagsRepository
 import kotlinx.coroutines.flow.MutableStateFlow

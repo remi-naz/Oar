@@ -7,6 +7,7 @@ import androidx.paging.cachedIn
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
@@ -15,7 +16,6 @@ import dev.ridill.oar.core.domain.util.orFalse
 import dev.ridill.oar.core.ui.navigation.AddEditScheduleResult
 import dev.ridill.oar.core.ui.navigation.AddEditTxResult
 import dev.ridill.oar.core.ui.navigation.FolderDetailsRoute
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.folders.domain.repository.FolderDetailsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged

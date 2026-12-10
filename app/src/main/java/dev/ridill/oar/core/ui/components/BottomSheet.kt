@@ -55,10 +55,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.core.ui.util.UiText
+import dev.ridill.oar.core.ui.util.asString
 
 @Composable
 fun OarModalBottomSheet(

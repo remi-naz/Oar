@@ -4,12 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.ridill.oar.R
 import dev.ridill.oar.core.data.logging.LogFileManager
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.remoteConfig.RemoteConfigService
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
-import dev.ridill.oar.core.ui.util.UiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine

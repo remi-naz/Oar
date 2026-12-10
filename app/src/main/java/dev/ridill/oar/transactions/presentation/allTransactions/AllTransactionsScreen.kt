@@ -72,6 +72,7 @@ import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.ridill.oar.R
 import dev.ridill.oar.aggregations.presentation.AmountAggregatesList
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.ConfirmationDialog
@@ -93,7 +94,7 @@ import dev.ridill.oar.core.ui.components.slideOutHorizontallyWithFadeOut
 import dev.ridill.oar.core.ui.components.slideOutVerticallyWithFadeOut
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.core.ui.util.UiText
+import dev.ridill.oar.core.ui.util.asString
 import dev.ridill.oar.core.ui.util.format
 import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.core.ui.util.isEmpty

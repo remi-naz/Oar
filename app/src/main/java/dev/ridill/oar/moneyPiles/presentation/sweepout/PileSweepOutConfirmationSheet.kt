@@ -41,6 +41,7 @@ import dev.ridill.oar.core.ui.theme.IconSizeMedium
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
+import dev.ridill.oar.core.ui.util.asString
 import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.moneyPiles.domain.model.ContributionSource
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails

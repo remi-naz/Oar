@@ -35,6 +35,7 @@ import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
 import dev.ridill.oar.core.ui.navigation.LocalResultBus
 import dev.ridill.oar.core.ui.navigation.OarNavigator
 import dev.ridill.oar.core.ui.navigation.ResultEffect
+import dev.ridill.oar.core.ui.util.asString
 import dev.ridill.oar.core.ui.util.launchAppNotificationSettings
 import dev.ridill.oar.schedules.presentation.addEditSchedule.AddEditScheduleScreen
 import dev.ridill.oar.schedules.presentation.addEditSchedule.AddEditScheduleViewModel

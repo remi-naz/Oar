@@ -5,10 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.ui.navigation.AddEditMoneyPileResult
 import dev.ridill.oar.core.ui.navigation.PileFundMovementResult
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.moneyPiles.domain.repository.AllPilesRepository
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch

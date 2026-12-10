@@ -53,6 +53,7 @@ import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import dev.ridill.oar.R
 import dev.ridill.oar.core.data.util.BuildUtil
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.service.DateFormatter
 import dev.ridill.oar.core.domain.service.NumberFormatter
@@ -74,7 +75,6 @@ import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 import dev.ridill.oar.core.ui.util.LocalCurrencyPreference
 import dev.ridill.oar.core.ui.util.LocalDateFormatter
 import dev.ridill.oar.core.ui.util.LocalNumberFormatter
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.core.ui.util.isPermissionGranted
 import dev.ridill.oar.settings.domain.modal.AppTheme
 import dev.ridill.oar.settings.presentation.securitySettings.AppLockedOverlay

@@ -12,10 +12,10 @@ import dev.ridill.oar.account.domain.service.AuthorizationResolution
 import dev.ridill.oar.account.domain.service.AuthorizationResponse
 import dev.ridill.oar.account.domain.service.AuthorizationService
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.logD
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager
 import dev.ridill.oar.settings.domain.modal.BackupInterval
 import dev.ridill.oar.settings.domain.repositoty.BackupSettingsRepository

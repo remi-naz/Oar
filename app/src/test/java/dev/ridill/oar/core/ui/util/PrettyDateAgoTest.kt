@@ -3,6 +3,7 @@ package dev.ridill.oar.core.ui.util
 import com.google.common.truth.Truth.assertThat
 import dev.ridill.oar.R
 import dev.ridill.oar.core.data.service.JdkDateFormatter
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import kotlinx.datetime.DateTimeUnit

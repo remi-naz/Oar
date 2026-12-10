@@ -33,6 +33,7 @@ import dev.ridill.oar.budgetCycles.domain.util.CycleDateCalculator
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.service.DateFormatter
 import dev.ridill.oar.core.domain.util.DateUtil
@@ -43,7 +44,6 @@ import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
 import dev.ridill.oar.core.domain.util.tryOrNull
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.folders.domain.model.AggregateType
 import dev.ridill.oar.settings.data.local.ConfigDao
 import dev.ridill.oar.settings.data.local.ConfigKey

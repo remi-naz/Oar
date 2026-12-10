@@ -1,8 +1,8 @@
 package dev.ridill.oar.moneyPiles.presentation.sweepout
 
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Zero
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import kotlinx.datetime.LocalDateTime
 

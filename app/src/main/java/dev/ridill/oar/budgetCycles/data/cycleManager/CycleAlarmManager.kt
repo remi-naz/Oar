@@ -10,11 +10,11 @@ import dev.ridill.oar.budgetCycles.domain.cycleManager.CycleManager
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleError
 import dev.ridill.oar.core.data.util.DefaultPendingIntentFlags
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.service.ReceiverService
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logE
-import dev.ridill.oar.core.ui.util.UiText
 import kotlinx.datetime.LocalDateTime
 
 class CycleAlarmManager(
