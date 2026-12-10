@@ -4,6 +4,7 @@ import dev.ridill.oar.core.data.db.withWriteTransaction
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.util.trySuspend
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.schedules.data.local.SchedulesDao
 import dev.ridill.oar.schedules.data.local.entity.ScheduleEntity
@@ -64,7 +65,7 @@ class SchedulesRepositoryImpl(
     ) {
         withContext(Dispatchers.IO) {
             val insertedId = schedulesDao.upsert(schedule.toEntity()).first()
-                .takeIf { it > OarDatabase.DEFAULT_ID_LONG }
+                .takeIf { it > EntityIds.DEFAULT_ID_LONG }
                 ?: schedule.id
 
             if (setReminder) {
@@ -89,7 +90,7 @@ class SchedulesRepositoryImpl(
                 scheduleId = schedule.id,
                 isExcluded = false,
                 currencyCode = schedule.currency.currencyCode,
-                cycleId = activeCycle?.id ?: OarDatabase.DEFAULT_ID_LONG
+                cycleId = activeCycle?.id ?: EntityIds.DEFAULT_ID_LONG
             )
             transactionDao.upsert(transaction)
             val nextReminderDate = calculateNextPaymentTimestampFromDate(

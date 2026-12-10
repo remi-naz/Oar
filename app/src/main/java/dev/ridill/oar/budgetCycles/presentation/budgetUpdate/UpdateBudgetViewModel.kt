@@ -12,7 +12,7 @@ import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.orZero
-import dev.ridill.oar.core.domain.util.textAsFlow
+import dev.ridill.oar.core.ui.util.textAsFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

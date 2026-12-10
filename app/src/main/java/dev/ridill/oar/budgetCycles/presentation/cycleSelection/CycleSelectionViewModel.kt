@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.saveable
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.util.UtilConstants
-import dev.ridill.oar.core.domain.util.textAsFlow
+import dev.ridill.oar.core.ui.util.textAsFlow
 import dev.ridill.oar.core.ui.navigation.CycleSelectionSheetRoute
 import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
 import kotlinx.coroutines.flow.debounce

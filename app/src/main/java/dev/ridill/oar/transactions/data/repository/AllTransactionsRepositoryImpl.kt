@@ -7,6 +7,7 @@ import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.util.Empty
@@ -110,7 +111,7 @@ internal class AllTransactionsRepositoryImpl(
                     folderId = null,
                     scheduleId = null,
                     currencyCode = currentCurrencyPref.currencyCode,
-                    cycleId = OarDatabase.INVALID_ID_LONG
+                    cycleId = EntityIds.INVALID_ID_LONG
                 )
                 insertedId = transactionsDao.upsert(entity).first()
             }

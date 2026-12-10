@@ -6,9 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
-import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.ChartSlice
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.service.DateFormatter
@@ -63,7 +63,7 @@ class StatisticsViewModel(
             savedStateHandle[SELECTED_CURRENCY] = cycle.currency.currencyCode
         }
     private val resolvedCycleId = resolvedCycle
-        .mapLatest { it?.id ?: OarDatabase.INVALID_ID_LONG }
+        .mapLatest { it?.id ?: EntityIds.INVALID_ID_LONG }
         .distinctUntilChanged()
     private val resolvedCurrency = combineTuple(
         selectedCurrency,
@@ -81,7 +81,7 @@ class StatisticsViewModel(
                           currency,
                           addExcluded
                       ) ->
-        if (cycleId == OarDatabase.INVALID_ID_LONG) flowOf(null)
+        if (cycleId == EntityIds.INVALID_ID_LONG) flowOf(null)
         else statisticsRepo.getCycleTotals(
             cycleId = cycleId,
             currency = currency,
@@ -210,7 +210,7 @@ class StatisticsViewModel(
         resolvedCurrency,
         showExcluded
     ).flatMapLatest { (cycleId, currency, addExcluded) ->
-        if (cycleId == OarDatabase.INVALID_ID_LONG) flowOf(null)
+        if (cycleId == EntityIds.INVALID_ID_LONG) flowOf(null)
         else statisticsRepo.getLargestSpend(cycleId, currency, addExcluded)
     }
 
@@ -219,7 +219,7 @@ class StatisticsViewModel(
         resolvedCurrency,
         showExcluded
     ).flatMapLatest { (cycleId, currency, addExcluded) ->
-        if (cycleId == OarDatabase.INVALID_ID_LONG) flowOf(0)
+        if (cycleId == EntityIds.INVALID_ID_LONG) flowOf(0)
         else statisticsRepo.getTransactionCount(cycleId, currency, addExcluded)
     }.distinctUntilChanged()
 
@@ -228,7 +228,7 @@ class StatisticsViewModel(
         resolvedCurrency,
         showExcluded
     ).flatMapLatest { (cycleId, currency, addExcluded) ->
-        if (cycleId == OarDatabase.INVALID_ID_LONG) flowOf(null)
+        if (cycleId == EntityIds.INVALID_ID_LONG) flowOf(null)
         else statisticsRepo.getBusiestTag(cycleId, currency, addExcluded)
     }.distinctUntilChanged()
 

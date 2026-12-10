@@ -1,7 +1,7 @@
 package dev.ridill.oar.schedules.domain.model
 
-import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.Zero
 import kotlinx.datetime.LocalDateTime
@@ -32,7 +32,7 @@ data class Schedule(
 
     companion object {
         fun new(currency: Currency) = Schedule(
-            id = OarDatabase.DEFAULT_ID_LONG,
+            id = EntityIds.DEFAULT_ID_LONG,
             amount = Double.Zero,
             note = null,
             currencyCode = currency.currencyCode,

@@ -1,8 +1,8 @@
 package dev.ridill.oar.fakes
 
-import androidx.work.WorkInfo
 import dev.ridill.oar.settings.domain.appInit.AppInitWorkManager
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager
+import dev.ridill.oar.settings.domain.backup.BackupWorkStatus
 import dev.ridill.oar.settings.domain.modal.BackupDetails
 import dev.ridill.oar.settings.domain.modal.BackupInterval
 import kotlinx.coroutines.flow.Flow
@@ -14,18 +14,17 @@ class FakeBackupWorkManager : BackupWorkManager {
         private set
 
     override fun schedulePeriodicBackupWork(interval: BackupInterval) = Unit
-    override fun getPeriodicBackupWorkInfoFlow(): Flow<WorkInfo?> = flowOf(null)
+    override fun getPeriodicBackupWorkInfoFlow(): Flow<BackupWorkStatus?> = flowOf(null)
     override fun cancelPeriodicBackupWork() = Unit
     override fun cancelAllBackupAndRestoreWork() {
         cancelAllCount++
     }
 
     override fun runImmediateBackupWork() = Unit
-    override fun getImmediateBackupWorkInfoFlow(): Flow<WorkInfo?> = flowOf(null)
+    override fun getImmediateBackupWorkInfoFlow(): Flow<BackupWorkStatus?> = flowOf(null)
     override fun runImmediateRestoreWork(backupDetails: BackupDetails, password: String) = Unit
-    override fun getRestoreDataDownloadWorkInfoFlow(): Flow<WorkInfo?> = flowOf(null)
-    override fun getImmediateDataRestoreWorkInfoFlow(): Flow<WorkInfo?> = flowOf(null)
-    override fun getBackupIntervalFromWorkInfo(info: WorkInfo): BackupInterval? = null
+    override fun getRestoreDataDownloadWorkInfoFlow(): Flow<BackupWorkStatus?> = flowOf(null)
+    override fun getImmediateDataRestoreWorkInfoFlow(): Flow<BackupWorkStatus?> = flowOf(null)
 }
 
 /**

@@ -1,6 +1,6 @@
 package dev.ridill.oar.folders.domain.model
 
-import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Empty
 import kotlinx.datetime.LocalDateTime
@@ -18,7 +18,7 @@ data class Folder(
 
     companion object {
         val NEW get() = Folder(
-            id = OarDatabase.DEFAULT_ID_LONG,
+            id = EntityIds.DEFAULT_ID_LONG,
             name = String.Empty,
             createdTimestamp = DateUtil.now(),
             excluded = false

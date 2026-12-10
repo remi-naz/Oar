@@ -5,7 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.moneyPiles.domain.model.ContributionSource
 import dev.ridill.oar.transactions.data.local.entity.TransactionEntity
@@ -32,7 +32,7 @@ import kotlinx.datetime.LocalDateTime
 data class MoneyPileTransactionsEntity(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "id")
-    val id: Long = OarDatabase.DEFAULT_ID_LONG,
+    val id: Long = EntityIds.DEFAULT_ID_LONG,
 
     @ColumnInfo(name = "pile_id")
     val pileId: Long,

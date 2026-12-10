@@ -12,20 +12,23 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
-import dev.ridill.oar.core.domain.util.toUUID
+import dev.ridill.oar.core.data.util.toUUID
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager.Companion.KEY_BACKUP_FILE_ID
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager.Companion.KEY_BACKUP_TIMESTAMP
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager.Companion.KEY_ENCRYPTION_SCHEME
+import dev.ridill.oar.settings.domain.backup.BackupWorkManager.Companion.KEY_MESSAGE
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager.Companion.KEY_PASSWORD
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager.Companion.KEY_PASSWORD_HASH_SALT
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager.Companion.WORK_INTERVAL_TAG_PREFIX
+import dev.ridill.oar.settings.domain.backup.BackupWorkStatus
 import dev.ridill.oar.settings.domain.backup.workers.GDriveDataBackupWorker
 import dev.ridill.oar.settings.domain.backup.workers.GDriveDataDownloadWorker
 import dev.ridill.oar.settings.domain.backup.workers.GDriveDataRestoreWorker
 import dev.ridill.oar.settings.domain.modal.BackupDetails
 import dev.ridill.oar.settings.domain.modal.BackupInterval
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.util.concurrent.TimeUnit
 
 internal class BackupWorkManagerImpl(
@@ -75,8 +78,9 @@ internal class BackupWorkManagerImpl(
         )
     }
 
-    override fun getPeriodicBackupWorkInfoFlow(): Flow<WorkInfo?> = workManager
+    override fun getPeriodicBackupWorkInfoFlow(): Flow<BackupWorkStatus?> = workManager
         .getWorkInfoByIdFlow(periodicBackupWorkName.toUUID())
+        .map { it?.toBackupWorkStatus() }
 
     override fun cancelPeriodicBackupWork() {
         workManager.cancelWorkById(periodicBackupWorkName.toUUID())
@@ -110,8 +114,9 @@ internal class BackupWorkManagerImpl(
         )
     }
 
-    override fun getImmediateBackupWorkInfoFlow(): Flow<WorkInfo?> = workManager
+    override fun getImmediateBackupWorkInfoFlow(): Flow<BackupWorkStatus?> = workManager
         .getWorkInfoByIdFlow(oneTimeBackupWorkName.toUUID())
+        .map { it?.toBackupWorkStatus() }
 
     override fun runImmediateRestoreWork(backupDetails: BackupDetails, password: String) {
         val dataDownloadWorkRequest = OneTimeWorkRequestBuilder<GDriveDataDownloadWorker>()
@@ -153,19 +158,28 @@ internal class BackupWorkManagerImpl(
             .enqueue()
     }
 
-    override fun getRestoreDataDownloadWorkInfoFlow(): Flow<WorkInfo?> = workManager
+    override fun getRestoreDataDownloadWorkInfoFlow(): Flow<BackupWorkStatus?> = workManager
         .getWorkInfoByIdFlow(oneTimeDataDownloadWorkName.toUUID())
+        .map { it?.toBackupWorkStatus() }
 
-    override fun getImmediateDataRestoreWorkInfoFlow(): Flow<WorkInfo?> = workManager
+    override fun getImmediateDataRestoreWorkInfoFlow(): Flow<BackupWorkStatus?> = workManager
         .getWorkInfoByIdFlow(oneTimeDataRestoreWorkName.toUUID())
+        .map { it?.toBackupWorkStatus() }
 
-    override fun getBackupIntervalFromWorkInfo(info: WorkInfo): BackupInterval? {
-        val intervalTag = info.tags.find { it.startsWith(WORK_INTERVAL_TAG_PREFIX) }
-
-        return intervalTag
+    private fun WorkInfo.toBackupWorkStatus(): BackupWorkStatus = BackupWorkStatus(
+        state = when (state) {
+            WorkInfo.State.ENQUEUED -> BackupWorkStatus.State.ENQUEUED
+            WorkInfo.State.RUNNING -> BackupWorkStatus.State.RUNNING
+            WorkInfo.State.SUCCEEDED -> BackupWorkStatus.State.SUCCEEDED
+            WorkInfo.State.FAILED -> BackupWorkStatus.State.FAILED
+            WorkInfo.State.BLOCKED -> BackupWorkStatus.State.BLOCKED
+            WorkInfo.State.CANCELLED -> BackupWorkStatus.State.CANCELLED
+        },
+        outputMessage = outputData.getString(KEY_MESSAGE),
+        interval = tags.find { it.startsWith(WORK_INTERVAL_TAG_PREFIX) }
             ?.removePrefix(WORK_INTERVAL_TAG_PREFIX)
             ?.let { BackupInterval.valueOf(it) }
-    }
+    )
 
     private fun buildBackupConstraints(): Constraints = Constraints.Builder()
         .setRequiredNetworkType(NetworkType.CONNECTED)

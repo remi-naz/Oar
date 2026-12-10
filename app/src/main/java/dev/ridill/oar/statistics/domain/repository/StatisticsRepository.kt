@@ -1,7 +1,7 @@
 package dev.ridill.oar.statistics.domain.repository
 
 import dev.ridill.oar.core.domain.model.Currency
-import dev.ridill.oar.statistics.data.local.relation.CycleSpentAndReceivedRelation
+import dev.ridill.oar.statistics.domain.model.CycleSpentAndReceived
 import dev.ridill.oar.statistics.domain.model.BusiestTag
 import dev.ridill.oar.statistics.domain.model.LargestSpend
 import dev.ridill.oar.statistics.domain.model.StatisticsCardConfig
@@ -13,7 +13,7 @@ interface StatisticsRepository {
         cycleId: Long,
         currency: Currency,
         addExcluded: Boolean
-    ): Flow<CycleSpentAndReceivedRelation?>
+    ): Flow<CycleSpentAndReceived?>
 
     fun getCreditsInclusiveBudget(
         cycleId: Long,

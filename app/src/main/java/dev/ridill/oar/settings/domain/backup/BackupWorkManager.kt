@@ -1,6 +1,5 @@
 package dev.ridill.oar.settings.domain.backup
 
-import androidx.work.WorkInfo
 import dev.ridill.oar.settings.domain.modal.BackupDetails
 import dev.ridill.oar.settings.domain.modal.BackupInterval
 import kotlinx.coroutines.flow.Flow
@@ -19,13 +18,12 @@ interface BackupWorkManager {
     }
 
     fun schedulePeriodicBackupWork(interval: BackupInterval)
-    fun getPeriodicBackupWorkInfoFlow(): Flow<WorkInfo?>
+    fun getPeriodicBackupWorkInfoFlow(): Flow<BackupWorkStatus?>
     fun cancelPeriodicBackupWork()
     fun cancelAllBackupAndRestoreWork()
     fun runImmediateBackupWork()
-    fun getImmediateBackupWorkInfoFlow(): Flow<WorkInfo?>
+    fun getImmediateBackupWorkInfoFlow(): Flow<BackupWorkStatus?>
     fun runImmediateRestoreWork(backupDetails: BackupDetails, password: String)
-    fun getRestoreDataDownloadWorkInfoFlow(): Flow<WorkInfo?>
-    fun getImmediateDataRestoreWorkInfoFlow(): Flow<WorkInfo?>
-    fun getBackupIntervalFromWorkInfo(info: WorkInfo): BackupInterval?
+    fun getRestoreDataDownloadWorkInfoFlow(): Flow<BackupWorkStatus?>
+    fun getImmediateDataRestoreWorkInfoFlow(): Flow<BackupWorkStatus?>
 }

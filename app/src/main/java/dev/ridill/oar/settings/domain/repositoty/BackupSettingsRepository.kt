@@ -1,15 +1,14 @@
 package dev.ridill.oar.settings.domain.repositoty
 
-import androidx.work.WorkInfo
+import dev.ridill.oar.settings.domain.backup.BackupWorkStatus
 import dev.ridill.oar.settings.domain.modal.BackupInterval
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 
 interface BackupSettingsRepository {
     fun getLastBackupTime(): Flow<LocalDateTime?>
-    fun getImmediateBackupWorkInfo(): Flow<WorkInfo?>
-    fun getPeriodicBackupWorkInfo(): Flow<WorkInfo?>
-    fun getIntervalFromInfo(workInfo: WorkInfo): BackupInterval?
+    fun getImmediateBackupWorkInfo(): Flow<BackupWorkStatus?>
+    fun getPeriodicBackupWorkInfo(): Flow<BackupWorkStatus?>
     suspend fun updateBackupIntervalAndScheduleJob(interval: BackupInterval)
     fun runBackupJob(interval: BackupInterval)
     fun runImmediateBackupJob()

@@ -10,8 +10,8 @@ import dev.ridill.oar.core.domain.crypto.Hash
 import dev.ridill.oar.core.domain.crypto.HashSalt
 import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
 import dev.ridill.oar.core.domain.util.logI
-import dev.ridill.oar.core.domain.util.toByteArray
-import dev.ridill.oar.core.domain.util.toInt
+import dev.ridill.oar.core.data.util.toByteArray
+import dev.ridill.oar.core.data.util.toInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext

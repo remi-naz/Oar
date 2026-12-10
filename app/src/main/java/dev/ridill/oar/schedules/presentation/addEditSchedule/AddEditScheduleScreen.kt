@@ -70,8 +70,8 @@ import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelectionButton
-import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.ui.resources.creditOrDebitLabel
 import dev.ridill.oar.core.domain.util.DatePattern
@@ -264,7 +264,7 @@ fun AddEditScheduleScreen(
                 )
 
                 TagSelectionField(
-                    selectedId = state.selectedTagId ?: OarDatabase.INVALID_ID_LONG,
+                    selectedId = state.selectedTagId ?: EntityIds.INVALID_ID_LONG,
                     onSelectedIdChange = actions::onTagSelect,
                     modifier = Modifier
                         .padding(horizontal = MaterialTheme.spacing.medium)

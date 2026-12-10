@@ -34,12 +34,12 @@ import dev.ridill.oar.core.data.service.AndroidReceiverService
 import dev.ridill.oar.core.data.util.AndroidConnectivityObserver
 import dev.ridill.oar.core.data.util.ConnectivityObserver
 import dev.ridill.oar.core.domain.crashlytics.CrashlyticsManager
-import dev.ridill.oar.core.domain.crashlytics.FirebaseCrashlyticsManager
+import dev.ridill.oar.core.data.crashlytics.FirebaseCrashlyticsManager
 import dev.ridill.oar.core.domain.crypto.KeystoreCryptoManager
 import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
 import dev.ridill.oar.core.domain.logging.LogRedactor
-import dev.ridill.oar.core.domain.messaging.PushMessagingManager
-import dev.ridill.oar.core.domain.remoteConfig.FirebaseRemoteConfigService
+import dev.ridill.oar.core.data.messaging.PushMessagingManager
+import dev.ridill.oar.core.data.remoteConfig.FirebaseRemoteConfigService
 import dev.ridill.oar.core.domain.remoteConfig.RemoteConfigService
 import dev.ridill.oar.core.domain.service.ExpEvalService
 import dev.ridill.oar.core.domain.service.ReceiverService

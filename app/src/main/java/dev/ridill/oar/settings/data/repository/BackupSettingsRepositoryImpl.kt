@@ -1,6 +1,5 @@
 package dev.ridill.oar.settings.data.repository
 
-import androidx.work.WorkInfo
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPreferencesManager
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
@@ -9,6 +8,7 @@ import dev.ridill.oar.settings.data.local.ConfigDao
 import dev.ridill.oar.settings.data.local.ConfigKey
 import dev.ridill.oar.settings.data.local.entity.ConfigEntity
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager
+import dev.ridill.oar.settings.domain.backup.BackupWorkStatus
 import dev.ridill.oar.settings.domain.modal.BackupInterval
 import dev.ridill.oar.settings.domain.repositoty.BackupSettingsRepository
 import dev.ridill.oar.settings.domain.repositoty.FatalBackupError
@@ -33,14 +33,11 @@ class BackupSettingsRepositoryImpl(
         .mapLatest { it.lastBackupDateTime }
         .distinctUntilChanged()
 
-    override fun getImmediateBackupWorkInfo(): Flow<WorkInfo?> =
+    override fun getImmediateBackupWorkInfo(): Flow<BackupWorkStatus?> =
         backupWorkManager.getImmediateBackupWorkInfoFlow()
 
-    override fun getPeriodicBackupWorkInfo(): Flow<WorkInfo?> =
+    override fun getPeriodicBackupWorkInfo(): Flow<BackupWorkStatus?> =
         backupWorkManager.getPeriodicBackupWorkInfoFlow()
-
-    override fun getIntervalFromInfo(workInfo: WorkInfo): BackupInterval? =
-        backupWorkManager.getBackupIntervalFromWorkInfo(workInfo)
 
     override suspend fun updateBackupIntervalAndScheduleJob(interval: BackupInterval) =
         withContext(Dispatchers.IO) {

@@ -3,7 +3,7 @@ package dev.ridill.oar.core.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import dev.ridill.oar.core.domain.util.Zero
+import dev.ridill.oar.core.ui.util.Zero
 
 class ArrangementTopWithFooter(override val spacing: Dp = Dp.Zero) : Arrangement.Vertical {
     override fun Density.arrange(totalSize: Int, sizes: IntArray, outPositions: IntArray) {

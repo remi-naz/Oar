@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.paging.cachedIn
 import dev.ridill.oar.core.domain.util.UtilConstants
-import dev.ridill.oar.core.domain.util.textAsFlow
+import dev.ridill.oar.core.ui.util.textAsFlow
 import dev.ridill.oar.core.ui.navigation.FolderSelectionSheetRoute
 import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
 import dev.ridill.oar.folders.domain.repository.FolderListRepository

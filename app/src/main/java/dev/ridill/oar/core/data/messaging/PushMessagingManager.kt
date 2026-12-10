@@ -1,7 +1,8 @@
-package dev.ridill.oar.core.domain.messaging
+package dev.ridill.oar.core.data.messaging
 
 import com.google.firebase.Firebase
 import com.google.firebase.messaging.messaging
+import dev.ridill.oar.core.domain.messaging.PushTopic
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation

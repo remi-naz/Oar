@@ -1,7 +1,8 @@
-package dev.ridill.oar.core.domain.crashlytics
+package dev.ridill.oar.core.data.crashlytics
 
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
+import dev.ridill.oar.core.domain.crashlytics.CrashlyticsManager
 
 class FirebaseCrashlyticsManager : CrashlyticsManager {
     private val crashlytics = Firebase.crashlytics

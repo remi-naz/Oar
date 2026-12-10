@@ -1,6 +1,6 @@
 package dev.ridill.oar.tags.domain.model
 
-import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Empty
 import kotlinx.datetime.LocalDateTime
@@ -16,7 +16,7 @@ data class Tag(
 ) {
     companion object {
         fun new(colorCode: Int) = Tag(
-            id = OarDatabase.DEFAULT_ID_LONG,
+            id = EntityIds.DEFAULT_ID_LONG,
             name = String.Empty,
             colorCode = colorCode,
             createdTimestamp = DateUtil.now(),

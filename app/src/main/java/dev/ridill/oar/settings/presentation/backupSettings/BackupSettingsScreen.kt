@@ -40,7 +40,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import dev.ridill.oar.R
-import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.OarScaffold
 import dev.ridill.oar.core.ui.components.RadioOptionListDialog
@@ -51,6 +50,7 @@ import dev.ridill.oar.core.ui.resources.labelRes
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.LocalDateFormatter
+import dev.ridill.oar.core.ui.util.Zero
 import dev.ridill.oar.core.ui.util.asString
 import dev.ridill.oar.core.ui.util.prettyDateAgo
 import dev.ridill.oar.settings.domain.modal.BackupInterval

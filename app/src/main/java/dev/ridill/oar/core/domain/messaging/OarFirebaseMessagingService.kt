@@ -2,6 +2,7 @@ package dev.ridill.oar.core.domain.messaging
 
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import dev.ridill.oar.core.data.messaging.toPushMessage
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logW

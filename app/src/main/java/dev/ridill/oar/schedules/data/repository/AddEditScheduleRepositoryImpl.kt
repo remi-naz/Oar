@@ -1,6 +1,6 @@
 package dev.ridill.oar.schedules.data.repository
 
-import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.folders.domain.repository.FolderDetailsRepository
 import dev.ridill.oar.schedules.domain.model.Schedule
@@ -70,7 +70,7 @@ class AddEditScheduleRepositoryImpl(
     override suspend fun deleteSchedule(id: Long) = schedulesRepo.deleteScheduleById(id)
 
     override fun getFolderNameForId(id: Long?): Flow<String?> = folderRepo
-        .getFolderDetailsById(id ?: OarDatabase.INVALID_ID_LONG)
+        .getFolderDetailsById(id ?: EntityIds.INVALID_ID_LONG)
         .mapLatest { it?.name }
         .distinctUntilChanged()
 }

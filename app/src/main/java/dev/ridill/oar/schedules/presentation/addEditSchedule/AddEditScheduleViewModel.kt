@@ -11,8 +11,8 @@ import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
-import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
@@ -24,7 +24,7 @@ import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.domain.util.plus
-import dev.ridill.oar.core.domain.util.textAsFlow
+import dev.ridill.oar.core.ui.util.textAsFlow
 import dev.ridill.oar.core.domain.util.withHourAndMinute
 import dev.ridill.oar.core.ui.navigation.AddEditScheduleResult
 import dev.ridill.oar.core.ui.navigation.AddEditScheduleRoute
@@ -59,7 +59,7 @@ class AddEditScheduleViewModel(
     private val isLoading = MutableStateFlow(false)
 
     private val coercedIdArg: Long
-        get() = route.scheduleId.coerceAtLeast(OarDatabase.DEFAULT_ID_LONG)
+        get() = route.scheduleId.coerceAtLeast(EntityIds.DEFAULT_ID_LONG)
 
     private val scheduleInput: MutableStateFlow<Schedule?> by savedStateHandle.saved(
         serializer = MutableStateFlowSerializer(Schedule.serializer().nullable),

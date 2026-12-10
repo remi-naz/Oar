@@ -1,7 +1,7 @@
 package dev.ridill.oar.transactions.domain.model
 
-import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Empty
@@ -27,7 +27,7 @@ data class Transaction(
 
     companion object {
         fun new(currency: Currency) = Transaction(
-            id = OarDatabase.DEFAULT_ID_LONG,
+            id = EntityIds.DEFAULT_ID_LONG,
             amount = String.Empty,
             note = String.Empty,
             timestamp = DateUtil.now(),
@@ -37,7 +37,7 @@ data class Transaction(
             folderId = null,
             excluded = false,
             scheduleId = null,
-            cycleId = OarDatabase.INVALID_ID_LONG
+            cycleId = EntityIds.INVALID_ID_LONG
         )
     }
 }

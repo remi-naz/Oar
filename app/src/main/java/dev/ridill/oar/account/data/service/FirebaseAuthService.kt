@@ -1,4 +1,4 @@
-package dev.ridill.oar.account.domain.service
+package dev.ridill.oar.account.data.service
 
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth.AuthStateListener
@@ -8,6 +8,7 @@ import com.google.firebase.auth.auth
 import dev.ridill.oar.account.data.toUserAccount
 import dev.ridill.oar.account.domain.model.AuthState
 import dev.ridill.oar.account.domain.model.UserAccount
+import dev.ridill.oar.account.domain.service.AuthService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.channels.trySendBlocking

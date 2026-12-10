@@ -1,8 +1,8 @@
 package dev.ridill.oar.transactions.domain.repository
 
 import androidx.paging.PagingData
-import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Empty
@@ -36,7 +36,7 @@ interface TransactionRepository {
     suspend fun saveTransaction(
         cycleId: Long,
         amount: Double,
-        id: Long = OarDatabase.DEFAULT_ID_LONG,
+        id: Long = EntityIds.DEFAULT_ID_LONG,
         note: String? = null,
         timestamp: LocalDateTime = DateUtil.now(),
         type: FundMovement = FundMovement.OUT,

@@ -1,4 +1,4 @@
-package dev.ridill.oar.core.domain.remoteConfig
+package dev.ridill.oar.core.data.remoteConfig
 
 import com.google.firebase.Firebase
 import com.google.firebase.remoteconfig.remoteConfig
@@ -6,6 +6,8 @@ import com.google.firebase.remoteconfig.remoteConfigSettings
 import dev.ridill.oar.core.data.util.tryNetworkCall
 import dev.ridill.oar.core.domain.model.DataError
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.remoteConfig.RemoteConfig
+import dev.ridill.oar.core.domain.remoteConfig.RemoteConfigService
 import dev.ridill.oar.core.domain.util.logI
 import kotlinx.coroutines.tasks.await
 import kotlin.time.Duration.Companion.seconds

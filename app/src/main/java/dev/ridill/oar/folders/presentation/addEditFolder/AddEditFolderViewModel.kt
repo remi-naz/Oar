@@ -11,7 +11,7 @@ import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
-import dev.ridill.oar.core.domain.util.textAsFlow
+import dev.ridill.oar.core.ui.util.textAsFlow
 import dev.ridill.oar.core.ui.navigation.AddEditFolderSheetRoute
 import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
 import dev.ridill.oar.folders.domain.model.Folder

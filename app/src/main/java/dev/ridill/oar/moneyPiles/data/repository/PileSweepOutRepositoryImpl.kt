@@ -1,4 +1,4 @@
-package dev.ridill.oar.moneyPiles.domain.model
+package dev.ridill.oar.moneyPiles.data.repository
 
 import dev.ridill.oar.core.data.db.withWriteTransaction
 import dev.ridill.oar.R
@@ -6,6 +6,7 @@ import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.model.UiText
@@ -15,6 +16,9 @@ import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
 import dev.ridill.oar.moneyPiles.data.local.MoneyPileDao
 import dev.ridill.oar.moneyPiles.data.local.entity.MoneyPileTransactionsEntity
 import dev.ridill.oar.moneyPiles.data.local.view.MoneyPileTransactionDao
+import dev.ridill.oar.moneyPiles.domain.model.ContributionSource
+import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
+import dev.ridill.oar.moneyPiles.domain.model.PileContributionMode
 import dev.ridill.oar.moneyPiles.domain.repository.MoneyPileError
 import dev.ridill.oar.moneyPiles.domain.repository.MoneyPileRepository
 import dev.ridill.oar.moneyPiles.domain.repository.PileNotFoundThrowable
@@ -67,7 +71,7 @@ internal class PileSweepOutRepositoryImpl(
                     val transaction = transactionRepo.saveTransaction(
                         cycleId = activeCycle.id,
                         amount = sweepAmount,
-                        id = OarDatabase.DEFAULT_ID_LONG,
+                        id = EntityIds.DEFAULT_ID_LONG,
                         note = pile.name,
                         timestamp = timestampNow,
                         type = FundMovement.OUT,

@@ -1,7 +1,7 @@
 package dev.ridill.oar.tags.domain.repository
 
 import androidx.paging.PagingData
-import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.util.Empty
 import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.tags.domain.model.Tag
@@ -15,7 +15,7 @@ import kotlinx.datetime.LocalDateTime
 interface TagsRepository {
     fun getAllTagsPagingData(
         searchQuery: String = String.Empty,
-        limit: Int = OarDatabase.INVALID_LIMIT,
+        limit: Int = EntityIds.INVALID_LIMIT,
         requireNonBlankQuery: Boolean = false,
     ): Flow<PagingData<Tag>>
 
@@ -27,7 +27,7 @@ interface TagsRepository {
     fun searchTagsForSelection(
         searchQuery: String = String.Empty,
         ignoreIds: Set<Long> = emptySet(),
-        limit: Int = OarDatabase.INVALID_LIMIT
+        limit: Int = EntityIds.INVALID_LIMIT
     ): Flow<PagingData<Tag>>
 
     suspend fun saveTag(

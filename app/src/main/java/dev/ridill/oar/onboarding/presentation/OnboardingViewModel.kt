@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
-import androidx.work.WorkInfo
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.account.domain.model.AuthState
@@ -35,6 +34,7 @@ import dev.ridill.oar.onboarding.domain.model.OnboardingPage
 import dev.ridill.oar.onboarding.domain.model.SignInAndDataRestoreState
 import dev.ridill.oar.settings.domain.appInit.AppInitWorkManager
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager
+import dev.ridill.oar.settings.domain.backup.BackupWorkStatus
 import dev.ridill.oar.settings.domain.modal.BackupDetails
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import kotlinx.coroutines.Job
@@ -151,8 +151,8 @@ class OnboardingViewModel(
                 backupWorkManager.getRestoreDataDownloadWorkInfoFlow(),
                 backupWorkManager.getImmediateDataRestoreWorkInfoFlow()
             ).collectLatest { (downloadInfo, restoreInfo) ->
-                val isDownloadRunning = downloadInfo?.state == WorkInfo.State.RUNNING
-                val isRestoreRunning = restoreInfo?.state == WorkInfo.State.RUNNING
+                val isDownloadRunning = downloadInfo?.state == BackupWorkStatus.State.RUNNING
+                val isRestoreRunning = restoreInfo?.state == BackupWorkStatus.State.RUNNING
                 _dataRestoreState.update {
                     when {
                         isDownloadRunning -> DataRestoreState.DOWNLOADING_DATA
@@ -166,18 +166,18 @@ class OnboardingViewModel(
                 }
 
                 when {
-                    restoreInfo?.state == WorkInfo.State.SUCCEEDED -> {
+                    restoreInfo?.state == BackupWorkStatus.State.SUCCEEDED -> {
                         _dataRestoreState.update { DataRestoreState.COMPLETED }
                         availableBackup = null
                         preferencesManager.concludeOnboarding()
                         startAppRestartProcedure()
                     }
 
-                    downloadInfo?.state == WorkInfo.State.FAILED -> {
+                    downloadInfo?.state == BackupWorkStatus.State.FAILED -> {
                         _dataRestoreState.update { DataRestoreState.FAILED }
                         if (hasRestoreJobRunThisSession) eventBus.send(
                             OnboardingEvent.ShowUiMessage(
-                                downloadInfo.outputData.getString(BackupWorkManager.KEY_MESSAGE)
+                                downloadInfo.outputMessage
                                     ?.let { UiText.DynamicString(it) }
                                     ?: UiText.StringResource(
                                         R.string.error_app_data_restore_failed,
@@ -187,11 +187,11 @@ class OnboardingViewModel(
                         )
                     }
 
-                    restoreInfo?.state == WorkInfo.State.FAILED -> {
+                    restoreInfo?.state == BackupWorkStatus.State.FAILED -> {
                         _dataRestoreState.update { DataRestoreState.FAILED }
                         if (hasRestoreJobRunThisSession) eventBus.send(
                             OnboardingEvent.ShowUiMessage(
-                                restoreInfo.outputData.getString(BackupWorkManager.KEY_MESSAGE)
+                                restoreInfo.outputMessage
                                     ?.let { UiText.DynamicString(it) }
                                     ?: UiText.StringResource(
                                         R.string.error_app_data_restore_failed,

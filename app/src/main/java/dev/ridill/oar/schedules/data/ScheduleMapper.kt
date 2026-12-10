@@ -4,6 +4,7 @@ import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.schedules.data.local.entity.ScheduleEntity
 import dev.ridill.oar.schedules.domain.model.ActiveSchedule
 import dev.ridill.oar.schedules.domain.model.Schedule
+import dev.ridill.oar.schedules.domain.model.ScheduleListItemUiModel
 
 fun ScheduleEntity.toSchedule(): Schedule = Schedule(
     id = id,
@@ -41,3 +42,16 @@ fun ScheduleEntity.toActiveSchedule(): ActiveSchedule = ActiveSchedule(
     type = type,
     nextPaymentDateTime = nextPaymentTimestamp!!
 )
+
+fun ScheduleEntity.toScheduleItem(canMarkPaid: Boolean): ScheduleListItemUiModel.ScheduleItem =
+    ScheduleListItemUiModel.ScheduleItem(
+        id = id,
+        amount = amount,
+        note = note,
+        type = type,
+        currency = Currency(currencyCode),
+        repetition = repetition,
+        lastPaymentTimestamp = lastPaymentTimestamp,
+        nextPaymentTimestamp = nextPaymentTimestamp,
+        canMarkPaid = canMarkPaid
+    )

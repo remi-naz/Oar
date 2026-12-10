@@ -32,6 +32,7 @@ import dev.ridill.oar.budgetCycles.domain.repository.NoActiveCycleThrowable
 import dev.ridill.oar.budgetCycles.domain.util.CycleDateCalculator
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
@@ -297,7 +298,7 @@ class BudgetCycleRepositoryImpl(
         logD(TAG) { "startDate = $startDate, endDate = $endDate" }
 
         return@withContext BudgetCycleEntry(
-            id = OarDatabase.DEFAULT_ID_LONG,
+            id = EntityIds.DEFAULT_ID_LONG,
             startDate = startDate,
             endDate = endDate,
             budget = config.budget,

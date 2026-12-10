@@ -88,9 +88,6 @@ import kotlinx.datetime.toInstant
 abstract class OarDatabase : RoomDatabase() {
     companion object {
         const val NAME = "Oar.db"
-        const val DEFAULT_ID_LONG = 0L
-        const val INVALID_ID_LONG = -1L
-        const val INVALID_LIMIT = -1
     }
 
     // Dao Methods

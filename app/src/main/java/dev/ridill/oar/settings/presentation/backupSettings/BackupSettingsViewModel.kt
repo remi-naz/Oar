@@ -3,7 +3,6 @@ package dev.ridill.oar.settings.presentation.backupSettings
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.work.WorkInfo
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.account.domain.model.AuthState
@@ -16,7 +15,7 @@ import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.logD
-import dev.ridill.oar.settings.domain.backup.BackupWorkManager
+import dev.ridill.oar.settings.domain.backup.BackupWorkStatus
 import dev.ridill.oar.settings.domain.modal.BackupInterval
 import dev.ridill.oar.settings.domain.repositoty.BackupSettingsRepository
 import dev.ridill.oar.settings.presentation.backupEncryption.ENCRYPTION_PASSWORD_UPDATED
@@ -109,18 +108,18 @@ class BackupSettingsViewModel(
         backupSettingsRepo.getImmediateBackupWorkInfo().collectLatest { info ->
             logD { "Immediate Backup Work Info - $info" }
             val state = info?.state
-            isImmediateBackupRunning.update { state == WorkInfo.State.RUNNING }
+            isImmediateBackupRunning.update { state == BackupWorkStatus.State.RUNNING }
 
             when (state) {
-                WorkInfo.State.RUNNING -> awaitingImmediateBackupOutcome = true
+                BackupWorkStatus.State.RUNNING -> awaitingImmediateBackupOutcome = true
 
                 // A run that returned Result.retry() goes back to ENQUEUED
-                WorkInfo.State.ENQUEUED -> if (awaitingImmediateBackupOutcome) {
+                BackupWorkStatus.State.ENQUEUED -> if (awaitingImmediateBackupOutcome) {
                     awaitingImmediateBackupOutcome = false
                     showUiMessage(UiText.StringResource(R.string.error_backup_failed_will_retry))
                 }
 
-                WorkInfo.State.SUCCEEDED -> if (awaitingImmediateBackupOutcome) {
+                BackupWorkStatus.State.SUCCEEDED -> if (awaitingImmediateBackupOutcome) {
                     awaitingImmediateBackupOutcome = false
                     showUiMessage(
                         info.outputMessage()
@@ -128,7 +127,7 @@ class BackupSettingsViewModel(
                     )
                 }
 
-                WorkInfo.State.FAILED -> if (awaitingImmediateBackupOutcome) {
+                BackupWorkStatus.State.FAILED -> if (awaitingImmediateBackupOutcome) {
                     awaitingImmediateBackupOutcome = false
                     showUiMessage(
                         info.outputMessage()
@@ -141,9 +140,8 @@ class BackupSettingsViewModel(
         }
     }
 
-    private fun WorkInfo.outputMessage(): UiText? = outputData
-        .getString(BackupWorkManager.KEY_MESSAGE)
-        ?.let { UiText.DynamicString(it) }
+    private fun BackupWorkStatus.outputMessage(): UiText? =
+        outputMessage?.let { UiText.DynamicString(it) }
 
     private suspend fun showUiMessage(uiText: UiText) {
         eventBus.send(BackupSettingsEvent.ShowUiMessage(uiText))
@@ -154,15 +152,15 @@ class BackupSettingsViewModel(
             updateBackupInterval(info)
             logD { "Periodic Backup Work Info - $info" }
             isPeriodicBackupRunning.update {
-                info?.state == WorkInfo.State.RUNNING
+                info?.state == BackupWorkStatus.State.RUNNING
             }
         }
     }
 
-    private fun updateBackupInterval(info: WorkInfo?) = viewModelScope.launch {
-        val interval = if (info?.state == WorkInfo.State.CANCELLED)
+    private fun updateBackupInterval(info: BackupWorkStatus?) = viewModelScope.launch {
+        val interval = if (info?.state == BackupWorkStatus.State.CANCELLED)
             BackupInterval.MANUAL
-        else info?.let(backupSettingsRepo::getIntervalFromInfo)
+        else info?.interval
         backupInterval.update { interval ?: BackupInterval.MANUAL }
     }
 

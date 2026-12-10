@@ -6,7 +6,7 @@ import dev.ridill.oar.account.domain.model.UserAccount
 import dev.ridill.oar.account.domain.repository.AuthRepository
 import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
-import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.orZero
@@ -59,7 +59,7 @@ internal class DashboardRepositoryImpl(
     ): Flow<Double> = activeCycle()
         .flatMapLatest { cycle ->
             aggRepo.getAmountAggregateForCycle(
-                cycleId = cycle?.id ?: OarDatabase.INVALID_ID_LONG,
+                cycleId = cycle?.id ?: EntityIds.INVALID_ID_LONG,
                 type = type,
                 addExcluded = false,
                 currency = cycle?.currency,

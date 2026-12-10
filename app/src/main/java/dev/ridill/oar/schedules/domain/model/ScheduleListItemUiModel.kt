@@ -3,7 +3,6 @@ package dev.ridill.oar.schedules.domain.model
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.UiText
-import dev.ridill.oar.schedules.data.local.entity.ScheduleEntity
 import kotlinx.datetime.LocalDateTime
 
 sealed class ScheduleListItemUiModel {
@@ -17,23 +16,7 @@ sealed class ScheduleListItemUiModel {
         val lastPaymentTimestamp: LocalDateTime?,
         val nextPaymentTimestamp: LocalDateTime?,
         val canMarkPaid: Boolean
-    ) : ScheduleListItemUiModel() {
-        constructor(
-            scheduleItem: ScheduleEntity,
-            canMarkPaid: Boolean
-        ) : this(
-            id = scheduleItem.id,
-            amount = scheduleItem.amount,
-            note = scheduleItem.note,
-            type = scheduleItem.type,
-            currency = Currency(scheduleItem.currencyCode),
-            repetition = scheduleItem.repetition,
-            lastPaymentTimestamp = scheduleItem.lastPaymentTimestamp,
-            nextPaymentTimestamp = scheduleItem.nextPaymentTimestamp,
-            canMarkPaid = canMarkPaid
-        )
-
-    }
+    ) : ScheduleListItemUiModel()
 
     data class TypeSeparator(val label: UiText) : ScheduleListItemUiModel()
 }
