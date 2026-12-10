@@ -37,7 +37,8 @@ import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.SelectableColorsList
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.core.ui.util.TextFormat
+import dev.ridill.oar.core.ui.util.formatCurrency
+import dev.ridill.oar.core.ui.util.formatPercent
 
 @Composable
 internal fun TagDonutChart(
@@ -149,8 +150,8 @@ private fun LegendRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
-        val amountFormatted = TextFormat.currency(amount, currency)
-        val percentFormatted = TextFormat.percent(
+        val amountFormatted = formatCurrency(amount, currency)
+        val percentFormatted = formatPercent(
             value = fraction,
             maxFractionDigits = 1,
             minFractionDigits = 0

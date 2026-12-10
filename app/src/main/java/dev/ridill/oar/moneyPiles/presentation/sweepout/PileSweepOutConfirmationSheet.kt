@@ -41,7 +41,7 @@ import dev.ridill.oar.core.ui.theme.IconSizeMedium
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
-import dev.ridill.oar.core.ui.util.TextFormat
+import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.moneyPiles.domain.model.ContributionSource
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import dev.ridill.oar.moneyPiles.domain.model.PileContributionMode
@@ -123,7 +123,7 @@ internal fun PileSweepOutConfirmationSheet(
                     Text(
                         text = stringResource(
                             R.string.pile_sweep_out_max_amount_hint,
-                            TextFormat.currency(state.maxLimit, currency)
+                            formatCurrency(state.maxLimit, currency)
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -149,7 +149,7 @@ internal fun PileSweepOutConfirmationSheet(
                 state.pile?.let { pile ->
                     ExpensePreviewCard(
                         pile = pile,
-                        formattedAmount = TextFormat.currency(
+                        formattedAmount = formatCurrency(
                             state.previewAmount,
                             currency
                         ),

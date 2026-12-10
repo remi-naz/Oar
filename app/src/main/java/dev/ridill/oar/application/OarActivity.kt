@@ -54,6 +54,7 @@ import androidx.navigation3.ui.NavDisplay
 import dev.ridill.oar.R
 import dev.ridill.oar.core.data.util.BuildUtil
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.ui.components.CollectFlowEffect
 import dev.ridill.oar.core.ui.components.circularReveal
@@ -70,6 +71,7 @@ import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.util.BiometricUtil
 import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 import dev.ridill.oar.core.ui.util.LocalCurrencyPreference
+import dev.ridill.oar.core.ui.util.LocalNumberFormatter
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.core.ui.util.isPermissionGranted
 import dev.ridill.oar.settings.domain.modal.AppTheme
@@ -83,6 +85,7 @@ class OarActivity : AppCompatActivity() {
 
     private val viewModel: OarViewModel by viewModel()
     private val currencyInfo: CurrencyInfoProvider by inject()
+    private val numberFormatter: NumberFormatter by inject()
     private val pendingDeepLink = mutableStateOf<NavKey?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -176,7 +179,8 @@ class OarActivity : AppCompatActivity() {
 
             CompositionLocalProvider(
                 LocalCurrencyPreference provides appCurrencyPreference,
-                LocalCurrencyInfoProvider provides currencyInfo
+                LocalCurrencyInfoProvider provides currencyInfo,
+                LocalNumberFormatter provides numberFormatter
             ) {
                 ScreenContent(
                     navigator = navigator,

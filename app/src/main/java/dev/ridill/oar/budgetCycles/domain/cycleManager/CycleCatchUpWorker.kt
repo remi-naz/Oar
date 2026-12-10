@@ -8,6 +8,7 @@ import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleError
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.notification.NotificationHelper
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.logW
@@ -22,7 +23,8 @@ class CycleCatchUpWorker(
     private val appContext: Context,
     workerParams: WorkerParameters,
     private val repo: BudgetCycleRepository,
-    private val notificationHelper: NotificationHelper<BudgetCycleEntry>
+    private val notificationHelper: NotificationHelper<BudgetCycleEntry>,
+    private val numberFormatter: NumberFormatter
 ) : CoroutineWorker(appContext, workerParams) {
     override suspend fun doWork(): Result {
         logI(TAG) { "$TAG started, attempt = $runAttemptCount" }
@@ -32,7 +34,7 @@ class CycleCatchUpWorker(
                 val summary = result.data
                 logI(TAG) { "$TAG succeeded, overdue cycle completed = ${summary != null}" }
                 if (summary != null && overdueCycleId != null) {
-                    notificationHelper.postCycleCompleted(appContext, overdueCycleId, summary)
+                    notificationHelper.postCycleCompleted(appContext, overdueCycleId, summary, numberFormatter)
                 }
                 Result.success()
             }

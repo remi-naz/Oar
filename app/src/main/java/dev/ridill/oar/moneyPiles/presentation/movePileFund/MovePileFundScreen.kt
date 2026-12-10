@@ -60,7 +60,7 @@ import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
-import dev.ridill.oar.core.ui.util.TextFormat
+import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import dev.ridill.oar.moneyPiles.domain.model.PileContributionMode
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
@@ -174,7 +174,7 @@ internal fun MovePileFundScreen(
                             Text(
                                 text = stringResource(
                                     R.string.recommended_colon_amount,
-                                    TextFormat.currencyAmount(state.pile.reminderAmount.orZero())
+                                    formatCurrency(state.pile.reminderAmount.orZero())
                                 )
                             )
                         }
@@ -243,7 +243,7 @@ private fun PileInfoField(
 ) {
     val contributionModeHelpText = stringResource(pile.contributionMode.helpTextRes)
     val targetLabel = pile.targetAmount?.let {
-        stringResource(R.string.pile_target_label, TextFormat.currencyAmount(it))
+        stringResource(R.string.pile_target_label, formatCurrency(it))
     }
     val targetDateLabel = pile.targetDate
         ?.takeIf { targetLabel != null }

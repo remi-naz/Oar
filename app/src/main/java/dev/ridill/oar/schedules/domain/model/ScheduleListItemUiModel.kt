@@ -2,7 +2,6 @@ package dev.ridill.oar.schedules.domain.model
 
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
-import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.schedules.data.local.entity.ScheduleEntity
 import kotlinx.datetime.LocalDateTime
@@ -34,8 +33,6 @@ sealed class ScheduleListItemUiModel {
             canMarkPaid = canMarkPaid
         )
 
-        val amountFormatted: String
-            get() = TextFormat.currency(amount = amount, currency = currency)
     }
 
     data class TypeSeparator(val label: UiText) : ScheduleListItemUiModel()

@@ -4,19 +4,17 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
-import dev.ridill.oar.core.domain.util.LocaleUtil
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.orZero
-import dev.ridill.oar.core.ui.util.TextFormat
-import java.util.Locale
 
 class AmountVisualTransformation(
-    private val locale: Locale = LocaleUtil.defaultLocale
+    private val numberFormatter: NumberFormatter
 ) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val containsInvalidChars = text.any { !it.isDigit() }
         val formatted = if (containsInvalidChars) text.text
         else text.text.toDoubleOrNull()?.let {
-            TextFormat.number(value = it, locale = locale)
+            numberFormatter.number(value = it)
         }.orEmpty()
             .let { formatted ->
                 val prefixZeroCount = text.takeWhile { it == '0' }.count()

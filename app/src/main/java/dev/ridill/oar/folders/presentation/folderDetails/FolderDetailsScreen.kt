@@ -70,7 +70,7 @@ import dev.ridill.oar.core.ui.components.rememberSnackbarController
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.core.ui.util.TextFormat
+import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.folders.domain.model.FolderTransactionsMultiSelectionOption
 import dev.ridill.oar.moneyPiles.presentation.components.PileContributionItem
@@ -273,7 +273,7 @@ internal fun FolderDetailsScreen(
                                     val selected = item.id in state.selectedTransactionIds
                                     TransactionInFolderItem(
                                         note = item.note,
-                                        amount = TextFormat.currency(item.amount, item.currency),
+                                        amount = formatCurrency(item.amount, item.currency),
                                         timestamp = item.timestamp,
                                         type = item.type,
                                         tag = item.tag,
@@ -305,7 +305,7 @@ internal fun FolderDetailsScreen(
                                     PileContributionItem(
                                         pileName = item.pileName,
                                         pileColor = item.pileColor,
-                                        amount = TextFormat.currency(
+                                        amount = formatCurrency(
                                             item.amount,
                                             item.currency
                                         ),

@@ -16,6 +16,7 @@ import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.service.ExpEvalService
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.Zero
@@ -28,7 +29,6 @@ import dev.ridill.oar.core.ui.navigation.AddEditScheduleResult
 import dev.ridill.oar.core.ui.navigation.AddEditScheduleRoute
 import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
 import dev.ridill.oar.core.ui.navigation.toSchedule
-import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.schedules.domain.model.Schedule
 import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
@@ -52,7 +52,8 @@ class AddEditScheduleViewModel(
     private val repo: AddEditScheduleRepository,
     private val evalService: ExpEvalService,
     private val eventBus: EventBus<AddEditScheduleEvent>,
-    private val currencyInfo: CurrencyInfoProvider
+    private val currencyInfo: CurrencyInfoProvider,
+    private val numberFormatter: NumberFormatter
 ) : ViewModel(), AddEditScheduleActions {
 
     private val isLoading = MutableStateFlow(false)
@@ -201,7 +202,7 @@ class AddEditScheduleViewModel(
                 )
             }
             amountInputState.setTextAndPlaceCursorAtEnd(
-                if (isFreshSchedule) "" else TextFormat.number(
+                if (isFreshSchedule) "" else numberFormatter.number(
                     schedule.amount,
                     isGroupingUsed = false
                 )
@@ -245,8 +246,8 @@ class AddEditScheduleViewModel(
 
         val isExpression = evalService.isExpression(amountInput)
         val result = if (isExpression) evalService.evalOrNull(amountInput)
-        else TextFormat.parseNumber(amountInput)
-        amountInputState.setTextAndPlaceCursorAtEnd(TextFormat.number(result.orZero()))
+        else numberFormatter.parseNumber(amountInput)
+        amountInputState.setTextAndPlaceCursorAtEnd(numberFormatter.number(result.orZero()))
     }
 
     override fun onRecommendedAmountClick(amount: Long) {
@@ -379,7 +380,7 @@ class AddEditScheduleViewModel(
 
             val isExp = evalService.isExpression(amountInput)
             val evaluatedAmount = (if (isExp) evalService.evalOrNull(amountInput)
-            else TextFormat.parseNumber(amountInput)) ?: -1.0
+            else numberFormatter.parseNumber(amountInput)) ?: -1.0
             if (evaluatedAmount < Double.Zero) {
                 eventBus.send(
                     AddEditScheduleEvent.ShowUiMessage(

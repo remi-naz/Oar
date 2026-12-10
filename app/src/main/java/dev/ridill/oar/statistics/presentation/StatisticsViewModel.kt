@@ -10,13 +10,13 @@ import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.ChartSlice
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.orZero
-import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.statistics.domain.model.CycleSummary
 import dev.ridill.oar.statistics.domain.model.StatisticsCard
@@ -38,7 +38,8 @@ class StatisticsViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val cycleRepo: BudgetCycleRepository,
     private val statisticsRepo: StatisticsRepository,
-    private val currencyInfo: CurrencyInfoProvider
+    private val currencyInfo: CurrencyInfoProvider,
+    private val numberFormatter: NumberFormatter
 ) : ViewModel(), StatisticsActions {
 
     private val currentDate = MutableStateFlow(DateUtil.dateNow())
@@ -254,10 +255,10 @@ class StatisticsViewModel(
                 StatTile(
                     key = "AveragePerDay",
                     label = UiText.StringResource(R.string.statistics_average_per_day),
-                    value = TextFormat.currency(cycleDayAvg, currency),
+                    value = numberFormatter.currency(cycleDayAvg, currency),
                     sub = UiText.StringResource(
                         R.string.statistics_over_x_days,
-                        args = listOf(TextFormat.number(cycle.elapsedDays))
+                        args = listOf(numberFormatter.number(cycle.elapsedDays))
                     )
                 )
             )
@@ -265,7 +266,7 @@ class StatisticsViewModel(
                 StatTile(
                     key = "Transactions",
                     label = UiText.StringResource(R.string.statistics_transactions),
-                    value = TextFormat.number(txCount),
+                    value = numberFormatter.number(txCount),
                     sub = UiText.StringResource(
                         if (addExcluded) R.string.statistics_including_excluded
                         else R.string.statistics_excluding_excluded
@@ -277,7 +278,7 @@ class StatisticsViewModel(
                     StatTile(
                         key = "LargestSpend",
                         label = UiText.StringResource(R.string.statistics_largest_spend),
-                        value = it.amountFormatted,
+                        value = numberFormatter.currency(it.amount, it.currency),
                         sub = when {
                             it.note.isNotEmpty() -> UiText.DynamicString(it.note)
                             !it.folderName.isNullOrEmpty() -> UiText.DynamicString(it.folderName)
@@ -297,7 +298,7 @@ class StatisticsViewModel(
                         value = it.name,
                         sub = UiText.StringResource(
                             R.string.statistics_x_transactions,
-                            args = listOf(TextFormat.number(it.transactionCount))
+                            args = listOf(numberFormatter.number(it.transactionCount))
                         )
                     )
                 )

@@ -65,7 +65,7 @@ import dev.ridill.oar.core.ui.theme.SelectableColorsList
 import dev.ridill.oar.core.ui.theme.contentColor
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
-import dev.ridill.oar.core.ui.util.TextFormat
+import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
 import dev.ridill.oar.moneyPiles.presentation.components.PileIconIndicator
 import kotlinx.datetime.LocalDateTime
@@ -208,14 +208,14 @@ internal fun PileGridItem(
                 )
             } else {
                 Text(
-                    text = TextFormat.currencyAmount(amount = savedAmount, currency = currency),
+                    text = formatCurrency(amount = savedAmount, currency = currency),
                     style = MaterialTheme.typography.titleLarge
                 )
                 targetAmount?.let {
                     Text(
                         text = stringResource(
                             R.string.of_value,
-                            TextFormat.currencyAmount(amount = it, currency = currency)
+                            formatCurrency(amount = it, currency = currency)
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

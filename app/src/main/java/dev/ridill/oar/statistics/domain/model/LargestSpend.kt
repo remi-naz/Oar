@@ -1,7 +1,6 @@
 package dev.ridill.oar.statistics.domain.model
 
 import dev.ridill.oar.core.domain.model.Currency
-import dev.ridill.oar.core.ui.util.TextFormat
 import kotlinx.datetime.LocalDateTime
 
 data class LargestSpend(
@@ -12,6 +11,4 @@ data class LargestSpend(
     val timestamp: LocalDateTime,
     val currency: Currency
 ) {
-    val amountFormatted: String
-        get() = TextFormat.currency(amount, currency)
 }

@@ -67,9 +67,11 @@ import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.PositiveGreen
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
+import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.core.ui.util.isNotEmpty
 import dev.ridill.oar.core.ui.util.plus
+import kotlin.math.absoluteValue
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -115,8 +117,8 @@ fun BudgetCyclesScreenContent(
                     ActiveCycleDetails(
                         startDate = cycle.startDate,
                         endDate = cycle.endDate,
-                        budget = cycle.budgetFormatted,
-                        aggregate = cycle.aggregateFormatted,
+                        budget = formatCurrency(cycle.budget, cycle.currency),
+                        aggregate = formatCurrency(cycle.aggregate.absoluteValue, cycle.currency),
                         onCycleOptionsClick = actions::onCycleOptionsClick,
                         cycleProgressFraction = { state.activeCycleProgressFraction },
                         showCompleteAction = state.showCycleCompleteAction,
@@ -158,8 +160,8 @@ fun BudgetCyclesScreenContent(
                     history[index]?.let { cycle ->
                         CycleHistoryItem(
                             description = cycle.description,
-                            budget = cycle.budgetFormatted,
-                            aggregate = cycle.aggregateFormatted,
+                            budget = formatCurrency(cycle.budget, cycle.currency),
+                            aggregate = formatCurrency(cycle.aggregate.absoluteValue, cycle.currency),
                             isUnderBudget = cycle.isWithinBudget,
                             modifier = Modifier
                                 .animateItem()

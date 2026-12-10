@@ -11,6 +11,7 @@ import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.Zero
@@ -18,7 +19,6 @@ import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.domain.util.withHourAndMinute
 import dev.ridill.oar.core.ui.navigation.MoneyPileFundMovementRoute
-import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.moneyPiles.domain.repository.PileFundMovementRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,7 +35,8 @@ class MovePileFundViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val repo: PileFundMovementRepository,
     private val cycleRepo: BudgetCycleRepository,
-    private val eventBus: EventBus<MovePileFundEvent>
+    private val eventBus: EventBus<MovePileFundEvent>,
+    private val numberFormatter: NumberFormatter
 ) : ViewModel(), MovePileFundActions {
 
     private val pile = repo.getPileById(route.pileId)
@@ -101,7 +102,7 @@ class MovePileFundViewModel(
 
     override fun onAddRecommendedAmountClick() {
         val amount = pile.value?.reminderAmount.orZero()
-        amountInputState.setTextAndPlaceCursorAtEnd(TextFormat.number(amount))
+        amountInputState.setTextAndPlaceCursorAtEnd(numberFormatter.number(amount))
     }
 
     fun onCycleSelect(id: Long?) {
@@ -157,7 +158,7 @@ class MovePileFundViewModel(
                 )
                 return@launch
             }
-            val amount = TextFormat.parseNumber(amountInput) ?: -1.0
+            val amount = numberFormatter.parseNumber(amountInput) ?: -1.0
             if (amount <= Double.Zero) {
                 eventBus.send(
                     MovePileFundEvent.ShowUiMessage(

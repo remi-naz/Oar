@@ -9,6 +9,7 @@ import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.transactions.data.local.TransactionDao
 import dev.ridill.oar.transactions.data.local.TransactionPagedQueryBuilder
@@ -34,7 +35,8 @@ internal class TransactionRepositoryImpl(
     private val queryBuilder: TransactionPagedQueryBuilder,
     private val db: OarDatabase,
     private val applicationScope: CoroutineScope,
-    private val currencyInfo: CurrencyInfoProvider
+    private val currencyInfo: CurrencyInfoProvider,
+    private val numberFormatter: NumberFormatter
 ) : TransactionRepository {
     override fun getTransactionEntriesPaged(
         query: String?,
@@ -130,7 +132,7 @@ internal class TransactionRepositoryImpl(
         )
         val insertedId = dao.upsert(entity).first()
         entity.copy(id = insertedId)
-            .toTransaction()
+            .toTransaction(numberFormatter)
     }
 
     override suspend fun deleteById(
