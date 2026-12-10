@@ -74,6 +74,7 @@ val settingsModule = module {
             argon2CryptoManager = get(OarQualifier.Argon2CryptoManager),
             defaultCryptoManager = get(),
             json = get(),
+            dateFormatter = get(),
         )
     }
     factory<BackupWorkManager> { BackupWorkManagerImpl(androidContext()) }

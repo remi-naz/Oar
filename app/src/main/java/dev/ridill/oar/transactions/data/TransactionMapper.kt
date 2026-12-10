@@ -3,8 +3,8 @@ package dev.ridill.oar.transactions.data
 import androidx.compose.ui.graphics.Color
 import dev.ridill.oar.budgetCycles.domain.model.CycleIndicator
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.service.DateFormatter
 import dev.ridill.oar.core.domain.service.NumberFormatter
-import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.transactions.data.local.entity.TransactionEntity
 import dev.ridill.oar.transactions.data.local.relation.AmountAndCurrencyRelation
@@ -53,10 +53,10 @@ fun AmountAndCurrencyRelation.toAggregateAmountItem(): AggregateAmountItem = Agg
     amount = amount
 )
 
-fun TransactionDetailsView.toTransactionEntryUiModel(): TransactionEntryUiModel {
+fun TransactionDetailsView.toTransactionEntryUiModel(dateFormatter: DateFormatter): TransactionEntryUiModel {
     val cycle = CycleIndicator(
         id = cycleId,
-        description = DateUtil.prettyDateRange(cycleStartDate, cycleEndDate),
+        description = dateFormatter.dateRange(cycleStartDate, cycleEndDate),
     )
     val tag = if (tagId != null
         && tagName != null
@@ -109,10 +109,10 @@ fun TransactionDetailsView.toTransactionEntryUiModel(): TransactionEntryUiModel 
     )
 }
 
-fun TransactionDetailsView.toDateSeparatedTransactionEntryUiModel(): DateSeparatedTransactionEntryUiModel {
+fun TransactionDetailsView.toDateSeparatedTransactionEntryUiModel(dateFormatter: DateFormatter): DateSeparatedTransactionEntryUiModel {
     val cycle = CycleIndicator(
         id = cycleId,
-        description = DateUtil.prettyDateRange(cycleStartDate, cycleEndDate),
+        description = dateFormatter.dateRange(cycleStartDate, cycleEndDate),
     )
     val tag = if (tagId != null
         && tagName != null

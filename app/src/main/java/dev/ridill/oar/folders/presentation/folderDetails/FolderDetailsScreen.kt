@@ -50,6 +50,7 @@ import dev.ridill.oar.aggregations.presentation.AmountAggregatesList
 import dev.ridill.oar.budgetCycles.domain.model.CycleIndicator
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.ui.components.BackArrowButton
@@ -70,6 +71,7 @@ import dev.ridill.oar.core.ui.components.rememberSnackbarController
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.spacing
+import dev.ridill.oar.core.ui.util.format
 import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.folders.domain.model.FolderTransactionsMultiSelectionOption
@@ -209,7 +211,7 @@ internal fun FolderDetailsScreen(
             SpacerSmall()
 
             FolderDetails(
-                createdTimestamp = state.createdTimestampFormatted,
+                createdTimestamp = state.createdTimestamp.format(DatePattern.MediumDate),
                 modifier = Modifier
                     .fillMaxWidth()
             )

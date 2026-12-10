@@ -63,6 +63,7 @@ import androidx.paging.compose.itemKey
 import dev.ridill.oar.R
 import dev.ridill.oar.account.domain.model.UserAccount
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.domain.util.PartOfDay
@@ -96,6 +97,7 @@ import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.elevation
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
+import dev.ridill.oar.core.ui.util.format
 import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.core.ui.util.mergedContentDescription
@@ -641,7 +643,7 @@ private fun ActiveSchedulesRow(
                 note = schedule.note,
                 amount = formatCurrency(schedule.amount, schedule.currency),
                 movement = schedule.type,
-                paymentDay = schedule.dayFormatted,
+                paymentDay = schedule.nextPaymentDateTime.format(DatePattern.DayOfMonthOrdinal),
                 onClick = { onScheduleClick(schedule) },
                 modifier = Modifier
                     .fillParentMaxWidth(ACTIVE_SCHEDULE_WIDTH_FRACTION)

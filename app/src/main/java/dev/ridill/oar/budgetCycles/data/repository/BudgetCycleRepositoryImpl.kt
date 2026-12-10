@@ -34,6 +34,7 @@ import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
+import dev.ridill.oar.core.domain.service.DateFormatter
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.core.domain.util.logD
@@ -69,7 +70,8 @@ class BudgetCycleRepositoryImpl(
     private val configDao: ConfigDao,
     private val manager: CycleManager,
     private val cycleDateCalculator: CycleDateCalculator,
-    private val currencyInfo: CurrencyInfoProvider
+    private val currencyInfo: CurrencyInfoProvider,
+    private val dateFormatter: DateFormatter
 ) : BudgetCycleRepository {
 
     override fun getActiveCycleFlow(): Flow<BudgetCycleEntry?> = cycleDao
@@ -449,13 +451,13 @@ class BudgetCycleRepositoryImpl(
     ).flow
         .mapLatest { pagingData ->
             pagingData.filter {
-                it.description.contains(query, ignoreCase = true)
+                dateFormatter.dateRange(it.startDate, it.endDate).contains(query, ignoreCase = true)
                         || query.contains(
-                    other = DateUtil.monthShortName(it.startDate.month),
+                    other = dateFormatter.monthShortName(it.startDate.month),
                     ignoreCase = true
                 )
                         || query.contains(
-                    other = DateUtil.monthShortName(it.endDate.month),
+                    other = dateFormatter.monthShortName(it.endDate.month),
                     ignoreCase = true
                 )
                         || query.contains(it.startDate.year.toString())

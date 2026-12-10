@@ -20,6 +20,7 @@ import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.model.CycleSelector
 import dev.ridill.oar.core.ui.components.ListSearchSheetContent
 import dev.ridill.oar.core.ui.theme.spacing
+import dev.ridill.oar.core.ui.util.formatDateRange
 
 @Composable
 fun CycleSelectionSheet(
@@ -52,7 +53,7 @@ fun CycleSelectionSheet(
         ) { index ->
             cyclesLazyPagingItems[index]?.let { cycle ->
                 CycleSelectionItem(
-                    description = cycle.description,
+                    description = formatDateRange(cycle.startDate, cycle.endDate),
                     selected = cycle.id == selectedId,
                     onClick = { onCycleSelect(cycle.id) },
                     modifier = Modifier

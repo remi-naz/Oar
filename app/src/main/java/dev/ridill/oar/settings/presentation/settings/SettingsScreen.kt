@@ -41,6 +41,8 @@ import dev.ridill.oar.core.ui.components.SnackbarController
 import dev.ridill.oar.core.ui.components.rememberSnackbarController
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
+import dev.ridill.oar.core.ui.util.LocalDateFormatter
+import dev.ridill.oar.core.ui.util.prettyDateAgo
 import dev.ridill.oar.settings.domain.modal.AppTheme
 import dev.ridill.oar.settings.presentation.components.PreferenceIcon
 import dev.ridill.oar.settings.presentation.components.SimpleSettingsPreference
@@ -202,7 +204,9 @@ fun SettingsScreen(
                     title = stringResource(R.string.logout_clear_data_confirm_title),
                     content = stringResource(
                         R.string.logout_clear_data_confirm_message,
-                        state.lastBackupDateFormatted?.asString()
+                        state.lastBackupDateTime
+                            ?.let { LocalDateFormatter.current.prettyDateAgo(it.date) }
+                            ?.asString()
                             ?: stringResource(R.string.never_backed_up)
                     ),
                     confirmActionRes = R.string.logout_clear_and_logout,

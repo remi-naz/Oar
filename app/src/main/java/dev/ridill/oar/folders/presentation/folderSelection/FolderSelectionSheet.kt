@@ -27,12 +27,12 @@ import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.util.DatePattern
-import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.components.ExcludedIconSmall
 import dev.ridill.oar.core.ui.components.ListItemLeadingContentContainer
 import dev.ridill.oar.core.ui.components.ListSearchSheetContent
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.exclusionGraphicsLayer
+import dev.ridill.oar.core.ui.util.format
 import dev.ridill.oar.folders.domain.model.Folder
 
 @Composable

@@ -65,6 +65,7 @@ import dev.ridill.oar.core.ui.theme.SelectableColorsList
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.PaddingSide
 import dev.ridill.oar.core.ui.util.exclude
+import dev.ridill.oar.core.ui.util.formatDateRange
 import dev.ridill.oar.statistics.domain.model.CycleSummary
 import dev.ridill.oar.statistics.domain.model.StatisticsCard
 import dev.ridill.oar.statistics.domain.model.StatisticsCardConfig
@@ -225,7 +226,7 @@ fun StatisticsScreen(
                     ) {
                         AssistChip(
                             onClick = navigateToCycleSelection,
-                            label = { Text(cycle.description) },
+                            label = { Text(formatDateRange(cycle.startDate, cycle.endDate)) },
                             trailingIcon = {
                                 Icon(
                                     imageVector = Icons.Default.ArrowDropDown,

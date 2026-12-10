@@ -10,12 +10,12 @@ import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.ChartSlice
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
+import dev.ridill.oar.core.domain.service.DateFormatter
 import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
-import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.statistics.domain.model.CycleSummary
@@ -39,7 +39,8 @@ class StatisticsViewModel(
     private val cycleRepo: BudgetCycleRepository,
     private val statisticsRepo: StatisticsRepository,
     private val currencyInfo: CurrencyInfoProvider,
-    private val numberFormatter: NumberFormatter
+    private val numberFormatter: NumberFormatter,
+    private val dateFormatter: DateFormatter
 ) : ViewModel(), StatisticsActions {
 
     private val currentDate = MutableStateFlow(DateUtil.dateNow())
@@ -284,7 +285,7 @@ class StatisticsViewModel(
                             !it.folderName.isNullOrEmpty() -> UiText.DynamicString(it.folderName)
                             !it.tagName.isNullOrEmpty() -> UiText.DynamicString(it.tagName)
                             else -> UiText.DynamicString(
-                                it.timestamp.format(DatePattern.MonthShortDayOrdinal)
+                                dateFormatter.format(it.timestamp, DatePattern.MonthShortDayOrdinal)
                             )
                         }
                     )

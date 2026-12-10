@@ -30,7 +30,8 @@ val budgetCycleModule = module {
             manager = get(),
             configDao = get(),
             cycleDateCalculator = get(),
-            currencyInfo = get()
+            currencyInfo = get(),
+            dateFormatter = get()
         )
     }
     factory<NotificationHelper<BudgetCycleEntry>>(OarQualifier.BudgetCycleNotifications) {

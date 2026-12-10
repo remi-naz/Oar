@@ -68,6 +68,7 @@ import dev.ridill.oar.core.ui.theme.PositiveGreen
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 import dev.ridill.oar.core.ui.util.formatCurrency
+import dev.ridill.oar.core.ui.util.formatDateRange
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.core.ui.util.isNotEmpty
 import dev.ridill.oar.core.ui.util.plus
@@ -159,7 +160,7 @@ fun BudgetCyclesScreenContent(
                 ) { index ->
                     history[index]?.let { cycle ->
                         CycleHistoryItem(
-                            description = cycle.description,
+                            description = formatDateRange(cycle.startDate, cycle.endDate),
                             budget = formatCurrency(cycle.budget, cycle.currency),
                             aggregate = formatCurrency(cycle.aggregate.absoluteValue, cycle.currency),
                             isUnderBudget = cycle.isWithinBudget,
@@ -257,7 +258,7 @@ private fun ActiveCycleDetails(
                             append(String.WhiteSpace)
                         }
                         withStyle(SpanStyle(color = contentColor)) {
-                            append(DateUtil.prettyDateRange(startDate, endDate))
+                            append(formatDateRange(startDate, endDate))
                         }
                     }
                 )

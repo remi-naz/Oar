@@ -11,6 +11,7 @@ import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.service.DateFormatter
 import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
@@ -36,7 +37,8 @@ class MovePileFundViewModel(
     private val repo: PileFundMovementRepository,
     private val cycleRepo: BudgetCycleRepository,
     private val eventBus: EventBus<MovePileFundEvent>,
-    private val numberFormatter: NumberFormatter
+    private val numberFormatter: NumberFormatter,
+    private val dateFormatter: DateFormatter
 ) : ViewModel(), MovePileFundActions {
 
     private val pile = repo.getPileById(route.pileId)
@@ -59,7 +61,7 @@ class MovePileFundViewModel(
         .flatMapLatest { id ->
             id?.let(cycleRepo::getCycleByIdFlow) ?: flowOf(null)
         }
-        .mapLatest { it?.description }
+        .mapLatest { cycle -> cycle?.let { dateFormatter.dateRange(it.startDate, it.endDate) } }
         .distinctUntilChanged()
 
     val state = combineTuple(

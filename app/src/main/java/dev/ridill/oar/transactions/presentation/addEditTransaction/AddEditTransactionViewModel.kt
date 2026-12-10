@@ -15,6 +15,7 @@ import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
+import dev.ridill.oar.core.domain.service.DateFormatter
 import dev.ridill.oar.core.domain.service.ExpEvalService
 import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.DateUtil
@@ -51,7 +52,8 @@ class AddEditTransactionViewModel(
     private val evalService: ExpEvalService,
     private val eventBus: EventBus<AddEditTransactionEvent>,
     private val currencyInfo: CurrencyInfoProvider,
-    private val numberFormatter: NumberFormatter
+    private val numberFormatter: NumberFormatter,
+    private val dateFormatter: DateFormatter
 ) : ViewModel(), AddEditTransactionActions {
 
     private val isLoading = MutableStateFlow(false)
@@ -79,7 +81,7 @@ class AddEditTransactionViewModel(
             id?.let(cycleRepo::getCycleByIdFlow)
                 ?: flowOf(null)
         }
-        .mapLatest { it?.description }
+        .mapLatest { cycle -> cycle?.let { dateFormatter.dateRange(it.startDate, it.endDate) } }
         .distinctUntilChanged()
 
     private val isAmountInputAnExpression = amountInputState.textAsFlow()

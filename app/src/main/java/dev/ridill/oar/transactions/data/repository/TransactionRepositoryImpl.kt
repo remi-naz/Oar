@@ -9,13 +9,13 @@ import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
+import dev.ridill.oar.core.domain.service.DateFormatter
 import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.transactions.data.local.TransactionDao
 import dev.ridill.oar.transactions.data.local.TransactionPagedQueryBuilder
 import dev.ridill.oar.transactions.data.local.TransactionPagingSource
 import dev.ridill.oar.transactions.data.local.entity.TransactionEntity
-import dev.ridill.oar.transactions.data.local.views.TransactionDetailsView
 import dev.ridill.oar.transactions.data.toDateSeparatedTransactionEntryUiModel
 import dev.ridill.oar.transactions.data.toTransaction
 import dev.ridill.oar.transactions.data.toTransactionEntryUiModel
@@ -36,7 +36,8 @@ internal class TransactionRepositoryImpl(
     private val db: OarDatabase,
     private val applicationScope: CoroutineScope,
     private val currencyInfo: CurrencyInfoProvider,
-    private val numberFormatter: NumberFormatter
+    private val numberFormatter: NumberFormatter,
+    private val dateFormatter: DateFormatter
 ) : TransactionRepository {
     override fun getTransactionEntriesPaged(
         query: String?,
@@ -64,7 +65,7 @@ internal class TransactionRepositoryImpl(
             )
         }
     ).flow
-        .mapLatest { it.map(TransactionDetailsView::toTransactionEntryUiModel) }
+        .mapLatest { it.map { view -> view.toTransactionEntryUiModel(dateFormatter) } }
 
     override fun getDateSeparatedTransactionEntriesPaged(
         query: String?,
@@ -92,7 +93,7 @@ internal class TransactionRepositoryImpl(
             )
         }
     ).flow
-        .mapLatest { pagingData -> pagingData.map(TransactionDetailsView::toDateSeparatedTransactionEntryUiModel) }
+        .mapLatest { pagingData -> pagingData.map { it.toDateSeparatedTransactionEntryUiModel(dateFormatter) } }
         .mapLatest { pagingData ->
             pagingData
                 .insertSeparators<DateSeparatedTransactionEntryUiModel, DateSeparatedTransactionEntryUiModel>

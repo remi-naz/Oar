@@ -9,3 +9,4 @@ android_in_viewmodels=0
 support_sqlite=0
 android_only_ui_libs=0
 jvm_crypto_in_domain=0
+jvm_locale_text_outside_data=1

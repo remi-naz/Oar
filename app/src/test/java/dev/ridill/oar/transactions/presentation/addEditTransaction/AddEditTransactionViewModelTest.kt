@@ -13,6 +13,7 @@ import dev.ridill.oar.budgetCycles.domain.model.CycleSelector
 import dev.ridill.oar.budgetCycles.domain.model.CycleStartDay
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.service.JdkCurrencyInfoProvider
+import dev.ridill.oar.core.data.service.JdkDateFormatter
 import dev.ridill.oar.core.data.service.JdkNumberFormatter
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.Result
@@ -51,7 +52,8 @@ class AddEditTransactionViewModelTest {
         evalService = ExpEvalService(),
         eventBus = EventBus(),
         currencyInfo = JdkCurrencyInfoProvider(),
-        numberFormatter = numberFormatter
+        numberFormatter = numberFormatter,
+        dateFormatter = JdkDateFormatter()
     )
 
     @Test
