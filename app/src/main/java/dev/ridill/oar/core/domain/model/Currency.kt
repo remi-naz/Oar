@@ -3,30 +3,22 @@ package dev.ridill.oar.core.domain.model
 /**
  * Platform-independent currency identified by its ISO 4217 [currencyCode].
  *
- * Replaces `java.util.Currency` across the app. Anything that needs platform data
- * ([symbol], [displayName], [defaultFractionDigits]) goes through [PlatformCurrencies].
+ * Symbols, names and fraction digits come from
+ * [dev.ridill.oar.core.domain.service.CurrencyInfoProvider], which also checks whether the
+ * platform supports a code.
  */
 data class Currency(val currencyCode: String) {
 
     init {
-        require(PlatformCurrencies.isSupported(currencyCode)) { "Unsupported currency code: $currencyCode" }
+        require(currencyCode.length == 3 && currencyCode.all { it in 'A'..'Z' }) {
+            "Not an ISO 4217 currency code: $currencyCode"
+        }
     }
-
-    val symbol: String
-        get() = PlatformCurrencies.symbol(currencyCode)
-
-    val displayName: String
-        get() = PlatformCurrencies.displayName(currencyCode)
-
-    val defaultFractionDigits: Int
-        get() = PlatformCurrencies.defaultFractionDigits(currencyCode)
 
     override fun toString(): String = currencyCode
 
     companion object {
-        /**
-         * @throws IllegalArgumentException if [currencyCode] is not a supported ISO 4217 code
-         */
-        fun getInstance(currencyCode: String): Currency = Currency(currencyCode)
+        /** Used when the device region has no currency */
+        val Fallback = Currency("USD")
     }
 }

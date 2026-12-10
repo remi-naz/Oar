@@ -1,6 +1,7 @@
 package dev.ridill.oar.transactions.data.repository
 
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.folders.domain.repository.FolderDetailsRepository
 import dev.ridill.oar.transactions.data.local.TransactionDao
@@ -19,12 +20,13 @@ import kotlin.math.roundToLong
 class AddEditTransactionRepositoryImpl(
     private val dao: TransactionDao,
     private val repo: TransactionRepository,
-    private val folderRepo: FolderDetailsRepository
+    private val folderRepo: FolderDetailsRepository,
+    private val numberFormatter: NumberFormatter
 ) : AddEditTransactionRepository {
     override suspend fun getTransactionById(
         id: Long
     ): Transaction? = withContext(Dispatchers.IO) {
-        dao.getTransactionById(id)?.toTransaction()
+        dao.getTransactionById(id)?.toTransaction(numberFormatter)
     }
 
     override fun getAmountRecommendations(): Flow<List<Long>> = dao.getTransactionAmountRange()
@@ -47,7 +49,7 @@ class AddEditTransactionRepositoryImpl(
     override suspend fun saveTransaction(
         transaction: Transaction
     ): Long = withContext(Dispatchers.IO) {
-        dao.upsert(transaction.toEntity()).first()
+        dao.upsert(transaction.toEntity(numberFormatter)).first()
     }
 
     override suspend fun deleteTransaction(id: Long) = repo.deleteById(id)

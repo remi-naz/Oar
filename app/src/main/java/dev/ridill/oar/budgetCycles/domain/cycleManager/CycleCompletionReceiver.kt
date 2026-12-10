@@ -11,6 +11,7 @@ import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleError
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.notification.NotificationHelper
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.logW
@@ -27,6 +28,8 @@ class CycleCompletionReceiver : BroadcastReceiver(), KoinComponent {
     private val repo: BudgetCycleRepository by inject()
 
     private val notificationHelper: NotificationHelper<BudgetCycleEntry> by inject(OarQualifier.BudgetCycleNotifications)
+
+    private val numberFormatter: NumberFormatter by inject()
 
     override fun onReceive(context: Context?, intent: Intent?) {
         if (context == null || intent?.action != CycleAlarmManager.completionAction(context)) return
@@ -59,7 +62,7 @@ class CycleCompletionReceiver : BroadcastReceiver(), KoinComponent {
                 notificationHelper.postCycleStartFailed(context, id)
             }
 
-            is Result.Success -> notificationHelper.postCycleCompleted(context, id, result.data)
+            is Result.Success -> notificationHelper.postCycleCompleted(context, id, result.data, numberFormatter)
         }
     }
 }

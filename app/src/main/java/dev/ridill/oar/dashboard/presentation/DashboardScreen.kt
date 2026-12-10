@@ -63,8 +63,8 @@ import androidx.paging.compose.itemKey
 import dev.ridill.oar.R
 import dev.ridill.oar.account.domain.model.UserAccount
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.domain.util.PartOfDay
 import dev.ridill.oar.core.domain.util.WhiteSpace
@@ -96,7 +96,9 @@ import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.elevation
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.core.ui.util.TextFormat
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
+import dev.ridill.oar.core.ui.util.format
+import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.core.ui.util.mergedContentDescription
 import dev.ridill.oar.moneyPiles.presentation.components.PileContributionItem
@@ -217,7 +219,7 @@ internal fun DashboardScreen(
                                             TransactionListItem(
                                                 onClick = { navigateToAddEditTransaction(item.id) },
                                                 note = item.note,
-                                                amount = TextFormat.currencyAmount(
+                                                amount = formatCurrency(
                                                     item.amount,
                                                     item.currency
                                                 ),
@@ -236,7 +238,7 @@ internal fun DashboardScreen(
                                                 onClick = { navigateToPileDetails(item.pileId) },
                                                 pileName = item.pileName,
                                                 pileColor = item.pileColor,
-                                                amount = TextFormat.currency(
+                                                amount = formatCurrency(
                                                     item.amount,
                                                     item.currency
                                                 ),
@@ -515,8 +517,8 @@ private fun BalanceAndUsage(
 ) {
     val balanceAndBudgetContentDescription = stringResource(
         R.string.cd_balance_and_budget_amounts,
-        TextFormat.currencyAmount(balance),
-        TextFormat.currencyAmount(budget)
+        formatCurrency(balance),
+        formatCurrency(budget)
     )
 
     Column(
@@ -540,7 +542,7 @@ private fun BalanceAndUsage(
                     .alignBy(LastBaseline)
             ) {
                 DisplaySmallText(
-                    text = TextFormat.currencyAmount(it),
+                    text = formatCurrency(it),
                     modifier = Modifier,
                 )
             }
@@ -555,7 +557,7 @@ private fun BalanceAndUsage(
                 TitleMediumText(
                     text = stringResource(
                         R.string.fwd_slash_amount_value,
-                        TextFormat.currencyAmount(amount = it)
+                        formatCurrency(amount = it)
                     ),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -592,7 +594,7 @@ private fun RecentSpendsHeader(
             tooltipTitle = stringResource(R.string.spent_this_month),
             tooltipText = stringResource(
                 R.string.you_have_spent_a_total_of_amount_so_far_this_month,
-                TextFormat.currencyAmount(amount)
+                formatCurrency(amount)
             ),
             state = rememberTooltipState(isPersistent = true),
             tooltipColors = TooltipDefaults.richTooltipColors(
@@ -639,9 +641,9 @@ private fun ActiveSchedulesRow(
         ) { schedule ->
             ActiveScheduleItem(
                 note = schedule.note,
-                amount = schedule.amountFormatted,
+                amount = formatCurrency(schedule.amount, schedule.currency),
                 movement = schedule.type,
-                paymentDay = schedule.dayFormatted,
+                paymentDay = schedule.nextPaymentDateTime.format(DatePattern.DayOfMonthOrdinal),
                 onClick = { onScheduleClick(schedule) },
                 modifier = Modifier
                     .fillParentMaxWidth(ACTIVE_SCHEDULE_WIDTH_FRACTION)
@@ -668,7 +670,7 @@ private fun PreviewDashboardScreen() {
                         id = it.toLong(),
                         note = null, // "Really long transaction note",
                         amount = 200.0,
-                        currency = LocaleUtil.defaultCurrency,
+                        currency = LocalCurrencyInfoProvider.current.deviceCurrency,
                         type = FundMovement.OUT,
                         nextPaymentDateTime = DateUtil.now()
                     )

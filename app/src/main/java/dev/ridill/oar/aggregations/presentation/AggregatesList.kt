@@ -25,7 +25,7 @@ import dev.ridill.oar.core.ui.components.TitleMediumText
 import dev.ridill.oar.core.ui.components.VerticalNumberSpinnerContent
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.core.ui.util.TextFormat
+import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.folders.domain.model.AggregateType
 import dev.ridill.oar.transactions.domain.model.AggregateAmountItem
 import kotlin.math.absoluteValue
@@ -98,7 +98,7 @@ private fun AggregateAmount(
     ) {
         VerticalNumberSpinnerContent(amount) {
             TitleMediumText(
-                text = TextFormat.currencyAmount(it, currency),
+                text = formatCurrency(it, currency),
                 color = aggregateType.color
             )
         }

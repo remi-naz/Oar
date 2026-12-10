@@ -1,7 +1,6 @@
 package dev.ridill.oar.statistics.domain.model
 
 import dev.ridill.oar.core.domain.model.Currency
-import dev.ridill.oar.core.domain.util.DateUtil
 import kotlinx.datetime.LocalDate
 
 data class CycleSummary(
@@ -17,6 +16,4 @@ data class CycleSummary(
     val totalDays: Int,
     val elapsedDays: Int,
 ) {
-    val description: String
-        get() = DateUtil.prettyDateRange(startDate, endDate)
 }

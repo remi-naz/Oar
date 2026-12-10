@@ -11,13 +11,13 @@ import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.domain.util.textAsFlow
 import dev.ridill.oar.core.ui.navigation.PileSweepOutConfirmationSheetRoute
-import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.moneyPiles.domain.repository.PileSweepOutRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +35,7 @@ class PileSweepOutViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val repo: PileSweepOutRepository,
     private val eventBus: EventBus<PileSweepOutEvent>,
+    private val numberFormatter: NumberFormatter,
 ) : ViewModel(), PileSweepOutActions {
 
     private val timestampNow = MutableStateFlow(DateUtil.now())
@@ -50,7 +51,7 @@ class PileSweepOutViewModel(
         init = { TextFieldState() }
     )
     private val amountInputParsed = sweepAmountInput.textAsFlow()
-        .mapLatest { TextFormat.parseNumber(it) }
+        .mapLatest { numberFormatter.parseNumber(it) }
         .mapLatest { it.orZero() }
         .distinctUntilChanged()
 
@@ -149,7 +150,7 @@ class PileSweepOutViewModel(
         viewModelScope.launch {
             val aggregate = pileAggregate.first()
             sweepAmountInput.setTextAndPlaceCursorAtEnd(
-                TextFormat.number(
+                numberFormatter.number(
                     value = aggregate,
                     isGroupingUsed = false
                 )

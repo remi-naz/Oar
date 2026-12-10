@@ -1,7 +1,5 @@
 package dev.ridill.oar.settings.presentation.backupSettings
 
-import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.settings.domain.modal.BackupInterval
 import dev.ridill.oar.settings.domain.repositoty.FatalBackupError
 import kotlinx.datetime.LocalDateTime
@@ -14,10 +12,4 @@ data class BackupSettingsState(
     val isBackupRunning: Boolean = false,
     val isEncryptionPasswordAvailable: Boolean = false,
     val fatalBackupError: FatalBackupError? = null,
-) {
-    val lastBackupDateFormatted: UiText?
-        get() = lastBackupDateTime?.let { DateUtil.prettyDateAgo(it.date) }
-
-    fun getBackupTimeFormatted(is24HourFormat: Boolean): String? =
-        lastBackupDateTime?.let { DateUtil.formatShortTime(it, is24HourFormat) }
-}
+)

@@ -3,7 +3,6 @@ package dev.ridill.oar.schedules.presentation.addEditSchedule
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -12,7 +11,7 @@ import kotlin.time.Instant
 
 data class AddEditScheduleState(
     val menuOptions: Set<AddEditScheduleOption> = emptySet(),
-    val currency: Currency = LocaleUtil.defaultCurrency,
+    val currency: Currency,
     val isLoading: Boolean = false,
     val fundMovement: FundMovement = FundMovement.OUT,
     val isAmountInputAnExpression: Boolean = false,

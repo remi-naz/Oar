@@ -38,7 +38,7 @@ val moneyPileModule = module {
     factoryOf(::MoneyPileRepositoryImpl) bind MoneyPileRepository::class
     factory<PileReminder> { AlarmManagerPileReminder(androidContext(), get()) }
     factory<NotificationHelper<MoneyPileDetails>>(OarQualifier.PileReminderNotifications) {
-        PileReminderNotificationHelper(androidContext())
+        PileReminderNotificationHelper(androidContext(), get())
     }
     factoryOf(::PileReminderRepositoryImpl) bind PileReminderRepository::class
 

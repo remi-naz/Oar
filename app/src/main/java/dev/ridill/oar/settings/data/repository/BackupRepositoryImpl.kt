@@ -13,9 +13,9 @@ import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
 import dev.ridill.oar.core.domain.model.DataError
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.service.DateFormatter
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.logW
@@ -53,7 +53,8 @@ class BackupRepositoryImpl(
     private val configDao: ConfigDao,
     private val backupWorkManager: BackupWorkManager,
     private val authRepo: AuthRepository,
-    private val json: Json
+    private val json: Json,
+    private val dateFormatter: DateFormatter
 ) : BackupRepository {
     override suspend fun checkForBackup(): Result<BackupDetails, DataError> =
         tryNetworkCall {
@@ -125,8 +126,10 @@ class BackupRepositoryImpl(
             appProperties = mapOf(
                 GDriveApi.APP_PROPERTIES_KEY_HASH_SALT to passwordHashSalt,
                 GDriveApi.APP_PROPERTIES_KEY_ENCRYPTION_SCHEME to EncryptionScheme.ARGON2_GCM.name,
-                GDriveApi.APP_PROPERTIES_KEY_BACKUP_TIMESTAMP to DateUtil.now()
-                    .format(DatePattern.IsoLocalDateTime)
+                GDriveApi.APP_PROPERTIES_KEY_BACKUP_TIMESTAMP to dateFormatter.format(
+                    DateUtil.now(),
+                    DatePattern.IsoLocalDateTime
+                )
             )
         )
         val metadataJson = json.encodeToString(metadataDto)

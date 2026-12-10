@@ -8,7 +8,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import java.nio.ByteBuffer
-import java.util.Locale
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -40,18 +39,16 @@ val String.Companion.NewLine: String get() = "\n"
 fun String.toUUID(): UUID = UUID.nameUUIDFromBytes(this.toByteArray())
 
 fun String.capitalizeFirstChar(): String =
-    this.replaceFirstChar { if (it.isLowerCase()) it.titlecase(LocaleUtil.defaultLocale) else it.toString() }
+    this.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
 
-fun List<String>.joinToCapitalizedString(
-    locale: Locale = LocaleUtil.defaultLocale
-): String = buildString {
+fun List<String>.joinToCapitalizedString(): String = buildString {
     this@joinToCapitalizedString.forEach { word ->
         if (word.length == 1) {
-            append(word.uppercase(locale))
+            append(word.uppercase())
         } else {
             append(
                 word.replaceFirstChar {
-                    if (it.isLowerCase()) it.titlecase(LocaleUtil.defaultLocale)
+                    if (it.isLowerCase()) it.titlecase()
                     else it.toString()
                 }
             )

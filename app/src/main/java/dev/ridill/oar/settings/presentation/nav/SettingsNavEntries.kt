@@ -53,7 +53,7 @@ import dev.ridill.oar.core.ui.navigation.SettingsRoute
 import dev.ridill.oar.core.ui.navigation.UpdateBudgetSheetRoute
 import dev.ridill.oar.core.ui.util.BiometricUtil
 import dev.ridill.oar.core.ui.util.LocalCurrencyPreference
-import dev.ridill.oar.core.ui.util.TextFormat
+import dev.ridill.oar.core.ui.util.formatNumber
 import dev.ridill.oar.core.ui.util.launchAppNotificationSettings
 import dev.ridill.oar.core.ui.util.launchExactAlarmPermissionSettings
 import dev.ridill.oar.core.ui.util.launchShareFile
@@ -178,7 +178,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
         }
 
         UpdateBudgetSheet(
-            placeholder = TextFormat.number(currentBudget),
+            placeholder = formatNumber(currentBudget),
             inputState = inputState,
             onConfirm = viewModel::onConfirm,
             errorMessage = inputError

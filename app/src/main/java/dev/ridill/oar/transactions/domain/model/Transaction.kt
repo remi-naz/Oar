@@ -5,7 +5,6 @@ import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Empty
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 
@@ -27,13 +26,13 @@ data class Transaction(
         get() = Currency(currencyCode)
 
     companion object {
-        val DEFAULT = Transaction(
+        fun new(currency: Currency) = Transaction(
             id = OarDatabase.DEFAULT_ID_LONG,
             amount = String.Empty,
             note = String.Empty,
             timestamp = DateUtil.now(),
             type = FundMovement.OUT,
-            currencyCode = LocaleUtil.defaultCurrency.currencyCode,
+            currencyCode = currency.currencyCode,
             tagId = null,
             folderId = null,
             excluded = false,

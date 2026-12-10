@@ -42,6 +42,7 @@ import dev.ridill.oar.core.ui.components.OarModalBottomSheet
 import dev.ridill.oar.core.ui.components.OarTextField
 import dev.ridill.oar.core.ui.components.rememberAmountOutputTransformation
 import dev.ridill.oar.core.ui.theme.IconSizeMedium
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 import dev.ridill.oar.transactions.presentation.amountTransformation.AmountTransformationSheet
 import dev.ridill.oar.transactions.presentation.amountTransformation.AmountTransformationViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -56,7 +57,7 @@ fun AmountInput(
     label: String? = null,
     placeholder: String? = stringResource(R.string.amount_zero),
     colors: TextFieldColors = DefaultColors,
-    prefix: @Composable (() -> Unit)? = { Text(currency.symbol) },
+    prefix: @Composable (() -> Unit)? = { Text(LocalCurrencyInfoProvider.current.symbol(currency)) },
     supportingText: @Composable (() -> Unit)? = null,
     isInputAnExpression: Boolean = false,
     onExpressionEvalClick: () -> Unit = {},

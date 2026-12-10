@@ -3,7 +3,6 @@ package dev.ridill.oar.statistics.presentation
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.core.domain.model.ChartSlice
 import dev.ridill.oar.core.domain.model.Currency
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.statistics.domain.model.CycleSummary
 import dev.ridill.oar.statistics.domain.model.StatisticsCardConfig
 import dev.ridill.oar.statistics.presentation.components.StatTile
@@ -15,7 +14,7 @@ data class StatisticsState(
     val remainingFunds: ChartSlice? = null,
     /** Highlight tiles in display order. Column count is decided by the grid from its width. */
     val statTiles: List<StatTile> = emptyList(),
-    val currency: Currency = LocaleUtil.defaultCurrency,
+    val currency: Currency,
     val showExcluded: Boolean = false,
     val isEmpty: Boolean = false,
     /**

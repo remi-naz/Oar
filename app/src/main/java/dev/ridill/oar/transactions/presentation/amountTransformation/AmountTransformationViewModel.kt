@@ -3,14 +3,15 @@ package dev.ridill.oar.transactions.presentation.amountTransformation
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.ifInfinite
 import dev.ridill.oar.core.domain.util.orZero
-import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.transactions.domain.model.AmountTransformation
 
 class AmountTransformationViewModel(
-    private val savedStateHandle: SavedStateHandle
+    private val savedStateHandle: SavedStateHandle,
+    private val numberFormatter: NumberFormatter
 ) : ViewModel() {
     val selectedTransformation = savedStateHandle
         .getStateFlow(SELECTED_TRANSFORMATION, AmountTransformation.DIVIDE_BY)
@@ -35,7 +36,7 @@ class AmountTransformationViewModel(
                 amount * (factor.toFloatOrNull().orZero() / 100f)
         }.ifInfinite { Double.Zero }
 
-        return TextFormat.number(result)
+        return numberFormatter.number(result)
     }
 }
 

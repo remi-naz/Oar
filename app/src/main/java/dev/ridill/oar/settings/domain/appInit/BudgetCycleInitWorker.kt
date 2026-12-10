@@ -12,6 +12,7 @@ import dev.ridill.oar.budgetCycles.data.cycleManager.postCycleCompleted
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.notification.NotificationHelper
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.logW
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +24,8 @@ class BudgetCycleInitWorker(
     private val appContext: Context,
     workerParams: WorkerParameters,
     private val repo: BudgetCycleRepository,
-    private val notificationHelper: NotificationHelper<BudgetCycleEntry>
+    private val notificationHelper: NotificationHelper<BudgetCycleEntry>,
+    private val numberFormatter: NumberFormatter
 ) : CoroutineWorker(appContext, workerParams) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         startForeground()
@@ -34,7 +36,7 @@ class BudgetCycleInitWorker(
         if (overdueResult is dev.ridill.oar.core.domain.model.Result.Success) {
             val summary = overdueResult.data
             if (summary != null && overdueCycleId != null)
-                notificationHelper.postCycleCompleted(appContext, overdueCycleId, summary)
+                notificationHelper.postCycleCompleted(appContext, overdueCycleId, summary, numberFormatter)
         }
         if (overdueResult is dev.ridill.oar.core.domain.model.Result.Error) {
             logW(TAG) { "Completing overdue cycle failed: ${overdueResult.error}" }

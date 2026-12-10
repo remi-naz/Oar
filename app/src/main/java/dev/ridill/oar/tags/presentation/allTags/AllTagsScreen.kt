@@ -42,6 +42,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.ConfirmationDialog
 import dev.ridill.oar.core.ui.components.OarScaffold
@@ -49,6 +50,7 @@ import dev.ridill.oar.core.ui.components.SnackbarController
 import dev.ridill.oar.core.ui.components.listEmptyIndicator
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.spacing
+import dev.ridill.oar.core.ui.util.format
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.tags.domain.model.Tag
 import dev.ridill.oar.tags.presentation.components.TagListItem
@@ -151,7 +153,7 @@ fun AllTagsScreen(
                             name = item.name,
                             color = item.color,
                             excluded = item.excluded,
-                            createdTimestamp = item.createdTimestampFormatted,
+                            createdTimestamp = item.createdTimestamp.format(DatePattern.MediumDate),
                             selected = selected,
                             modifier = Modifier
                                 .fillParentMaxWidth()
@@ -286,7 +288,7 @@ private fun AllTagsTopAppBar(
                         name = item.name,
                         color = item.color,
                         excluded = item.excluded,
-                        createdTimestamp = item.createdTimestampFormatted,
+                        createdTimestamp = item.createdTimestamp.format(DatePattern.MediumDate),
                         modifier = Modifier
                             .fillMaxWidth()
                             .animateItem()

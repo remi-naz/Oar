@@ -53,7 +53,9 @@ import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import dev.ridill.oar.R
 import dev.ridill.oar.core.data.util.BuildUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
+import dev.ridill.oar.core.domain.service.DateFormatter
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.ui.components.CollectFlowEffect
 import dev.ridill.oar.core.ui.components.circularReveal
@@ -68,18 +70,25 @@ import dev.ridill.oar.core.ui.navigation.rememberNavResultBusNavEntryDecorator
 import dev.ridill.oar.core.ui.navigation.rememberOarNavigator
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.util.BiometricUtil
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 import dev.ridill.oar.core.ui.util.LocalCurrencyPreference
+import dev.ridill.oar.core.ui.util.LocalDateFormatter
+import dev.ridill.oar.core.ui.util.LocalNumberFormatter
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.core.ui.util.isPermissionGranted
 import dev.ridill.oar.settings.domain.modal.AppTheme
 import dev.ridill.oar.settings.presentation.securitySettings.AppLockedOverlay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class OarActivity : AppCompatActivity() {
 
     private val viewModel: OarViewModel by viewModel()
+    private val currencyInfo: CurrencyInfoProvider by inject()
+    private val numberFormatter: NumberFormatter by inject()
+    private val dateFormatter: DateFormatter by inject()
     private val pendingDeepLink = mutableStateOf<NavKey?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -127,7 +136,7 @@ class OarActivity : AppCompatActivity() {
             val isAppLocked by viewModel.isAppLocked.collectAsStateWithLifecycle(false)
             val appLockErrorMessage by viewModel.appLockAuthErrorMessage.collectAsStateWithLifecycle()
             val appCurrencyPreference by viewModel.currencyPreference
-                .collectAsStateWithLifecycle(LocaleUtil.defaultCurrency)
+                .collectAsStateWithLifecycle(currencyInfo.deviceCurrency)
             val darkTheme = when (appTheme) {
                 AppTheme.SYSTEM_DEFAULT -> isSystemInDarkTheme()
                 AppTheme.LIGHT -> false
@@ -172,7 +181,10 @@ class OarActivity : AppCompatActivity() {
             }
 
             CompositionLocalProvider(
-                LocalCurrencyPreference provides appCurrencyPreference
+                LocalCurrencyPreference provides appCurrencyPreference,
+                LocalCurrencyInfoProvider provides currencyInfo,
+                LocalNumberFormatter provides numberFormatter,
+                LocalDateFormatter provides dateFormatter
             ) {
                 ScreenContent(
                     navigator = navigator,

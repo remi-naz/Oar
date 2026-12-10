@@ -35,6 +35,7 @@ import dev.ridill.oar.core.ui.components.SpacerSmall
 import dev.ridill.oar.core.ui.components.rememberAmountOutputTransformation
 import dev.ridill.oar.core.ui.theme.BorderWidthStandard
 import dev.ridill.oar.core.ui.theme.spacing
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 
 @Composable
 fun SetupBudgetCyclesPage(
@@ -130,7 +131,7 @@ private fun BudgetInput(
                     border = BorderStroke(BorderWidthStandard, contentColor)
                 ) {
                     Text(
-                        text = selectedCurrency.symbol,
+                        text = LocalCurrencyInfoProvider.current.symbol(selectedCurrency),
                         color = contentColor
                     )
                 }

@@ -77,7 +77,6 @@ import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.domain.util.UtilConstants
-import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.plus
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.ConfirmationDialog
@@ -96,6 +95,7 @@ import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.PaddingSide
 import dev.ridill.oar.core.ui.util.exclude
+import dev.ridill.oar.core.ui.util.format
 import dev.ridill.oar.settings.presentation.components.SimplePreference
 import dev.ridill.oar.settings.presentation.components.SwitchPreference
 import dev.ridill.oar.tags.presentation.tagSelection.TagSelectionField
@@ -505,7 +505,7 @@ private fun PreviewScreenContent() {
             snackbarController = rememberSnackbarController(),
             amountInputState = rememberTextFieldState(),
             noteInputState = rememberTextFieldState(),
-            state = AddEditTransactionState(),
+            state = AddEditTransactionState(currency = Currency("INR")),
             actions = object : AddEditTransactionActions {
                 override fun onCurrencySelect(currency: Currency) {}
                 override fun onAmountFocusLost() {}

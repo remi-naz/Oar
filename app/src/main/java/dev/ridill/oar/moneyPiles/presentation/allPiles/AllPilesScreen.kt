@@ -49,7 +49,6 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.EmptyListIndicator
 import dev.ridill.oar.core.ui.components.OarScaffold
@@ -59,6 +58,7 @@ import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.SelectableColorsList
 import dev.ridill.oar.core.ui.theme.spacing
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileEntryUiModel
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
@@ -290,7 +290,7 @@ private fun PreviewAllPilesScreen() {
                     name = "Pile $it",
                     icon = PileIcon.LandProperty,
                     color = SelectableColorsList.random(),
-                    currency = LocaleUtil.defaultCurrency,
+                    currency = LocalCurrencyInfoProvider.current.deviceCurrency,
                     targetAmount = 5000.0,
                     savedAmount = 3200.0,
                     locked = it % 2 == 0,

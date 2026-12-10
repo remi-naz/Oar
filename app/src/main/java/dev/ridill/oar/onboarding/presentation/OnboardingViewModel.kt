@@ -22,9 +22,9 @@ import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.logD
@@ -62,6 +62,7 @@ class OnboardingViewModel(
     private val authRepo: AuthRepository,
     private val cycleRepo: BudgetCycleRepository,
     appInitWorkManager: AppInitWorkManager,
+    private val currencyInfo: CurrencyInfoProvider,
 ) : ViewModel(), OnboardingActions {
 
     val signInAndDataRestoreState = savedStateHandle
@@ -101,7 +102,7 @@ class OnboardingViewModel(
     )
 
     private val currencyCode = savedStateHandle
-        .getStateFlow(SELECTED_CURRENCY, LocaleUtil.defaultCurrency.currencyCode)
+        .getStateFlow(SELECTED_CURRENCY, currencyInfo.deviceCurrency.currencyCode)
     private val currency = currencyCode.mapLatest { Currency(it) }
 
     private val _isLoading = MutableStateFlow(false)
@@ -133,7 +134,7 @@ class OnboardingViewModel(
             isLoading = isLoading
         )
     }.onStart { collectRestoreWorkState() }
-        .asStateFlow(viewModelScope, OnboardingState())
+        .asStateFlow(viewModelScope, OnboardingState(appCurrency = currencyInfo.deviceCurrency))
 
     init {
         appInitWorkManager.startAppInitWorker()

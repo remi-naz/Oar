@@ -395,6 +395,7 @@ private fun PreviewAddEditPileScreen() {
         AddEditPileScreen(
             isEditMode = false,
             state = AddEditPileState(
+                currency = Currency("INR"),
                 reminderCadence = PileReminderCadence.MONTHLY,
                 reminderBehavior = PileReminderBehavior.REMIND,
                 locked = true,

@@ -3,7 +3,6 @@ package dev.ridill.oar.transactions.presentation.addEditTransaction
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
@@ -11,7 +10,7 @@ import kotlin.time.Instant
 
 data class AddEditTransactionState(
     val menuOptions: Set<AddEditTxOption> = emptySet(),
-    val currency: Currency = LocaleUtil.defaultCurrency,
+    val currency: Currency,
     val isLoading: Boolean = false,
     val fundMovement: FundMovement = FundMovement.OUT,
     val isAmountInputAnExpression: Boolean = false,

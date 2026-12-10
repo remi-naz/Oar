@@ -3,10 +3,8 @@ package dev.ridill.oar.tags.domain.model
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import dev.ridill.oar.core.data.db.OarDatabase
-import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Empty
-import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.ui.theme.SelectableColorsList
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
@@ -21,9 +19,6 @@ data class Tag(
 ) {
     val color: Color
         get() = Color(colorCode)
-
-    val createdTimestampFormatted: String
-        get() = createdTimestamp.format(DatePattern.MediumDate)
 
     companion object {
         val NEW = Tag(

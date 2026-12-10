@@ -23,7 +23,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.Currency
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.ui.components.BodySmallText
 import dev.ridill.oar.core.ui.components.DisplaySmallText
@@ -36,7 +35,8 @@ import dev.ridill.oar.core.ui.theme.NegativeRed
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PositiveGreen
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.core.ui.util.TextFormat
+import dev.ridill.oar.core.ui.util.formatCurrency
+import dev.ridill.oar.core.ui.util.formatPercent
 import dev.ridill.oar.folders.domain.model.AggregateType
 
 @Composable
@@ -78,7 +78,7 @@ internal fun CycleSummaryCard(
                             .alignBy(LastBaseline)
                     ) {
                         DisplaySmallText(
-                            text = TextFormat.currencyAmount(amount = it, currency = currency),
+                            text = formatCurrency(amount = it, currency = currency),
                             color = netColor,
                         )
                     }
@@ -93,7 +93,7 @@ internal fun CycleSummaryCard(
                         TitleMediumText(
                             text = stringResource(
                                 R.string.of_value,
-                                TextFormat.currencyAmount(amount = it, currency = baseCurrency),
+                                formatCurrency(amount = it, currency = baseCurrency),
                             ),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -127,7 +127,7 @@ internal fun CycleSummaryCard(
                     BodySmallText(
                         text = stringResource(
                             R.string.statistics_budget_used,
-                            TextFormat.percent(animatedFraction.value)
+                            formatPercent(animatedFraction.value)
                         ),
                         color = LocalContentColor.current.copy(alpha = ContentAlpha.SUB_CONTENT)
                     )
@@ -150,13 +150,13 @@ internal fun CycleSummaryCard(
             ) {
                 SummaryTile(
                     label = stringResource(R.string.statistics_spent),
-                    value = TextFormat.currencyAmount(amount = spent, currency = currency),
+                    value = formatCurrency(amount = spent, currency = currency),
                     color = NegativeRed,
                     modifier = Modifier.weight(1f)
                 )
                 SummaryTile(
                     label = stringResource(R.string.statistics_received),
-                    value = TextFormat.currencyAmount(amount = received, currency = currency),
+                    value = formatCurrency(amount = received, currency = currency),
                     color = PositiveGreen,
                     modifier = Modifier.weight(1f)
                 )
@@ -205,8 +205,8 @@ private fun PreviewCycleSummaryCard() {
                 spent = 41_280.0,
                 received = 8_400.0,
                 budget = 60_000L,
-                baseCurrency = LocaleUtil.currencyForCode("USD"),
-                currency = LocaleUtil.currencyForCode("INR"),
+                baseCurrency = Currency("USD"),
+                currency = Currency("INR"),
                 usageFraction = 0.50f,
                 totalDays = 30,
                 elapsedDays = 10,
@@ -228,8 +228,8 @@ private fun PreviewCycleSummaryCardOverBudget() {
                 spent = 41_280.0,
                 received = 8_400.0,
                 budget = 60_000L,
-                baseCurrency = LocaleUtil.currencyForCode("USD"),
-                currency = LocaleUtil.currencyForCode("INR"),
+                baseCurrency = Currency("USD"),
+                currency = Currency("INR"),
                 usageFraction = 0.50f,
                 totalDays = 30,
                 elapsedDays = 10,

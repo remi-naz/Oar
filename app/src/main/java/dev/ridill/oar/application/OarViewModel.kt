@@ -6,9 +6,9 @@ import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.remoteConfig.RemoteConfigService
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.service.ReceiverService
 import dev.ridill.oar.core.domain.util.EventBus
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.settings.domain.appInit.AppInitWorkManager
@@ -31,7 +31,8 @@ class OarViewModel(
     private val appInitWorkManager: AppInitWorkManager,
     private val remoteConfigService: RemoteConfigService,
     cycleRepo: BudgetCycleRepository,
-    private val eventBus: EventBus<OarEvent>
+    private val eventBus: EventBus<OarEvent>,
+    private val currencyInfo: CurrencyInfoProvider
 ) : ViewModel() {
     private val preferences = preferencesManager.preferences
 
@@ -59,7 +60,7 @@ class OarViewModel(
 
     private val activeCycle = cycleRepo.getActiveCycleFlow()
     val currencyPreference = activeCycle
-        .mapLatest { it?.currency ?: LocaleUtil.defaultCurrency }
+        .mapLatest { it?.currency ?: currencyInfo.deviceCurrency }
         .distinctUntilChanged()
 
     val events = eventBus.eventFlow

@@ -8,8 +8,8 @@ import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.util.Empty
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.transactions.data.local.TransactionDao
 import dev.ridill.oar.transactions.data.local.entity.TransactionEntity
@@ -33,6 +33,7 @@ internal class AllTransactionsRepositoryImpl(
     private val cycleRepo: BudgetCycleRepository,
     private val repo: TransactionRepository,
     private val preferencesManager: PreferencesManager,
+    private val currencyInfo: CurrencyInfoProvider,
 ) : AllTransactionsRepository {
     override fun getAllTransactionsPaged(
         cycleIds: Set<Long>?,
@@ -93,7 +94,7 @@ internal class AllTransactionsRepositoryImpl(
     ): Long = withContext(Dispatchers.IO) {
         db.withWriteTransaction {
             val currentCurrencyPref = cycleRepo.getActiveCycleFlow().first()?.currency
-                ?: LocaleUtil.defaultCurrency
+                ?: currencyInfo.deviceCurrency
             val aggregatedAmount = aggregationsDao.getAggregateAmountForCycle(-1L)
             var insertedId = -1L
             if (aggregatedAmount != Double.Zero) {

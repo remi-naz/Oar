@@ -68,7 +68,7 @@ class ScheduleReminderNotificationHelper(
                 context.getString(
                     R.string.you_have_a_payment_of_amount_due_today,
                     data.amount.toString()
-//            TextFormat.currency(amount = data.amount, currency = currency)
+//            numberFormatter.currency(amount = data.amount, currency = currency)
                 )
             )
             .addAction(buildMarkPaidAction(data.id))

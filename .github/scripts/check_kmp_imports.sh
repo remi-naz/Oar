@@ -51,6 +51,8 @@ current() {
   echo "support_sqlite=$(count '^import androidx\.sqlite\.db\.')"
   echo "android_only_ui_libs=$(count '^import (coil\.|com\.airbnb\.lottie)')"
   echo "jvm_crypto_in_domain=$(count '^import (javax\.crypto|java\.security)\.' '/domain/')"
+  # Locale-aware text stays behind CurrencyInfoProvider, NumberFormatter and DateFormatter
+  echo "jvm_locale_text_outside_data=$(count '^import java\.(text\.|util\.Locale)' '' '/data/')"
 }
 
 if [[ "${1:-}" == "--update" ]]; then

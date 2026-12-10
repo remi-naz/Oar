@@ -14,10 +14,11 @@ import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.service.ExpEvalService
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.orZero
@@ -28,7 +29,6 @@ import dev.ridill.oar.core.ui.navigation.AddEditScheduleResult
 import dev.ridill.oar.core.ui.navigation.AddEditScheduleRoute
 import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
 import dev.ridill.oar.core.ui.navigation.toSchedule
-import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.schedules.domain.model.Schedule
 import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
@@ -51,7 +51,9 @@ class AddEditScheduleViewModel(
     private val cycleRepo: BudgetCycleRepository,
     private val repo: AddEditScheduleRepository,
     private val evalService: ExpEvalService,
-    private val eventBus: EventBus<AddEditScheduleEvent>
+    private val eventBus: EventBus<AddEditScheduleEvent>,
+    private val currencyInfo: CurrencyInfoProvider,
+    private val numberFormatter: NumberFormatter
 ) : ViewModel(), AddEditScheduleActions {
 
     private val isLoading = MutableStateFlow(false)
@@ -64,7 +66,7 @@ class AddEditScheduleViewModel(
         key = SCHEDULE_INPUT
     ) { MutableStateFlow(null) }
     private val currency = scheduleInput
-        .mapLatest { it?.currency ?: LocaleUtil.defaultCurrency }
+        .mapLatest { it?.currency ?: currencyInfo.deviceCurrency }
         .distinctUntilChanged()
 
     val amountInputState = savedStateHandle.saveable(
@@ -163,7 +165,7 @@ class AddEditScheduleViewModel(
         )
     }
         .onStart { buildMenuOptions() }
-        .asStateFlow(viewModelScope, AddEditScheduleState())
+        .asStateFlow(viewModelScope, AddEditScheduleState(currency = currencyInfo.deviceCurrency))
 
     val events = eventBus.eventFlow
 
@@ -185,8 +187,8 @@ class AddEditScheduleViewModel(
             }
 
             val isFreshSchedule = loadedSchedule == null
-            val schedule = loadedSchedule ?: Schedule.DEFAULT.copy(
-                currencyCode = (activeCycle?.currency ?: LocaleUtil.defaultCurrency).currencyCode
+            val schedule = loadedSchedule ?: Schedule.new(currencyInfo.deviceCurrency).copy(
+                currencyCode = (activeCycle?.currency ?: currencyInfo.deviceCurrency).currencyCode
             )
 
             val dateNow = DateUtil.now()
@@ -200,7 +202,7 @@ class AddEditScheduleViewModel(
                 )
             }
             amountInputState.setTextAndPlaceCursorAtEnd(
-                if (isFreshSchedule) "" else TextFormat.number(
+                if (isFreshSchedule) "" else numberFormatter.number(
                     schedule.amount,
                     isGroupingUsed = false
                 )
@@ -244,8 +246,8 @@ class AddEditScheduleViewModel(
 
         val isExpression = evalService.isExpression(amountInput)
         val result = if (isExpression) evalService.evalOrNull(amountInput)
-        else TextFormat.parseNumber(amountInput)
-        amountInputState.setTextAndPlaceCursorAtEnd(TextFormat.number(result.orZero()))
+        else numberFormatter.parseNumber(amountInput)
+        amountInputState.setTextAndPlaceCursorAtEnd(numberFormatter.number(result.orZero()))
     }
 
     override fun onRecommendedAmountClick(amount: Long) {
@@ -378,7 +380,7 @@ class AddEditScheduleViewModel(
 
             val isExp = evalService.isExpression(amountInput)
             val evaluatedAmount = (if (isExp) evalService.evalOrNull(amountInput)
-            else TextFormat.parseNumber(amountInput)) ?: -1.0
+            else numberFormatter.parseNumber(amountInput)) ?: -1.0
             if (evaluatedAmount < Double.Zero) {
                 eventBus.send(
                     AddEditScheduleEvent.ShowUiMessage(
