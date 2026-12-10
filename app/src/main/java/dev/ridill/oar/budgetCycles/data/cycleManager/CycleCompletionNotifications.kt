@@ -6,12 +6,13 @@ import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleSummary
 import dev.ridill.oar.core.data.notification.NotificationHelper
-import dev.ridill.oar.core.ui.util.TextFormat
+import dev.ridill.oar.core.domain.service.NumberFormatter
 
 fun NotificationHelper<BudgetCycleEntry>.postCycleCompleted(
     context: Context,
     cycleId: Long,
-    summary: BudgetCycleSummary
+    summary: BudgetCycleSummary,
+    numberFormatter: NumberFormatter
 ) = postNotification(cycleId.hashCode()) {
     this.setContentTitle(context.getString(R.string.cycle_completed))
     this.setStyle(
@@ -21,7 +22,7 @@ fun NotificationHelper<BudgetCycleEntry>.postCycleCompleted(
                 context.getString(
                     R.string.cycle_summary,
                     context.getString(summary.aggregateType.labelRes),
-                    TextFormat.currency(summary.aggregateAmount, summary.currency)
+                    numberFormatter.currency(summary.aggregateAmount, summary.currency)
                 )
             )
     )

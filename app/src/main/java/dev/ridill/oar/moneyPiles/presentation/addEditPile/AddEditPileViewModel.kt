@@ -14,14 +14,14 @@ import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.EventBus
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.ui.navigation.AddEditMoneyPileRoute
 import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
 import dev.ridill.oar.core.ui.theme.SelectableColorsList
-import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.moneyPiles.domain.model.AddEditPileOption
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
@@ -46,6 +46,8 @@ class AddEditPileViewModel(
     private val repo: AddEditPileRepository,
     private val cycleRepo: BudgetCycleRepository,
     private val eventBus: EventBus<AddEditPileEvent>,
+    private val currencyInfo: CurrencyInfoProvider,
+    private val numberFormatter: NumberFormatter,
 ) : ViewModel(), AddEditPileActions {
 
     val isEditMode get() = route.pileId != INVALID_ID_LONG
@@ -103,7 +105,7 @@ class AddEditPileViewModel(
         .mapLatest {
             it?.currency
                 ?: cycleRepo.getActiveCycle()?.currency
-                ?: LocaleUtil.defaultCurrency
+                ?: currencyInfo.deviceCurrency
         }.distinctUntilChanged()
 
     private val menuOptions = savedStateHandle
@@ -149,7 +151,7 @@ class AddEditPileViewModel(
         )
     }
         .onStart { buildOptions() }
-        .asStateFlow(viewModelScope, AddEditPileState())
+        .asStateFlow(viewModelScope, AddEditPileState(currency = currencyInfo.deviceCurrency))
 
     val events = eventBus.eventFlow
 
@@ -161,20 +163,20 @@ class AddEditPileViewModel(
         if (pileInput.value != null) return
         viewModelScope.launch {
             val activeCycle = cycleRepo.getActiveCycle()
-            val pile = repo.getPileById(route.pileId) ?: MoneyPileDetails.NEW.copy(
-                currencyCode = (activeCycle?.currency ?: LocaleUtil.defaultCurrency).currencyCode
+            val pile = repo.getPileById(route.pileId) ?: MoneyPileDetails.new(currencyInfo.deviceCurrency).copy(
+                currencyCode = (activeCycle?.currency ?: currencyInfo.deviceCurrency).currencyCode
             )
             pileInput.update { pile }
             nameState.setTextAndPlaceCursorAtEnd(pile.name)
             targetAmountState.setTextAndPlaceCursorAtEnd(
                 pile.targetAmount
                     ?.takeIf { it > Double.Zero }
-                    ?.let(TextFormat::number).orEmpty()
+                    ?.let(numberFormatter::number).orEmpty()
             )
             reminderAmountState.setTextAndPlaceCursorAtEnd(
                 pile.reminderAmount
                     ?.takeIf { it > Double.Zero }
-                    ?.let(TextFormat::number).orEmpty()
+                    ?.let(numberFormatter::number).orEmpty()
             )
         }
     }
@@ -240,7 +242,7 @@ class AddEditPileViewModel(
                 return@launch
             }
 
-            val reminderAmount = TextFormat
+            val reminderAmount = numberFormatter
                 .parseNumber(reminderAmountState.text.toString())
 
             if (input.reminderCadence != PileReminderCadence.NO_REMIND &&
@@ -260,9 +262,9 @@ class AddEditPileViewModel(
 
             _isLoading.update { true }
 
-            val targetAmount = TextFormat
+            val targetAmount = numberFormatter
                 .parseNumber(targetAmountState.text.toString())
-            val starterAmount = TextFormat
+            val starterAmount = numberFormatter
                 .parseNumber(starterAmountState.text.toString())
                 ?.takeIf { !isEditMode }
             val pileToSave = if (input.reminderCadence == PileReminderCadence.NO_REMIND) {

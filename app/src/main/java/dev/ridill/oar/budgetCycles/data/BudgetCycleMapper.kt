@@ -4,14 +4,14 @@ import dev.ridill.oar.budgetCycles.data.local.entity.BudgetCycleEntity
 import dev.ridill.oar.budgetCycles.data.local.view.BudgetCycleDetailsView
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.budgetCycles.domain.model.CycleHistoryEntry
-import dev.ridill.oar.core.domain.util.LocaleUtil
+import dev.ridill.oar.core.domain.model.Currency
 
 fun BudgetCycleDetailsView.toEntry(): BudgetCycleEntry = BudgetCycleEntry(
     id = id,
     startDate = startDate,
     endDate = endDate,
     budget = budget,
-    currency = LocaleUtil.currencyForCode(currencyCode),
+    currency = Currency(currencyCode),
     active = active
 )
 
@@ -20,7 +20,7 @@ fun BudgetCycleEntity.toEntry(active: Boolean): BudgetCycleEntry = BudgetCycleEn
     startDate = startDate,
     endDate = endDate,
     budget = budget,
-    currency = LocaleUtil.currencyForCode(currencyCode),
+    currency = Currency(currencyCode),
     active = active
 )
 
@@ -37,7 +37,7 @@ fun BudgetCycleDetailsView.toHistoryEntry(): CycleHistoryEntry = CycleHistoryEnt
     startDate = startDate,
     endDate = endDate,
     budget = budget,
-    currency = LocaleUtil.currencyForCode(currencyCode),
+    currency = Currency(currencyCode),
     active = active,
     aggregate = aggregate
 )

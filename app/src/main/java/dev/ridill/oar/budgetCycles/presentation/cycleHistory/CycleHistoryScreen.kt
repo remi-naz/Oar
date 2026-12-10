@@ -43,7 +43,6 @@ import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.model.ActiveCycleOption
 import dev.ridill.oar.budgetCycles.domain.model.CycleHistoryEntry
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.domain.util.WhiteSpace
 import dev.ridill.oar.core.ui.components.BackArrowButton
@@ -67,9 +66,13 @@ import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.PositiveGreen
 import dev.ridill.oar.core.ui.theme.spacing
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
+import dev.ridill.oar.core.ui.util.formatCurrency
+import dev.ridill.oar.core.ui.util.formatDateRange
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.core.ui.util.isNotEmpty
 import dev.ridill.oar.core.ui.util.plus
+import kotlin.math.absoluteValue
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -115,8 +118,8 @@ fun BudgetCyclesScreenContent(
                     ActiveCycleDetails(
                         startDate = cycle.startDate,
                         endDate = cycle.endDate,
-                        budget = cycle.budgetFormatted,
-                        aggregate = cycle.aggregateFormatted,
+                        budget = formatCurrency(cycle.budget, cycle.currency),
+                        aggregate = formatCurrency(cycle.aggregate.absoluteValue, cycle.currency),
                         onCycleOptionsClick = actions::onCycleOptionsClick,
                         cycleProgressFraction = { state.activeCycleProgressFraction },
                         showCompleteAction = state.showCycleCompleteAction,
@@ -157,9 +160,9 @@ fun BudgetCyclesScreenContent(
                 ) { index ->
                     history[index]?.let { cycle ->
                         CycleHistoryItem(
-                            description = cycle.description,
-                            budget = cycle.budgetFormatted,
-                            aggregate = cycle.aggregateFormatted,
+                            description = formatDateRange(cycle.startDate, cycle.endDate),
+                            budget = formatCurrency(cycle.budget, cycle.currency),
+                            aggregate = formatCurrency(cycle.aggregate.absoluteValue, cycle.currency),
                             isUnderBudget = cycle.isWithinBudget,
                             modifier = Modifier
                                 .animateItem()
@@ -255,7 +258,7 @@ private fun ActiveCycleDetails(
                             append(String.WhiteSpace)
                         }
                         withStyle(SpanStyle(color = contentColor)) {
-                            append(DateUtil.prettyDateRange(startDate, endDate))
+                            append(formatDateRange(startDate, endDate))
                         }
                     }
                 )
@@ -367,7 +370,7 @@ private fun PreviewCycleHistoryScreenContent() {
                     startDate = DateUtil.dateNow(),
                     endDate = DateUtil.dateNow().plus(1L, DateTimeUnit.MONTH),
                     budget = 1000L,
-                    currency = LocaleUtil.defaultCurrency,
+                    currency = LocalCurrencyInfoProvider.current.deviceCurrency,
                     active = true,
                     aggregate = 500.0
                 )
@@ -380,7 +383,7 @@ private fun PreviewCycleHistoryScreenContent() {
                             startDate = DateUtil.dateNow(),
                             endDate = DateUtil.dateNow().plus(1L, DateTimeUnit.MONTH),
                             budget = 1000L,
-                            currency = LocaleUtil.defaultCurrency,
+                            currency = LocalCurrencyInfoProvider.current.deviceCurrency,
                             active = true,
                             aggregate = 500.0
                         )

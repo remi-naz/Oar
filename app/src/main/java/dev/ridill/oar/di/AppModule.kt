@@ -132,7 +132,8 @@ val appModule = module {
             appInitWorkManager = get(),
             remoteConfigService = get(),
             cycleRepo = get(),
-            eventBus = get()
+            eventBus = get(),
+            currencyInfo = get()
         )
     }
 }

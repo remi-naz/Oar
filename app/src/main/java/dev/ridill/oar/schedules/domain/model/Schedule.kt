@@ -3,7 +3,6 @@ package dev.ridill.oar.schedules.domain.model
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
@@ -32,11 +31,11 @@ data class Schedule(
         get() = Currency(currencyCode)
 
     companion object {
-        val DEFAULT = Schedule(
+        fun new(currency: Currency) = Schedule(
             id = OarDatabase.DEFAULT_ID_LONG,
             amount = Double.Zero,
             note = null,
-            currencyCode = LocaleUtil.defaultCurrency.currencyCode,
+            currencyCode = currency.currencyCode,
             type = FundMovement.OUT,
             tagId = null,
             folderId = null,

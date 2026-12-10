@@ -12,14 +12,15 @@ import dev.ridill.oar.R
 import dev.ridill.oar.application.OarDeepLink
 import dev.ridill.oar.core.data.notification.NotificationHelper
 import dev.ridill.oar.core.data.util.DefaultPendingIntentFlags
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.orZero
-import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import dev.ridill.oar.moneyPiles.domain.model.PileReminderBehavior
 
 @SuppressLint("MissingPermission")
 class PileReminderNotificationHelper(
-    private val context: Context
+    private val context: Context,
+    private val numberFormatter: NumberFormatter
 ) : NotificationHelper<MoneyPileDetails> {
     private val notificationManager = NotificationManagerCompat.from(context)
 
@@ -62,7 +63,7 @@ class PileReminderNotificationHelper(
     override fun postNotification(id: Int, data: MoneyPileDetails) {
         if (!notificationManager.areNotificationsEnabled()) return
 
-        val amountText = TextFormat.currency(
+        val amountText = numberFormatter.currency(
             amount = data.reminderAmount.orZero(),
             currency = data.currency
         )

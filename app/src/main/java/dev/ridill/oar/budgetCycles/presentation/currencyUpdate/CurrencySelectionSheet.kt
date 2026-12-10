@@ -12,6 +12,7 @@ import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.ui.components.LabelledRadioButton
 import dev.ridill.oar.core.ui.components.ListSearchSheetContent
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 
 @Composable
 fun CurrencySelectionSheet(
@@ -34,7 +35,7 @@ fun CurrencySelectionSheet(
         ) { index ->
             currenciesPagingData[index]?.let { currency ->
                 LabelledRadioButton(
-                    label = "${currency.displayName} (${currency.currencyCode})",
+                    label = "${LocalCurrencyInfoProvider.current.displayName(currency)} (${currency.currencyCode})",
                     selected = currency.currencyCode == selectedCode,
                     onClick = { onConfirm(currency) },
                     modifier = Modifier

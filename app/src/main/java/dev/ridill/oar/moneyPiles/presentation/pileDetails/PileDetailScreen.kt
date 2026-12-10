@@ -63,8 +63,6 @@ import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
-import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.ui.components.AmountWithMovementIndicator
 import dev.ridill.oar.core.ui.components.BackArrowButton
@@ -87,8 +85,11 @@ import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.SelectableColorsList
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.core.ui.util.TextFormat
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 import dev.ridill.oar.core.ui.util.excludeTop
+import dev.ridill.oar.core.ui.util.format
+import dev.ridill.oar.core.ui.util.formatCurrency
+import dev.ridill.oar.core.ui.util.formatPercent
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.core.ui.util.isNotEmpty
 import dev.ridill.oar.core.ui.util.onlyTop
@@ -267,7 +268,7 @@ internal fun PileDetailScreen(
                                 pile.reminderBehavior == PileReminderBehavior.AUTO_ADD ->
                                     stringResource(
                                         R.string.pile_reminder_auto_add,
-                                        TextFormat.currencyAmount(
+                                        formatCurrency(
                                             pile.reminderAmount.orZero(),
                                             pile.currency
                                         ),
@@ -326,7 +327,7 @@ internal fun PileDetailScreen(
                             movement = item.movement,
                             amount = item.amount,
                             timestamp = item.timestamp,
-                            currency = pile?.currency ?: LocaleUtil.defaultCurrency,
+                            currency = pile?.currency ?: LocalCurrencyInfoProvider.current.deviceCurrency,
                             onDelete = { actions.onTransactionDelete(item.id) },
                             onActionRevealed = actions::onTransactionActionRevealed,
                             locked = item.locked || state.isComplete,
@@ -411,7 +412,7 @@ private fun PileHeroSection(
         if (progressState !is PileProgressState.Completed) {
             VerticalNumberSpinnerContent(savedAmount) { amount ->
                 DisplaySmallText(
-                    text = TextFormat.currencyAmount(amount, currency),
+                    text = formatCurrency(amount, currency),
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -422,7 +423,7 @@ private fun PileHeroSection(
                 text = when (state) {
                     is PileProgressState.AmountToGo -> stringResource(
                         R.string.pile_remaining_label,
-                        TextFormat.currency(state.amount, currency)
+                        formatCurrency(state.amount, currency)
                     )
 
                     PileProgressState.GoalReached -> stringResource(R.string.pile_goal_reached)
@@ -469,7 +470,7 @@ private fun PileStatRow(
     ) {
         PileStatCard(
             label = stringResource(R.string.pile_progress_label),
-            value = progressPercent?.let(TextFormat::percent)
+            value = progressPercent?.let { formatPercent(it) }
                 ?: stringResource(R.string.pile_no_goal_label),
             modifier = Modifier
                 .fillMaxWidth(0.50f)
@@ -648,7 +649,7 @@ private fun PileHistoryItem(
             enabled = !locked,
             trailingContent = {
                 AmountWithMovementIndicator(
-                    value = TextFormat.currency(amount, currency),
+                    value = formatCurrency(amount, currency),
                     movement = movement,
                 )
             }
@@ -777,7 +778,7 @@ private fun PreviewPileDetailScreen() {
                     name = "Japan trip",
                     icon = PileIcon.Travel,
                     colorCode = SelectableColorsList.random().toArgb(),
-                    currencyCode = LocaleUtil.defaultCurrency.currencyCode,
+                    currencyCode = LocalCurrencyInfoProvider.current.deviceCurrency.currencyCode,
                     contributionMode = PileContributionMode.FROM_BALANCE,
                     targetAmount = 5000.0,
                     locked = false,

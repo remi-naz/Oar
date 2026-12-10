@@ -45,6 +45,7 @@ import dev.ridill.oar.core.ui.components.SnackbarController
 import dev.ridill.oar.core.ui.components.SwipeActionsContainer
 import dev.ridill.oar.core.ui.components.listEmptyIndicator
 import dev.ridill.oar.core.ui.theme.spacing
+import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.schedules.domain.model.ScheduleListItemUiModel
 import dev.ridill.oar.schedules.presentation.components.ScheduleListItem
@@ -165,7 +166,7 @@ fun AllSchedulesScreen(
                                     derivedStateOf { item.id in state.selectedScheduleIds }
                                 }
                                 ScheduleItem(
-                                    amount = item.amountFormatted,
+                                    amount = formatCurrency(item.amount, item.currency),
                                     note = item.note,
                                     type = item.type,
                                     nextPaymentTimestamp = item.nextPaymentTimestamp,

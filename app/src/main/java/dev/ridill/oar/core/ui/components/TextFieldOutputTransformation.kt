@@ -4,12 +4,11 @@ import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import dev.ridill.oar.core.domain.util.LocaleUtil
-import dev.ridill.oar.core.ui.util.TextFormat
-import java.util.Locale
+import dev.ridill.oar.core.domain.service.NumberFormatter
+import dev.ridill.oar.core.ui.util.LocalNumberFormatter
 
 class AmountOutputTransformation(
-    private val locale: Locale = LocaleUtil.defaultLocale
+    private val numberFormatter: NumberFormatter
 ) : OutputTransformation {
     override fun TextFieldBuffer.transformOutput() {
         val text = originalText
@@ -17,7 +16,7 @@ class AmountOutputTransformation(
         if (containsNonDigitChars) return
 
         val formatted = text.toString().toDoubleOrNull()
-            ?.let { TextFormat.number(value = it, locale = locale) }
+            ?.let { numberFormatter.number(value = it) }
             ?: return
 
         // Insert only the grouping separators rather than replacing the whole
@@ -43,7 +42,7 @@ class AmountOutputTransformation(
 
 @Composable
 fun rememberAmountOutputTransformation(
-    locale: Locale = LocaleUtil.defaultLocale
-): AmountOutputTransformation = remember(locale) {
-    AmountOutputTransformation(locale = locale)
+    numberFormatter: NumberFormatter = LocalNumberFormatter.current
+): AmountOutputTransformation = remember(numberFormatter) {
+    AmountOutputTransformation(numberFormatter = numberFormatter)
 }

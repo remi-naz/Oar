@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.ui.components.ButtonWithLoadingIndicator
 import dev.ridill.oar.core.ui.components.LabelledSwitch
 import dev.ridill.oar.core.ui.theme.BorderWidthStandard
@@ -41,7 +40,8 @@ import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.IconSizeMedium
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.core.ui.util.TextFormat
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
+import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.moneyPiles.domain.model.ContributionSource
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import dev.ridill.oar.moneyPiles.domain.model.PileContributionMode
@@ -61,7 +61,7 @@ internal fun PileSweepOutConfirmationSheet(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val currency = state.pile?.currency ?: LocaleUtil.defaultCurrency
+    val currency = state.pile?.currency ?: LocalCurrencyInfoProvider.current.deviceCurrency
     Column(
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
         modifier = modifier
@@ -123,7 +123,7 @@ internal fun PileSweepOutConfirmationSheet(
                     Text(
                         text = stringResource(
                             R.string.pile_sweep_out_max_amount_hint,
-                            TextFormat.currency(state.maxLimit, currency)
+                            formatCurrency(state.maxLimit, currency)
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -149,7 +149,7 @@ internal fun PileSweepOutConfirmationSheet(
                 state.pile?.let { pile ->
                     ExpensePreviewCard(
                         pile = pile,
-                        formattedAmount = TextFormat.currency(
+                        formattedAmount = formatCurrency(
                             state.previewAmount,
                             currency
                         ),
@@ -256,7 +256,7 @@ private fun PreviewPileSweepOutConfirmationSheet() {
                         name = "Japan trip",
                         icon = PileIcon.Travel,
                         colorCode = 0,
-                        currencyCode = LocaleUtil.defaultCurrency.currencyCode,
+                        currencyCode = LocalCurrencyInfoProvider.current.deviceCurrency.currencyCode,
                         contributionMode = PileContributionMode.FROM_BALANCE,
                         targetAmount = 5000.0,
                         locked = false,

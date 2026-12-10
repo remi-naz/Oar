@@ -2,7 +2,8 @@ package dev.ridill.oar.core.domain.util
 
 /**
  * The date/time text styles the app displays. Call sites pick a style by name and format with
- * `date.format(DatePattern.X)`, so none of them depend on a platform formatter type.
+ * [dev.ridill.oar.core.domain.service.DateFormatter], so none of them depend on a platform
+ * formatter type.
  */
 enum class DatePattern {
     /** Eg. Jun 30, 2026 (localized) */

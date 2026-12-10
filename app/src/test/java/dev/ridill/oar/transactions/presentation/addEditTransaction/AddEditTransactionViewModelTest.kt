@@ -12,12 +12,14 @@ import dev.ridill.oar.budgetCycles.domain.model.CycleHistoryEntry
 import dev.ridill.oar.budgetCycles.domain.model.CycleSelector
 import dev.ridill.oar.budgetCycles.domain.model.CycleStartDay
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
+import dev.ridill.oar.core.data.service.JdkCurrencyInfoProvider
+import dev.ridill.oar.core.data.service.JdkDateFormatter
+import dev.ridill.oar.core.data.service.JdkNumberFormatter
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.service.ExpEvalService
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.ui.navigation.AddEditTransactionRoute
-import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.transactions.domain.model.Transaction
 import dev.ridill.oar.transactions.domain.repository.AddEditTransactionRepository
 import dev.ridill.oar.util.MainDispatcherRule
@@ -40,6 +42,7 @@ class AddEditTransactionViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val transactionRepo = FakeAddEditTransactionRepository()
+    private val numberFormatter = JdkNumberFormatter(JdkCurrencyInfoProvider())
 
     private fun viewModel() = AddEditTransactionViewModel(
         route = AddEditTransactionRoute(),
@@ -47,7 +50,10 @@ class AddEditTransactionViewModelTest {
         cycleRepo = FakeBudgetCycleRepository(),
         transactionRepo = transactionRepo,
         evalService = ExpEvalService(),
-        eventBus = EventBus()
+        eventBus = EventBus(),
+        currencyInfo = JdkCurrencyInfoProvider(),
+        numberFormatter = numberFormatter,
+        dateFormatter = JdkDateFormatter()
     )
 
     @Test
@@ -58,7 +64,7 @@ class AddEditTransactionViewModelTest {
         vm.onRecommendedAmountClick(100L)
 
         assertThat(vm.amountInputState.text.toString())
-            .isEqualTo(TextFormat.number(value = 100L, isGroupingUsed = false))
+            .isEqualTo(numberFormatter.number(value = 100L, isGroupingUsed = false))
     }
 
     @Test
@@ -70,7 +76,7 @@ class AddEditTransactionViewModelTest {
         vm.onRecommendedAmountClick(150L)
 
         assertThat(vm.amountInputState.text.toString())
-            .isEqualTo(TextFormat.number(value = 150L, isGroupingUsed = false))
+            .isEqualTo(numberFormatter.number(value = 150L, isGroupingUsed = false))
     }
 
     @Test

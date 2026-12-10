@@ -1,9 +1,7 @@
 package dev.ridill.oar.settings.presentation.settings
 
 import dev.ridill.oar.account.domain.model.AuthState
-import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Zero
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.settings.domain.modal.AppTheme
 import kotlinx.datetime.LocalDateTime
 
@@ -17,8 +15,6 @@ data class SettingsState(
     val lastBackupDateTime: LocalDateTime? = null,
     val isClearingLocalData: Boolean = false
 ) {
-    val lastBackupDateFormatted: UiText?
-        get() = lastBackupDateTime?.let { DateUtil.prettyDateAgo(it.date) }
 }
 
 enum class LogoutDialog {

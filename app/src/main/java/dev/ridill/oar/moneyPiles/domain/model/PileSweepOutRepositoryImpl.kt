@@ -5,10 +5,10 @@ import dev.ridill.oar.R
 import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
 import dev.ridill.oar.core.ui.util.UiText
@@ -75,7 +75,7 @@ internal class PileSweepOutRepositoryImpl(
                         folderId = null,
                         scheduleId = null,
                         excluded = pile.contributionMode == PileContributionMode.FROM_BALANCE,
-                        currency = LocaleUtil.currencyForCode(pile.currencyCode),
+                        currency = Currency(pile.currencyCode),
                     )
                     pileTxDao.setLinkedTransactionId(
                         id = sweepOutEntryId,

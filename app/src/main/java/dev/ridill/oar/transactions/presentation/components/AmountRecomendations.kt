@@ -11,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.core.ui.util.TextFormat
+import dev.ridill.oar.core.ui.util.formatCurrency
 
 @Composable
 fun AmountRecommendationsRow(
@@ -35,7 +35,7 @@ fun AmountRecommendationsRow(
                 onClick = { onRecommendationClick(amount) },
                 label = {
                     Text(
-                        text = TextFormat.currencyAmount(amount),
+                        text = formatCurrency(amount),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

@@ -50,6 +50,7 @@ import dev.ridill.oar.aggregations.presentation.AmountAggregatesList
 import dev.ridill.oar.budgetCycles.domain.model.CycleIndicator
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.ui.components.BackArrowButton
@@ -70,7 +71,8 @@ import dev.ridill.oar.core.ui.components.rememberSnackbarController
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.core.ui.util.TextFormat
+import dev.ridill.oar.core.ui.util.format
+import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.folders.domain.model.FolderTransactionsMultiSelectionOption
 import dev.ridill.oar.moneyPiles.presentation.components.PileContributionItem
@@ -209,7 +211,7 @@ internal fun FolderDetailsScreen(
             SpacerSmall()
 
             FolderDetails(
-                createdTimestamp = state.createdTimestampFormatted,
+                createdTimestamp = state.createdTimestamp.format(DatePattern.MediumDate),
                 modifier = Modifier
                     .fillMaxWidth()
             )
@@ -273,7 +275,7 @@ internal fun FolderDetailsScreen(
                                     val selected = item.id in state.selectedTransactionIds
                                     TransactionInFolderItem(
                                         note = item.note,
-                                        amount = TextFormat.currency(item.amount, item.currency),
+                                        amount = formatCurrency(item.amount, item.currency),
                                         timestamp = item.timestamp,
                                         type = item.type,
                                         tag = item.tag,
@@ -305,7 +307,7 @@ internal fun FolderDetailsScreen(
                                     PileContributionItem(
                                         pileName = item.pileName,
                                         pileColor = item.pileColor,
-                                        amount = TextFormat.currency(
+                                        amount = formatCurrency(
                                             item.amount,
                                             item.currency
                                         ),
@@ -541,7 +543,7 @@ private fun PreviewFolderDetailsScreen() {
                     id = 1L,
                     note = "Sample Transaction",
                     amount = 100.0,
-                    currency = Currency.getInstance("INR"),
+                    currency = Currency("INR"),
                     timestamp = DateUtil.now(),
                     type = FundMovement.OUT,
                     excluded = false,
@@ -559,7 +561,8 @@ private fun PreviewFolderDetailsScreen() {
             snackbarController = rememberSnackbarController(),
             state = FolderDetailsState(
                 folderName = "Sample Folder",
-                createdTimestamp = DateUtil.now()
+                createdTimestamp = DateUtil.now(),
+                currency = Currency("INR")
             ),
             transactionPagingItems = transactionPagingItems,
             actions = object : FolderDetailsActions {

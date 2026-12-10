@@ -47,8 +47,6 @@ import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
-import dev.ridill.oar.core.domain.util.LocaleUtil
-import dev.ridill.oar.core.domain.util.format
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.core.domain.util.plus
 import dev.ridill.oar.core.ui.components.BackArrowButton
@@ -60,7 +58,9 @@ import dev.ridill.oar.core.ui.components.rememberSnackbarController
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.core.ui.util.TextFormat
+import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
+import dev.ridill.oar.core.ui.util.format
+import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import dev.ridill.oar.moneyPiles.domain.model.PileContributionMode
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
@@ -156,7 +156,7 @@ internal fun MovePileFundScreen(
                 keyboardOptions = KeyboardOptions(
                     imeAction = ImeAction.Done
                 ),
-                currency = state.pile?.currency ?: LocaleUtil.defaultCurrency,
+                currency = state.pile?.currency ?: LocalCurrencyInfoProvider.current.deviceCurrency,
                 modifier = Modifier
                     .focusRequester(focusRequester)
                     .padding(vertical = MaterialTheme.spacing.small),
@@ -174,7 +174,7 @@ internal fun MovePileFundScreen(
                             Text(
                                 text = stringResource(
                                     R.string.recommended_colon_amount,
-                                    TextFormat.currencyAmount(state.pile.reminderAmount.orZero())
+                                    formatCurrency(state.pile.reminderAmount.orZero())
                                 )
                             )
                         }
@@ -243,7 +243,7 @@ private fun PileInfoField(
 ) {
     val contributionModeHelpText = stringResource(pile.contributionMode.helpTextRes)
     val targetLabel = pile.targetAmount?.let {
-        stringResource(R.string.pile_target_label, TextFormat.currencyAmount(it))
+        stringResource(R.string.pile_target_label, formatCurrency(it))
     }
     val targetDateLabel = pile.targetDate
         ?.takeIf { targetLabel != null }
@@ -330,7 +330,7 @@ private fun PreviewMovePileFundScreen() {
                     reminderAmount = 150.0,
                     createdTimestamp = DateUtil.now(),
                     targetDate = null,
-                    currencyCode = LocaleUtil.defaultCurrency.currencyCode,
+                    currencyCode = LocalCurrencyInfoProvider.current.deviceCurrency.currencyCode,
                     completionTimestamp = null,
                     nextReminderTimestamp = null,
                 ),

@@ -49,6 +49,8 @@ import dev.ridill.oar.core.ui.components.icons.Google
 import dev.ridill.oar.core.ui.components.rememberSnackbarController
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
+import dev.ridill.oar.core.ui.util.LocalDateFormatter
+import dev.ridill.oar.core.ui.util.prettyDateAgo
 import dev.ridill.oar.settings.domain.modal.BackupInterval
 import dev.ridill.oar.settings.domain.repositoty.FatalBackupError
 import dev.ridill.oar.settings.presentation.components.BasicPreference
@@ -67,6 +69,7 @@ fun BackupSettingsScreen(
     actions: BackupSettingsActions,
     navigateUp: () -> Unit
 ) {
+    val dateFormatter = LocalDateFormatter.current
     val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     OarScaffold(
         snackbarController = snackbarController,
@@ -127,10 +130,12 @@ fun BackupSettingsScreen(
             )
 
             PreviousBackupDetails(
-                lastBackupDate = state.lastBackupDateFormatted?.asString(),
-                lastBackupTime = state.getBackupTimeFormatted(
-                    is24HourFormat = DateFormat.is24HourFormat(context)
-                ),
+                lastBackupDate = state.lastBackupDateTime
+                    ?.let { dateFormatter.prettyDateAgo(it.date) }
+                    ?.asString(),
+                lastBackupTime = state.lastBackupDateTime?.let {
+                    dateFormatter.shortTime(it, DateFormat.is24HourFormat(context))
+                },
                 onBackupNowClick = actions::onBackupNowClick,
                 isBackupRunning = state.isBackupRunning
             )

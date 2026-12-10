@@ -14,10 +14,12 @@ import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
+import dev.ridill.oar.core.domain.service.DateFormatter
 import dev.ridill.oar.core.domain.service.ExpEvalService
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
-import dev.ridill.oar.core.domain.util.LocaleUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.orZero
@@ -28,7 +30,6 @@ import dev.ridill.oar.core.ui.navigation.AddEditTxResult
 import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
 import dev.ridill.oar.core.ui.navigation.ScheduleInputs
 import dev.ridill.oar.core.ui.navigation.toScheduleInputs
-import dev.ridill.oar.core.ui.util.TextFormat
 import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.transactions.domain.model.Transaction
 import dev.ridill.oar.transactions.domain.repository.AddEditTransactionRepository
@@ -49,7 +50,10 @@ class AddEditTransactionViewModel(
     private val cycleRepo: BudgetCycleRepository,
     private val transactionRepo: AddEditTransactionRepository,
     private val evalService: ExpEvalService,
-    private val eventBus: EventBus<AddEditTransactionEvent>
+    private val eventBus: EventBus<AddEditTransactionEvent>,
+    private val currencyInfo: CurrencyInfoProvider,
+    private val numberFormatter: NumberFormatter,
+    private val dateFormatter: DateFormatter
 ) : ViewModel(), AddEditTransactionActions {
 
     private val isLoading = MutableStateFlow(false)
@@ -61,7 +65,7 @@ class AddEditTransactionViewModel(
         serializer = MutableStateFlowSerializer(Transaction.serializer().nullable),
         key = TX_INPUT
     ) { MutableStateFlow(null) }
-    private val currency = txInput.mapLatest { it?.currency ?: LocaleUtil.defaultCurrency }
+    private val currency = txInput.mapLatest { it?.currency ?: currencyInfo.deviceCurrency }
         .distinctUntilChanged()
 
     val amountInputState = savedStateHandle.saveable(
@@ -77,7 +81,7 @@ class AddEditTransactionViewModel(
             id?.let(cycleRepo::getCycleByIdFlow)
                 ?: flowOf(null)
         }
-        .mapLatest { it?.description }
+        .mapLatest { cycle -> cycle?.let { dateFormatter.dateRange(it.startDate, it.endDate) } }
         .distinctUntilChanged()
 
     private val isAmountInputAnExpression = amountInputState.textAsFlow()
@@ -171,7 +175,7 @@ class AddEditTransactionViewModel(
         )
     }
         .onStart { buildMenuOptions() }
-        .asStateFlow(viewModelScope, AddEditTransactionState())
+        .asStateFlow(viewModelScope, AddEditTransactionState(currency = currencyInfo.deviceCurrency))
 
     val events = eventBus.eventFlow
 
@@ -186,9 +190,9 @@ class AddEditTransactionViewModel(
             val activeCycle = cycleRepo.getActiveCycle()
             var transaction = transactionRepo
                 .getTransactionById(route.transactionId) ?: (txInput.value
-                ?: Transaction.DEFAULT).copy(
+                ?: Transaction.new(currencyInfo.deviceCurrency)).copy(
                 cycleId = activeCycle?.id ?: OarDatabase.INVALID_ID_LONG,
-                currencyCode = (activeCycle?.currency ?: LocaleUtil.defaultCurrency).currencyCode,
+                currencyCode = (activeCycle?.currency ?: currencyInfo.deviceCurrency).currencyCode,
             )
             if (route.isDuplicateMode) {
                 transaction = transaction.copy(id = OarDatabase.DEFAULT_ID_LONG)
@@ -242,13 +246,13 @@ class AddEditTransactionViewModel(
 
         val isExpression = evalService.isExpression(amountInput)
         val result = if (isExpression) evalService.evalOrNull(amountInput)
-        else TextFormat.parseNumber(amountInput)
-        amountInputState.setTextAndPlaceCursorAtEnd(TextFormat.number(result.orZero()))
+        else numberFormatter.parseNumber(amountInput)
+        amountInputState.setTextAndPlaceCursorAtEnd(numberFormatter.number(result.orZero()))
     }
 
     override fun onRecommendedAmountClick(amount: Long) {
         amountInputState.setTextAndPlaceCursorAtEnd(
-            TextFormat.number(
+            numberFormatter.number(
                 value = amount,
                 isGroupingUsed = false
             )
@@ -402,7 +406,7 @@ class AddEditTransactionViewModel(
             }
             val isExp = evalService.isExpression(amountInput)
             val evaluatedAmount = (if (isExp) evalService.evalOrNull(amountInput)
-            else TextFormat.parseNumber(amountInput)) ?: -1.0
+            else numberFormatter.parseNumber(amountInput)) ?: -1.0
             if (evaluatedAmount < Double.Zero) {
                 eventBus.send(
                     AddEditTransactionEvent.ShowUiMessage(

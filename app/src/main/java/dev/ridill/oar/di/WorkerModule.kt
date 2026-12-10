@@ -24,7 +24,8 @@ val workerModule = module {
             appContext = androidContext(),
             workerParams = params,
             repo = get(),
-            notificationHelper = get(OarQualifier.BudgetCycleNotifications)
+            notificationHelper = get(OarQualifier.BudgetCycleNotifications),
+            numberFormatter = get()
         )
     }
     worker { (params: WorkerParameters) ->
@@ -40,7 +41,8 @@ val workerModule = module {
             appContext = androidContext(),
             workerParams = params,
             repo = get(),
-            notificationHelper = get(OarQualifier.BudgetCycleNotifications)
+            notificationHelper = get(OarQualifier.BudgetCycleNotifications),
+            numberFormatter = get()
         )
     }
     worker { (params: WorkerParameters) ->
