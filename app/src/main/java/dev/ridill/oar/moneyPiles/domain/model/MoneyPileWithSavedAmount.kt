@@ -1,6 +1,5 @@
 package dev.ridill.oar.moneyPiles.domain.model
 
-import androidx.compose.ui.graphics.Color
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.ifNaN
@@ -11,7 +10,7 @@ sealed class MoneyPileEntryUiModel {
         val id: Long,
         val name: String,
         val icon: PileIcon,
-        val color: Color,
+        val colorCode: Int,
         val currency: Currency,
         val targetAmount: Double?,
         val savedAmount: Double,

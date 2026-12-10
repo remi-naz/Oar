@@ -1,11 +1,8 @@
 package dev.ridill.oar.tags.domain.model
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Empty
-import dev.ridill.oar.core.ui.theme.SelectableColorsList
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 
@@ -17,14 +14,11 @@ data class Tag(
     val createdTimestamp: LocalDateTime,
     val excluded: Boolean
 ) {
-    val color: Color
-        get() = Color(colorCode)
-
     companion object {
-        val NEW = Tag(
+        fun new(colorCode: Int) = Tag(
             id = OarDatabase.DEFAULT_ID_LONG,
             name = String.Empty,
-            colorCode = SelectableColorsList.first().toArgb(),
+            colorCode = colorCode,
             createdTimestamp = DateUtil.now(),
             excluded = false
         )

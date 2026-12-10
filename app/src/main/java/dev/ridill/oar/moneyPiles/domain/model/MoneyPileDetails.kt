@@ -1,12 +1,9 @@
 package dev.ridill.oar.moneyPiles.domain.model
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Empty
-import dev.ridill.oar.core.ui.theme.SelectableColorsList
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
@@ -32,15 +29,12 @@ data class MoneyPileDetails(
     val currency: Currency
         get() = Currency(currencyCode)
 
-    val color: Color
-        get() = Color(colorCode)
-
     companion object {
-        fun new(currency: Currency) = MoneyPileDetails(
+        fun new(currency: Currency, colorCode: Int) = MoneyPileDetails(
                 id = OarDatabase.DEFAULT_ID_LONG,
                 name = String.Empty,
                 icon = PileIcon.General,
-                colorCode = SelectableColorsList.random().toArgb(),
+                colorCode = colorCode,
                 contributionMode = PileContributionMode.FROM_BALANCE,
                 targetAmount = null,
                 targetDate = null,

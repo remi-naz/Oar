@@ -1,11 +1,10 @@
 package dev.ridill.oar.transactions.domain.model
 
-import androidx.compose.ui.graphics.Color
 
 data class TagIndicator(
     val id: Long,
     val name: String,
-    val color: Color
+    val colorCode: Int
 )
 
 data class FolderIndicator(

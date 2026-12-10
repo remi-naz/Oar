@@ -162,7 +162,10 @@ class AddEditPileViewModel(
         if (pileInput.value != null) return
         viewModelScope.launch {
             val activeCycle = cycleRepo.getActiveCycle()
-            val pile = repo.getPileById(route.pileId) ?: MoneyPileDetails.new(currencyInfo.deviceCurrency).copy(
+            val pile = repo.getPileById(route.pileId) ?: MoneyPileDetails.new(
+                currency = currencyInfo.deviceCurrency,
+                colorCode = SelectableColorsList.random().toArgb()
+            ).copy(
                 currencyCode = (activeCycle?.currency ?: currencyInfo.deviceCurrency).currencyCode
             )
             pileInput.update { pile }

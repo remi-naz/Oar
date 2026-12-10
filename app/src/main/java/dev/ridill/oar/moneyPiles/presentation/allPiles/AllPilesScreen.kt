@@ -1,5 +1,6 @@
 package dev.ridill.oar.moneyPiles.presentation.allPiles
 
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.clickable
@@ -54,6 +55,7 @@ import dev.ridill.oar.core.ui.components.EmptyListIndicator
 import dev.ridill.oar.core.ui.components.OarScaffold
 import dev.ridill.oar.core.ui.components.SnackbarController
 import dev.ridill.oar.core.ui.components.rememberSnackbarController
+import dev.ridill.oar.core.ui.resources.color
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.SelectableColorsList
@@ -289,7 +291,7 @@ private fun PreviewAllPilesScreen() {
                     id = it.toLong(),
                     name = "Pile $it",
                     icon = PileIcon.LandProperty,
-                    color = SelectableColorsList.random(),
+                    colorCode = SelectableColorsList.random().toArgb(),
                     currency = LocalCurrencyInfoProvider.current.deviceCurrency,
                     targetAmount = 5000.0,
                     savedAmount = 3200.0,

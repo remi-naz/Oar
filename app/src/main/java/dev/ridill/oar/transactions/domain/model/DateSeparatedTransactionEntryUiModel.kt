@@ -1,6 +1,5 @@
 package dev.ridill.oar.transactions.domain.model
 
-import androidx.compose.ui.graphics.Color
 import dev.ridill.oar.budgetCycles.domain.model.CycleIndicator
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
@@ -29,7 +28,7 @@ sealed class DateSeparatedTransactionEntryUiModel(
         val id: Long,
         val pileId: Long,
         val pileName: String,
-        val pileColor: Color,
+        val pileColorCode: Int,
         val pileIcon: PileIcon,
         val movement: FundMovement,
         val timestamp: LocalDateTime,

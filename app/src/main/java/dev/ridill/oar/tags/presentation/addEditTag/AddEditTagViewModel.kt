@@ -17,6 +17,7 @@ import dev.ridill.oar.core.domain.util.capitalizeFirstChar
 import dev.ridill.oar.core.domain.util.textAsFlow
 import dev.ridill.oar.core.ui.navigation.AddEditTagSheetRoute
 import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
+import dev.ridill.oar.core.ui.theme.SelectableColorsList
 import dev.ridill.oar.tags.domain.model.Tag
 import dev.ridill.oar.tags.domain.repository.TagsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,7 +42,7 @@ class AddEditTagViewModel(
     private val _tagInput: MutableStateFlow<Tag> by savedStateHandle.saved(
         serializer = MutableStateFlowSerializer(Tag.serializer()),
         key = TAG_INPUT
-    ) { MutableStateFlow(Tag.NEW) }
+    ) { MutableStateFlow(Tag.new(SelectableColorsList.first().toArgb())) }
     val tagInput: StateFlow<Tag> = _tagInput.asStateFlow()
     val nameInputState = savedStateHandle.saveable(
         key = "NAME_INPUT_STATE",
@@ -65,7 +66,7 @@ class AddEditTagViewModel(
     }
 
     private fun onInit() = viewModelScope.launch {
-        val tag = repo.getTagById(route.tagId) ?: Tag.NEW
+        val tag = repo.getTagById(route.tagId) ?: Tag.new(SelectableColorsList.first().toArgb())
         _tagInput.update { tag }
         if (route.tagId == INVALID_ID_LONG) {
             nameInputState.setTextAndPlaceCursorAtEnd(route.prefilledName.capitalizeFirstChar())
