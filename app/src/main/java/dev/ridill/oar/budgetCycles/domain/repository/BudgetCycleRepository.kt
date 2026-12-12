@@ -14,13 +14,13 @@ import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.util.Empty
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.YearMonth
-import kotlin.jvm.Throws
+import kotlin.coroutines.cancellation.CancellationException
 
 interface BudgetCycleRepository {
     fun getActiveCycleFlow(): Flow<BudgetCycleEntry?>
     suspend fun getActiveCycle(): BudgetCycleEntry?
 
-    @Throws(NoActiveCycleThrowable::class)
+    @Throws(NoActiveCycleThrowable::class, CancellationException::class)
     suspend fun requireActiveCycle(): BudgetCycleEntry
     suspend fun getCycleConfig(): BudgetCycleConfig
 
