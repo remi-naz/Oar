@@ -275,6 +275,9 @@ class StatisticsViewModel(
                 )
             )
             largestSpend?.let {
+                // Local copies: LargestSpend lives in the shared module, so its properties don't smart cast
+                val folderName = it.folderName
+                val tagName = it.tagName
                 add(
                     StatTile(
                         key = "LargestSpend",
@@ -282,8 +285,8 @@ class StatisticsViewModel(
                         value = numberFormatter.currency(it.amount, it.currency),
                         sub = when {
                             it.note.isNotEmpty() -> UiText.DynamicString(it.note)
-                            !it.folderName.isNullOrEmpty() -> UiText.DynamicString(it.folderName)
-                            !it.tagName.isNullOrEmpty() -> UiText.DynamicString(it.tagName)
+                            !folderName.isNullOrEmpty() -> UiText.DynamicString(folderName)
+                            !tagName.isNullOrEmpty() -> UiText.DynamicString(tagName)
                             else -> UiText.DynamicString(
                                 dateFormatter.format(it.timestamp, DatePattern.MonthShortDayOrdinal)
                             )
