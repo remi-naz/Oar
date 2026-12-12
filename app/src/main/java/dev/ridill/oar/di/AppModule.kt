@@ -37,13 +37,10 @@ import dev.ridill.oar.core.domain.crashlytics.CrashlyticsManager
 import dev.ridill.oar.core.data.crashlytics.FirebaseCrashlyticsManager
 import dev.ridill.oar.core.domain.crypto.KeystoreCryptoManager
 import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
-import dev.ridill.oar.core.domain.logging.LogRedactor
 import dev.ridill.oar.core.data.messaging.PushMessagingManager
 import dev.ridill.oar.core.data.remoteConfig.FirebaseRemoteConfigService
 import dev.ridill.oar.core.domain.remoteConfig.RemoteConfigService
-import dev.ridill.oar.core.domain.service.ExpEvalService
 import dev.ridill.oar.core.domain.service.ReceiverService
-import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.logW
@@ -81,8 +78,6 @@ val appModule = module {
         BackupEncryptionPreferencesManagerImpl(get(OarQualifier.BackupEncryptionPreferences))
     }
 
-    factoryOf(::ExpEvalService)
-
     factory<CoroutineDispatcher>(OarQualifier.DefaultDispatcher) { Dispatchers.Default }
 
     // Single so every injection site shares one process-wide scope. Never cancelled.
@@ -94,10 +89,6 @@ val appModule = module {
     }
 
     factory<ReceiverService> { AndroidReceiverService(androidContext()) }
-
-    // Koin keys definitions by class, so this one definition serves every EventBus<T>.
-    // Each injection gets its own bus, as with Hilt's unscoped providers.
-    factory { EventBus<Any?>() }
 
     factory<PasswordBasedCryptoManager> { DefaultCryptoManager() }
     factory<PasswordBasedCryptoManager>(OarQualifier.Argon2CryptoManager) { Argon2CryptoManager() }
@@ -113,7 +104,6 @@ val appModule = module {
     factory<RemoteConfigService> { FirebaseRemoteConfigService() }
     factory<ConnectivityObserver> { AndroidConnectivityObserver(androidContext()) }
     factory<CrashlyticsManager> { FirebaseCrashlyticsManager() }
-    factoryOf(::LogRedactor)
     single {
         LogFileManager(
             context = androidContext(),
