@@ -28,6 +28,9 @@ kotlin {
             implementation(libs.org.jetbrains.kotlinx.datetime)
             implementation(project.dependencies.platform(libs.io.insert.koin.bom))
             implementation(libs.io.insert.koin.core)
+            implementation(libs.androidx.paging.common)
+            implementation(libs.co.touchlab.kermit)
+            implementation(libs.com.notkamui.keval)
         }
     }
 }
