@@ -11,7 +11,7 @@ import androidx.paging.cachedIn
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.core.domain.util.asStateFlow
-import dev.ridill.oar.core.domain.util.textAsFlow
+import dev.ridill.oar.core.ui.util.textAsFlow
 import dev.ridill.oar.tags.domain.model.Tag
 import dev.ridill.oar.tags.domain.repository.TagsRepository
 import kotlinx.coroutines.flow.debounce

@@ -1,0 +1,51 @@
+package dev.ridill.oar.moneyPiles.domain.model
+
+import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.EntityIds
+import dev.ridill.oar.core.domain.util.DateUtil
+import dev.ridill.oar.core.domain.util.Empty
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class MoneyPileDetails(
+    val id: Long,
+    val name: String,
+    val icon: PileIcon,
+    val colorCode: Int,
+    val contributionMode: PileContributionMode,
+    val targetAmount: Double?,
+    val targetDate: LocalDate?,
+    val locked: Boolean,
+    val currencyCode: String,
+    val reminderCadence: PileReminderCadence,
+    val reminderBehavior: PileReminderBehavior,
+    val reminderAmount: Double?,
+    val createdTimestamp: LocalDateTime,
+    val completionTimestamp: LocalDateTime?,
+    val nextReminderTimestamp: LocalDateTime?,
+) {
+    val currency: Currency
+        get() = Currency(currencyCode)
+
+    companion object {
+        fun new(currency: Currency, colorCode: Int) = MoneyPileDetails(
+                id = EntityIds.DEFAULT_ID_LONG,
+                name = String.Empty,
+                icon = PileIcon.General,
+                colorCode = colorCode,
+                contributionMode = PileContributionMode.FROM_BALANCE,
+                targetAmount = null,
+                targetDate = null,
+                locked = false,
+                reminderCadence = PileReminderCadence.NO_REMIND,
+                reminderBehavior = PileReminderBehavior.REMIND,
+                reminderAmount = 0.0,
+                createdTimestamp = DateUtil.now(),
+                currencyCode = currency.currencyCode,
+                completionTimestamp = null,
+                nextReminderTimestamp = null
+            )
+    }
+}

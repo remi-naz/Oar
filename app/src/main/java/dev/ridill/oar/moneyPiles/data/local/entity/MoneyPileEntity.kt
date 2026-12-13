@@ -4,7 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.moneyPiles.domain.model.PileContributionMode
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
 import dev.ridill.oar.moneyPiles.domain.model.PileReminderBehavior
@@ -19,7 +19,7 @@ import kotlinx.datetime.LocalDateTime
 data class MoneyPileEntity(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "id")
-    val id: Long = OarDatabase.DEFAULT_ID_LONG,
+    val id: Long = EntityIds.DEFAULT_ID_LONG,
 
     @ColumnInfo(name = "name")
     val name: String,

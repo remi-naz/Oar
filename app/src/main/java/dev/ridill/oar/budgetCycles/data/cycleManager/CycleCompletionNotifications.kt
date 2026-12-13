@@ -7,6 +7,7 @@ import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleSummary
 import dev.ridill.oar.core.data.notification.NotificationHelper
 import dev.ridill.oar.core.domain.service.NumberFormatter
+import dev.ridill.oar.core.ui.resources.labelRes
 
 fun NotificationHelper<BudgetCycleEntry>.postCycleCompleted(
     context: Context,

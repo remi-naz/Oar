@@ -7,7 +7,7 @@ import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.statistics.data.local.StatisticsCardDao
-import dev.ridill.oar.statistics.data.local.relation.CycleSpentAndReceivedRelation
+import dev.ridill.oar.statistics.domain.model.CycleSpentAndReceived
 import dev.ridill.oar.statistics.data.toBusiestTag
 import dev.ridill.oar.statistics.data.toCardConfigs
 import dev.ridill.oar.statistics.data.toCardEntities
@@ -39,7 +39,7 @@ internal class StatisticsRepositoryImpl(
         cycleId: Long,
         currency: Currency,
         addExcluded: Boolean
-    ): Flow<CycleSpentAndReceivedRelation?> = dao.getCycleTotals(
+    ): Flow<CycleSpentAndReceived?> = dao.getCycleTotals(
         cycleId = cycleId,
         currencyCode = currency.currencyCode,
         addExcluded = addExcluded

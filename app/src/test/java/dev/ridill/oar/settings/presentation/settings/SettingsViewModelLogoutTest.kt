@@ -4,8 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import com.google.common.truth.Truth.assertThat
 import dev.ridill.oar.core.domain.model.DataError
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.fakes.FakeAuthRepository
 import dev.ridill.oar.fakes.FakeBackupSettingsRepository
 import dev.ridill.oar.fakes.FakeDataResetRepository

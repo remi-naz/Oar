@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Oar"
 include(":app")
+include(":shared")

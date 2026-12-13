@@ -23,6 +23,7 @@ import dev.ridill.oar.core.ui.components.FadedVisibility
 import dev.ridill.oar.core.ui.components.SpacerSmall
 import dev.ridill.oar.core.ui.components.TitleMediumText
 import dev.ridill.oar.core.ui.components.VerticalNumberSpinnerContent
+import dev.ridill.oar.core.ui.resources.color
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.formatCurrency

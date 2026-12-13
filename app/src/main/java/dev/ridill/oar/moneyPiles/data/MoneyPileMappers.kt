@@ -1,6 +1,5 @@
 package dev.ridill.oar.moneyPiles.data
 
-import androidx.compose.ui.graphics.Color
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.moneyPiles.data.local.entity.MoneyPileEntity
 import dev.ridill.oar.moneyPiles.data.local.entity.MoneyPileTransactionsEntity
@@ -14,7 +13,7 @@ internal fun MoneyPileAggregateView.toMoneyPile(): MoneyPileEntryUiModel.MoneyPi
         id = id,
         name = name,
         icon = icon,
-        color = Color(color),
+        colorCode = color,
         currency = Currency(currencyCode),
         targetAmount = remainingAmount,
         savedAmount = aggregate,

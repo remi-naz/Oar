@@ -9,11 +9,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.ui.components.OutlinedTextFieldSheetContent
 import dev.ridill.oar.core.ui.components.rememberAmountOutputTransformation
 import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 import dev.ridill.oar.core.ui.util.LocalCurrencyPreference
-import dev.ridill.oar.core.ui.util.UiText
 
 @Composable
 fun UpdateBudgetSheet(

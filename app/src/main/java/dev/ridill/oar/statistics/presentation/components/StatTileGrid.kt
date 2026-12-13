@@ -18,13 +18,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.ui.components.BodySmallText
 import dev.ridill.oar.core.ui.components.TitleMediumText
 import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.CornerRadiusLarge
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.core.ui.util.UiText
+import dev.ridill.oar.core.ui.util.asString
 
 data class StatTile(
     val key: String,

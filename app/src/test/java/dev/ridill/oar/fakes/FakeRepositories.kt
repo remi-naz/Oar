@@ -1,6 +1,5 @@
 package dev.ridill.oar.fakes
 
-import androidx.work.WorkInfo
 import dev.ridill.oar.account.domain.model.AuthState
 import dev.ridill.oar.account.domain.model.UserAccount
 import dev.ridill.oar.account.domain.repository.AuthRepository
@@ -10,6 +9,7 @@ import dev.ridill.oar.account.domain.service.AuthorizationService
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.model.DataError
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.settings.domain.backup.BackupWorkStatus
 import dev.ridill.oar.settings.domain.modal.AppTheme
 import dev.ridill.oar.settings.domain.modal.BackupDetails
 import dev.ridill.oar.settings.domain.modal.BackupInterval
@@ -80,9 +80,8 @@ class FakeBackupSettingsRepository : BackupSettingsRepository {
     val fatalBackupError = MutableStateFlow<FatalBackupError?>(null)
 
     override fun getLastBackupTime(): Flow<LocalDateTime?> = lastBackupTime
-    override fun getImmediateBackupWorkInfo(): Flow<WorkInfo?> = flowOf(null)
-    override fun getPeriodicBackupWorkInfo(): Flow<WorkInfo?> = flowOf(null)
-    override fun getIntervalFromInfo(workInfo: WorkInfo): BackupInterval? = null
+    override fun getImmediateBackupWorkInfo(): Flow<BackupWorkStatus?> = flowOf(null)
+    override fun getPeriodicBackupWorkInfo(): Flow<BackupWorkStatus?> = flowOf(null)
     override suspend fun updateBackupIntervalAndScheduleJob(interval: BackupInterval) = Unit
     override fun runBackupJob(interval: BackupInterval) = Unit
     override fun runImmediateBackupJob() = Unit

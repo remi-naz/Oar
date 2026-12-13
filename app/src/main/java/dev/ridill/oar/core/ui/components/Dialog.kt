@@ -34,7 +34,6 @@ import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.IconSizeMedium
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.mergedContentDescription
-import dev.ridill.oar.settings.domain.modal.BaseRadioOption
 
 @Composable
 fun ConfirmationDialog(
@@ -175,9 +174,10 @@ private val RationaleContentPadding = 24.dp
 private val PermissionIconSize = 40.dp
 
 @Composable
-fun <T : BaseRadioOption> RadioOptionListDialog(
+fun <T> RadioOptionListDialog(
     @StringRes titleRes: Int,
     options: List<T>,
+    optionLabelRes: (T) -> Int,
     currentOption: T?,
     onDismiss: () -> Unit,
     onOptionSelect: (T) -> Unit,
@@ -200,7 +200,7 @@ fun <T : BaseRadioOption> RadioOptionListDialog(
             ) {
                 options.forEach { option ->
                     LabelledRadioButton(
-                        labelRes = option.labelRes,
+                        labelRes = optionLabelRes(option),
                         selected = option == currentOption,
                         onClick = { onOptionSelect(option) },
                         modifier = Modifier

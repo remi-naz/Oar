@@ -1,6 +1,6 @@
 package dev.ridill.oar.core.ui.navigation
 
-import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.util.orZero
 import dev.ridill.oar.schedules.domain.model.Schedule
 import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
@@ -28,7 +28,7 @@ fun Transaction.toScheduleInputs(): ScheduleInputs = ScheduleInputs(
 )
 
 fun ScheduleInputs.toSchedule(): Schedule = Schedule(
-    id = OarDatabase.DEFAULT_ID_LONG,
+    id = EntityIds.DEFAULT_ID_LONG,
     amount = amount,
     note = note,
     currencyCode = currencyCode,

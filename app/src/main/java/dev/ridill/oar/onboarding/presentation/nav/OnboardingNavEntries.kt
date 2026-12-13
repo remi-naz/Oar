@@ -27,6 +27,7 @@ import dev.ridill.oar.core.ui.navigation.DashboardRoute
 import dev.ridill.oar.core.ui.navigation.OarNavigator
 import dev.ridill.oar.core.ui.navigation.OnboardingRoute
 import dev.ridill.oar.core.ui.navigation.ResultEffect
+import dev.ridill.oar.core.ui.util.asString
 import dev.ridill.oar.core.ui.util.restartApplication
 import dev.ridill.oar.onboarding.domain.model.OnboardingPage
 import dev.ridill.oar.onboarding.presentation.OnboardingScreen

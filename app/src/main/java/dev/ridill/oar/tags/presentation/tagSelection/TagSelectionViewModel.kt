@@ -8,12 +8,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.core.domain.util.asStateFlow
-import dev.ridill.oar.core.domain.util.textAsFlow
+import dev.ridill.oar.core.ui.util.textAsFlow
 import dev.ridill.oar.core.ui.theme.SelectableColorsList
 import dev.ridill.oar.tags.domain.model.TagSelectionEntry
 import dev.ridill.oar.tags.domain.repository.TagsRepository
@@ -100,7 +100,7 @@ class TagSelectionViewModel(
 
     fun onNewTagClick(label: String, singleSelection: Boolean) = viewModelScope.launch {
         val savedId = repo.saveTag(
-            id = OarDatabase.DEFAULT_ID_LONG,
+            id = EntityIds.DEFAULT_ID_LONG,
             name = label.trim(),
             colorCode = SelectableColorsList.random().toArgb(),
             excluded = false,

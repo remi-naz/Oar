@@ -9,15 +9,16 @@ import dev.ridill.oar.R
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.preferences.animPreferences.AnimPreferencesManager
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.core.domain.util.isSameMonthAs
 import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
 import dev.ridill.oar.core.domain.util.withDayOfMonth
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.schedules.data.local.SchedulePagingSource
 import dev.ridill.oar.schedules.data.local.SchedulesDao
+import dev.ridill.oar.schedules.data.toScheduleItem
 import dev.ridill.oar.schedules.domain.model.ScheduleListItemUiModel
 import dev.ridill.oar.schedules.domain.repository.AllSchedulesRepository
 import dev.ridill.oar.schedules.domain.repository.ScheduleError
@@ -72,8 +73,7 @@ class AllSchedulesRepositoryImpl(
                     .atTime(0, 0)
 
                 pagingData.map { entity ->
-                    ScheduleListItemUiModel.ScheduleItem(
-                        scheduleItem = entity,
+                    entity.toScheduleItem(
                         canMarkPaid = entity.nextPaymentTimestamp?.isSameMonthAs(dateNow) == true
                                 || entity.nextPaymentTimestamp?.let { it < currentMonthStartDateTime } == true
                     )

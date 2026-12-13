@@ -14,10 +14,10 @@ import dev.ridill.oar.account.presentation.util.CredentialService
 import dev.ridill.oar.core.data.util.tryNetworkCall
 import dev.ridill.oar.core.domain.model.DataError
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
-import dev.ridill.oar.core.ui.util.UiText
 import kotlinx.coroutines.flow.Flow
 
 class AuthRepositoryImpl(

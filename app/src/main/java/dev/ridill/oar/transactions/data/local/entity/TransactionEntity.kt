@@ -6,7 +6,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import dev.ridill.oar.budgetCycles.data.local.entity.BudgetCycleEntity
-import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.folders.data.local.entity.FolderEntity
 import dev.ridill.oar.schedules.data.local.entity.ScheduleEntity
@@ -48,7 +48,7 @@ import kotlinx.datetime.LocalDateTime
 data class TransactionEntity(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "id")
-    val id: Long = OarDatabase.DEFAULT_ID_LONG,
+    val id: Long = EntityIds.DEFAULT_ID_LONG,
 
     @ColumnInfo(name = "note")
     val note: String,

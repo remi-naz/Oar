@@ -2,6 +2,7 @@ package dev.ridill.oar.moneyPiles.data.repository
 
 import dev.ridill.oar.core.data.db.withWriteTransaction
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.moneyPiles.data.local.MoneyPileDao
@@ -43,9 +44,9 @@ internal class AddEditPileRepositoryImpl(
         val insertedPileId = db.withWriteTransaction {
             val insertedPileId = pileDao.upsert(
                 pileToSave.toEntity(remainingAmount = pileToSave.targetAmount)
-            ).first().takeIf { it > OarDatabase.DEFAULT_ID_LONG } ?: pileToSave.id
+            ).first().takeIf { it > EntityIds.DEFAULT_ID_LONG } ?: pileToSave.id
 
-            if (insertedPileId > OarDatabase.DEFAULT_ID_LONG && starterAmount != null) {
+            if (insertedPileId > EntityIds.DEFAULT_ID_LONG && starterAmount != null) {
                 val transaction = MoneyPileTransactionsEntity(
                     pileId = insertedPileId,
                     amount = starterAmount,

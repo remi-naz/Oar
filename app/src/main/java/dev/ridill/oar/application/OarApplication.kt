@@ -10,7 +10,7 @@ import dev.ridill.oar.core.data.logging.LogFileManager
 import dev.ridill.oar.core.data.util.BuildUtil
 import dev.ridill.oar.core.domain.crypto.KeystoreCryptoManager
 import dev.ridill.oar.core.domain.logging.LogRedactor
-import dev.ridill.oar.core.domain.messaging.PushMessagingManager
+import dev.ridill.oar.core.data.messaging.PushMessagingManager
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation

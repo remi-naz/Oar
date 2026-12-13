@@ -6,9 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
-import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.ChartSlice
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.EntityIds
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.service.DateFormatter
 import dev.ridill.oar.core.domain.service.NumberFormatter
@@ -17,7 +18,6 @@ import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.orZero
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.statistics.domain.model.CycleSummary
 import dev.ridill.oar.statistics.domain.model.StatisticsCard
 import dev.ridill.oar.statistics.domain.model.StatisticsCardConfig
@@ -63,7 +63,7 @@ class StatisticsViewModel(
             savedStateHandle[SELECTED_CURRENCY] = cycle.currency.currencyCode
         }
     private val resolvedCycleId = resolvedCycle
-        .mapLatest { it?.id ?: OarDatabase.INVALID_ID_LONG }
+        .mapLatest { it?.id ?: EntityIds.INVALID_ID_LONG }
         .distinctUntilChanged()
     private val resolvedCurrency = combineTuple(
         selectedCurrency,
@@ -81,7 +81,7 @@ class StatisticsViewModel(
                           currency,
                           addExcluded
                       ) ->
-        if (cycleId == OarDatabase.INVALID_ID_LONG) flowOf(null)
+        if (cycleId == EntityIds.INVALID_ID_LONG) flowOf(null)
         else statisticsRepo.getCycleTotals(
             cycleId = cycleId,
             currency = currency,
@@ -210,7 +210,7 @@ class StatisticsViewModel(
         resolvedCurrency,
         showExcluded
     ).flatMapLatest { (cycleId, currency, addExcluded) ->
-        if (cycleId == OarDatabase.INVALID_ID_LONG) flowOf(null)
+        if (cycleId == EntityIds.INVALID_ID_LONG) flowOf(null)
         else statisticsRepo.getLargestSpend(cycleId, currency, addExcluded)
     }
 
@@ -219,7 +219,7 @@ class StatisticsViewModel(
         resolvedCurrency,
         showExcluded
     ).flatMapLatest { (cycleId, currency, addExcluded) ->
-        if (cycleId == OarDatabase.INVALID_ID_LONG) flowOf(0)
+        if (cycleId == EntityIds.INVALID_ID_LONG) flowOf(0)
         else statisticsRepo.getTransactionCount(cycleId, currency, addExcluded)
     }.distinctUntilChanged()
 
@@ -228,7 +228,7 @@ class StatisticsViewModel(
         resolvedCurrency,
         showExcluded
     ).flatMapLatest { (cycleId, currency, addExcluded) ->
-        if (cycleId == OarDatabase.INVALID_ID_LONG) flowOf(null)
+        if (cycleId == EntityIds.INVALID_ID_LONG) flowOf(null)
         else statisticsRepo.getBusiestTag(cycleId, currency, addExcluded)
     }.distinctUntilChanged()
 
@@ -275,6 +275,9 @@ class StatisticsViewModel(
                 )
             )
             largestSpend?.let {
+                // Local copies: LargestSpend lives in the shared module, so its properties don't smart cast
+                val folderName = it.folderName
+                val tagName = it.tagName
                 add(
                     StatTile(
                         key = "LargestSpend",
@@ -282,8 +285,8 @@ class StatisticsViewModel(
                         value = numberFormatter.currency(it.amount, it.currency),
                         sub = when {
                             it.note.isNotEmpty() -> UiText.DynamicString(it.note)
-                            !it.folderName.isNullOrEmpty() -> UiText.DynamicString(it.folderName)
-                            !it.tagName.isNullOrEmpty() -> UiText.DynamicString(it.tagName)
+                            !folderName.isNullOrEmpty() -> UiText.DynamicString(folderName)
+                            !tagName.isNullOrEmpty() -> UiText.DynamicString(tagName)
                             else -> UiText.DynamicString(
                                 dateFormatter.format(it.timestamp, DatePattern.MonthShortDayOrdinal)
                             )

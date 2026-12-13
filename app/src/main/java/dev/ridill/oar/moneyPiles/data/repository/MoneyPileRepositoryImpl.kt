@@ -1,6 +1,6 @@
 package dev.ridill.oar.moneyPiles.data.repository
 
-import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.moneyPiles.data.local.MoneyPileDao
 import dev.ridill.oar.moneyPiles.data.local.entity.MoneyPileTransactionsEntity
@@ -36,7 +36,7 @@ internal class MoneyPileRepositoryImpl(
         transactionId: Long?
     ): Long = withContext(Dispatchers.IO) {
         val entity = MoneyPileTransactionsEntity(
-            id = OarDatabase.DEFAULT_ID_LONG,
+            id = EntityIds.DEFAULT_ID_LONG,
             pileId = pileId,
             amount = amount,
             movement = movement,

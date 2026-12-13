@@ -3,7 +3,7 @@ package dev.ridill.oar.schedules.data.local.entity
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
 import kotlinx.datetime.LocalDateTime
@@ -12,7 +12,7 @@ import kotlinx.datetime.LocalDateTime
 data class ScheduleEntity(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "id")
-    val id: Long = OarDatabase.DEFAULT_ID_LONG,
+    val id: Long = EntityIds.DEFAULT_ID_LONG,
 
     @ColumnInfo(name = "amount")
     val amount: Double,

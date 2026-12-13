@@ -20,6 +20,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -33,7 +34,8 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.FundMovement
-import dev.ridill.oar.core.domain.model.creditOrDebitLabel
+import dev.ridill.oar.core.ui.resources.color
+import dev.ridill.oar.core.ui.resources.creditOrDebitLabel
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.WhiteSpace
@@ -41,6 +43,7 @@ import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.ui.components.AmountWithMovementIndicator
 import dev.ridill.oar.core.ui.components.ExcludedIconSmall
 import dev.ridill.oar.core.ui.components.ListItemLeadingTwoLineTextWithColorIndicator
+import dev.ridill.oar.core.ui.resources.creditOrDebitLabel
 import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
@@ -424,7 +427,7 @@ private fun PreviewTransactionListItem() {
             timestamp = DateUtil.now(),
             movement = FundMovement.IN,
             modifier = Modifier,
-            tag = TagIndicator(id = Long.Zero, name = "Test", color = Color.Yellow),
+            tag = TagIndicator(id = Long.Zero, name = "Test", colorCode = Color.Yellow.toArgb()),
             folder = FolderIndicator(id = Long.Zero, name = "Test"),
             excluded = false
         )

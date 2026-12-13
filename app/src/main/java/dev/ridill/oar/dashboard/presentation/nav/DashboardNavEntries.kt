@@ -23,6 +23,7 @@ import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
 import dev.ridill.oar.core.ui.navigation.MoneyPileDetailsRoute
 import dev.ridill.oar.core.ui.navigation.OarNavigator
 import dev.ridill.oar.core.ui.navigation.ResultEffect
+import dev.ridill.oar.core.ui.util.asString
 import dev.ridill.oar.dashboard.presentation.DashboardScreen
 import dev.ridill.oar.dashboard.presentation.DashboardViewModel
 import org.koin.compose.viewmodel.koinViewModel
