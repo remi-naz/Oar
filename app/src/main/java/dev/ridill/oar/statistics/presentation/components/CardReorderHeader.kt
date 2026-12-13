@@ -5,11 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.UnfoldLess
-import androidx.compose.material.icons.filled.UnfoldMore
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -17,8 +12,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
@@ -64,8 +61,8 @@ internal fun CardReorderHeader(
         if (showCompactToggle && card.supportsCompact) {
             IconButton(onClick = onCompactToggle) {
                 Icon(
-                    imageVector = if (isCompact) Icons.Default.UnfoldMore
-                    else Icons.Default.UnfoldLess,
+                    imageVector = if (isCompact) ImageVector.vectorResource(R.drawable.ic_rounded_expand)
+                    else ImageVector.vectorResource(R.drawable.ic_rounded_collapse),
                     contentDescription = stringResource(
                         if (isCompact) R.string.cd_expand_card
                         else R.string.cd_make_card_compact
@@ -75,8 +72,8 @@ internal fun CardReorderHeader(
         }
         IconButton(onClick = onVisibilityToggle) {
             Icon(
-                imageVector = if (isVisible) Icons.Default.Visibility
-                else Icons.Default.VisibilityOff,
+                imageVector = if (isVisible) ImageVector.vectorResource(R.drawable.ic_rounded_eye)
+                else ImageVector.vectorResource(R.drawable.ic_rounded_eye_off),
                 contentDescription = stringResource(
                     if (isVisible) R.string.cd_hide_card
                     else R.string.cd_show_card

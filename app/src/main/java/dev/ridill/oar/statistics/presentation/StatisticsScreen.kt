@@ -16,10 +16,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -132,7 +128,7 @@ fun StatisticsScreen(
                     if (state.isReordering) {
                         IconButton(onClick = actions::onReorderDone) {
                             Icon(
-                                imageVector = Icons.Default.Check,
+                                imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_check),
                                 contentDescription = stringResource(R.string.action_done)
                             )
                         }
@@ -145,7 +141,7 @@ fun StatisticsScreen(
                         Box {
                             IconButton(onClick = { menuExpanded = true }) {
                                 Icon(
-                                    imageVector = Icons.Default.MoreVert,
+                                    imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_more_vert),
                                     contentDescription = stringResource(R.string.cd_more_options)
                                 )
                             }
@@ -229,7 +225,7 @@ fun StatisticsScreen(
                             label = { Text(formatDateRange(cycle.startDate, cycle.endDate)) },
                             trailingIcon = {
                                 Icon(
-                                    imageVector = Icons.Default.ArrowDropDown,
+                                    imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_arrow_down),
                                     contentDescription = stringResource(R.string.destination_budget_cycle_selection)
                                 )
                             }

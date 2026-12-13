@@ -7,9 +7,6 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -27,7 +24,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
@@ -79,8 +78,8 @@ fun OutlinedPasswordField(
         leadingIcon = leadingIcon,
         trailingIcon = {
             IconButton(onClick = { passwordHidden = !passwordHidden }) {
-                val visibilityIcon = if (passwordHidden) Icons.Filled.Visibility
-                else Icons.Filled.VisibilityOff
+                val visibilityIcon = if (passwordHidden) ImageVector.vectorResource(R.drawable.ic_rounded_eye)
+                else ImageVector.vectorResource(R.drawable.ic_rounded_eye_off)
                 val description = stringResource(
                     if (passwordHidden) R.string.cd_show_password
                     else R.string.cd_hide_password
@@ -156,8 +155,8 @@ fun PasswordField(
         leadingIcon = leadingIcon,
         trailingIcon = {
             IconButton(onClick = { passwordHidden = !passwordHidden }) {
-                val visibilityIcon = if (passwordHidden) Icons.Filled.Visibility
-                else Icons.Filled.VisibilityOff
+                val visibilityIcon = if (passwordHidden) ImageVector.vectorResource(R.drawable.ic_rounded_eye)
+                else ImageVector.vectorResource(R.drawable.ic_rounded_eye_off)
                 val description = stringResource(
                     if (passwordHidden) R.string.cd_show_password
                     else R.string.cd_hide_password
