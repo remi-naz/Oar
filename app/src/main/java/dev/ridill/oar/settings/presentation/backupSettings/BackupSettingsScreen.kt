@@ -1,12 +1,11 @@
 package dev.ridill.oar.settings.presentation.backupSettings
 
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.graphics.vector.ImageVector
 import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -33,9 +31,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
@@ -44,7 +45,6 @@ import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.OarScaffold
 import dev.ridill.oar.core.ui.components.RadioOptionListDialog
 import dev.ridill.oar.core.ui.components.SnackbarController
-import dev.ridill.oar.core.ui.components.icons.Google
 import dev.ridill.oar.core.ui.components.rememberSnackbarController
 import dev.ridill.oar.core.ui.resources.labelRes
 import dev.ridill.oar.core.ui.theme.OarTheme
@@ -60,7 +60,6 @@ import dev.ridill.oar.settings.presentation.components.EmptyPreferenceIconSpacer
 import dev.ridill.oar.settings.presentation.components.PreferenceIcon
 import dev.ridill.oar.settings.presentation.components.PreferenceIconSize
 import dev.ridill.oar.settings.presentation.components.SimplePreference
-import dev.ridill.oar.settings.presentation.components.SimpleSettingsPreference
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -118,10 +117,17 @@ fun BackupSettingsScreen(
 
             HorizontalDivider()
 
-            SimpleSettingsPreference(
+            SimplePreference(
                 titleRes = R.string.preference_google_account,
-                leadingIcon = Icons.Default.Google,
-                summary = state.userEmail
+                summary = state.userEmail,
+                leadingIcon = {
+                    // Google's brand guidelines require the full-colour G, so it is drawn untinted.
+                    Image(
+                        painter = painterResource(R.drawable.ic_google),
+                        contentDescription = null,
+                        modifier = Modifier.size(PreferenceIconSize)
+                    )
+                }
             )
 
             SimplePreference(

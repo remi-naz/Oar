@@ -16,7 +16,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -72,7 +71,6 @@ import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelection
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.FundMovement
-import dev.ridill.oar.core.ui.resources.creditOrDebitLabel
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.One
