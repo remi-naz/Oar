@@ -39,9 +39,11 @@ import dev.ridill.oar.core.ui.components.OarScaffold
 import dev.ridill.oar.core.ui.components.RadioOptionListDialog
 import dev.ridill.oar.core.ui.components.SnackbarController
 import dev.ridill.oar.core.ui.components.rememberSnackbarController
+import dev.ridill.oar.core.ui.resources.labelRes
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.util.LocalDateFormatter
+import dev.ridill.oar.core.ui.util.asString
 import dev.ridill.oar.core.ui.util.prettyDateAgo
 import dev.ridill.oar.settings.domain.modal.AppTheme
 import dev.ridill.oar.settings.presentation.components.PreferenceIcon
@@ -180,6 +182,7 @@ fun SettingsScreen(
             RadioOptionListDialog(
                 titleRes = R.string.choose_theme,
                 options = AppTheme.entries,
+                optionLabelRes = { it.labelRes },
                 currentOption = state.appTheme,
                 onDismiss = actions::onAppThemeSelectionDismiss,
                 onOptionSelect = actions::onAppThemeSelectionConfirm

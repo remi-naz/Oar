@@ -8,11 +8,11 @@ import dev.ridill.oar.R
 import dev.ridill.oar.account.domain.repository.AuthRepository
 import dev.ridill.oar.account.presentation.util.CredentialService
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.settings.domain.modal.AppTheme
 import dev.ridill.oar.settings.domain.repositoty.BackupSettingsRepository
 import dev.ridill.oar.settings.domain.repositoty.DataResetRepository

@@ -7,11 +7,11 @@ import androidx.paging.cachedIn
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.ui.navigation.AddEditScheduleResult
-import dev.ridill.oar.core.ui.util.UiText
-import dev.ridill.oar.core.ui.util.UiText.StringResource
+import dev.ridill.oar.core.domain.model.UiText.StringResource
 import dev.ridill.oar.schedules.domain.repository.AllSchedulesRepository
 import dev.ridill.oar.schedules.presentation.allSchedules.AllSchedulesViewModel.AllSchedulesEvent.ShowUiMessage
 import kotlinx.coroutines.Job

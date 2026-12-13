@@ -3,12 +3,13 @@ package dev.ridill.oar.tags.data.local
 import dev.ridill.oar.core.data.db.KeysetPagingSource
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.db.PageLoadDirection
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.tags.data.local.entity.TagEntity
 import kotlinx.coroutines.CoroutineScope
 
 /**
  * Keyset-paginated alternative to Room's generated OFFSET-based PagingSource, shared by the
- * general tag list and the tag-selection search. [limit], when not [OarDatabase.INVALID_LIMIT],
+ * general tag list and the tag-selection search. [limit], when not [EntityIds.INVALID_LIMIT],
  * caps the total rows ever returned across pages - mirroring the bounded-list behavior the
  * previous LIMIT-clause-based PagingSource supported.
  */
@@ -30,7 +31,7 @@ class TagPagingSource(
     private var totalLoaded = 0
 
     override fun resolveLoadSize(requested: Int): Int =
-        if (limit == OarDatabase.INVALID_LIMIT) requested
+        if (limit == EntityIds.INVALID_LIMIT) requested
         else (limit - totalLoaded).coerceAtMost(requested)
 
     override fun onLoaded(rowCount: Int) {

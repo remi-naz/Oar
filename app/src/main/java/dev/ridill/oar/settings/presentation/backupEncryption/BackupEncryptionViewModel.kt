@@ -9,9 +9,9 @@ import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPreferencesManager
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.asStateFlow
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.settings.domain.repositoty.BackupSettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged

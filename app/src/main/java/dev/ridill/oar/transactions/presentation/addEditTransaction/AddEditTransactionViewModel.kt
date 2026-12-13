@@ -11,9 +11,10 @@ import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
 import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.R
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
-import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.Currency
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
 import dev.ridill.oar.core.domain.service.DateFormatter
 import dev.ridill.oar.core.domain.service.ExpEvalService
@@ -23,14 +24,13 @@ import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.asStateFlow
 import dev.ridill.oar.core.domain.util.orZero
-import dev.ridill.oar.core.domain.util.textAsFlow
+import dev.ridill.oar.core.ui.util.textAsFlow
 import dev.ridill.oar.core.domain.util.withHourAndMinute
 import dev.ridill.oar.core.ui.navigation.AddEditTransactionRoute
 import dev.ridill.oar.core.ui.navigation.AddEditTxResult
 import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
 import dev.ridill.oar.core.ui.navigation.ScheduleInputs
 import dev.ridill.oar.core.ui.navigation.toScheduleInputs
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.transactions.domain.model.Transaction
 import dev.ridill.oar.transactions.domain.repository.AddEditTransactionRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,7 +59,7 @@ class AddEditTransactionViewModel(
     private val isLoading = MutableStateFlow(false)
 
     private val coercedIdArg: Long
-        get() = route.transactionId.coerceAtLeast(OarDatabase.DEFAULT_ID_LONG)
+        get() = route.transactionId.coerceAtLeast(EntityIds.DEFAULT_ID_LONG)
 
     private val txInput: MutableStateFlow<Transaction?> by savedStateHandle.saved(
         serializer = MutableStateFlowSerializer(Transaction.serializer().nullable),
@@ -191,11 +191,11 @@ class AddEditTransactionViewModel(
             var transaction = transactionRepo
                 .getTransactionById(route.transactionId) ?: (txInput.value
                 ?: Transaction.new(currencyInfo.deviceCurrency)).copy(
-                cycleId = activeCycle?.id ?: OarDatabase.INVALID_ID_LONG,
+                cycleId = activeCycle?.id ?: EntityIds.INVALID_ID_LONG,
                 currencyCode = (activeCycle?.currency ?: currencyInfo.deviceCurrency).currencyCode,
             )
             if (route.isDuplicateMode) {
-                transaction = transaction.copy(id = OarDatabase.DEFAULT_ID_LONG)
+                transaction = transaction.copy(id = EntityIds.DEFAULT_ID_LONG)
             }
 
             txInput.update {

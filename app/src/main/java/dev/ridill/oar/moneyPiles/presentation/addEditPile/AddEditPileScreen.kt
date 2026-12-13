@@ -64,12 +64,13 @@ import dev.ridill.oar.core.ui.components.SnackbarController
 import dev.ridill.oar.core.ui.components.SpacerExtraSmall
 import dev.ridill.oar.core.ui.components.SpacerSmall
 import dev.ridill.oar.core.ui.components.rememberSnackbarController
+import dev.ridill.oar.core.ui.resources.helpTextRes
+import dev.ridill.oar.core.ui.resources.labelRes
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.PaddingSide
 import dev.ridill.oar.core.ui.util.exclude
 import dev.ridill.oar.core.ui.util.only
-import dev.ridill.oar.moneyPiles.domain.model.AddEditPileOption
 import dev.ridill.oar.moneyPiles.domain.model.PileContributionMode
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
 import dev.ridill.oar.moneyPiles.domain.model.PileReminderBehavior

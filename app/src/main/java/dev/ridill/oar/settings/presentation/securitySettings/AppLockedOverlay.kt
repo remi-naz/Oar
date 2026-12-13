@@ -24,9 +24,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.ui.components.ManualLottieAnim
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.core.ui.util.UiText
+import dev.ridill.oar.core.ui.util.asString
 
 @Composable
 fun AppLockedOverlay(

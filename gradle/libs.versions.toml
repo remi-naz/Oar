@@ -48,7 +48,7 @@ ktor = "3.6.0"
 coil = "3.7.0"
 compottie = "2.4.0"
 flow-combinetuple-kt = "1.3.0"
-kermit = "2.2.0"
+kermit = "2.2.1"
 keval = "2.1.0"
 bcrypt = "0.4"
 argon2kt = "1.6.0"
@@ -104,6 +104,7 @@ androidx-room-testing = { group = "androidx.room", name = "room-testing", versio
 androidx-sqlite = { group = "androidx.sqlite", name = "sqlite-ktx", version.ref = "androidx-sqlite" }
 
 # Paging 3
+androidx-paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "androidx-paging" }
 androidx-paging-runtime = { group = "androidx.paging", name = "paging-runtime", version.ref = "androidx-paging" }
 androidx-paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "androidx-paging-compose" }
 
@@ -111,6 +112,7 @@ androidx-paging-compose = { group = "androidx.paging", name = "paging-compose", 
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "androidx-work" }
 androidx-work-testing = { group = "androidx.work", name = "work-testing", version.ref = "androidx-work" }
 io-insert-koin-bom = { group = "io.insert-koin", name = "koin-bom", version.ref = "koin-bom" }
+io-insert-koin-core = { group = "io.insert-koin", name = "koin-core" }
 io-insert-koin-android = { group = "io.insert-koin", name = "koin-android" }
 io-insert-koin-androidx-workmanager = { group = "io.insert-koin", name = "koin-androidx-workmanager" }
 io-insert-koin-compose-viewmodel = { group = "io.insert-koin", name = "koin-compose-viewmodel" }
@@ -159,10 +161,13 @@ com-lambdapioneer-argon2kt = { group = "com.lambdapioneer.argon2kt", name = "arg
 # Test
 com-google-truth = { group = "com.google.truth", name = "truth", version.ref = "com-google-truth" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+org-jetbrains-kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 org-jetbrains-kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 
 [plugins]
 com-android-application = { id = "com.android.application", version.ref = "agp" }
+com-android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+org-jetbrains-kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 com-google-gms-google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
 org-jetbrains-kotlin-plugin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 com-google-devtools-ksp = { id = "com.google.devtools.ksp", version.ref = "com-google-devtools-ksp" }

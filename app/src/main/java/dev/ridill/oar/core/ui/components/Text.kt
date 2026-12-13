@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.TextUnit
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.One
+import dev.ridill.oar.core.ui.resources.color
 import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing

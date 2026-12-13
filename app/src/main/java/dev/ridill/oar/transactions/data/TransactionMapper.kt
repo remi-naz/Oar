@@ -1,6 +1,5 @@
 package dev.ridill.oar.transactions.data
 
-import androidx.compose.ui.graphics.Color
 import dev.ridill.oar.budgetCycles.domain.model.CycleIndicator
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.service.DateFormatter
@@ -65,7 +64,7 @@ fun TransactionDetailsView.toTransactionEntryUiModel(dateFormatter: DateFormatte
     ) TagIndicator(
         id = tagId,
         name = tagName,
-        color = Color(tagColorCode)
+        colorCode = tagColorCode
     ) else null
 
     val folder = if (folderId != null
@@ -85,7 +84,7 @@ fun TransactionDetailsView.toTransactionEntryUiModel(dateFormatter: DateFormatte
         id = transactionId,
         pileId = pileId,
         pileName = pileName,
-        pileColor = Color(pileColorCode),
+        pileColorCode = pileColorCode,
         pileIcon = pileIcon,
         movement = fundMovement,
         cycle = cycle,
@@ -121,7 +120,7 @@ fun TransactionDetailsView.toDateSeparatedTransactionEntryUiModel(dateFormatter:
     ) TagIndicator(
         id = tagId,
         name = tagName,
-        color = Color(tagColorCode)
+        colorCode = tagColorCode
     ) else null
 
     val folder = if (folderId != null
@@ -141,7 +140,7 @@ fun TransactionDetailsView.toDateSeparatedTransactionEntryUiModel(dateFormatter:
         id = transactionId,
         pileId = pileId,
         pileName = pileName,
-        pileColor = Color(pileColorCode),
+        pileColorCode = pileColorCode,
         pileIcon = pileIcon,
         movement = fundMovement,
         cycle = cycle,

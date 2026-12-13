@@ -12,7 +12,7 @@ import dev.ridill.oar.moneyPiles.data.repository.PileDetailRepositoryImpl
 import dev.ridill.oar.moneyPiles.data.repository.PileFundMovementRepositoryImpl
 import dev.ridill.oar.moneyPiles.data.repository.PileReminderRepositoryImpl
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
-import dev.ridill.oar.moneyPiles.domain.model.PileSweepOutRepositoryImpl
+import dev.ridill.oar.moneyPiles.data.repository.PileSweepOutRepositoryImpl
 import dev.ridill.oar.moneyPiles.domain.pileReminder.PileReminder
 import dev.ridill.oar.moneyPiles.domain.repository.AddEditPileRepository
 import dev.ridill.oar.moneyPiles.domain.repository.AllPilesRepository

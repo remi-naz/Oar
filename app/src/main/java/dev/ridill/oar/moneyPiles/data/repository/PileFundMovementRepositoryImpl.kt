@@ -8,9 +8,9 @@ import dev.ridill.oar.core.domain.model.BasicError
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.model.RootError
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.moneyPiles.domain.model.ContributionSource
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import dev.ridill.oar.moneyPiles.domain.model.PileContributionMode

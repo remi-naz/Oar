@@ -1,7 +1,7 @@
 package dev.ridill.oar.moneyPiles.data.local.view
 
 import androidx.room.DatabaseView
-import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.moneyPiles.domain.model.PileContributionMode
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
 import dev.ridill.oar.moneyPiles.domain.model.PileReminderBehavior
@@ -38,7 +38,7 @@ import kotlinx.datetime.LocalDateTime
     viewName = "money_pile_aggregate_view"
 )
 data class MoneyPileAggregateView(
-    val id: Long = OarDatabase.DEFAULT_ID_LONG,
+    val id: Long = EntityIds.DEFAULT_ID_LONG,
     val name: String,
     val icon: PileIcon,
     val color: Int,

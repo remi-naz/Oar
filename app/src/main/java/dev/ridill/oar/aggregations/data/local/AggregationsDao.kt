@@ -5,7 +5,7 @@ import androidx.room.Query
 import androidx.room.RewriteQueriesToDropUnusedColumns
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.statistics.data.local.relation.BusiestTagRelation
-import dev.ridill.oar.statistics.data.local.relation.CycleSpentAndReceivedRelation
+import dev.ridill.oar.statistics.domain.model.CycleSpentAndReceived
 import dev.ridill.oar.statistics.data.local.relation.LargestSpendRelation
 import dev.ridill.oar.statistics.data.local.relation.TagSpendRelation
 import dev.ridill.oar.transactions.data.local.relation.AmountAndCurrencyRelation
@@ -99,7 +99,7 @@ interface AggregationsDao {
         cycleId: Long,
         currencyCode: String,
         addExcluded: Boolean
-    ): Flow<CycleSpentAndReceivedRelation>
+    ): Flow<CycleSpentAndReceived>
 
     @Query(
         """

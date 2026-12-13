@@ -7,6 +7,7 @@ import androidx.paging.map
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.db.PageLoadDirection
 import dev.ridill.oar.core.data.db.withWriteTransaction
+import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.tags.data.local.TagPagedQueryBuilder
 import dev.ridill.oar.tags.data.local.TagPagingSource
@@ -127,7 +128,7 @@ internal class TagsRepositoryImpl(
             val insertedId = dao.upsert(entity).first()
             // Upsert returns -1 for the update branch (no row was inserted) - the entity's own
             // id is already the real one in that case, so fall back to it.
-            val tagId = if (id != OarDatabase.DEFAULT_ID_LONG) id else insertedId
+            val tagId = if (id != EntityIds.DEFAULT_ID_LONG) id else insertedId
             syncTrigramsForTag(tagId, name)
             tagId
         }

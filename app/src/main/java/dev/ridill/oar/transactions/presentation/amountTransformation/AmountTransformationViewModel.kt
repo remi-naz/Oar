@@ -7,7 +7,6 @@ import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.ifInfinite
 import dev.ridill.oar.core.domain.util.orZero
-import dev.ridill.oar.transactions.domain.model.AmountTransformation
 
 class AmountTransformationViewModel(
     private val savedStateHandle: SavedStateHandle,

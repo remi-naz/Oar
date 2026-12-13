@@ -4,7 +4,7 @@ import dev.ridill.oar.account.data.repository.AuthRepositoryImpl
 import dev.ridill.oar.account.domain.repository.AuthRepository
 import dev.ridill.oar.account.domain.service.AuthService
 import dev.ridill.oar.account.domain.service.AuthorizationService
-import dev.ridill.oar.account.domain.service.FirebaseAuthService
+import dev.ridill.oar.account.data.service.FirebaseAuthService
 import dev.ridill.oar.account.presentation.util.CredentialService
 import dev.ridill.oar.account.presentation.util.DefaultAuthorizationService
 import dev.ridill.oar.account.presentation.util.DefaultCredentialService

@@ -3,7 +3,7 @@ package dev.ridill.oar.core.ui.theme
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.core.domain.util.Zero
+import dev.ridill.oar.core.ui.util.Zero
 
 data class Spacing(
     val default: Dp = Dp.Zero,

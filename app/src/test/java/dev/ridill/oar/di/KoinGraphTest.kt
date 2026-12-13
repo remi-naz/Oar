@@ -109,6 +109,15 @@ class KoinGraphTest {
         assertWithMessage("No definitions were checked").that(definitions.size).isGreaterThan(50)
     }
 
+    @Test
+    fun sharedModulesAreInTheGraph() {
+        koin = startTestKoin(ApplicationProvider.getApplicationContext())
+
+        assertWithMessage("oarModules must include the shared module's definitions")
+            .that(oarModules)
+            .containsAtLeast(sharedModule, sharedAndroidModule)
+    }
+
     @OptIn(KoinInternalApi::class)
     @Test
     fun everyWorkerIsCreatedByKoinWorkerFactory() {

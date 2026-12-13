@@ -1,9 +1,8 @@
 package dev.ridill.oar.transactions.presentation.allTransactions
 
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.Empty
-import dev.ridill.oar.core.ui.util.UiText
 import dev.ridill.oar.transactions.domain.model.AggregateAmountItem
-import dev.ridill.oar.transactions.domain.model.TransactionTypeFilter
 
 data class AllTransactionsState(
     val searchBarPlaceholder: UiText = UiText.DynamicString(""),

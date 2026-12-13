@@ -6,6 +6,7 @@ import com.google.common.truth.Truth.assertThat
 import dev.ridill.oar.R
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.folders.domain.model.Folder
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import dev.ridill.oar.moneyPiles.domain.model.PileContributionMode

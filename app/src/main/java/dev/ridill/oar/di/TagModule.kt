@@ -4,8 +4,6 @@ import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.tags.data.local.TagPagedQueryBuilder
 import dev.ridill.oar.tags.data.repository.TagsRepositoryImpl
 import dev.ridill.oar.tags.domain.repository.TagsRepository
-import dev.ridill.oar.tags.domain.util.EditDistance
-import dev.ridill.oar.tags.domain.util.FuzzyTagScorer
 import dev.ridill.oar.tags.domain.util.TextNormalizer
 import dev.ridill.oar.tags.domain.util.TrigramGenerator
 import dev.ridill.oar.tags.presentation.addEditTag.AddEditTagViewModel
@@ -21,8 +19,6 @@ val tagModule = module {
     factoryOf(::TagPagedQueryBuilder)
     factoryOf(::TextNormalizer)
     factoryOf(::TrigramGenerator)
-    factoryOf(::EditDistance)
-    factoryOf(::FuzzyTagScorer)
     factory<TagsRepository> {
         TagsRepositoryImpl(
             dao = get(),
