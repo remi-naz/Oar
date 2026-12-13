@@ -560,8 +560,7 @@ private fun PreviewFolderDetailsScreen() {
             snackbarController = rememberSnackbarController(),
             state = FolderDetailsState(
                 folderName = "Sample Folder",
-                createdTimestamp = DateUtil.now(),
-                currency = Currency("INR")
+                createdTimestamp = DateUtil.now()
             ),
             transactionPagingItems = transactionPagingItems,
             actions = object : FolderDetailsActions {
