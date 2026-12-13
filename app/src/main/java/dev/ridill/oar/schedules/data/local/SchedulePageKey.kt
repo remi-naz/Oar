@@ -17,15 +17,9 @@ data class SchedulePageKey(
     override fun toValues(): List<Any> = listOf(bucket, nextPaymentTimestamp, id)
 }
 
-fun ScheduleEntity.toPageKey(dateNow: LocalDate): SchedulePageKey {
-    val nowMonthKey = SchedulePagedQueryBuilder.monthYearKey(dateNow)
-    val nextMonthKey = nextPaymentTimestamp?.let {
-        SchedulePagedQueryBuilder.monthYearKey(it.date)
-    }
-    return SchedulePageKey(
-        bucket = SchedulePagedQueryBuilder.bucketFor(nextMonthKey, nowMonthKey),
-        nextPaymentTimestamp = nextPaymentTimestamp?.toSqliteUtcDateTimeString()
-            ?: SchedulePagedQueryBuilder.NULL_TIMESTAMP_SENTINEL,
-        id = id
-    )
-}
+fun ScheduleEntity.toPageKey(dateNow: LocalDate): SchedulePageKey = SchedulePageKey(
+    bucket = SchedulePagedQueryBuilder.bucketFor(nextPaymentTimestamp, dateNow),
+    nextPaymentTimestamp = nextPaymentTimestamp?.toSqliteUtcDateTimeString()
+        ?: SchedulePagedQueryBuilder.NULL_TIMESTAMP_SENTINEL,
+    id = id
+)

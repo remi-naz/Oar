@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
@@ -55,8 +54,8 @@ import dev.ridill.oar.core.ui.util.format
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.folders.domain.model.Folder
 import dev.ridill.oar.folders.domain.model.FolderListItemUiModel
-import kotlinx.coroutines.flow.flowOf
 import kotlin.random.Random
+import kotlinx.coroutines.flow.flowOf
 
 @Composable
 fun AllFoldersScreen(
