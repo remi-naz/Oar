@@ -53,6 +53,23 @@ kotlin {
             // The Compose compiler, which the resources plugin requires, needs the runtime
             implementation(libs.org.jetbrains.compose.runtime)
 
+            // Compose UI, ViewModels and navigation (Phase 13)
+            implementation(libs.org.jetbrains.compose.foundation)
+            implementation(libs.org.jetbrains.compose.animation)
+            implementation(libs.org.jetbrains.compose.ui)
+            implementation(libs.org.jetbrains.compose.ui.tooling.preview)
+            implementation(libs.org.jetbrains.compose.material3)
+            implementation(libs.org.jetbrains.compose.material3.windowSize)
+            implementation(libs.org.jetbrains.androidx.lifecycle.viewmodel.compose)
+            implementation(libs.org.jetbrains.androidx.lifecycle.runtime.compose)
+            implementation(libs.org.jetbrains.androidx.lifecycle.viewmodel.navigation3)
+            implementation(libs.androidx.navigation3.runtime)
+            implementation(libs.org.jetbrains.androidx.navigation3.ui)
+            implementation(libs.androidx.paging.compose)
+            implementation(libs.io.insert.koin.compose.viewmodel)
+            implementation(libs.io.coil.kt.coil3.compose.multiplatform)
+            implementation(libs.io.github.alexzhirkevich.compottie)
+
             // Room and DataStore (common artifacts)
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.room.paging)
