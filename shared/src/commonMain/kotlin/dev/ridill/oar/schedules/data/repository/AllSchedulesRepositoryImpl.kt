@@ -28,6 +28,7 @@ import dev.ridill.oar.schedules.domain.repository.ScheduleError
 import dev.ridill.oar.schedules.domain.repository.SchedulesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -128,7 +129,7 @@ class AllSchedulesRepositoryImpl(
             logW { "Mark schedule as paid failed for schedule $id: ${t::class.simpleName}" }
             Result.Error(
                 ScheduleError.UNKNOWN,
-                t.localizedMessage?.let {
+                t.message?.let {
                     UiText.DynamicString(it)
                 } ?: UiText.StringResource(Res.string.error_unknown)
             )

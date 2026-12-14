@@ -22,12 +22,13 @@ import dev.ridill.oar.moneyPiles.domain.repository.PileFundMovementRepository
 import dev.ridill.oar.moneyPiles.domain.repository.PileFundMovementThrowable
 import dev.ridill.oar.transactions.domain.repository.TransactionRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.getString
 
-internal class PileFundMovementRepositoryImpl(
+class PileFundMovementRepositoryImpl(
     private val db: OarDatabase,
     private val pileRepo: MoneyPileRepository,
     private val transactionRepo: TransactionRepository,
