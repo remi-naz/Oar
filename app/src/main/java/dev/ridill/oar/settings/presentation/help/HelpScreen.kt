@@ -13,11 +13,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.core.net.toUri
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.app_name
+import dev.ridill.oar.shared.resources.destination_help
+import dev.ridill.oar.shared.resources.preference_about
+import dev.ridill.oar.shared.resources.preference_about_summary
+import dev.ridill.oar.shared.resources.preference_export_logs
+import dev.ridill.oar.shared.resources.preference_export_logs_summary
+import dev.ridill.oar.shared.resources.preference_privacy_policy
+import dev.ridill.oar.shared.resources.preference_privacy_policy_summary
+import dev.ridill.oar.shared.resources.preference_version
 import dev.ridill.oar.core.data.util.BuildUtil
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.OarScaffold
@@ -39,7 +49,7 @@ fun HelpScreen(
     OarScaffold(
         topBar = {
             MediumFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.destination_help)) },
+                title = { Text(stringResource(Res.string.destination_help)) },
                 navigationIcon = { BackArrowButton(onClick = navigateUp) },
                 scrollBehavior = topAppBarScrollBehavior
             )
@@ -58,10 +68,10 @@ fun HelpScreen(
             if (state.hasValidWebsiteUrl) {
                 SimpleSettingsPreference(
                     title = stringResource(
-                        R.string.preference_about,
-                        stringResource(R.string.app_name)
+                        Res.string.preference_about,
+                        stringResource(Res.string.app_name)
                     ),
-                    summary = stringResource(R.string.preference_about_summary),
+                    summary = stringResource(Res.string.preference_about_summary),
                     leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_globe),
                     trailingIcon = ImageVector.vectorResource(R.drawable.ic_rounded_link_square),
                     onClick = {
@@ -72,8 +82,8 @@ fun HelpScreen(
 
             if (state.hasValidPrivacyPolicyUrl) {
                 SimpleSettingsPreference(
-                    titleRes = R.string.preference_privacy_policy,
-                    summary = stringResource(R.string.preference_privacy_policy_summary),
+                    titleRes = Res.string.preference_privacy_policy,
+                    summary = stringResource(Res.string.preference_privacy_policy_summary),
                     leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_contracts),
                     trailingIcon = ImageVector.vectorResource(R.drawable.ic_rounded_link_square),
                     onClick = {
@@ -83,14 +93,14 @@ fun HelpScreen(
             }
 
             SimpleSettingsPreference(
-                titleRes = R.string.preference_export_logs,
-                summary = stringResource(R.string.preference_export_logs_summary),
+                titleRes = Res.string.preference_export_logs,
+                summary = stringResource(Res.string.preference_export_logs_summary),
                 leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_tree),
                 onClick = actions::onExportLogsClick
             )
 
             SimpleSettingsPreference(
-                titleRes = R.string.preference_version,
+                titleRes = Res.string.preference_version,
                 leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_git_commit),
                 summary = BuildUtil.versionName
             )

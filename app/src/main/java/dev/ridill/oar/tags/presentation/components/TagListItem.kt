@@ -13,12 +13,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.datasource.LoremIpsum
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.cd_excluded_append
+import dev.ridill.oar.shared.resources.cd_tag_list_item
+import dev.ridill.oar.shared.resources.created_colon_timestamp_value
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.WhiteSpace
@@ -50,7 +54,7 @@ private fun OverlineContent(
 ) {
     Text(
         text = stringResource(
-            R.string.created_colon_timestamp_value,
+            Res.string.created_colon_timestamp_value,
             createdTimestamp
         ),
         modifier = modifier
@@ -81,12 +85,12 @@ private fun buildTagContentDesc(
     excluded: Boolean,
     createdTimestamp: String,
 ): String = buildString {
-    append(stringResource(R.string.cd_tag_list_item, name, createdTimestamp))
+    append(stringResource(Res.string.cd_tag_list_item, name, createdTimestamp))
 
     if (excluded) {
         append(",")
         append(String.WhiteSpace)
-        append(stringResource(R.string.cd_excluded_append))
+        append(stringResource(Res.string.cd_excluded_append))
     }
 }
 

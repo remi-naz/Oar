@@ -7,7 +7,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_invalid_amount
+import dev.ridill.oar.shared.resources.error_no_cycle_selected
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.Result
@@ -155,7 +157,7 @@ class MovePileFundViewModel(
             if (amountInput.isEmpty()) {
                 eventBus.send(
                     MovePileFundEvent.ShowUiMessage(
-                        UiText.StringResource(R.string.error_invalid_amount, true)
+                        UiText.StringResource(Res.string.error_invalid_amount, true)
                     )
                 )
                 return@launch
@@ -164,7 +166,7 @@ class MovePileFundViewModel(
             if (amount <= Double.Zero) {
                 eventBus.send(
                     MovePileFundEvent.ShowUiMessage(
-                        UiText.StringResource(R.string.error_invalid_amount, true)
+                        UiText.StringResource(Res.string.error_invalid_amount, true)
                     )
                 )
                 return@launch
@@ -174,7 +176,7 @@ class MovePileFundViewModel(
             if (cycleId == null) {
                 eventBus.send(
                     MovePileFundEvent.ShowUiMessage(
-                        UiText.StringResource(R.string.error_no_cycle_selected, isErrorText = true)
+                        UiText.StringResource(Res.string.error_no_cycle_selected, isErrorText = true)
                     )
                 )
                 return@launch

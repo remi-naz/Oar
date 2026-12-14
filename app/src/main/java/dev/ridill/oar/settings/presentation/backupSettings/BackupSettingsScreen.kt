@@ -35,12 +35,29 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.app_name
+import dev.ridill.oar.shared.resources.backup_now
+import dev.ridill.oar.shared.resources.choose_backup_interval
+import dev.ridill.oar.shared.resources.date_label
+import dev.ridill.oar.shared.resources.destination_backup_settings
+import dev.ridill.oar.shared.resources.error_fatal_backup_failure_auth_failure
+import dev.ridill.oar.shared.resources.error_fatal_backup_failure_password_corruption
+import dev.ridill.oar.shared.resources.error_fatal_backup_failure_storage_quota_exceeded
+import dev.ridill.oar.shared.resources.last_backup
+import dev.ridill.oar.shared.resources.preference_backup_encryption_summary
+import dev.ridill.oar.shared.resources.preference_backup_encryption_title
+import dev.ridill.oar.shared.resources.preference_backup_interval
+import dev.ridill.oar.shared.resources.preference_google_account
+import dev.ridill.oar.shared.resources.preference_google_drive_backup_message
+import dev.ridill.oar.shared.resources.preference_title_google_drive
+import dev.ridill.oar.shared.resources.time_label
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.OarScaffold
 import dev.ridill.oar.core.ui.components.RadioOptionListDialog
@@ -76,7 +93,7 @@ fun BackupSettingsScreen(
         snackbarController = snackbarController,
         topBar = {
             MediumFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.destination_backup_settings)) },
+                title = { Text(stringResource(Res.string.destination_backup_settings)) },
                 navigationIcon = { BackArrowButton(onClick = navigateUp) },
                 scrollBehavior = topAppBarScrollBehavior
             )
@@ -118,7 +135,7 @@ fun BackupSettingsScreen(
             HorizontalDivider()
 
             SimplePreference(
-                titleRes = R.string.preference_google_account,
+                titleRes = Res.string.preference_google_account,
                 summary = state.userEmail,
                 leadingIcon = {
                     // Google's brand guidelines require the full-colour G, so it is drawn untinted.
@@ -131,7 +148,7 @@ fun BackupSettingsScreen(
             )
 
             SimplePreference(
-                titleRes = R.string.preference_backup_interval,
+                titleRes = Res.string.preference_backup_interval,
                 summary = stringResource(state.backupInterval.labelRes),
                 onClick = actions::onBackupIntervalPreferenceClick,
                 leadingIcon = { EmptyPreferenceIconSpacer() }
@@ -149,8 +166,8 @@ fun BackupSettingsScreen(
             )
 
             SimplePreference(
-                titleRes = R.string.preference_backup_encryption_title,
-                summary = stringResource(R.string.preference_backup_encryption_summary),
+                titleRes = Res.string.preference_backup_encryption_title,
+                summary = stringResource(Res.string.preference_backup_encryption_summary),
                 onClick = actions::onEncryptionPreferenceClick,
                 leadingIcon = {
                     if (!state.isEncryptionPasswordAvailable) {
@@ -165,7 +182,7 @@ fun BackupSettingsScreen(
 
         if (state.showBackupIntervalSelection) {
             RadioOptionListDialog(
-                titleRes = R.string.choose_backup_interval,
+                titleRes = Res.string.choose_backup_interval,
                 options = BackupInterval.entries,
                 optionLabelRes = { it.labelRes },
                 currentOption = state.backupInterval,
@@ -181,12 +198,12 @@ private fun BackupInfoText(
     modifier: Modifier = Modifier
 ) {
     BasicPreference(
-        titleContent = { Text(stringResource(R.string.preference_title_google_drive)) },
+        titleContent = { Text(stringResource(Res.string.preference_title_google_drive)) },
         summaryContent = {
             Text(
                 text = stringResource(
-                    R.string.preference_google_drive_backup_message,
-                    stringResource(R.string.app_name)
+                    Res.string.preference_google_drive_backup_message,
+                    stringResource(Res.string.app_name)
                 )
             )
         },
@@ -217,7 +234,7 @@ fun PreviousBackupDetails(
     BasicPreference(
         titleContent = {
             Text(
-                text = stringResource(R.string.last_backup),
+                text = stringResource(Res.string.last_backup),
                 fontWeight = FontWeight.SemiBold
             )
         },
@@ -228,8 +245,8 @@ fun PreviousBackupDetails(
                 modifier = Modifier
                     .padding(vertical = MaterialTheme.spacing.small)
             ) {
-                lastBackupDate?.let { Text(stringResource(R.string.date_label, it)) }
-                lastBackupTime?.let { Text(stringResource(R.string.time_label, it)) }
+                lastBackupDate?.let { Text(stringResource(Res.string.date_label, it)) }
+                lastBackupTime?.let { Text(stringResource(Res.string.time_label, it)) }
 
                 Crossfade(
                     targetState = isBackupRunning,
@@ -242,7 +259,7 @@ fun PreviousBackupDetails(
                         )
                     } else {
                         Button(onClick = onBackupNowClick) {
-                            Text(stringResource(R.string.backup_now))
+                            Text(stringResource(Res.string.backup_now))
                         }
                     }
                 }
@@ -276,10 +293,10 @@ private fun FatalBackupErrorMessage(
 
             Text(
                 text = stringResource(
-                    id = when (error) {
-                        FatalBackupError.PASSWORD_CORRUPTED -> R.string.error_fatal_backup_failure_password_corruption
-                        FatalBackupError.GOOGLE_AUTH_FAILURE -> R.string.error_fatal_backup_failure_auth_failure
-                        FatalBackupError.STORAGE_QUOTA_EXCEEDED -> R.string.error_fatal_backup_failure_storage_quota_exceeded
+                    resource = when (error) {
+                        FatalBackupError.PASSWORD_CORRUPTED -> Res.string.error_fatal_backup_failure_password_corruption
+                        FatalBackupError.GOOGLE_AUTH_FAILURE -> Res.string.error_fatal_backup_failure_auth_failure
+                        FatalBackupError.STORAGE_QUOTA_EXCEEDED -> Res.string.error_fatal_backup_failure_storage_quota_exceeded
                     }
                 ),
                 style = MaterialTheme.typography.bodyMedium

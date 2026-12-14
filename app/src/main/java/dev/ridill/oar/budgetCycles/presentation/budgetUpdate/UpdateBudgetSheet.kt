@@ -5,10 +5,12 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.destination_update_budget
+import dev.ridill.oar.shared.resources.monthly_budget_input_text
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.ui.components.OutlinedTextFieldSheetContent
 import dev.ridill.oar.core.ui.components.rememberAmountOutputTransformation
@@ -25,12 +27,12 @@ fun UpdateBudgetSheet(
 ) {
     val localCurrency = LocalCurrencyPreference.current
     OutlinedTextFieldSheetContent(
-        titleRes = R.string.destination_update_budget,
+        titleRes = Res.string.destination_update_budget,
         inputState = inputState,
         onConfirm = onConfirm,
         placeholder = placeholder,
         modifier = modifier,
-        text = stringResource(R.string.monthly_budget_input_text),
+        text = stringResource(Res.string.monthly_budget_input_text),
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Number,
             imeAction = ImeAction.Done

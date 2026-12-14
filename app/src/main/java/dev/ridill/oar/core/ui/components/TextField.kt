@@ -31,7 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -39,6 +39,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Density
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.cd_clear
 
 @Composable
 fun SearchField(
@@ -67,7 +69,7 @@ fun SearchField(
                 IconButton(onClick = state::clearText) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
-                        contentDescription = stringResource(R.string.cd_clear)
+                        contentDescription = stringResource(Res.string.cd_clear)
                     )
                 }
             }

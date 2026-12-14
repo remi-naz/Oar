@@ -4,7 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.backup_complete
+import dev.ridill.oar.shared.resources.encryption_password_updated
+import dev.ridill.oar.shared.resources.error_app_data_backup_failed
+import dev.ridill.oar.shared.resources.error_backup_failed_will_retry
 import dev.ridill.oar.account.domain.model.AuthState
 import dev.ridill.oar.account.domain.repository.AuthRepository
 import dev.ridill.oar.account.domain.service.AuthorizationResolution
@@ -116,14 +120,14 @@ class BackupSettingsViewModel(
                 // A run that returned Result.retry() goes back to ENQUEUED
                 BackupWorkStatus.State.ENQUEUED -> if (awaitingImmediateBackupOutcome) {
                     awaitingImmediateBackupOutcome = false
-                    showUiMessage(UiText.StringResource(R.string.error_backup_failed_will_retry))
+                    showUiMessage(UiText.StringResource(Res.string.error_backup_failed_will_retry))
                 }
 
                 BackupWorkStatus.State.SUCCEEDED -> if (awaitingImmediateBackupOutcome) {
                     awaitingImmediateBackupOutcome = false
                     showUiMessage(
                         info.outputMessage()
-                            ?: UiText.StringResource(R.string.backup_complete)
+                            ?: UiText.StringResource(Res.string.backup_complete)
                     )
                 }
 
@@ -131,7 +135,7 @@ class BackupSettingsViewModel(
                     awaitingImmediateBackupOutcome = false
                     showUiMessage(
                         info.outputMessage()
-                            ?: UiText.StringResource(R.string.error_app_data_backup_failed)
+                            ?: UiText.StringResource(Res.string.error_app_data_backup_failed)
                     )
                 }
 
@@ -235,7 +239,7 @@ class BackupSettingsViewModel(
         viewModelScope.launch {
             when (result) {
                 ENCRYPTION_PASSWORD_UPDATED -> {
-                    eventBus.send(BackupSettingsEvent.ShowUiMessage(UiText.StringResource(R.string.encryption_password_updated)))
+                    eventBus.send(BackupSettingsEvent.ShowUiMessage(UiText.StringResource(Res.string.encryption_password_updated)))
                     val interval = backupInterval.first()
                     backupSettingsRepo.runBackupJob(interval)
                 }

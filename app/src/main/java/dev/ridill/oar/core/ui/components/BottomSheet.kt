@@ -1,6 +1,5 @@
 package dev.ridill.oar.core.ui.components
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Arrangement
@@ -49,11 +48,15 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_confirm
+import dev.ridill.oar.shared.resources.cd_clear
+import org.jetbrains.compose.resources.StringResource
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
@@ -96,7 +99,7 @@ fun OarModalBottomSheet(
 
 @Composable
 fun OutlinedTextFieldSheet(
-    @StringRes titleRes: Int,
+    titleRes: StringResource,
     inputState: TextFieldState,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
@@ -109,7 +112,7 @@ fun OutlinedTextFieldSheet(
     placeholder: String? = null,
     label: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    @StringRes actionLabel: Int = R.string.action_confirm,
+    actionLabel: StringResource = Res.string.action_confirm,
     outputTransformation: OutputTransformation? = null,
     prefix: @Composable (() -> Unit)? = null,
     suffix: @Composable (() -> Unit)? = null,
@@ -250,7 +253,7 @@ fun OutlinedTextFieldSheetContent(
                     IconButton(onClick = inputState::clearText) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
-                            contentDescription = stringResource(R.string.cd_clear)
+                            contentDescription = stringResource(Res.string.cd_clear)
                         )
                     }
                 }
@@ -274,7 +277,7 @@ fun OutlinedTextFieldSheetContent(
 
 @Composable
 fun OutlinedTextFieldSheetContent(
-    @StringRes titleRes: Int,
+    titleRes: StringResource,
     inputState: TextFieldState,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
@@ -286,7 +289,7 @@ fun OutlinedTextFieldSheetContent(
     placeholder: String? = null,
     label: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    @StringRes actionLabel: Int = R.string.action_confirm,
+    actionLabel: StringResource = Res.string.action_confirm,
     outputTransformation: OutputTransformation? = null,
     prefix: @Composable (() -> Unit)? = null,
     suffix: @Composable (() -> Unit)? = null,
@@ -337,7 +340,7 @@ fun OutlinedTextFieldSheetContent(
 
 @Composable
 fun OutlinedPasswordFieldSheet(
-    @StringRes titleRes: Int,
+    titleRes: StringResource,
     inputState: TextFieldState,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
@@ -350,7 +353,7 @@ fun OutlinedPasswordFieldSheet(
     placeholder: String? = null,
     label: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    @StringRes actionLabel: Int = R.string.action_confirm,
+    actionLabel: StringResource = Res.string.action_confirm,
     prefix: @Composable (() -> Unit)? = null,
     suffix: @Composable (() -> Unit)? = null,
     contentAfterTextField: @Composable (ColumnScope.() -> Unit)? = null
@@ -549,7 +552,7 @@ fun TextFieldSheetContent(
                     IconButton(onClick = inputState::clearText) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
-                            contentDescription = stringResource(R.string.cd_clear)
+                            contentDescription = stringResource(Res.string.cd_clear)
                         )
                     }
                 }

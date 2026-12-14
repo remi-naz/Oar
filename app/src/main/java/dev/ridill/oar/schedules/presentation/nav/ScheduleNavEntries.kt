@@ -35,7 +35,7 @@ import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
 import dev.ridill.oar.core.ui.navigation.LocalResultBus
 import dev.ridill.oar.core.ui.navigation.OarNavigator
 import dev.ridill.oar.core.ui.navigation.ResultEffect
-import dev.ridill.oar.core.ui.util.asString
+import dev.ridill.oar.core.ui.util.getString
 import dev.ridill.oar.core.ui.util.launchAppNotificationSettings
 import dev.ridill.oar.schedules.presentation.addEditSchedule.AddEditScheduleScreen
 import dev.ridill.oar.schedules.presentation.addEditSchedule.AddEditScheduleViewModel
@@ -69,7 +69,7 @@ fun EntryProviderScope<NavKey>.scheduleEntries(
         CollectFlowEffect(flow = viewModel.events, snackbarController, context) { event ->
             when (event) {
                 is AllSchedulesViewModel.AllSchedulesEvent.ShowUiMessage -> {
-                    snackbarController.showSnackbar(event.uiText.asString(context))
+                    snackbarController.showSnackbar(event.uiText.getString())
                 }
 
                 AllSchedulesViewModel.AllSchedulesEvent.RequestNotificationPermission -> {
@@ -81,7 +81,6 @@ fun EntryProviderScope<NavKey>.scheduleEntries(
         OnLifecycleStartEffect(viewModel, block = viewModel::refreshCurrentDate)
 
         AllSchedulesScreen(
-            context = context,
             snackbarController = snackbarController,
             notificationPermissionState = notificationPermissionState,
             allSchedulesPagingItems = allSchedulesPagingItems,
@@ -158,7 +157,7 @@ fun EntryProviderScope<NavKey>.scheduleEntries(
             when (event) {
                 is AddEditScheduleViewModel.AddEditScheduleEvent.ShowUiMessage -> {
                     snackbarController.showSnackbar(
-                        event.uiText.asString(context),
+                        event.uiText.getString(),
                         event.uiText.isErrorText
                     )
                 }

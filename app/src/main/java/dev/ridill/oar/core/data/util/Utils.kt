@@ -1,6 +1,10 @@
 package dev.ridill.oar.core.data.util
 
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_no_internet_connection
+import dev.ridill.oar.shared.resources.error_request_timeout
+import dev.ridill.oar.shared.resources.error_server_error
+import dev.ridill.oar.shared.resources.error_unknown
 import dev.ridill.oar.core.domain.model.DataError
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.model.UiText
@@ -21,25 +25,25 @@ suspend inline fun <T, E : DataError> tryNetworkCall(
         logE(e, "tryNetworkCall")
         Result.Error(
             DataError.Network.NO_INTERNET,
-            UiText.StringResource(R.string.error_no_internet_connection)
+            UiText.StringResource(Res.string.error_no_internet_connection)
         )
     } catch (e: SocketTimeoutException) {
         logE(e, "tryNetworkCall")
         Result.Error(
             DataError.Network.REQUEST_TIMEOUT,
-            UiText.StringResource(R.string.error_request_timeout)
+            UiText.StringResource(Res.string.error_request_timeout)
         )
     } catch (e: ResponseException) {
         logE(e, "tryNetworkCall")
         when (e.response.status.value) {
             in (500..599) -> Result.Error(
                 DataError.Network.SERVER_ERROR,
-                UiText.StringResource(R.string.error_server_error)
+                UiText.StringResource(Res.string.error_server_error)
             )
 
             else -> Result.Error(
                 DataError.Network.UNKNOWN,
-                UiText.StringResource(R.string.error_unknown)
+                UiText.StringResource(Res.string.error_unknown)
             )
         }
     } catch (t: Throwable) {
@@ -47,7 +51,7 @@ suspend inline fun <T, E : DataError> tryNetworkCall(
         logE(t, "tryNetworkCall")
         val message = t.message?.let {
             UiText.DynamicString(it)
-        } ?: UiText.StringResource(R.string.error_unknown)
+        } ?: UiText.StringResource(Res.string.error_unknown)
 
         Result.Error(DataError.Network.UNKNOWN, message)
     }

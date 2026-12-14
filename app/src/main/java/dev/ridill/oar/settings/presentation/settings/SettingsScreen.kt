@@ -23,13 +23,42 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.choose_theme
+import dev.ridill.oar.shared.resources.destination_settings
+import dev.ridill.oar.shared.resources.logout_clear_and_logout
+import dev.ridill.oar.shared.resources.logout_clear_data_confirm_message
+import dev.ridill.oar.shared.resources.logout_clear_data_confirm_title
+import dev.ridill.oar.shared.resources.logout_clear_local_data
+import dev.ridill.oar.shared.resources.logout_clearing_data
+import dev.ridill.oar.shared.resources.logout_dialog_message
+import dev.ridill.oar.shared.resources.logout_dialog_title
+import dev.ridill.oar.shared.resources.logout_keep_local_data
+import dev.ridill.oar.shared.resources.never_backed_up
+import dev.ridill.oar.shared.resources.preference_app_theme
+import dev.ridill.oar.shared.resources.preference_backup
+import dev.ridill.oar.shared.resources.preference_backup_summary
+import dev.ridill.oar.shared.resources.preference_budget_cycles
+import dev.ridill.oar.shared.resources.preference_budget_cycles_summary
+import dev.ridill.oar.shared.resources.preference_dynamic_colors
+import dev.ridill.oar.shared.resources.preference_dynamic_colors_summary
+import dev.ridill.oar.shared.resources.preference_help
+import dev.ridill.oar.shared.resources.preference_help_summary
+import dev.ridill.oar.shared.resources.preference_login
+import dev.ridill.oar.shared.resources.preference_logout
+import dev.ridill.oar.shared.resources.preference_notification_summary
+import dev.ridill.oar.shared.resources.preference_notifications
+import dev.ridill.oar.shared.resources.preference_security
+import dev.ridill.oar.shared.resources.preference_security_summary
+import dev.ridill.oar.shared.resources.preference_tags
+import dev.ridill.oar.shared.resources.preference_tags_summary
 import dev.ridill.oar.account.domain.model.AuthState
 import dev.ridill.oar.core.data.util.BuildUtil
 import dev.ridill.oar.core.ui.components.BackArrowButton
@@ -71,7 +100,7 @@ fun SettingsScreen(
             .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
         topBar = {
             MediumFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.destination_settings)) },
+                title = { Text(stringResource(Res.string.destination_settings)) },
                 navigationIcon = { BackArrowButton(onClick = navigateUp) },
                 scrollBehavior = topAppBarScrollBehavior
             )
@@ -90,7 +119,7 @@ fun SettingsScreen(
                 .padding(bottom = PaddingScrollEnd)
         ) {
             SimpleSettingsPreference(
-                titleRes = R.string.preference_app_theme,
+                titleRes = Res.string.preference_app_theme,
                 summary = stringResource(state.appTheme.labelRes),
                 onClick = actions::onAppThemePreferenceClick,
                 leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_sun_medium)
@@ -98,8 +127,8 @@ fun SettingsScreen(
 
             if (BuildUtil.isDynamicColorsSupported()) {
                 SwitchPreference(
-                    titleRes = R.string.preference_dynamic_colors,
-                    summary = stringResource(R.string.preference_dynamic_colors_summary),
+                    titleRes = Res.string.preference_dynamic_colors,
+                    summary = stringResource(Res.string.preference_dynamic_colors_summary),
                     value = state.dynamicColorsEnabled,
                     onValueChange = actions::onDynamicThemeEnabledChange,
                     leadingIcon = { PreferenceIcon(imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_palette)) }
@@ -107,8 +136,8 @@ fun SettingsScreen(
             }
 
             SimpleSettingsPreference(
-                titleRes = R.string.preference_notifications,
-                summary = stringResource(R.string.preference_notification_summary),
+                titleRes = Res.string.preference_notifications,
+                summary = stringResource(Res.string.preference_notification_summary),
                 onClick = navigateToNotificationSettings,
                 leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_notification_bell)
             )
@@ -119,28 +148,28 @@ fun SettingsScreen(
             )
 
             SimpleSettingsPreference(
-                titleRes = R.string.preference_budget_cycles,
-                summary = stringResource(R.string.preference_budget_cycles_summary),
+                titleRes = Res.string.preference_budget_cycles,
+                summary = stringResource(Res.string.preference_budget_cycles_summary),
                 onClick = navigateToCycles
             )
 
             SimpleSettingsPreference(
-                titleRes = R.string.preference_tags,
-                summary = stringResource(R.string.preference_tags_summary),
+                titleRes = Res.string.preference_tags,
+                summary = stringResource(Res.string.preference_tags_summary),
                 onClick = navigateToManageTags
             )
 
             AnimatedVisibility(state.authState is AuthState.Authenticated) {
                 SimpleSettingsPreference(
-                    titleRes = R.string.preference_backup,
-                    summary = stringResource(R.string.preference_backup_summary),
+                    titleRes = Res.string.preference_backup,
+                    summary = stringResource(Res.string.preference_backup_summary),
                     onClick = navigateToBackupSettings,
                 )
             }
 
             SimpleSettingsPreference(
-                titleRes = R.string.preference_security,
-                summary = stringResource(R.string.preference_security_summary),
+                titleRes = Res.string.preference_security,
+                summary = stringResource(Res.string.preference_security_summary),
                 onClick = navigateToSecuritySettings
             )
 
@@ -153,7 +182,7 @@ fun SettingsScreen(
                 when (authState) {
                     is AuthState.Authenticated -> {
                         SimpleSettingsPreference(
-                            titleRes = R.string.preference_logout,
+                            titleRes = Res.string.preference_logout,
                             leadingIcon = ImageVector.vectorResource(R.drawable.ic_rounded_logout),
                             onClick = actions::onLogoutClick,
                             contentColor = MaterialTheme.colorScheme.error
@@ -162,7 +191,7 @@ fun SettingsScreen(
 
                     AuthState.UnAuthenticated -> {
                         SimpleSettingsPreference(
-                            titleRes = R.string.preference_login,
+                            titleRes = Res.string.preference_login,
                             leadingIcon = ImageVector.vectorResource(R.drawable.ic_rounded_login),
                             onClick = actions::onLoginClick,
                         )
@@ -171,8 +200,8 @@ fun SettingsScreen(
             }
 
             SimpleSettingsPreference(
-                titleRes = R.string.preference_help,
-                summary = stringResource(R.string.preference_help_summary),
+                titleRes = Res.string.preference_help,
+                summary = stringResource(Res.string.preference_help_summary),
                 leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_help),
                 onClick = navigateToHelp
             )
@@ -180,7 +209,7 @@ fun SettingsScreen(
 
         if (state.showAppThemeSelection) {
             RadioOptionListDialog(
-                titleRes = R.string.choose_theme,
+                titleRes = Res.string.choose_theme,
                 options = AppTheme.entries,
                 optionLabelRes = { it.labelRes },
                 currentOption = state.appTheme,
@@ -192,11 +221,11 @@ fun SettingsScreen(
         when (state.logoutDialog) {
             LogoutDialog.CHOICE -> {
                 MultiActionConfirmationDialog(
-                    title = stringResource(R.string.logout_dialog_title),
-                    text = stringResource(R.string.logout_dialog_message),
-                    primaryActionLabelRes = R.string.logout_keep_local_data,
+                    title = stringResource(Res.string.logout_dialog_title),
+                    text = stringResource(Res.string.logout_dialog_message),
+                    primaryActionLabelRes = Res.string.logout_keep_local_data,
                     onPrimaryActionClick = actions::onLogoutKeepDataClick,
-                    secondaryActionLabelRes = R.string.logout_clear_local_data,
+                    secondaryActionLabelRes = Res.string.logout_clear_local_data,
                     onSecondaryActionClick = actions::onLogoutClearDataClick,
                     onDismiss = actions::onLogoutDialogDismiss
                 )
@@ -204,15 +233,15 @@ fun SettingsScreen(
 
             LogoutDialog.CONFIRM_CLEAR_DATA -> {
                 ConfirmationDialog(
-                    title = stringResource(R.string.logout_clear_data_confirm_title),
+                    title = stringResource(Res.string.logout_clear_data_confirm_title),
                     content = stringResource(
-                        R.string.logout_clear_data_confirm_message,
+                        Res.string.logout_clear_data_confirm_message,
                         state.lastBackupDateTime
                             ?.let { LocalDateFormatter.current.prettyDateAgo(it.date) }
                             ?.asString()
-                            ?: stringResource(R.string.never_backed_up)
+                            ?: stringResource(Res.string.never_backed_up)
                     ),
-                    confirmActionRes = R.string.logout_clear_and_logout,
+                    confirmActionRes = Res.string.logout_clear_and_logout,
                     onConfirm = actions::onLogoutClearDataConfirm,
                     onDismiss = actions::onLogoutDialogDismiss
                 )
@@ -228,7 +257,7 @@ fun SettingsScreen(
                     dismissOnBackPress = false,
                     dismissOnClickOutside = false
                 ),
-                title = { Text(stringResource(R.string.logout_clearing_data)) },
+                title = { Text(stringResource(Res.string.logout_clearing_data)) },
                 text = { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) },
                 confirmButton = {}
             )
@@ -244,7 +273,7 @@ fun PreviewSimplePreference() {
     OarTheme {
         Surface {
             SimpleSettingsPreference(
-                titleRes = R.string.preference_app_theme,
+                titleRes = Res.string.preference_app_theme,
                 modifier = Modifier
                     .fillMaxWidth(),
                 summary = stringResource(AppTheme.SYSTEM_DEFAULT.labelRes),

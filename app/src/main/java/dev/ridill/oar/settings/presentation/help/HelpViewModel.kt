@@ -2,7 +2,8 @@ package dev.ridill.oar.settings.presentation.help
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_export_logs_failed
 import dev.ridill.oar.core.data.logging.LogFileManager
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.remoteConfig.RemoteConfigService
@@ -52,7 +53,7 @@ class HelpViewModel(
                 logE(t) { "Failed to export logs" }
                 eventBus.send(
                     HelpEvent.ShowUiMessage(
-                        UiText.StringResource(R.string.error_export_logs_failed, true)
+                        UiText.StringResource(Res.string.error_export_logs_failed, true)
                     )
                 )
             }

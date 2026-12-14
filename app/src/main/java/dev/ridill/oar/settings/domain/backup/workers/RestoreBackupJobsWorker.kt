@@ -9,6 +9,8 @@ import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_app_data_restore_failed
 import dev.ridill.oar.core.data.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.logI
@@ -18,6 +20,7 @@ import dev.ridill.oar.settings.domain.backup.BackupWorkManager
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.getString
 
 class RestoreBackupJobsWorker(
     private val appContext: Context,
@@ -37,7 +40,7 @@ class RestoreBackupJobsWorker(
             logE(t, RestoreBackupJobsWorker::class.simpleName) { "Throwable" }
             Result.failure(
                 workDataOf(
-                    BackupWorkManager.KEY_MESSAGE to appContext.getString(R.string.error_app_data_restore_failed)
+                    BackupWorkManager.KEY_MESSAGE to getString(Res.string.error_app_data_restore_failed)
                 )
             )
         }

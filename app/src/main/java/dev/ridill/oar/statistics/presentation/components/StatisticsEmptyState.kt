@@ -12,10 +12,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.new_transaction
+import dev.ridill.oar.shared.resources.statistics_choose_another_cycle
+import dev.ridill.oar.shared.resources.statistics_empty_message
+import dev.ridill.oar.shared.resources.statistics_empty_title
 import dev.ridill.oar.core.ui.components.EmptyListIndicator
 import dev.ridill.oar.core.ui.components.SpacerLarge
 import dev.ridill.oar.core.ui.components.SpacerMedium
@@ -45,11 +50,11 @@ internal fun StatisticsEmptyState(
         SpacerMedium()
 
         TitleLargeText(
-            text = stringResource(R.string.statistics_empty_title),
+            text = stringResource(Res.string.statistics_empty_title),
             textAlign = TextAlign.Center
         )
         Text(
-            text = stringResource(R.string.statistics_empty_message),
+            text = stringResource(Res.string.statistics_empty_message),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             color = LocalContentColor.current
@@ -59,11 +64,11 @@ internal fun StatisticsEmptyState(
         SpacerLarge()
 
         Button(onClick = onAddTransactionClick) {
-            Text(stringResource(R.string.new_transaction))
+            Text(stringResource(Res.string.new_transaction))
         }
 
         TextButton(onClick = onChooseCycleClick) {
-            Text(stringResource(R.string.statistics_choose_another_cycle))
+            Text(stringResource(Res.string.statistics_choose_another_cycle))
         }
     }
 }

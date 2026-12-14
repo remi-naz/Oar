@@ -14,15 +14,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.cd_drag_to_reorder
+import dev.ridill.oar.shared.resources.cd_expand_card
+import dev.ridill.oar.shared.resources.cd_hide_card
+import dev.ridill.oar.shared.resources.cd_make_card_compact
+import dev.ridill.oar.shared.resources.cd_show_card
+import dev.ridill.oar.shared.resources.statistics_card_stat_tiles
+import dev.ridill.oar.shared.resources.statistics_card_summary
+import dev.ridill.oar.shared.resources.statistics_card_tag_donut
 import dev.ridill.oar.core.ui.components.TitleMediumText
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.statistics.domain.model.StatisticsCard
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * Controls shown above a card while the Statistics screen is in reorder mode.
@@ -51,7 +61,7 @@ internal fun CardReorderHeader(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_rounded_grip),
-                contentDescription = stringResource(R.string.cd_drag_to_reorder)
+                contentDescription = stringResource(Res.string.cd_drag_to_reorder)
             )
         }
         TitleMediumText(
@@ -64,8 +74,8 @@ internal fun CardReorderHeader(
                     imageVector = if (isCompact) ImageVector.vectorResource(R.drawable.ic_rounded_expand)
                     else ImageVector.vectorResource(R.drawable.ic_rounded_collapse),
                     contentDescription = stringResource(
-                        if (isCompact) R.string.cd_expand_card
-                        else R.string.cd_make_card_compact
+                        if (isCompact) Res.string.cd_expand_card
+                        else Res.string.cd_make_card_compact
                     )
                 )
             }
@@ -75,18 +85,18 @@ internal fun CardReorderHeader(
                 imageVector = if (isVisible) ImageVector.vectorResource(R.drawable.ic_rounded_eye)
                 else ImageVector.vectorResource(R.drawable.ic_rounded_eye_off),
                 contentDescription = stringResource(
-                    if (isVisible) R.string.cd_hide_card
-                    else R.string.cd_show_card
+                    if (isVisible) Res.string.cd_hide_card
+                    else Res.string.cd_show_card
                 )
             )
         }
     }
 }
 
-internal fun StatisticsCard.labelRes(): Int = when (this) {
-    StatisticsCard.SUMMARY -> R.string.statistics_card_summary
-    StatisticsCard.TAG_DONUT -> R.string.statistics_card_tag_donut
-    StatisticsCard.STAT_TILES -> R.string.statistics_card_stat_tiles
+internal fun StatisticsCard.labelRes(): StringResource = when (this) {
+    StatisticsCard.SUMMARY -> Res.string.statistics_card_summary
+    StatisticsCard.TAG_DONUT -> Res.string.statistics_card_tag_donut
+    StatisticsCard.STAT_TILES -> Res.string.statistics_card_stat_tiles
 }
 
 private val DragHandleSize = 48.dp

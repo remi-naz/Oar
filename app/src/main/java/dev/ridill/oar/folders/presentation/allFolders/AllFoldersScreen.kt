@@ -32,7 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -40,6 +40,15 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.archived
+import dev.ridill.oar.shared.resources.archived_folders_present
+import dev.ridill.oar.shared.resources.cd_more_options
+import dev.ridill.oar.shared.resources.cd_new_folder
+import dev.ridill.oar.shared.resources.destination_all_folders
+import dev.ridill.oar.shared.resources.folders_list_empty_message
+import dev.ridill.oar.shared.resources.hide_archived
+import dev.ridill.oar.shared.resources.show_archived
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.ui.components.BackArrowButton
@@ -75,14 +84,14 @@ fun AllFoldersScreen(
     OarScaffold(
         topBar = {
             MediumFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.destination_all_folders)) },
+                title = { Text(stringResource(Res.string.destination_all_folders)) },
                 navigationIcon = { BackArrowButton(onClick = navigateUp) },
                 actions = {
                     var showOptionsMenu by remember { mutableStateOf(false) }
                     IconButton(onClick = { showOptionsMenu = true }) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_more_vert),
-                            contentDescription = stringResource(R.string.cd_more_options)
+                            contentDescription = stringResource(Res.string.cd_more_options)
                         )
                     }
                     DropdownMenu(
@@ -93,8 +102,8 @@ fun AllFoldersScreen(
                             text = {
                                 Text(
                                     text = stringResource(
-                                        if (showArchived) R.string.hide_archived
-                                        else R.string.show_archived
+                                        if (showArchived) Res.string.hide_archived
+                                        else Res.string.show_archived
                                     )
                                 )
                             },
@@ -114,7 +123,7 @@ fun AllFoldersScreen(
             FloatingActionButton(onClick = navigateToAddFolder) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_folder_add),
-                    contentDescription = stringResource(R.string.cd_new_folder)
+                    contentDescription = stringResource(Res.string.cd_new_folder)
                 )
             }
         },
@@ -131,7 +140,7 @@ fun AllFoldersScreen(
                 if (areFoldersListEmpty) {
                     EmptyListIndicator(
                         rawResId = R.raw.lottie_empty_list_ghost,
-                        messageRes = R.string.folders_list_empty_message
+                        messageRes = Res.string.folders_list_empty_message
                     )
                 }
                 LazyVerticalStaggeredGrid(
@@ -192,7 +201,7 @@ fun AllFoldersScreen(
                             span = StaggeredGridItemSpan.FullLine
                         ) {
                             Text(
-                                text = stringResource(R.string.archived_folders_present),
+                                text = stringResource(Res.string.archived_folders_present),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
@@ -221,7 +230,7 @@ private fun ArchivedSeparator(
     ) {
         HorizontalDivider(modifier = Modifier.weight(1f))
         Text(
-            text = stringResource(R.string.archived),
+            text = stringResource(Res.string.archived),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small)

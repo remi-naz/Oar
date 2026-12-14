@@ -21,12 +21,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.statistics_by_tag
+import dev.ridill.oar.shared.resources.statistics_remaining_funds
+import dev.ridill.oar.shared.resources.statistics_tag_count
+import dev.ridill.oar.shared.resources.statistics_tag_percentage_note
+import dev.ridill.oar.shared.resources.statistics_untagged
 import dev.ridill.oar.core.domain.model.ChartSlice
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.ui.components.BodySmallText
@@ -58,9 +64,9 @@ internal fun TagDonutChart(
                 verticalAlignment = Alignment.Bottom,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                TitleMediumText(text = stringResource(R.string.statistics_by_tag))
+                TitleMediumText(text = stringResource(Res.string.statistics_by_tag))
                 BodySmallText(
-                    text = stringResource(R.string.statistics_tag_count, entries.size),
+                    text = stringResource(Res.string.statistics_tag_count, entries.size),
                     color = LocalContentColor.current.copy(alpha = ContentAlpha.SUB_CONTENT)
                 )
             }
@@ -84,7 +90,7 @@ internal fun TagDonutChart(
                 ) {
                     entries.forEach { entry ->
                         LegendRow(
-                            label = entry.label ?: stringResource(R.string.statistics_untagged),
+                            label = entry.label ?: stringResource(Res.string.statistics_untagged),
                             color = entry.color(untaggedColor),
                             amount = entry.amount,
                             fraction = entry.fraction,
@@ -93,7 +99,7 @@ internal fun TagDonutChart(
                     }
                     remainingFunds?.let {
                         LegendRow(
-                            label = stringResource(R.string.statistics_remaining_funds),
+                            label = stringResource(Res.string.statistics_remaining_funds),
                             color = unfilledColor,
                             amount = it.amount,
                             fraction = it.fraction,
@@ -115,7 +121,7 @@ internal fun TagDonutChart(
                     modifier = Modifier.size(16.dp)
                 )
                 BodySmallText(
-                    text = stringResource(R.string.statistics_tag_percentage_note),
+                    text = stringResource(Res.string.statistics_tag_percentage_note),
                     color = LocalContentColor.current.copy(alpha = ContentAlpha.SUB_CONTENT)
                 )
             }

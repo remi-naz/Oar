@@ -44,7 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.LastBaseline
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -61,6 +61,22 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.app_greeting
+import dev.ridill.oar.shared.resources.cd_balance_and_budget_amounts
+import dev.ridill.oar.shared.resources.destination_all_transactions
+import dev.ridill.oar.shared.resources.destination_folders_graph
+import dev.ridill.oar.shared.resources.destination_money_piles_graph
+import dev.ridill.oar.shared.resources.destination_schedules_graph
+import dev.ridill.oar.shared.resources.destination_settings
+import dev.ridill.oar.shared.resources.destination_statistics
+import dev.ridill.oar.shared.resources.fwd_slash_amount_value
+import dev.ridill.oar.shared.resources.recent_spends
+import dev.ridill.oar.shared.resources.recent_spends_list_empty_message
+import dev.ridill.oar.shared.resources.schedules_this_month
+import dev.ridill.oar.shared.resources.spent_this_month
+import dev.ridill.oar.shared.resources.you_have_spent_a_total_of_amount_so_far_this_month
+import dev.ridill.oar.shared.resources.your_balance
 import dev.ridill.oar.account.domain.model.UserAccount
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DatePattern
@@ -202,7 +218,7 @@ internal fun DashboardScreen(
                         ) {
                             listEmptyIndicator(
                                 isListEmpty = areRecentSpendsEmpty,
-                                messageRes = R.string.recent_spends_list_empty_message
+                                messageRes = Res.string.recent_spends_list_empty_message
                             )
 
                             items(
@@ -284,27 +300,27 @@ private fun FeatureMenu(
             Triple(
                 StatisticsRoute,
                 R.drawable.ic_outlined_chart,
-                R.string.destination_statistics
+                Res.string.destination_statistics
             ),
             Triple(
                 AllMoneyPilesRoute,
                 R.drawable.ic_rounded_pile,
-                R.string.destination_money_piles_graph
+                Res.string.destination_money_piles_graph
             ),
             Triple(
                 AllSchedulesRoute,
                 R.drawable.ic_outlined_calendar_days,
-                R.string.destination_schedules_graph
+                Res.string.destination_schedules_graph
             ),
             Triple(
                 AllFoldersRoute,
                 R.drawable.ic_outlined_folder,
-                R.string.destination_folders_graph
+                Res.string.destination_folders_graph
             ),
             Triple(
                 SettingsRoute,
                 R.drawable.ic_outlined_settings,
-                R.string.destination_settings
+                Res.string.destination_settings
             ),
         )
     }
@@ -363,7 +379,7 @@ private fun FeatureMenu(
                     },
                     text = {
                         Text(
-                            text = stringResource(id = labelRes),
+                            text = stringResource(resource = labelRes),
                             fontWeight = FontWeight.Medium
                         )
                     },
@@ -429,7 +445,7 @@ private fun DashboardHeader(
                         .fillMaxWidth()
                 ) {
                     ListLabel(
-                        text = stringResource(R.string.schedules_this_month),
+                        text = stringResource(Res.string.schedules_this_month),
                         modifier = Modifier
                             .padding(horizontal = MaterialTheme.spacing.medium)
                     )
@@ -492,7 +508,7 @@ private fun GreetingBar(
                             )
                         )
                     ) {
-                        append(stringResource(R.string.app_greeting, stringResource(part.labelRes)))
+                        append(stringResource(Res.string.app_greeting, stringResource(part.labelRes)))
                     }
 
                     signedInUser?.let {
@@ -518,7 +534,7 @@ private fun BalanceAndUsage(
     modifier: Modifier = Modifier
 ) {
     val balanceAndBudgetContentDescription = stringResource(
-        R.string.cd_balance_and_budget_amounts,
+        Res.string.cd_balance_and_budget_amounts,
         formatCurrency(balance),
         formatCurrency(budget)
     )
@@ -527,7 +543,7 @@ private fun BalanceAndUsage(
         modifier = modifier
     ) {
         BodyMediumText(
-            text = stringResource(R.string.your_balance),
+            text = stringResource(Res.string.your_balance),
             color = LocalContentColor.current.copy(
                 alpha = ContentAlpha.SUB_CONTENT
             )
@@ -558,7 +574,7 @@ private fun BalanceAndUsage(
             ) {
                 TitleMediumText(
                     text = stringResource(
-                        R.string.fwd_slash_amount_value,
+                        Res.string.fwd_slash_amount_value,
                         formatCurrency(amount = it)
                     ),
                     maxLines = 2,
@@ -593,9 +609,9 @@ private fun RecentSpendsHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         OarRichTooltip(
-            tooltipTitle = stringResource(R.string.spent_this_month),
+            tooltipTitle = stringResource(Res.string.spent_this_month),
             tooltipText = stringResource(
-                R.string.you_have_spent_a_total_of_amount_so_far_this_month,
+                Res.string.you_have_spent_a_total_of_amount_so_far_this_month,
                 formatCurrency(amount)
             ),
             state = rememberTooltipState(isPersistent = true),
@@ -604,7 +620,7 @@ private fun RecentSpendsHeader(
             )
         ) {
             TitleMediumText(
-                text = stringResource(R.string.recent_spends),
+                text = stringResource(Res.string.recent_spends),
                 modifier = Modifier
                     .alignBy(LastBaseline)
             )
@@ -615,7 +631,7 @@ private fun RecentSpendsHeader(
             modifier = Modifier
                 .alignBy(LastBaseline)
         ) {
-            Text("${stringResource(R.string.destination_all_transactions)} >")
+            Text("${stringResource(Res.string.destination_all_transactions)} >")
         }
     }
 }

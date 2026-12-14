@@ -1,6 +1,5 @@
 package dev.ridill.oar.settings.presentation.components
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,7 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
@@ -35,10 +34,11 @@ import androidx.compose.ui.unit.dp
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.ui.components.HorizontalSpacer
 import dev.ridill.oar.core.ui.theme.spacing
+import org.jetbrains.compose.resources.StringResource
 
 @Composable
 fun SimpleSettingsPreference(
-    @StringRes titleRes: Int,
+    titleRes: StringResource,
     modifier: Modifier = Modifier,
     summary: String? = null,
     onClick: (() -> Unit)? = null,
@@ -91,7 +91,7 @@ fun SimpleSettingsPreference(
 
 @Composable
 fun SimplePreference(
-    @StringRes titleRes: Int,
+    titleRes: StringResource,
     modifier: Modifier = Modifier,
     summary: String? = null,
     onClick: (() -> Unit)? = null,
@@ -143,7 +143,7 @@ fun SimplePreference(
 
 @Composable
 fun SwitchPreference(
-    @StringRes titleRes: Int,
+    titleRes: StringResource,
     value: Boolean,
     onValueChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,

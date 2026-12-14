@@ -6,12 +6,19 @@ plugins {
     alias(libs.plugins.org.jetbrains.kotlin.plugin.serialization)
     alias(libs.plugins.com.google.devtools.ksp)
     alias(libs.plugins.androidx.room)
+    alias(libs.plugins.org.jetbrains.compose)
+    alias(libs.plugins.compose.compiler)
 }
 
 kotlin {
     android {
         namespace = "dev.ridill.oar.shared"
-        compileSdk = 37
+        // Matches app: Compose UI (pulled in by Compose Resources) needs API 37.1
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
         minSdk = 29
 
         compilerOptions {
@@ -19,6 +26,11 @@ kotlin {
         }
 
         withHostTest {}
+
+        // Packages the Compose Resources (strings) as Android assets
+        androidResources {
+            enable = true
+        }
     }
 
     // Compile-only for now: building for iOS proves commonMain uses no JVM-only API
@@ -35,6 +47,11 @@ kotlin {
             implementation(libs.androidx.paging.common)
             implementation(libs.co.touchlab.kermit)
             implementation(libs.com.notkamui.keval)
+
+            // Strings: UiText holds StringResource, so app sees the type and the Res accessors
+            api(libs.org.jetbrains.compose.components.resources)
+            // The Compose compiler, which the resources plugin requires, needs the runtime
+            implementation(libs.org.jetbrains.compose.runtime)
 
             // Room and DataStore (common artifacts)
             implementation(libs.androidx.room.runtime)
@@ -63,6 +80,12 @@ dependencies {
     add("kspAndroid", libs.androidx.room.compiler)
     add("kspIosArm64", libs.androidx.room.compiler)
     add("kspIosSimulatorArm64", libs.androidx.room.compiler)
+}
+
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "dev.ridill.oar.shared.resources"
+    generateResClass = always
 }
 
 room {

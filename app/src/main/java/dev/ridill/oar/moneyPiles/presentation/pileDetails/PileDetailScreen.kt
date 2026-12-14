@@ -47,7 +47,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -59,6 +59,34 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.cd_delete_pile
+import dev.ridill.oar.shared.resources.cd_edit_pile
+import dev.ridill.oar.shared.resources.cd_more_options
+import dev.ridill.oar.shared.resources.cd_sweep_out_pile
+import dev.ridill.oar.shared.resources.completed_on
+import dev.ridill.oar.shared.resources.delete
+import dev.ridill.oar.shared.resources.destination_money_pile_details
+import dev.ridill.oar.shared.resources.locked_entries_exist_message
+import dev.ridill.oar.shared.resources.pile_action_add
+import dev.ridill.oar.shared.resources.pile_action_withdraw
+import dev.ridill.oar.shared.resources.pile_activity_label
+import dev.ridill.oar.shared.resources.pile_goal_reached
+import dev.ridill.oar.shared.resources.pile_locked
+import dev.ridill.oar.shared.resources.pile_locked_banner_description
+import dev.ridill.oar.shared.resources.pile_menu_hide_locked
+import dev.ridill.oar.shared.resources.pile_menu_show_locked
+import dev.ridill.oar.shared.resources.pile_no_goal_label
+import dev.ridill.oar.shared.resources.pile_progress_label
+import dev.ridill.oar.shared.resources.pile_projected_completion_label
+import dev.ridill.oar.shared.resources.pile_remaining_label
+import dev.ridill.oar.shared.resources.pile_reminder_auto_add
+import dev.ridill.oar.shared.resources.pile_reminder_none
+import dev.ridill.oar.shared.resources.pile_reminder_remind
+import dev.ridill.oar.shared.resources.pile_saving_freely_label
+import dev.ridill.oar.shared.resources.pile_transactions_empty_message
+import dev.ridill.oar.shared.resources.show
+import dev.ridill.oar.shared.resources.withdraw
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DatePattern
@@ -130,21 +158,21 @@ internal fun PileDetailScreen(
         isLoading = state.loading,
         topBar = {
             MediumFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.destination_money_pile_details)) },
+                title = { Text(stringResource(Res.string.destination_money_pile_details)) },
                 navigationIcon = { BackArrowButton(onClick = navigateUp) },
                 actions = {
                     if (!state.isComplete && pile != null) {
                         IconButton(onClick = navigateToEditPile) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_edit),
-                                contentDescription = stringResource(R.string.cd_edit_pile)
+                                contentDescription = stringResource(Res.string.cd_edit_pile)
                             )
                         }
                     } else if (pile != null) {
                         IconButton(onClick = actions::onDeletePileClick) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_delete),
-                                contentDescription = stringResource(R.string.cd_delete_pile)
+                                contentDescription = stringResource(Res.string.cd_delete_pile)
                             )
                         }
                     }
@@ -153,7 +181,7 @@ internal fun PileDetailScreen(
                     IconButton(onClick = { showOptionsMenu = true }) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_more_vert),
-                            contentDescription = stringResource(R.string.cd_more_options)
+                            contentDescription = stringResource(Res.string.cd_more_options)
                         )
                     }
                     DropdownMenu(
@@ -164,8 +192,8 @@ internal fun PileDetailScreen(
                             text = {
                                 Text(
                                     text = stringResource(
-                                        if (state.includeLockedTransactions) R.string.pile_menu_hide_locked
-                                        else R.string.pile_menu_show_locked
+                                        if (state.includeLockedTransactions) Res.string.pile_menu_hide_locked
+                                        else Res.string.pile_menu_show_locked
                                     )
                                 )
                             },
@@ -266,11 +294,11 @@ internal fun PileDetailScreen(
                             cadence = pile.reminderCadence,
                             reminderLabel = when {
                                 pile.reminderCadence == PileReminderCadence.NO_REMIND ->
-                                    stringResource(R.string.pile_reminder_none)
+                                    stringResource(Res.string.pile_reminder_none)
 
                                 pile.reminderBehavior == PileReminderBehavior.AUTO_ADD ->
                                     stringResource(
-                                        R.string.pile_reminder_auto_add,
+                                        Res.string.pile_reminder_auto_add,
                                         formatCurrency(
                                             pile.reminderAmount.orZero(),
                                             pile.currency
@@ -279,7 +307,7 @@ internal fun PileDetailScreen(
                                     )
 
                                 else -> stringResource(
-                                    R.string.pile_reminder_remind,
+                                    Res.string.pile_reminder_remind,
                                     stringResource(pile.reminderCadence.labelRes)
                                 )
                             },
@@ -310,7 +338,7 @@ internal fun PileDetailScreen(
 
                     ) {
                         ListLabel(
-                            text = stringResource(R.string.pile_activity_label),
+                            text = stringResource(Res.string.pile_activity_label),
                             modifier = Modifier
                                 .fillMaxWidth()
                         )
@@ -356,7 +384,7 @@ internal fun PileDetailScreen(
 
             listEmptyIndicator(
                 isListEmpty = transactionPagingItems.isEmpty(),
-                messageRes = R.string.pile_transactions_empty_message
+                messageRes = Res.string.pile_transactions_empty_message
             )
         }
     }
@@ -402,7 +430,7 @@ private fun PileHeroSection(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_circle_lock),
-                            contentDescription = stringResource(R.string.pile_locked),
+                            contentDescription = stringResource(Res.string.pile_locked),
                             modifier = Modifier.size(IconSizeMedium)
                         )
                     }
@@ -425,14 +453,14 @@ private fun PileHeroSection(
             BodyMediumText(
                 text = when (state) {
                     is PileProgressState.AmountToGo -> stringResource(
-                        R.string.pile_remaining_label,
+                        Res.string.pile_remaining_label,
                         formatCurrency(state.amount, currency)
                     )
 
-                    PileProgressState.GoalReached -> stringResource(R.string.pile_goal_reached)
-                    PileProgressState.SavingFreely -> stringResource(R.string.pile_saving_freely_label)
+                    PileProgressState.GoalReached -> stringResource(Res.string.pile_goal_reached)
+                    PileProgressState.SavingFreely -> stringResource(Res.string.pile_saving_freely_label)
                     is PileProgressState.Completed -> stringResource(
-                        R.string.completed_on,
+                        Res.string.completed_on,
                         state.timestamp.format(DatePattern.LongDate)
                     )
                 },
@@ -472,16 +500,16 @@ private fun PileStatRow(
             .then(modifier)
     ) {
         PileStatCard(
-            label = stringResource(R.string.pile_progress_label),
+            label = stringResource(Res.string.pile_progress_label),
             value = progressPercent?.let { formatPercent(it) }
-                ?: stringResource(R.string.pile_no_goal_label),
+                ?: stringResource(Res.string.pile_no_goal_label),
             modifier = Modifier
                 .fillMaxWidth(0.50f)
         )
         PileStatCard(
-            label = stringResource(R.string.pile_projected_completion_label),
+            label = stringResource(Res.string.pile_projected_completion_label),
             value = projectedCompletion?.format(DatePattern.MonthShortDayOrdinal)
-                ?: stringResource(R.string.pile_no_goal_label),
+                ?: stringResource(Res.string.pile_no_goal_label),
             modifier = Modifier
                 .fillMaxWidth()
         )
@@ -581,7 +609,7 @@ private fun PileActionsBar(
                 ) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_sweep),
-                        contentDescription = stringResource(R.string.cd_sweep_out_pile)
+                        contentDescription = stringResource(Res.string.cd_sweep_out_pile)
                     )
                 }
 
@@ -589,14 +617,14 @@ private fun PileActionsBar(
                     onClick = onWithdrawClick,
                     modifier = Modifier.weight(1.5f)
                 ) {
-                    Text(stringResource(R.string.withdraw))
+                    Text(stringResource(Res.string.withdraw))
                 }
             }
             Button(
                 onClick = onAddClick,
                 modifier = Modifier.weight(2f)
             ) {
-                Text(stringResource(R.string.pile_action_add))
+                Text(stringResource(Res.string.pile_action_add))
             }
         }
     }
@@ -625,7 +653,7 @@ private fun PileHistoryItem(
         },
         actions = {
             OarPlainTooltip(
-                tooltipText = stringResource(R.string.delete)
+                tooltipText = stringResource(Res.string.delete)
             ) {
                 IconButton(
                     onClick = {
@@ -635,7 +663,7 @@ private fun PileHistoryItem(
                 ) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_delete),
-                        contentDescription = stringResource(R.string.delete)
+                        contentDescription = stringResource(Res.string.delete)
                     )
                 }
             }
@@ -659,7 +687,7 @@ private fun PileHistoryItem(
         ) {
             Text(
                 text = stringResource(
-                    if (source != ContributionSource.SWEEP_OUT && movement == FundMovement.OUT) R.string.pile_action_withdraw
+                    if (source != ContributionSource.SWEEP_OUT && movement == FundMovement.OUT) Res.string.pile_action_withdraw
                     else source.labelRes
                 ),
                 fontWeight = FontWeight.SemiBold,
@@ -708,7 +736,7 @@ private fun LockedEntriesExistIndicator(
                 contentDescription = null
             )
             Text(
-                text = stringResource(R.string.locked_entries_exist_message),
+                text = stringResource(Res.string.locked_entries_exist_message),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier
@@ -718,7 +746,7 @@ private fun LockedEntriesExistIndicator(
             TextButton(
                 onClick = onShowClick
             ) {
-                Text(stringResource(R.string.show))
+                Text(stringResource(Res.string.show))
             }
         }
     }
@@ -752,12 +780,12 @@ private fun PileCompletedBanner(
                 )
                 Column {
                     Text(
-                        text = stringResource(R.string.pile_locked),
+                        text = stringResource(Res.string.pile_locked),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     SpacerExtraSmall()
                     Text(
-                        text = stringResource(R.string.pile_locked_banner_description),
+                        text = stringResource(Res.string.pile_locked_banner_description),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }

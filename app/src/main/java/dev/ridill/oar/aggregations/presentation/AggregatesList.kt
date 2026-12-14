@@ -15,8 +15,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import dev.ridill.oar.R
+import org.jetbrains.compose.resources.stringResource
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.aggregate
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.ui.components.BodyMediumText
 import dev.ridill.oar.core.ui.components.FadedVisibility
@@ -50,7 +51,7 @@ fun AmountAggregatesList(
                 .padding(vertical = MaterialTheme.spacing.small)
         ) {
             BodyMediumText(
-                text = stringResource(R.string.aggregate),
+                text = stringResource(Res.string.aggregate),
                 modifier = Modifier
                     .padding(
                         horizontal = MaterialTheme.spacing.medium,

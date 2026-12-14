@@ -6,7 +6,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_incorrect_existing_encryption_password
+import dev.ridill.oar.shared.resources.error_passwords_do_not_match
 import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPreferencesManager
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.model.UiText
@@ -98,7 +100,7 @@ class BackupEncryptionViewModel(
                     eventBus.send(
                         BackupEncryptionEvent.ShowUiMessage(
                             UiText.StringResource(
-                                R.string.error_incorrect_existing_encryption_password,
+                                Res.string.error_incorrect_existing_encryption_password,
                                 true
                             )
                         )
@@ -115,7 +117,7 @@ class BackupEncryptionViewModel(
                 eventBus.send(
                     BackupEncryptionEvent.ShowUiMessage(
                         UiText.StringResource(
-                            R.string.error_passwords_do_not_match,
+                            Res.string.error_passwords_do_not_match,
                             true
                         )
                     )

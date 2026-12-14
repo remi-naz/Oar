@@ -3,7 +3,9 @@ package dev.ridill.oar.core.ui.util
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.days_past
+import dev.ridill.oar.shared.resources.today
 import dev.ridill.oar.core.data.service.JdkDateFormatter
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.service.DateFormatter
@@ -51,10 +53,10 @@ fun DateFormatter.prettyDateAgo(
         .coerceAtLeast(Int.Zero)
 
     if (daysDiff < 1)
-        return UiText.StringResource(R.string.today)
+        return UiText.StringResource(Res.string.today)
 
     if (daysDiff <= 3)
-        return UiText.PluralResource(R.plurals.days_past, daysDiff, daysDiff.toString())
+        return UiText.PluralResource(Res.plurals.days_past, daysDiff, daysDiff.toString())
 
     return UiText.DynamicString(format(date, DatePattern.LongDate))
 }

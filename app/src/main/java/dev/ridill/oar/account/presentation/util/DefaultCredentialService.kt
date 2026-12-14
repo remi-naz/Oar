@@ -12,6 +12,8 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_sign_in_failed
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.logE
@@ -61,32 +63,32 @@ class DefaultCredentialService(
             logE(e)
             Result.Error(
                 CredentialService.CredentialError.NO_AUTHORIZED_CREDENTIAL,
-                UiText.StringResource(R.string.error_sign_in_failed, true)
+                UiText.StringResource(Res.string.error_sign_in_failed, true)
             )
         } catch (e: GetCredentialException) {
             logE(e)
             Result.Error(
                 CredentialService.CredentialError.CREDENTIAL_PROCESS_FAILED,
-                UiText.StringResource(R.string.error_sign_in_failed, true)
+                UiText.StringResource(Res.string.error_sign_in_failed, true)
             )
         } catch (e: GoogleIdTokenParsingException) {
             logE(e)
             Result.Error(
                 CredentialService.CredentialError.CREDENTIAL_PROCESS_FAILED,
-                UiText.StringResource(R.string.error_sign_in_failed, true)
+                UiText.StringResource(Res.string.error_sign_in_failed, true)
             )
         } catch (t: UnexpectedCredentialTypeThrowable) {
             logE(t)
             Result.Error(
                 CredentialService.CredentialError.CREDENTIAL_PROCESS_FAILED,
-                UiText.StringResource(R.string.error_sign_in_failed, true)
+                UiText.StringResource(Res.string.error_sign_in_failed, true)
             )
         } catch (t: Throwable) {
             t.rethrowIfCoroutineCancellation()
             logE(t)
             Result.Error(
                 CredentialService.CredentialError.CREDENTIAL_PROCESS_FAILED,
-                UiText.StringResource(R.string.error_sign_in_failed, true)
+                UiText.StringResource(Res.string.error_sign_in_failed, true)
             )
         }
     }

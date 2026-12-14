@@ -8,6 +8,8 @@ import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_app_data_restore_failed
 import dev.ridill.oar.core.data.notification.NotificationHelper
 import dev.ridill.oar.core.domain.crypto.DecryptionFailedException
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
@@ -21,6 +23,7 @@ import dev.ridill.oar.settings.domain.backup.BackupWorkManager
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.getString
 
 class GDriveDataRestoreWorker(
     private val appContext: Context,
@@ -60,7 +63,7 @@ class GDriveDataRestoreWorker(
             ) { "InvalidEncryptionPasswordThrowable" }
             Result.failure(
                 workDataOf(
-                    BackupWorkManager.KEY_MESSAGE to appContext.getString(R.string.error_app_data_restore_failed)
+                    BackupWorkManager.KEY_MESSAGE to getString(Res.string.error_app_data_restore_failed)
                 )
             )
         } catch (t: Throwable) {
@@ -68,7 +71,7 @@ class GDriveDataRestoreWorker(
             logE(t, GDriveDataRestoreWorker::class.simpleName) { "Throwable" }
             Result.failure(
                 workDataOf(
-                    BackupWorkManager.KEY_MESSAGE to appContext.getString(R.string.error_app_data_restore_failed)
+                    BackupWorkManager.KEY_MESSAGE to getString(Res.string.error_app_data_restore_failed)
                 )
             )
         } finally {

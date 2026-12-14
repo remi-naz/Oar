@@ -20,10 +20,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.tap_to_unlock
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.ui.components.ManualLottieAnim
 import dev.ridill.oar.core.ui.theme.spacing
@@ -78,7 +80,7 @@ fun AppLockedOverlay(
                 }
 
                 Text(
-                    text = stringResource(R.string.tap_to_unlock),
+                    text = stringResource(Res.string.tap_to_unlock),
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center
                 )

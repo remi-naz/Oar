@@ -11,7 +11,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
@@ -19,7 +19,11 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.metadata
 import androidx.navigation3.ui.NavDisplay
 import androidx.paging.compose.collectAsLazyPagingItems
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_view
+import dev.ridill.oar.shared.resources.pile_deleted
+import dev.ridill.oar.shared.resources.schedule_saved
+import dev.ridill.oar.shared.resources.transaction_folder_created
 import dev.ridill.oar.application.NAV_ANIM_SCALE
 import dev.ridill.oar.core.ui.components.CollectFlowEffect
 import dev.ridill.oar.core.ui.components.rememberSnackbarController
@@ -45,7 +49,7 @@ import dev.ridill.oar.core.ui.navigation.OarNavigator
 import dev.ridill.oar.core.ui.navigation.ResultEffect
 import dev.ridill.oar.core.ui.navigation.TagSelectedResult
 import dev.ridill.oar.core.ui.navigation.TagSelectionSheetRoute
-import dev.ridill.oar.core.ui.util.asString
+import dev.ridill.oar.core.ui.util.getString
 import dev.ridill.oar.transactions.presentation.addEditTransaction.AddEditTransactionScreen
 import dev.ridill.oar.transactions.presentation.addEditTransaction.AddEditTransactionViewModel
 import dev.ridill.oar.transactions.presentation.allTransactions.AllTransactionsScreen
@@ -84,24 +88,24 @@ fun EntryProviderScope<NavKey>.transactionEntries(
         ResultEffect<TagSelectedResult> { result ->
             viewModel.onTagAssignmentSelectionResult(result.id)
         }
-        val pileDeletedMessage = stringResource(R.string.pile_deleted)
+        val pileDeletedMessage = stringResource(Res.string.pile_deleted)
         ResultEffect<AddEditMoneyPileResult> { result ->
             if (result == AddEditMoneyPileResult.PILE_DELETED) {
                 snackbarController.showSnackbar(pileDeletedMessage)
             }
         }
-        val folderCreatedMessage = stringResource(R.string.transaction_folder_created)
+        val folderCreatedMessage = stringResource(Res.string.transaction_folder_created)
         ResultEffect<FolderSavedResult> { _ ->
             snackbarController.showSnackbar(folderCreatedMessage)
         }
 
-        val scheduleSavedMessage = stringResource(R.string.schedule_saved)
-        val viewActionLabel = stringResource(R.string.action_view)
+        val scheduleSavedMessage = stringResource(Res.string.schedule_saved)
+        val viewActionLabel = stringResource(Res.string.action_view)
         CollectFlowEffect(viewModel.events, context, snackbarController) { event ->
             when (event) {
                 is AllTransactionsViewModel.AllTransactionsEvent.ShowUiMessage -> {
                     snackbarController.showSnackbar(
-                        event.uiText.asString(context),
+                        event.uiText.getString(),
                         event.uiText.isErrorText
                     )
                 }
@@ -221,7 +225,7 @@ fun EntryProviderScope<NavKey>.transactionEntries(
             when (event) {
                 is AddEditTransactionViewModel.AddEditTransactionEvent.ShowUiMessage -> {
                     snackbarController.showSnackbar(
-                        event.uiText.asString(context),
+                        event.uiText.getString(),
                         event.uiText.isErrorText
                     )
                 }

@@ -25,12 +25,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_cancel
+import dev.ridill.oar.shared.resources.pile_sweep_out_confirm_button
+import dev.ridill.oar.shared.resources.pile_sweep_out_confirmation_message
+import dev.ridill.oar.shared.resources.pile_sweep_out_confirmation_title
+import dev.ridill.oar.shared.resources.pile_sweep_out_create_linked_transaction_label
+import dev.ridill.oar.shared.resources.pile_sweep_out_max_amount_hint
+import dev.ridill.oar.shared.resources.pile_sweep_out_will_complete_pile_warning
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.ui.components.ButtonWithLoadingIndicator
@@ -83,14 +91,14 @@ internal fun PileSweepOutConfirmationSheet(
                 )
             }
             Text(
-                text = stringResource(R.string.pile_sweep_out_confirmation_title),
+                text = stringResource(Res.string.pile_sweep_out_confirmation_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold
             )
         }
 
         Text(
-            text = stringResource(R.string.pile_sweep_out_confirmation_message),
+            text = stringResource(Res.string.pile_sweep_out_confirmation_message),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -124,7 +132,7 @@ internal fun PileSweepOutConfirmationSheet(
                     }
                     Text(
                         text = stringResource(
-                            R.string.pile_sweep_out_max_amount_hint,
+                            Res.string.pile_sweep_out_max_amount_hint,
                             formatCurrency(state.maxLimit, currency)
                         ),
                         style = MaterialTheme.typography.labelSmall,
@@ -140,7 +148,7 @@ internal fun PileSweepOutConfirmationSheet(
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
         ) {
             LabelledSwitch(
-                labelRes = R.string.pile_sweep_out_create_linked_transaction_label,
+                labelRes = Res.string.pile_sweep_out_create_linked_transaction_label,
                 checked = state.createLinkedTransaction,
                 onCheckedChange = actions::onCreateLinkedTransactionToggle,
                 style = MaterialTheme.typography.bodyLarge,
@@ -170,10 +178,10 @@ internal fun PileSweepOutConfirmationSheet(
                 onClick = onCancel,
                 modifier = Modifier.weight(1f)
             ) {
-                Text(stringResource(R.string.action_cancel))
+                Text(stringResource(Res.string.action_cancel))
             }
             ButtonWithLoadingIndicator(
-                text = stringResource(R.string.pile_sweep_out_confirm_button),
+                text = stringResource(Res.string.pile_sweep_out_confirm_button),
                 loading = state.loading,
                 onClick = actions::onConfirm,
                 enabled = state.confirmEnabled,
@@ -233,7 +241,7 @@ private fun PileCompletionWarningBanner(
                 modifier = Modifier.size(IconSizeMedium)
             )
             Text(
-                text = stringResource(R.string.pile_sweep_out_will_complete_pile_warning),
+                text = stringResource(Res.string.pile_sweep_out_will_complete_pile_warning),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )

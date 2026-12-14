@@ -2,6 +2,8 @@ package dev.ridill.oar.di
 
 import dev.ridill.oar.aggregations.data.repository.AggregationsRepositoryImpl
 import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
+import dev.ridill.oar.budgetCycles.data.repository.BudgetCycleRepositoryImpl
+import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.FtsQueryFormatter
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.preferences.PreferencesManager
@@ -24,15 +26,21 @@ import dev.ridill.oar.moneyPiles.data.repository.AddEditPileRepositoryImpl
 import dev.ridill.oar.moneyPiles.data.repository.AllPilesRepositoryImpl
 import dev.ridill.oar.moneyPiles.data.repository.MoneyPileRepositoryImpl
 import dev.ridill.oar.moneyPiles.data.repository.PileDetailRepositoryImpl
+import dev.ridill.oar.moneyPiles.data.repository.PileFundMovementRepositoryImpl
 import dev.ridill.oar.moneyPiles.data.repository.PileReminderRepositoryImpl
+import dev.ridill.oar.moneyPiles.data.repository.PileSweepOutRepositoryImpl
 import dev.ridill.oar.moneyPiles.domain.repository.AddEditPileRepository
 import dev.ridill.oar.moneyPiles.domain.repository.AllPilesRepository
 import dev.ridill.oar.moneyPiles.domain.repository.MoneyPileRepository
 import dev.ridill.oar.moneyPiles.domain.repository.PileDetailRepository
+import dev.ridill.oar.moneyPiles.domain.repository.PileFundMovementRepository
 import dev.ridill.oar.moneyPiles.domain.repository.PileReminderRepository
+import dev.ridill.oar.moneyPiles.domain.repository.PileSweepOutRepository
 import dev.ridill.oar.schedules.data.repository.AddEditScheduleRepositoryImpl
+import dev.ridill.oar.schedules.data.repository.AllSchedulesRepositoryImpl
 import dev.ridill.oar.schedules.data.repository.SchedulesRepositoryImpl
 import dev.ridill.oar.schedules.domain.repository.AddEditScheduleRepository
+import dev.ridill.oar.schedules.domain.repository.AllSchedulesRepository
 import dev.ridill.oar.schedules.domain.repository.SchedulesRepository
 import dev.ridill.oar.settings.data.repository.BackupSettingsRepositoryImpl
 import dev.ridill.oar.settings.data.repository.CurrencyRepositoryImpl
@@ -63,7 +71,8 @@ import org.koin.dsl.module
 
 /**
  * Definitions for the data layer in commonMain. App provides what they inject by [OarQualifier]:
- * the DataStores, the application scope and the Argon2 crypto manager, plus OarDatabase.
+ * the DataStores, the application scope and the Argon2 crypto manager, plus OarDatabase. The
+ * platform services some repositories need (CycleManager, PileReminder) are bound in app.
  */
 val sharedDataModule = module {
     // DAOs, from the OarDatabase that app builds
@@ -147,6 +156,34 @@ val sharedDataModule = module {
             dateFormatter = get()
         )
     }
+    factory<AllSchedulesRepository> {
+        AllSchedulesRepositoryImpl(
+            dao = get(),
+            repo = get(),
+            animPreferencesManager = get(),
+            db = get(),
+            applicationScope = get(OarQualifier.ApplicationScope)
+        )
+    }
+    factory<BudgetCycleRepository> {
+        BudgetCycleRepositoryImpl(
+            db = get(),
+            cycleDao = get(),
+            aggDao = get(),
+            manager = get(),
+            configDao = get(),
+            cycleDateCalculator = get(),
+            currencyInfo = get(),
+            dateFormatter = get()
+        )
+    }
+    factory<PileFundMovementRepository> {
+        PileFundMovementRepositoryImpl(
+            db = get(),
+            pileRepo = get(),
+            transactionRepo = get(),
+        )
+    }
     factory<BackupSettingsRepository> {
         BackupSettingsRepositoryImpl(
             dao = get(),
@@ -165,6 +202,7 @@ val sharedDataModule = module {
     factoryOf(::MoneyPileRepositoryImpl) bind MoneyPileRepository::class
     factoryOf(::PileReminderRepositoryImpl) bind PileReminderRepository::class
     factoryOf(::AddEditPileRepositoryImpl) bind AddEditPileRepository::class
+    factoryOf(::PileSweepOutRepositoryImpl) bind PileSweepOutRepository::class
     factoryOf(::SchedulesRepositoryImpl) bind SchedulesRepository::class
     factoryOf(::AddEditScheduleRepositoryImpl) bind AddEditScheduleRepository::class
     factoryOf(::SettingsRepositoryImpl) bind SettingsRepository::class

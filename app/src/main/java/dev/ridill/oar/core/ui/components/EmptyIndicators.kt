@@ -1,7 +1,6 @@
 package dev.ridill.oar.core.ui.components
 
 import androidx.annotation.RawRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,10 +14,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import org.jetbrains.compose.resources.StringResource
 import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.spacing
 
@@ -26,7 +26,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 fun EmptyListIndicator(
     @RawRes rawResId: Int,
     modifier: Modifier = Modifier,
-    @StringRes messageRes: Int? = null,
+    messageRes: StringResource? = null,
     size: Dp = DefaultSize,
     actionLabel: String? = null,
     onActionClick: (() -> Unit)? = null
@@ -68,7 +68,7 @@ fun LazyListScope.listEmptyIndicator(
     key: String = DEFAULT_KEY,
     contentType: String = DEFAULT_CONTENT_TYPE,
     @RawRes animResId: Int = R.raw.lottie_empty_list_ghost,
-    @StringRes messageRes: Int? = null,
+    messageRes: StringResource? = null,
     heightFraction: Float = LIST_EMPTY_INDICATOR_CONTAINER_HEIGHT_FRACTION,
     size: Dp = DefaultSize,
     actionLabel: String? = null,
@@ -99,7 +99,7 @@ private const val DEFAULT_CONTENT_TYPE = "ListEmptyIndicator"
 fun LazyItemScope.ListEmptyIndicatorItem(
     modifier: Modifier = Modifier,
     @RawRes animResId: Int = R.raw.lottie_empty_list_ghost,
-    @StringRes messageRes: Int? = null,
+    messageRes: StringResource? = null,
     heightFraction: Float = LIST_EMPTY_INDICATOR_CONTAINER_HEIGHT_FRACTION,
     size: Dp = DefaultSize,
     actionLabel: String? = null,

@@ -53,8 +53,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -67,6 +67,23 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_irreversible_message
+import dev.ridill.oar.shared.resources.add_a_note
+import dev.ridill.oar.shared.resources.cd_add_transaction_to_folder
+import dev.ridill.oar.shared.resources.cd_pick_timestamp
+import dev.ridill.oar.shared.resources.cd_save_transaction
+import dev.ridill.oar.shared.resources.cd_transaction_type_selector
+import dev.ridill.oar.shared.resources.cycle
+import dev.ridill.oar.shared.resources.delete_transaction_confirmation_note
+import dev.ridill.oar.shared.resources.delete_transactions_confirmation_title
+import dev.ridill.oar.shared.resources.destination_edit_transaction
+import dev.ridill.oar.shared.resources.destination_new_transaction
+import dev.ridill.oar.shared.resources.exclude_from_expenditure
+import dev.ridill.oar.shared.resources.tap_to_select_folder
+import dev.ridill.oar.shared.resources.timestamp_label
+import dev.ridill.oar.shared.resources.transaction_folder_indicator_label
+import dev.ridill.oar.shared.resources.value_bracket_copy
 import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelectionButton
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.EntityIds
@@ -157,8 +174,8 @@ fun AddEditTransactionScreen(
                 title = {
                     Text(
                         text = stringResource(
-                            id = if (isEditMode) R.string.destination_edit_transaction
-                            else R.string.destination_new_transaction
+                            resource = if (isEditMode) Res.string.destination_edit_transaction
+                            else Res.string.destination_new_transaction
                         )
                     )
                 },
@@ -247,7 +264,7 @@ fun AddEditTransactionScreen(
                 )
 
                 SimplePreference(
-                    titleRes = R.string.cycle,
+                    titleRes = Res.string.cycle,
                     summary = state.cycleDescription.orEmpty(),
                     onClick = navigateToCycleSelection
                 )
@@ -255,7 +272,7 @@ fun AddEditTransactionScreen(
                 HorizontalDivider()
 
                 SwitchPreference(
-                    titleRes = R.string.exclude_from_expenditure,
+                    titleRes = Res.string.exclude_from_expenditure,
                     value = state.isTransactionExcluded,
                     onValueChange = actions::onExclusionToggle,
                     leadingIcon = { ExcludedIcon() }
@@ -286,7 +303,7 @@ fun AddEditTransactionScreen(
                     ) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_save),
-                            contentDescription = stringResource(R.string.cd_save_transaction)
+                            contentDescription = stringResource(Res.string.cd_save_transaction)
                         )
                     }
                 },
@@ -316,13 +333,13 @@ fun AddEditTransactionScreen(
     if (state.showDeleteConfirmation) {
         ConfirmationDialog(
             title = pluralStringResource(
-                R.plurals.delete_transactions_confirmation_title,
+                Res.plurals.delete_transactions_confirmation_title,
                 Int.One
             ),
-            content = stringResource(R.string.action_irreversible_message),
+            content = stringResource(Res.string.action_irreversible_message),
             onConfirm = actions::onDeleteConfirm,
             onDismiss = actions::onDeleteDismiss,
-            additionalNote = stringResource(R.string.delete_transaction_confirmation_note)
+            additionalNote = stringResource(Res.string.delete_transaction_confirmation_note)
         )
     }
 
@@ -359,9 +376,9 @@ fun NoteInput(
         placeholder = {
             Text(
                 text = if (isDuplicateMode) stringResource(
-                    R.string.value_bracket_copy,
-                    stringResource(R.string.add_a_note)
-                ) else stringResource(R.string.add_a_note),
+                    Res.string.value_bracket_copy,
+                    stringResource(Res.string.add_a_note)
+                ) else stringResource(Res.string.add_a_note),
                 textAlign = TextAlign.Center,
                 style = LocalTextStyle.current,
                 modifier = Modifier
@@ -405,7 +422,7 @@ private fun TransactionTimestamp(
             horizontalAlignment = Alignment.End
         ) {
             Text(
-                text = stringResource(R.string.timestamp_label),
+                text = stringResource(Res.string.timestamp_label),
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold
             )
@@ -419,7 +436,7 @@ private fun TransactionTimestamp(
         FilledTonalIconButton(onClick = onClick) {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_date_time),
-                contentDescription = stringResource(R.string.cd_pick_timestamp)
+                contentDescription = stringResource(Res.string.cd_pick_timestamp)
             )
         }
     }
@@ -432,17 +449,17 @@ private fun FolderIndicator(
     modifier: Modifier = Modifier
 ) {
     SimplePreference(
-        title = folderName ?: stringResource(R.string.transaction_folder_indicator_label),
+        title = folderName ?: stringResource(Res.string.transaction_folder_indicator_label),
         leadingIcon = {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_folder_import),
-                contentDescription = stringResource(R.string.cd_add_transaction_to_folder)
+                contentDescription = stringResource(Res.string.cd_add_transaction_to_folder)
             )
         },
         onClick = onSelectFolderClick,
         modifier = modifier
             .fillMaxWidth(),
-        summary = stringResource(R.string.tap_to_select_folder)
+        summary = stringResource(Res.string.tap_to_select_folder)
     )
 }
 
@@ -454,7 +471,7 @@ private fun TransactionTypeSelector(
     modifier: Modifier = Modifier
 ) {
     val typeSelectorContentDescription = stringResource(
-        R.string.cd_transaction_type_selector,
+        Res.string.cd_transaction_type_selector,
         stringResource(selectedType.creditOrDebitLabel)
     )
 

@@ -11,13 +11,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.paging.compose.collectAsLazyPagingItems
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.budget_updated
+import dev.ridill.oar.shared.resources.error_biometric_hw_unavailable
+import dev.ridill.oar.shared.resources.export_logs_chooser_title
 import dev.ridill.oar.account.presentation.util.IntentAuthorizationResponse
 import dev.ridill.oar.account.presentation.util.rememberCredentialService
 import dev.ridill.oar.account.presentation.util.toIntentSenderRequest
@@ -53,7 +56,7 @@ import dev.ridill.oar.core.ui.navigation.SettingsRoute
 import dev.ridill.oar.core.ui.navigation.UpdateBudgetSheetRoute
 import dev.ridill.oar.core.ui.util.BiometricUtil
 import dev.ridill.oar.core.ui.util.LocalCurrencyPreference
-import dev.ridill.oar.core.ui.util.asString
+import dev.ridill.oar.core.ui.util.getString
 import dev.ridill.oar.core.ui.util.formatNumber
 import dev.ridill.oar.core.ui.util.launchAppNotificationSettings
 import dev.ridill.oar.core.ui.util.launchExactAlarmPermissionSettings
@@ -94,7 +97,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
             when (event) {
                 is SettingsViewModel.SettingsEvent.ShowUiMessage -> {
                     snackbarController.showSnackbar(
-                        event.uiText.asString(context),
+                        event.uiText.getString(),
                         event.uiText.isErrorText
                     )
                 }
@@ -130,12 +133,12 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
         val context = LocalContext.current
         val snackbarController = rememberSnackbarController()
 
-        val shareLogsChooserTitle = stringResource(R.string.export_logs_chooser_title)
+        val shareLogsChooserTitle = stringResource(Res.string.export_logs_chooser_title)
         CollectFlowEffect(viewModel.events, snackbarController, context) { event ->
             when (event) {
                 is HelpViewModel.HelpEvent.ShowUiMessage -> {
                     snackbarController.showSnackbar(
-                        event.uiText.asString(context),
+                        event.uiText.getString(),
                         event.uiText.isErrorText
                     )
                 }
@@ -209,7 +212,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
             when (event) {
                 is BackupSettingsViewModel.BackupSettingsEvent.ShowUiMessage -> {
                     snackbarController.showSnackbar(
-                        event.uiText.asString(context),
+                        event.uiText.getString(),
                         event.uiText.isErrorText
                     )
                 }
@@ -253,7 +256,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
                 when (event) {
                     is BackupEncryptionViewModel.BackupEncryptionEvent.ShowUiMessage -> {
                         snackbarController.showSnackbar(
-                            event.message.asString(context),
+                            event.message.getString(),
                             event.message.isErrorText
                         )
                     }
@@ -293,7 +296,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
         val context = LocalContext.current
         val snackbarController = rememberSnackbarController()
 
-        val biometricHwUnavailableMessage = stringResource(R.string.error_biometric_hw_unavailable)
+        val biometricHwUnavailableMessage = stringResource(Res.string.error_biometric_hw_unavailable)
 
         val biometricManager = remember(context) { BiometricManager.from(context) }
         val biometricEnrollLauncher = rememberLauncherForActivityResult(
@@ -374,7 +377,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
         ResultEffect<Currency> { currency ->
             viewModel.onCurrencySelected(currency)
         }
-        val budgetUpdatedMessage = stringResource(R.string.budget_updated)
+        val budgetUpdatedMessage = stringResource(Res.string.budget_updated)
         ResultEffect<BudgetUpdatedResult> { _ ->
             snackbarController.showSnackbar(budgetUpdatedMessage)
         }

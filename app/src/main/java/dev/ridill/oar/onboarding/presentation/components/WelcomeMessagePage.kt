@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.app_name
+import dev.ridill.oar.shared.resources.onboarding_page_welcome_title
 import dev.ridill.oar.core.ui.components.DisplayMediumText
 import dev.ridill.oar.core.ui.components.LottieAnim
 import dev.ridill.oar.core.ui.theme.spacing
@@ -29,8 +32,8 @@ fun WelcomeMessagePage(
     ) {
         DisplayMediumText(
             text = stringResource(
-                R.string.onboarding_page_welcome_title,
-                stringResource(R.string.app_name)
+                Res.string.onboarding_page_welcome_title,
+                stringResource(Res.string.app_name)
             ),
             modifier = Modifier
                 .padding(vertical = MaterialTheme.spacing.medium)

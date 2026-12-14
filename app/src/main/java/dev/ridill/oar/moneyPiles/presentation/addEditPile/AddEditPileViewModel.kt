@@ -11,7 +11,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_invalid_pile_name
+import dev.ridill.oar.shared.resources.error_invalid_pile_reminder_amount
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.UiText
@@ -238,7 +240,7 @@ class AddEditPileViewModel(
             if (name.isEmpty()) {
                 eventBus.send(
                     AddEditPileEvent.ShowUiMessage(
-                        UiText.StringResource(R.string.error_invalid_pile_name, isErrorText = true)
+                        UiText.StringResource(Res.string.error_invalid_pile_name, isErrorText = true)
                     )
                 )
                 return@launch
@@ -254,7 +256,7 @@ class AddEditPileViewModel(
                 eventBus.send(
                     AddEditPileEvent.ShowUiMessage(
                         UiText.StringResource(
-                            R.string.error_invalid_pile_reminder_amount,
+                            Res.string.error_invalid_pile_reminder_amount,
                             isErrorText = true
                         )
                     )

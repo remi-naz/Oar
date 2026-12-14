@@ -8,7 +8,8 @@ import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_invalid_folder_name
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.ui.util.textAsFlow
@@ -83,7 +84,7 @@ class AddEditFolderViewModel(
             if (name.isEmpty()) {
                 _errorMessage.update {
                     UiText.StringResource(
-                        R.string.error_invalid_folder_name,
+                        Res.string.error_invalid_folder_name,
                         isErrorText = true
                     )
                 }

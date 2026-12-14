@@ -39,7 +39,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -48,6 +48,16 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_retry
+import dev.ridill.oar.shared.resources.cd_more_options
+import dev.ridill.oar.shared.resources.cd_new_pile
+import dev.ridill.oar.shared.resources.completed
+import dev.ridill.oar.shared.resources.destination_all_money_piles
+import dev.ridill.oar.shared.resources.hide_completed
+import dev.ridill.oar.shared.resources.piles_list_empty_message
+import dev.ridill.oar.shared.resources.piles_list_load_error_message
+import dev.ridill.oar.shared.resources.show_completed
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.EmptyListIndicator
@@ -82,8 +92,8 @@ fun AllPilesScreen(
 
     val refreshLoadState = pilesPagingItems.loadState.refresh
     val appendLoadState = pilesPagingItems.loadState.append
-    val retryLabel = stringResource(R.string.action_retry)
-    val loadErrorMessage = stringResource(R.string.piles_list_load_error_message)
+    val retryLabel = stringResource(Res.string.action_retry)
+    val loadErrorMessage = stringResource(Res.string.piles_list_load_error_message)
 
     LaunchedEffect(appendLoadState, pilesPagingItems.itemCount) {
         if (appendLoadState is LoadState.Error && pilesPagingItems.itemCount > 0) {
@@ -101,14 +111,14 @@ fun AllPilesScreen(
     OarScaffold(
         topBar = {
             MediumFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.destination_all_money_piles)) },
+                title = { Text(stringResource(Res.string.destination_all_money_piles)) },
                 navigationIcon = { BackArrowButton(onClick = navigateUp) },
                 actions = {
                     var showOptionsMenu by remember { mutableStateOf(false) }
                     IconButton(onClick = { showOptionsMenu = true }) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_more_vert),
-                            contentDescription = stringResource(R.string.cd_more_options)
+                            contentDescription = stringResource(Res.string.cd_more_options)
                         )
                     }
                     DropdownMenu(
@@ -119,8 +129,8 @@ fun AllPilesScreen(
                             text = {
                                 Text(
                                     text = stringResource(
-                                        if (includeCompletedPiles) R.string.hide_completed
-                                        else R.string.show_completed
+                                        if (includeCompletedPiles) Res.string.hide_completed
+                                        else Res.string.show_completed
                                     )
                                 )
                             },
@@ -140,7 +150,7 @@ fun AllPilesScreen(
             FloatingActionButton(onClick = navigateToAddPile) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_add),
-                    contentDescription = stringResource(R.string.cd_new_pile)
+                    contentDescription = stringResource(Res.string.cd_new_pile)
                 )
             }
         },
@@ -156,14 +166,14 @@ fun AllPilesScreen(
                     if (refreshLoadState is LoadState.Error) {
                         EmptyListIndicator(
                             rawResId = R.raw.lottie_empty_list_ghost,
-                            messageRes = R.string.piles_list_load_error_message,
+                            messageRes = Res.string.piles_list_load_error_message,
                             actionLabel = retryLabel,
                             onActionClick = pilesPagingItems::retry
                         )
                     } else {
                         EmptyListIndicator(
                             rawResId = R.raw.lottie_empty_list_ghost,
-                            messageRes = R.string.piles_list_empty_message
+                            messageRes = Res.string.piles_list_empty_message
                         )
                     }
                 }
@@ -247,7 +257,7 @@ private fun CompletedSeparator(
                 .drawBehind { drawSeparatorDots(dotColor) }
         )
         Text(
-            text = stringResource(R.string.completed),
+            text = stringResource(Res.string.completed),
             style = MaterialTheme.typography.labelLarge,
             color = dotColor,
             modifier = Modifier

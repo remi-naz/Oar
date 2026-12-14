@@ -1,6 +1,5 @@
 package dev.ridill.oar.schedules.presentation.allSchedules
 
-import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,12 +24,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.paging.compose.LazyPagingItems
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_irreversible_message
+import dev.ridill.oar.shared.resources.app_name
+import dev.ridill.oar.shared.resources.cd_delete_selected_schedules
+import dev.ridill.oar.shared.resources.cd_mark_as_paid
+import dev.ridill.oar.shared.resources.cd_new_schedule_fab
+import dev.ridill.oar.shared.resources.cd_notification_off_warning
+import dev.ridill.oar.shared.resources.cd_toggle_selection
+import dev.ridill.oar.shared.resources.count_selected
+import dev.ridill.oar.shared.resources.delete_selected_schedules_confirmation_title
+import dev.ridill.oar.shared.resources.destination_all_schedules
+import dev.ridill.oar.shared.resources.permission_rationale_notification
+import dev.ridill.oar.shared.resources.schedules_empty_message
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.ui.components.BackArrowButton
@@ -55,7 +66,6 @@ import kotlinx.datetime.LocalDateTime
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AllSchedulesScreen(
-    context: Context = LocalContext.current,
     snackbarController: SnackbarController,
     notificationPermissionState: PermissionState?,
     state: AllSchedulesState,
@@ -86,10 +96,10 @@ fun AllSchedulesScreen(
                 title = {
                     Text(
                         text = if (state.multiSelectionModeActive) stringResource(
-                            R.string.count_selected,
+                            Res.string.count_selected,
                             state.selectedScheduleIds.size
                         )
-                        else stringResource(R.string.destination_all_schedules)
+                        else stringResource(Res.string.destination_all_schedules)
                     )
                 },
                 navigationIcon = {
@@ -105,7 +115,7 @@ fun AllSchedulesScreen(
                         IconButton(onClick = actions::onDeleteSelectedSchedulesClick) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_delete),
-                                contentDescription = stringResource(R.string.cd_delete_selected_schedules)
+                                contentDescription = stringResource(Res.string.cd_delete_selected_schedules)
                             )
                         }
                     }
@@ -124,7 +134,7 @@ fun AllSchedulesScreen(
             FloatingActionButton(onClick = { navigateToAddEditSchedule(null) }) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_add),
-                    contentDescription = stringResource(R.string.cd_new_schedule_fab)
+                    contentDescription = stringResource(Res.string.cd_new_schedule_fab)
                 )
             }
         }
@@ -138,7 +148,7 @@ fun AllSchedulesScreen(
         ) {
             listEmptyIndicator(
                 isListEmpty = areSchedulesEmpty,
-                messageRes = R.string.schedules_empty_message
+                messageRes = Res.string.schedules_empty_message
             )
 
             repeat(allSchedulesPagingItems.itemCount) { index ->
@@ -146,7 +156,7 @@ fun AllSchedulesScreen(
                     when (item) {
                         is ScheduleListItemUiModel.TypeSeparator -> {
                             stickyHeader(
-                                key = context.getString(item.type.labelRes),
+                                key = item.type.name,
                                 contentType = "TypeSeparator"
                             ) {
                                 ListSeparator(
@@ -197,8 +207,8 @@ fun AllSchedulesScreen(
 
         if (state.showDeleteSelectedSchedulesConfirmation) {
             ConfirmationDialog(
-                titleRes = R.string.delete_selected_schedules_confirmation_title,
-                contentRes = R.string.action_irreversible_message,
+                titleRes = Res.string.delete_selected_schedules_confirmation_title,
+                contentRes = Res.string.action_irreversible_message,
                 onConfirm = actions::onDeleteSelectedSchedulesConfirm,
                 onDismiss = actions::onDeleteSelectedSchedulesDismiss
             )
@@ -208,8 +218,8 @@ fun AllSchedulesScreen(
             PermissionRationaleDialog(
                 icon = ImageVector.vectorResource(R.drawable.ic_outlined_notification_bell),
                 rationaleText = stringResource(
-                    R.string.permission_rationale_notification,
-                    stringResource(R.string.app_name)
+                    Res.string.permission_rationale_notification,
+                    stringResource(Res.string.app_name)
                 ),
                 onDismiss = actions::onNotificationRationaleDismiss,
                 onSettingsClick = actions::onNotificationRationaleAgree
@@ -229,7 +239,7 @@ private fun NotificationPermissionWarning(
     ) {
         Icon(
             imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_notification_bell_off),
-            contentDescription = stringResource(R.string.cd_notification_off_warning)
+            contentDescription = stringResource(Res.string.cd_notification_off_warning)
         )
     }
 }
@@ -268,7 +278,7 @@ private fun ScheduleItem(
         },
         actions = {
             OarPlainTooltip(
-                tooltipText = stringResource(R.string.cd_mark_as_paid)
+                tooltipText = stringResource(Res.string.cd_mark_as_paid)
             ) {
                 IconButton(
                     onClick = {
@@ -278,7 +288,7 @@ private fun ScheduleItem(
                 ) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_double_tick),
-                        contentDescription = stringResource(R.string.cd_mark_as_paid)
+                        contentDescription = stringResource(Res.string.cd_mark_as_paid)
                     )
                 }
             }
@@ -290,7 +300,7 @@ private fun ScheduleItem(
         ScheduleListItem(
             onClick = if (selectionModeActive) onSelectionToggle else onClick,
             onLongClick = onLongPress,
-            onLongClickLabel = stringResource(R.string.cd_toggle_selection),
+            onLongClickLabel = stringResource(Res.string.cd_toggle_selection),
             note = note,
             amount = amount,
             movement = type,
