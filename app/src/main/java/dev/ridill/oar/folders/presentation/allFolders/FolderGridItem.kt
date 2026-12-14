@@ -32,7 +32,7 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.ScaleFactor
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.times
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -44,6 +44,10 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastFirst
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.cd_archived_append
+import dev.ridill.oar.shared.resources.cd_excluded_append
+import dev.ridill.oar.shared.resources.cd_folder_list_item
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.WhiteSpace
@@ -62,18 +66,18 @@ private fun buildFolderContentDesc(
     excluded: Boolean,
     archived: Boolean,
 ): String = buildString {
-    append(stringResource(R.string.cd_folder_list_item, name, created))
+    append(stringResource(Res.string.cd_folder_list_item, name, created))
 
     if (excluded) {
         append(",")
         append(String.WhiteSpace)
-        append(stringResource(R.string.cd_excluded_append))
+        append(stringResource(Res.string.cd_excluded_append))
     }
 
     if (archived) {
         append(",")
         append(String.WhiteSpace)
-        append(stringResource(R.string.cd_archived_append))
+        append(stringResource(Res.string.cd_archived_append))
     }
 }
 

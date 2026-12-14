@@ -5,7 +5,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.schedule_saved
+import dev.ridill.oar.shared.resources.transaction_deleted
+import dev.ridill.oar.shared.resources.transaction_removed_from_this_folder
+import dev.ridill.oar.shared.resources.transaction_saved
+import dev.ridill.oar.shared.resources.transactions_deleted
 import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.DateUtil
@@ -196,11 +201,11 @@ class FolderDetailsViewModel(
     fun onAddEditTxNavResult(result: AddEditTxResult) = viewModelScope.launch {
         val message = when (result) {
             AddEditTxResult.TRANSACTION_DELETED -> UiText.PluralResource(
-                R.plurals.transaction_deleted,
+                Res.plurals.transaction_deleted,
                 1
             )
 
-            AddEditTxResult.TRANSACTION_SAVED -> UiText.StringResource(R.string.transaction_saved)
+            AddEditTxResult.TRANSACTION_SAVED -> UiText.StringResource(Res.string.transaction_saved)
         }
         eventBus.send(FolderDetailsEvent.ShowUiMessage(message))
     }
@@ -208,7 +213,7 @@ class FolderDetailsViewModel(
     fun onAddEditScheduleNavResult(result: AddEditScheduleResult) = viewModelScope.launch {
         if (result == AddEditScheduleResult.SCHEDULE_SAVED) {
             eventBus.send(
-                FolderDetailsEvent.ShowUiMessage(UiText.StringResource(R.string.schedule_saved))
+                FolderDetailsEvent.ShowUiMessage(UiText.StringResource(Res.string.schedule_saved))
             )
         }
     }
@@ -259,7 +264,7 @@ class FolderDetailsViewModel(
             repo.deleteTransactionsByIds(selectedIds)
             savedStateHandle[SELECTED_TRANSACTION_IDS] = emptySet<Long>()
             savedStateHandle[SHOW_DELETE_TRANSACTIONS_CONFIRMATION] = false
-            eventBus.send(FolderDetailsEvent.ShowUiMessage(UiText.StringResource(R.string.transactions_deleted)))
+            eventBus.send(FolderDetailsEvent.ShowUiMessage(UiText.StringResource(Res.string.transactions_deleted)))
         }
     }
 
@@ -276,7 +281,7 @@ class FolderDetailsViewModel(
             eventBus.send(
                 FolderDetailsEvent.ShowUiMessage(
                     UiText.PluralResource(
-                        R.plurals.transaction_removed_from_this_folder,
+                        Res.plurals.transaction_removed_from_this_folder,
                         selectedIds.size
                     )
                 )

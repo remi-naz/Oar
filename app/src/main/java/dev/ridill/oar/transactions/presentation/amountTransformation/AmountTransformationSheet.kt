@@ -14,11 +14,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.enter_divider
+import dev.ridill.oar.shared.resources.enter_multiplier
+import dev.ridill.oar.shared.resources.enter_percent
+import dev.ridill.oar.shared.resources.transform
+import dev.ridill.oar.shared.resources.transform_amount
 import dev.ridill.oar.core.ui.components.TextFieldSheetContent
 import dev.ridill.oar.core.ui.theme.spacing
 
@@ -39,15 +44,15 @@ fun AmountTransformationSheet(
     }
     val labelRes = remember(selectedTransformation) {
         when (selectedTransformation) {
-            AmountTransformation.DIVIDE_BY -> R.string.enter_divider
-            AmountTransformation.MULTIPLIER -> R.string.enter_multiplier
-            AmountTransformation.PERCENT -> R.string.enter_percent
+            AmountTransformation.DIVIDE_BY -> Res.string.enter_divider
+            AmountTransformation.MULTIPLIER -> Res.string.enter_multiplier
+            AmountTransformation.PERCENT -> Res.string.enter_percent
         }
     }
     TextFieldSheetContent(
         title = {
             Text(
-                text = stringResource(R.string.transform_amount),
+                text = stringResource(Res.string.transform_amount),
                 modifier = Modifier
                     .padding(horizontal = MaterialTheme.spacing.medium)
             )
@@ -73,7 +78,7 @@ fun AmountTransformationSheet(
         },
         actionButton = {
             Button(onClick = onTransformClick) {
-                Text(text = stringResource(R.string.transform))
+                Text(text = stringResource(Res.string.transform))
             }
         },
         modifier = modifier,

@@ -27,13 +27,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.datasource.LoremIpsum
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.cd_credit_of_amount
+import dev.ridill.oar.shared.resources.cd_credit_of_amount_for_note
+import dev.ridill.oar.shared.resources.cd_debit_of_amount
+import dev.ridill.oar.shared.resources.cd_debit_of_amount_for_note
+import dev.ridill.oar.shared.resources.cd_schedule_list_item_due_append
+import dev.ridill.oar.shared.resources.cd_schedule_list_item_last_payment_append
+import dev.ridill.oar.shared.resources.due_on_date
+import dev.ridill.oar.shared.resources.generic_schedule_title
+import dev.ridill.oar.shared.resources.last_payment_colon_value
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.ui.resources.creditOrDebitLabel
 import dev.ridill.oar.core.domain.util.DatePattern
@@ -82,7 +92,7 @@ private fun ListItemContent(
     val isNoteNullOrEmpty = remember(note) { note.isNullOrEmpty() }
     Text(
         text = note.orEmpty()
-            .ifEmpty { stringResource(R.string.generic_schedule_title) },
+            .ifEmpty { stringResource(Res.string.generic_schedule_title) },
         fontStyle = if (isNoteNullOrEmpty) FontStyle.Italic
         else null,
         color = LocalContentColor.current
@@ -106,8 +116,8 @@ private fun buildScheduleContentDesc(
         append(
             stringResource(
                 when (movement) {
-                    FundMovement.IN -> R.string.cd_credit_of_amount_for_note
-                    FundMovement.OUT -> R.string.cd_debit_of_amount_for_note
+                    FundMovement.IN -> Res.string.cd_credit_of_amount_for_note
+                    FundMovement.OUT -> Res.string.cd_debit_of_amount_for_note
                 },
                 amount,
                 note
@@ -117,8 +127,8 @@ private fun buildScheduleContentDesc(
         append(
             stringResource(
                 when (movement) {
-                    FundMovement.IN -> R.string.cd_credit_of_amount
-                    FundMovement.OUT -> R.string.cd_debit_of_amount
+                    FundMovement.IN -> Res.string.cd_credit_of_amount
+                    FundMovement.OUT -> Res.string.cd_debit_of_amount
                 },
                 amount
             )
@@ -130,7 +140,7 @@ private fun buildScheduleContentDesc(
         append(String.WhiteSpace)
         append(
             stringResource(
-                R.string.cd_schedule_list_item_due_append,
+                Res.string.cd_schedule_list_item_due_append,
                 it.format(DatePattern.LongDate)
             )
         )
@@ -141,7 +151,7 @@ private fun buildScheduleContentDesc(
         append(String.WhiteSpace)
         append(
             stringResource(
-                R.string.cd_schedule_list_item_last_payment_append,
+                Res.string.cd_schedule_list_item_last_payment_append,
                 it.format(DatePattern.LongDate)
             )
         )
@@ -181,7 +191,7 @@ internal fun ScheduleListItem(
             {
                 Text(
                     text = stringResource(
-                        R.string.last_payment_colon_value,
+                        Res.string.last_payment_colon_value,
                         timestamp.format(DatePattern.MediumDate)
                     )
                 )
@@ -232,7 +242,7 @@ internal fun ScheduleListItem(
             {
                 Text(
                     text = stringResource(
-                        R.string.last_payment_colon_value,
+                        Res.string.last_payment_colon_value,
                         timestamp.format(DatePattern.MediumDate)
                     )
                 )
@@ -300,7 +310,7 @@ fun ActiveScheduleItem(
                     maxLines = 2
                 )
                 BodySmallText(
-                    text = stringResource(R.string.due_on_date, paymentDay),
+                    text = stringResource(Res.string.due_on_date, paymentDay),
                     color = LocalContentColor.current.copy(alpha = ContentAlpha.SUB_CONTENT)
                 )
             }

@@ -1,13 +1,25 @@
 package dev.ridill.oar.core.domain.model
 
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.allPluralStringResources
+import dev.ridill.oar.shared.resources.allStringResources
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import org.jetbrains.compose.resources.PluralStringResource
+import org.jetbrains.compose.resources.StringResource
 
 /**
- * Text to show the user, as a string resource ID or a ready string. Resolved in the UI layer by
- * `asString()` in core/ui/util/UiTextResolver.kt.
+ * Text to show the user, as a Compose string resource or a ready string. Resolved in the UI layer
+ * by `asString()` and `getString()` in core/ui/util/UiTextResolver.kt.
  *
- * Serializable so ViewModels can keep it in saved state. Resource IDs are only stable within one
- * build, which is all saved state needs: it never outlives an app update.
+ * Serializable so ViewModels can keep it in saved state. Resources are saved by their key (the
+ * name in strings.xml) and looked up again in [Res] when read back.
  */
 @Serializable
 sealed class UiText {
@@ -15,7 +27,8 @@ sealed class UiText {
 
     @Serializable
     data class StringResource(
-        val resId: Int,
+        @Serializable(with = StringResourceKeySerializer::class)
+        val resource: org.jetbrains.compose.resources.StringResource,
         override val isErrorText: Boolean = false,
         val args: List<String> = emptyList()
     ) : UiText()
@@ -28,17 +41,46 @@ sealed class UiText {
 
     @Serializable
     data class PluralResource(
-        val resId: Int,
+        @Serializable(with = PluralStringResourceKeySerializer::class)
+        val resource: PluralStringResource,
         val count: Int,
         val args: List<String>
     ) : UiText() {
-        constructor(resId: Int, count: Int, vararg args: String) :
-            this(resId, count, args.toList())
+        constructor(resource: PluralStringResource, count: Int, vararg args: String) :
+            this(resource, count, args.toList())
 
         override val isErrorText: Boolean get() = false
     }
 
     companion object {
         fun empty(): UiText = DynamicString("")
+    }
+}
+
+internal object StringResourceKeySerializer : KSerializer<StringResource> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("dev.ridill.oar.StringResource", PrimitiveKind.STRING)
+
+    override fun serialize(encoder: Encoder, value: StringResource) =
+        encoder.encodeString(value.key)
+
+    override fun deserialize(decoder: Decoder): StringResource {
+        val key = decoder.decodeString()
+        return Res.allStringResources[key]
+            ?: throw SerializationException("Unknown string resource '$key'")
+    }
+}
+
+internal object PluralStringResourceKeySerializer : KSerializer<PluralStringResource> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("dev.ridill.oar.PluralStringResource", PrimitiveKind.STRING)
+
+    override fun serialize(encoder: Encoder, value: PluralStringResource) =
+        encoder.encodeString(value.key)
+
+    override fun deserialize(decoder: Decoder): PluralStringResource {
+        val key = decoder.decodeString()
+        return Res.allPluralStringResources[key]
+            ?: throw SerializationException("Unknown plural string resource '$key'")
     }
 }

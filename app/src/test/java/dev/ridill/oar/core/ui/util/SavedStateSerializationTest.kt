@@ -3,7 +3,9 @@ package dev.ridill.oar.core.ui.util
 import androidx.savedstate.serialization.decodeFromSavedState
 import androidx.savedstate.serialization.encodeToSavedState
 import com.google.common.truth.Truth.assertThat
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.app_name
+import dev.ridill.oar.shared.resources.days_past
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.UiText
@@ -122,9 +124,9 @@ class SavedStateSerializationTest {
         assertRoundTrips(serializer, UiText.DynamicString("Oops", isErrorText = true))
         assertRoundTrips(
             serializer,
-            UiText.StringResource(R.string.app_name, isErrorText = true, args = listOf("a", "b"))
+            UiText.StringResource(Res.string.app_name, isErrorText = true, args = listOf("a", "b"))
         )
-        assertRoundTrips(serializer, UiText.PluralResource(R.plurals.days_past, 3, "3"))
+        assertRoundTrips(serializer, UiText.PluralResource(Res.plurals.days_past, 3, "3"))
     }
 
     private fun <T> assertRoundTrips(serializer: KSerializer<T>, value: T) {

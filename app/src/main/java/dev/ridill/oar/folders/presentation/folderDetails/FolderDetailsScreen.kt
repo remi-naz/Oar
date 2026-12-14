@@ -37,14 +37,36 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_irreversible_message
+import dev.ridill.oar.shared.resources.cd_archive_folder
+import dev.ridill.oar.shared.resources.cd_clear_transaction_selection
+import dev.ridill.oar.shared.resources.cd_delete_folder
+import dev.ridill.oar.shared.resources.cd_edit_folder
+import dev.ridill.oar.shared.resources.cd_folder_created_date
+import dev.ridill.oar.shared.resources.cd_more_options
+import dev.ridill.oar.shared.resources.cd_remove_from_folder
+import dev.ridill.oar.shared.resources.cd_see_cycle_aggregate
+import dev.ridill.oar.shared.resources.cd_toggle_selection
+import dev.ridill.oar.shared.resources.cd_unarchive_folder
+import dev.ridill.oar.shared.resources.count_selected
+import dev.ridill.oar.shared.resources.created
+import dev.ridill.oar.shared.resources.delete_folder
+import dev.ridill.oar.shared.resources.delete_folder_and_transactions
+import dev.ridill.oar.shared.resources.delete_folder_confirmation_note
+import dev.ridill.oar.shared.resources.delete_folders_confirmation_title
+import dev.ridill.oar.shared.resources.delete_transactions_confirmation_title
+import dev.ridill.oar.shared.resources.remove_transactions_from_folder_confirmation_title
+import dev.ridill.oar.shared.resources.transactions
+import dev.ridill.oar.shared.resources.transactions_in_folder_list_empty_message
 import dev.ridill.oar.aggregations.presentation.AmountAggregatesList
 import dev.ridill.oar.budgetCycles.domain.model.CycleIndicator
 import dev.ridill.oar.core.domain.model.Currency
@@ -110,7 +132,7 @@ internal fun FolderDetailsScreen(
                     if (state.transactionMultiSelectionModeActive) {
                         Text(
                             stringResource(
-                                R.string.count_selected,
+                                Res.string.count_selected,
                                 state.selectedTransactionIds.size
                             )
                         )
@@ -131,7 +153,7 @@ internal fun FolderDetailsScreen(
                         IconButton(onClick = actions::onMultiSelectionModeDismiss) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
-                                contentDescription = stringResource(R.string.cd_clear_transaction_selection)
+                                contentDescription = stringResource(Res.string.cd_clear_transaction_selection)
                             )
                         }
                     } else {
@@ -143,7 +165,7 @@ internal fun FolderDetailsScreen(
                         IconButton(onClick = actions::onMultiSelectionOptionsClick) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_more_vert),
-                                contentDescription = stringResource(R.string.cd_more_options)
+                                contentDescription = stringResource(Res.string.cd_more_options)
                             )
                         }
                     } else {
@@ -155,8 +177,8 @@ internal fun FolderDetailsScreen(
                                 imageVector = if (state.isArchived) ImageVector.vectorResource(R.drawable.ic_outlined_archive_out)
                                 else ImageVector.vectorResource(R.drawable.ic_outlined_archive_in),
                                 contentDescription = stringResource(
-                                    if (state.isArchived) R.string.cd_unarchive_folder
-                                    else R.string.cd_archive_folder
+                                    if (state.isArchived) Res.string.cd_unarchive_folder
+                                    else Res.string.cd_archive_folder
                                 )
                             )
                         }
@@ -164,14 +186,14 @@ internal fun FolderDetailsScreen(
                         IconButton(onClick = navigateToEditFolder) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_edit),
-                                contentDescription = stringResource(R.string.cd_edit_folder)
+                                contentDescription = stringResource(Res.string.cd_edit_folder)
                             )
                         }
 
                         IconButton(onClick = actions::onDeleteClick) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_delete),
-                                contentDescription = stringResource(R.string.cd_delete_folder)
+                                contentDescription = stringResource(Res.string.cd_delete_folder)
                             )
                         }
                     }
@@ -231,7 +253,7 @@ internal fun FolderDetailsScreen(
                     contentType = "TransactionListHeader"
                 ) {
                     ListLabel(
-                        text = stringResource(R.string.transactions),
+                        text = stringResource(Res.string.transactions),
                         modifier = Modifier
                             .padding(
                                 horizontal = MaterialTheme.spacing.medium,
@@ -243,7 +265,7 @@ internal fun FolderDetailsScreen(
 
                 listEmptyIndicator(
                     isListEmpty = areTransactionsEmpty,
-                    messageRes = R.string.transactions_in_folder_list_empty_message
+                    messageRes = Res.string.transactions_in_folder_list_empty_message
                 )
 
                 repeat(transactionPagingItems.itemCount) { index ->
@@ -259,7 +281,7 @@ internal fun FolderDetailsScreen(
                                         modifier = Modifier
                                             .clickable(
                                                 onClick = { actions.onCycleSelect(item.cycle.id) },
-                                                onClickLabel = stringResource(R.string.cd_see_cycle_aggregate)
+                                                onClickLabel = stringResource(Res.string.cd_see_cycle_aggregate)
                                             )
                                             .animateItem()
                                     )
@@ -328,24 +350,24 @@ internal fun FolderDetailsScreen(
             if (transactionPagingItems.itemCount == 0) {
                 ConfirmationDialog(
                     title = pluralStringResource(
-                        R.plurals.delete_folders_confirmation_title,
+                        Res.plurals.delete_folders_confirmation_title,
                         Int.One
                     ),
-                    content = stringResource(R.string.action_irreversible_message),
+                    content = stringResource(Res.string.action_irreversible_message),
                     onConfirm = actions::onDeleteFolderOnlyClick,
                     onDismiss = actions::onDeleteDismiss
                 )
             } else {
                 MultiActionConfirmationDialog(
                     title = pluralStringResource(
-                        R.plurals.delete_folders_confirmation_title,
+                        Res.plurals.delete_folders_confirmation_title,
                         Int.One
                     ),
-                    text = stringResource(R.string.action_irreversible_message),
-                    primaryActionLabelRes = R.string.delete_folder,
-                    additionalNote = stringResource(R.string.delete_folder_confirmation_note),
+                    text = stringResource(Res.string.action_irreversible_message),
+                    primaryActionLabelRes = Res.string.delete_folder,
+                    additionalNote = stringResource(Res.string.delete_folder_confirmation_note),
                     onPrimaryActionClick = actions::onDeleteFolderOnlyClick,
-                    secondaryActionLabelRes = R.string.delete_folder_and_transactions,
+                    secondaryActionLabelRes = Res.string.delete_folder_and_transactions,
                     onSecondaryActionClick = actions::onDeleteFolderAndTransactionsClick,
                     onDismiss = actions::onDeleteDismiss
                 )
@@ -363,10 +385,10 @@ internal fun FolderDetailsScreen(
     if (state.showDeleteTransactionsConfirmation) {
         ConfirmationDialog(
             title = pluralStringResource(
-                R.plurals.delete_transactions_confirmation_title,
+                Res.plurals.delete_transactions_confirmation_title,
                 state.selectedTransactionIds.size
             ),
-            content = stringResource(R.string.action_irreversible_message),
+            content = stringResource(Res.string.action_irreversible_message),
             onConfirm = actions::onDeleteTransactionsConfirm,
             onDismiss = actions::onDeleteTransactionsDismiss
         )
@@ -375,10 +397,10 @@ internal fun FolderDetailsScreen(
     if (state.showRemoveTransactionsConfirmation) {
         ConfirmationDialog(
             title = pluralStringResource(
-                R.plurals.remove_transactions_from_folder_confirmation_title,
+                Res.plurals.remove_transactions_from_folder_confirmation_title,
                 state.selectedTransactionIds.size
             ),
-            content = stringResource(R.string.action_irreversible_message),
+            content = stringResource(Res.string.action_irreversible_message),
             onConfirm = actions::onRemoveTransactionsFromFolderConfirm,
             onDismiss = actions::onRemoveTransactionsFromFolderDismiss
         )
@@ -415,7 +437,7 @@ private fun FolderCreatedDate(
             horizontalAlignment = Alignment.End
         ) {
             Text(
-                text = stringResource(R.string.created),
+                text = stringResource(Res.string.created),
                 style = MaterialTheme.typography.labelSmall
             )
             Text(
@@ -426,7 +448,7 @@ private fun FolderCreatedDate(
         SpacerSmall()
         Icon(
             imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_calendar_clock),
-            contentDescription = stringResource(R.string.cd_folder_created_date)
+            contentDescription = stringResource(Res.string.cd_folder_created_date)
         )
     }
 }
@@ -466,7 +488,7 @@ private fun TransactionInFolderItem(
         },
         actions = {
             OarPlainTooltip(
-                tooltipText = stringResource(R.string.cd_remove_from_folder)
+                tooltipText = stringResource(Res.string.cd_remove_from_folder)
             ) {
                 IconButton(
                     onClick = {
@@ -476,7 +498,7 @@ private fun TransactionInFolderItem(
                 ) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_folder_export),
-                        contentDescription = stringResource(R.string.cd_remove_from_folder)
+                        contentDescription = stringResource(Res.string.cd_remove_from_folder)
                     )
                 }
             }
@@ -491,7 +513,7 @@ private fun TransactionInFolderItem(
                     .performHapticFeedback(HapticFeedbackType.LongPress)
                 onLongPress()
             },
-            onLongClickLabel = stringResource(R.string.cd_toggle_selection),
+            onLongClickLabel = stringResource(Res.string.cd_toggle_selection),
             note = note,
             amount = amount,
             timestamp = timestamp,

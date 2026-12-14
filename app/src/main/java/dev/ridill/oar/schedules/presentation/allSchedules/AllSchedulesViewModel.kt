@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.schedule_marked_as_paid
+import dev.ridill.oar.shared.resources.schedule_saved
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
@@ -72,7 +74,7 @@ class AllSchedulesViewModel(
 
     fun onAddEditScheduleNavResult(result: AddEditScheduleResult) = viewModelScope.launch {
         if (result == AddEditScheduleResult.SCHEDULE_SAVED) {
-            eventBus.send(ShowUiMessage(StringResource(R.string.schedule_saved)))
+            eventBus.send(ShowUiMessage(StringResource(Res.string.schedule_saved)))
         }
     }
 
@@ -110,7 +112,7 @@ class AllSchedulesViewModel(
                 }
 
                 is Result.Success -> {
-                    eventBus.send(ShowUiMessage(StringResource(R.string.schedule_marked_as_paid)))
+                    eventBus.send(ShowUiMessage(StringResource(Res.string.schedule_marked_as_paid)))
                 }
             }
         }

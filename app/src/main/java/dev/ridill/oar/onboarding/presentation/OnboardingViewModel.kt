@@ -7,7 +7,9 @@ import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_app_data_restore_failed
+import dev.ridill.oar.shared.resources.error_invalid_amount
 import dev.ridill.oar.account.domain.model.AuthState
 import dev.ridill.oar.account.domain.repository.AuthRepository
 import dev.ridill.oar.account.domain.service.AuthorizationResolution
@@ -180,7 +182,7 @@ class OnboardingViewModel(
                                 downloadInfo.outputMessage
                                     ?.let { UiText.DynamicString(it) }
                                     ?: UiText.StringResource(
-                                        R.string.error_app_data_restore_failed,
+                                        Res.string.error_app_data_restore_failed,
                                         true
                                     )
                             )
@@ -194,7 +196,7 @@ class OnboardingViewModel(
                                 restoreInfo.outputMessage
                                     ?.let { UiText.DynamicString(it) }
                                     ?: UiText.StringResource(
-                                        R.string.error_app_data_restore_failed,
+                                        Res.string.error_app_data_restore_failed,
                                         true
                                     )
                             )
@@ -418,7 +420,7 @@ class OnboardingViewModel(
             if (budgetValue <= Long.Zero) {
                 eventBus.send(
                     OnboardingEvent.ShowUiMessage(
-                        UiText.StringResource(R.string.error_invalid_amount, true)
+                        UiText.StringResource(Res.string.error_invalid_amount, true)
                     )
                 )
                 return@launch

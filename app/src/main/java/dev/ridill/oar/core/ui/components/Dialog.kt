@@ -1,6 +1,5 @@
 package dev.ridill.oar.core.ui.components
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,11 +24,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_acknowledge
+import dev.ridill.oar.shared.resources.action_cancel
+import dev.ridill.oar.shared.resources.action_confirm
+import dev.ridill.oar.shared.resources.action_dismiss
+import dev.ridill.oar.shared.resources.action_irreversible_message
+import dev.ridill.oar.shared.resources.action_not_now
+import dev.ridill.oar.shared.resources.feature_experimental_message
+import dev.ridill.oar.shared.resources.settings
+import org.jetbrains.compose.resources.StringResource
 import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.IconSizeMedium
 import dev.ridill.oar.core.ui.theme.spacing
@@ -37,13 +46,13 @@ import dev.ridill.oar.core.ui.util.mergedContentDescription
 
 @Composable
 fun ConfirmationDialog(
-    @StringRes titleRes: Int,
+    titleRes: StringResource,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    @StringRes contentRes: Int = R.string.action_irreversible_message,
-    @StringRes confirmActionRes: Int = R.string.action_confirm,
-    @StringRes dismissActionRes: Int = R.string.action_cancel,
+    contentRes: StringResource = Res.string.action_irreversible_message,
+    confirmActionRes: StringResource = Res.string.action_confirm,
+    dismissActionRes: StringResource = Res.string.action_cancel,
     showDismissButton: Boolean = true,
     properties: DialogProperties = DialogProperties(),
     additionalNote: String? = null
@@ -66,9 +75,9 @@ fun ConfirmationDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    content: String = stringResource(R.string.action_irreversible_message),
-    @StringRes confirmActionRes: Int = R.string.action_confirm,
-    @StringRes dismissActionRes: Int = R.string.action_cancel,
+    content: String = stringResource(Res.string.action_irreversible_message),
+    confirmActionRes: StringResource = Res.string.action_confirm,
+    dismissActionRes: StringResource = Res.string.action_cancel,
     showDismissButton: Boolean = true,
     properties: DialogProperties = DialogProperties(),
     additionalNote: String? = null
@@ -158,10 +167,10 @@ fun PermissionRationaleDialog(
                             .align(Alignment.End)
                     ) {
                         TextButton(onClick = onDismiss) {
-                            Text(stringResource(R.string.action_not_now))
+                            Text(stringResource(Res.string.action_not_now))
                         }
                         TextButton(onClick = onSettingsClick) {
-                            Text(stringResource(R.string.settings))
+                            Text(stringResource(Res.string.settings))
                         }
                     }
                 }
@@ -175,14 +184,14 @@ private val PermissionIconSize = 40.dp
 
 @Composable
 fun <T> RadioOptionListDialog(
-    @StringRes titleRes: Int,
+    titleRes: StringResource,
     options: List<T>,
-    optionLabelRes: (T) -> Int,
+    optionLabelRes: (T) -> StringResource,
     currentOption: T?,
     onDismiss: () -> Unit,
     onOptionSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
-    @StringRes dismissActionRes: Int = R.string.action_cancel
+    dismissActionRes: StringResource = Res.string.action_cancel
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -217,11 +226,11 @@ fun <T> RadioOptionListDialog(
 fun MultiActionConfirmationDialog(
     title: String,
     text: String,
-    @StringRes primaryActionLabelRes: Int,
+    primaryActionLabelRes: StringResource,
     onPrimaryActionClick: () -> Unit,
-    @StringRes secondaryActionLabelRes: Int,
+    secondaryActionLabelRes: StringResource,
     onSecondaryActionClick: () -> Unit,
-    @StringRes dismissActionLabelRes: Int = R.string.action_cancel,
+    dismissActionLabelRes: StringResource = Res.string.action_cancel,
     onDismiss: () -> Unit,
     additionalNote: String? = null
 ) {
@@ -286,12 +295,12 @@ fun FeatureInfoDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             Button(onClick = onAcknowledge) {
-                Text(stringResource(R.string.action_acknowledge))
+                Text(stringResource(Res.string.action_acknowledge))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_dismiss))
+                Text(stringResource(Res.string.action_dismiss))
             }
         },
         title = { Text(title) },
@@ -306,7 +315,7 @@ fun FeatureInfoDialog(
                         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
                         modifier = Modifier
                             .mergedContentDescription(
-                                stringResource(R.string.feature_experimental_message)
+                                stringResource(Res.string.feature_experimental_message)
                             )
                     ) {
                         Icon(
@@ -317,7 +326,7 @@ fun FeatureInfoDialog(
                                 .size(IconSizeMedium)
                         )
                         Text(
-                            text = stringResource(R.string.feature_experimental_message),
+                            text = stringResource(Res.string.feature_experimental_message),
                             color = LocalContentColor.current.copy(alpha = ContentAlpha.SUB_CONTENT)
                         )
                     }

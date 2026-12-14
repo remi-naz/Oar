@@ -5,6 +5,9 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.backup_complete
+import dev.ridill.oar.shared.resources.error_app_data_backup_failed
 import dev.ridill.oar.core.data.notification.NotificationHelper
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.logI
@@ -26,6 +29,7 @@ import kotlinx.serialization.json.Json
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import org.jetbrains.compose.resources.getString
 
 class GDriveDataBackupWorker(
     private val appContext: Context,
@@ -43,7 +47,7 @@ class GDriveDataBackupWorker(
             repo.setBackupError(null)
             Result.success(
                 workDataOf(
-                    BackupWorkManager.KEY_MESSAGE to appContext.getString(R.string.backup_complete)
+                    BackupWorkManager.KEY_MESSAGE to getString(Res.string.backup_complete)
                 )
             )
         } catch (t: InvalidEncryptionPasswordThrowable) {
@@ -54,12 +58,12 @@ class GDriveDataBackupWorker(
             repo.setBackupError(FatalBackupError.PASSWORD_CORRUPTED)
             notificationHelper.postNotification(
                 BackupWorkManager.BACKUP_WORKER_NOTIFICATION_ID.hashCode(),
-                appContext.getString(R.string.error_app_data_backup_failed)
+                getString(Res.string.error_app_data_backup_failed)
             )
             workManager.cancelPeriodicBackupWork()
             Result.failure(
                 workDataOf(
-                    BackupWorkManager.KEY_MESSAGE to appContext.getString(R.string.error_app_data_backup_failed)
+                    BackupWorkManager.KEY_MESSAGE to getString(Res.string.error_app_data_backup_failed)
                 )
             )
         } catch (e: GoogleAuthorizationRequiredException) {
@@ -98,7 +102,7 @@ class GDriveDataBackupWorker(
             if (isFinal) {
                 Result.failure(
                     workDataOf(
-                        BackupWorkManager.KEY_MESSAGE to appContext.getString(R.string.error_app_data_backup_failed)
+                        BackupWorkManager.KEY_MESSAGE to getString(Res.string.error_app_data_backup_failed)
                     )
                 )
             } else {

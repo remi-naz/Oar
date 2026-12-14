@@ -4,7 +4,15 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.statistics_average_per_day
+import dev.ridill.oar.shared.resources.statistics_busiest_tag
+import dev.ridill.oar.shared.resources.statistics_excluding_excluded
+import dev.ridill.oar.shared.resources.statistics_including_excluded
+import dev.ridill.oar.shared.resources.statistics_largest_spend
+import dev.ridill.oar.shared.resources.statistics_over_x_days
+import dev.ridill.oar.shared.resources.statistics_transactions
+import dev.ridill.oar.shared.resources.statistics_x_transactions
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.model.ChartSlice
 import dev.ridill.oar.core.domain.model.Currency
@@ -255,10 +263,10 @@ class StatisticsViewModel(
             add(
                 StatTile(
                     key = "AveragePerDay",
-                    label = UiText.StringResource(R.string.statistics_average_per_day),
+                    label = UiText.StringResource(Res.string.statistics_average_per_day),
                     value = numberFormatter.currency(cycleDayAvg, currency),
                     sub = UiText.StringResource(
-                        R.string.statistics_over_x_days,
+                        Res.string.statistics_over_x_days,
                         args = listOf(numberFormatter.number(cycle.elapsedDays))
                     )
                 )
@@ -266,11 +274,11 @@ class StatisticsViewModel(
             add(
                 StatTile(
                     key = "Transactions",
-                    label = UiText.StringResource(R.string.statistics_transactions),
+                    label = UiText.StringResource(Res.string.statistics_transactions),
                     value = numberFormatter.number(txCount),
                     sub = UiText.StringResource(
-                        if (addExcluded) R.string.statistics_including_excluded
-                        else R.string.statistics_excluding_excluded
+                        if (addExcluded) Res.string.statistics_including_excluded
+                        else Res.string.statistics_excluding_excluded
                     )
                 )
             )
@@ -281,7 +289,7 @@ class StatisticsViewModel(
                 add(
                     StatTile(
                         key = "LargestSpend",
-                        label = UiText.StringResource(R.string.statistics_largest_spend),
+                        label = UiText.StringResource(Res.string.statistics_largest_spend),
                         value = numberFormatter.currency(it.amount, it.currency),
                         sub = when {
                             it.note.isNotEmpty() -> UiText.DynamicString(it.note)
@@ -298,10 +306,10 @@ class StatisticsViewModel(
                 add(
                     StatTile(
                         key = "BusiestTag",
-                        label = UiText.StringResource(R.string.statistics_busiest_tag),
+                        label = UiText.StringResource(Res.string.statistics_busiest_tag),
                         value = it.name,
                         sub = UiText.StringResource(
-                            R.string.statistics_x_transactions,
+                            Res.string.statistics_x_transactions,
                             args = listOf(numberFormatter.number(it.transactionCount))
                         )
                     )

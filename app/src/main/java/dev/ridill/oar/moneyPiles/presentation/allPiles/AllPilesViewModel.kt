@@ -4,7 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.fund_added_to_pile
+import dev.ridill.oar.shared.resources.fund_withdrawn_from_pile
+import dev.ridill.oar.shared.resources.pile_deleted
+import dev.ridill.oar.shared.resources.pile_saved
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.ui.navigation.AddEditMoneyPileResult
@@ -36,8 +40,8 @@ class AllPilesViewModel(
 
     fun onAddEditPileResult(result: AddEditMoneyPileResult) = viewModelScope.launch {
         val message = when (result) {
-            AddEditMoneyPileResult.PILE_DELETED -> UiText.StringResource(R.string.pile_deleted)
-            AddEditMoneyPileResult.PILE_SAVED -> UiText.StringResource(R.string.pile_saved)
+            AddEditMoneyPileResult.PILE_DELETED -> UiText.StringResource(Res.string.pile_deleted)
+            AddEditMoneyPileResult.PILE_SAVED -> UiText.StringResource(Res.string.pile_saved)
         }
 
         eventBus.send(AllPilesEvent.ShowUiMessage(message))
@@ -48,8 +52,8 @@ class AllPilesViewModel(
             AllPilesEvent.ShowUiMessage(
                 UiText.StringResource(
                     when (result) {
-                        PileFundMovementResult.FUND_ADDED -> R.string.fund_added_to_pile
-                        PileFundMovementResult.FUND_WITHDRAWN -> R.string.fund_withdrawn_from_pile
+                        PileFundMovementResult.FUND_ADDED -> Res.string.fund_added_to_pile
+                        PileFundMovementResult.FUND_WITHDRAWN -> Res.string.fund_withdrawn_from_pile
                     }
                 )
             )

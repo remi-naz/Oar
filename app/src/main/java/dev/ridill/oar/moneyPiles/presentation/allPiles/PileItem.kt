@@ -40,13 +40,18 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativePaint
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.cd_view_pile_details
+import dev.ridill.oar.shared.resources.completed_on
+import dev.ridill.oar.shared.resources.of_value
+import dev.ridill.oar.shared.resources.pile_locked
 import dev.ridill.oar.core.data.util.BuildUtil
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.util.DatePattern
@@ -109,7 +114,7 @@ internal fun PileGridItem(
             .clip(shape)
             .clickable(
                 onClick = onClick,
-                onClickLabel = stringResource(R.string.cd_view_pile_details)
+                onClickLabel = stringResource(Res.string.cd_view_pile_details)
             )
             .drawWithCache {
                 onDrawBehind {
@@ -180,7 +185,7 @@ internal fun PileGridItem(
                 if (locked) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_circle_lock),
-                        contentDescription = stringResource(R.string.pile_locked),
+                        contentDescription = stringResource(Res.string.pile_locked),
                         modifier = Modifier
                             .size(IconSizeSmall)
                     )
@@ -200,7 +205,7 @@ internal fun PileGridItem(
             if (complete) {
                 Text(
                     text = stringResource(
-                        R.string.completed_on,
+                        Res.string.completed_on,
                         completionTimestamp.format(DatePattern.MediumDate)
                     ),
                     style = MaterialTheme.typography.bodySmall
@@ -213,7 +218,7 @@ internal fun PileGridItem(
                 targetAmount?.let {
                     Text(
                         text = stringResource(
-                            R.string.of_value,
+                            Res.string.of_value,
                             formatCurrency(amount = it, currency = currency)
                         ),
                         style = MaterialTheme.typography.bodySmall,

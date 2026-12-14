@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.destination_select_currency
+import dev.ridill.oar.shared.resources.search_currency
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.ui.components.LabelledRadioButton
 import dev.ridill.oar.core.ui.components.ListSearchSheetContent
@@ -24,8 +26,8 @@ fun CurrencySelectionSheet(
 ) {
     ListSearchSheetContent(
         inputState = searchQueryState,
-        title = stringResource(R.string.destination_select_currency),
-        placeholder = stringResource(R.string.search_currency),
+        title = stringResource(Res.string.destination_select_currency),
+        placeholder = stringResource(Res.string.search_currency),
         modifier = modifier
     ) {
         items(

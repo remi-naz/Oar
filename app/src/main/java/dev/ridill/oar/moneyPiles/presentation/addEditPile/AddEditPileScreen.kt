@@ -45,7 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -53,6 +53,19 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.cd_save_transaction
+import dev.ridill.oar.shared.resources.destination_add_money_pile
+import dev.ridill.oar.shared.resources.destination_edit_money_pile
+import dev.ridill.oar.shared.resources.name
+import dev.ridill.oar.shared.resources.pile_contribution_mode_label
+import dev.ridill.oar.shared.resources.pile_lock_help
+import dev.ridill.oar.shared.resources.pile_lock_label
+import dev.ridill.oar.shared.resources.pile_name_placeholder
+import dev.ridill.oar.shared.resources.pile_reminder_amount_auto_label
+import dev.ridill.oar.shared.resources.pile_reminder_label
+import dev.ridill.oar.shared.resources.pile_starter_amount_optional
+import dev.ridill.oar.shared.resources.pile_target_amount_optional
 import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelectionButton
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.ui.components.BackArrowButton
@@ -102,8 +115,8 @@ internal fun AddEditPileScreen(
                 title = {
                     Text(
                         text = stringResource(
-                            if (isEditMode) R.string.destination_edit_money_pile
-                            else R.string.destination_add_money_pile
+                            if (isEditMode) Res.string.destination_edit_money_pile
+                            else Res.string.destination_add_money_pile
                         ),
                     )
                 },
@@ -159,8 +172,8 @@ internal fun AddEditPileScreen(
 
                     OarTextField(
                         state = nameState,
-                        label = { Text(stringResource(R.string.name)) },
-                        placeholder = { Text(stringResource(R.string.pile_name_placeholder)) },
+                        label = { Text(stringResource(Res.string.name)) },
+                        placeholder = { Text(stringResource(Res.string.pile_name_placeholder)) },
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.Words,
                             imeAction = ImeAction.Next
@@ -175,7 +188,7 @@ internal fun AddEditPileScreen(
                     modifier = maxWidthWithPaddingModifier,
                 ) {
                     Text(
-                        text = stringResource(R.string.pile_contribution_mode_label),
+                        text = stringResource(Res.string.pile_contribution_mode_label),
                         style = MaterialTheme.typography.labelLarge,
                     )
                     SpacerExtraSmall()
@@ -219,7 +232,7 @@ internal fun AddEditPileScreen(
                         AmountInput(
                             inputState = starterAmountState,
                             currency = state.currency,
-                            label = stringResource(R.string.pile_starter_amount_optional),
+                            label = stringResource(Res.string.pile_starter_amount_optional),
                             colors = TextFieldDefaults.colors(),
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Decimal,
@@ -234,7 +247,7 @@ internal fun AddEditPileScreen(
                     AmountInput(
                         inputState = targetAmountState,
                         currency = state.currency,
-                        label = stringResource(R.string.pile_target_amount_optional),
+                        label = stringResource(Res.string.pile_target_amount_optional),
                         colors = TextFieldDefaults.colors(),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Decimal,
@@ -251,7 +264,7 @@ internal fun AddEditPileScreen(
                     modifier = maxWidthWithPaddingModifier,
                 ) {
                     Text(
-                        text = stringResource(R.string.pile_reminder_label),
+                        text = stringResource(Res.string.pile_reminder_label),
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(bottom = MaterialTheme.spacing.small)
                     )
@@ -311,7 +324,7 @@ internal fun AddEditPileScreen(
                         AmountInput(
                             inputState = reminderAmountState,
                             currency = state.currency,
-                            label = stringResource(R.string.pile_reminder_amount_auto_label),
+                            label = stringResource(Res.string.pile_reminder_amount_auto_label),
                             colors = TextFieldDefaults.colors(),
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Decimal,
@@ -327,10 +340,10 @@ internal fun AddEditPileScreen(
                 HorizontalDivider()
 
                 SwitchPreference(
-                    titleRes = R.string.pile_lock_label,
+                    titleRes = Res.string.pile_lock_label,
                     value = state.locked,
                     onValueChange = actions::onLockToggle,
-                    summary = stringResource(R.string.pile_lock_help),
+                    summary = stringResource(Res.string.pile_lock_help),
                 )
             }
 
@@ -342,7 +355,7 @@ internal fun AddEditPileScreen(
                     ) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_save),
-                            contentDescription = stringResource(R.string.cd_save_transaction)
+                            contentDescription = stringResource(Res.string.cd_save_transaction)
                         )
                     }
                 },

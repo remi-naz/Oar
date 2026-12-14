@@ -12,11 +12,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_confirm
+import dev.ridill.oar.shared.resources.destination_budget_cycle_selection
+import dev.ridill.oar.shared.resources.search_cycle
 import dev.ridill.oar.budgetCycles.domain.model.CycleSelector
 import dev.ridill.oar.core.ui.components.ListSearchSheetContent
 import dev.ridill.oar.core.ui.theme.spacing
@@ -32,8 +35,8 @@ fun CycleSelectionSheet(
 ) {
     ListSearchSheetContent(
         inputState = queryState,
-        title = stringResource(R.string.destination_budget_cycle_selection),
-        placeholder = stringResource(R.string.search_cycle),
+        title = stringResource(Res.string.destination_budget_cycle_selection),
+        placeholder = stringResource(Res.string.search_cycle),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
         additionalEndContent = {
             Button(
@@ -42,7 +45,7 @@ fun CycleSelectionSheet(
                     .fillMaxWidth()
                     .padding(horizontal = MaterialTheme.spacing.medium)
             ) {
-                Text(stringResource(R.string.action_confirm))
+                Text(stringResource(Res.string.action_confirm))
             }
         }
     ) {

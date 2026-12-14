@@ -1,8 +1,10 @@
 package dev.ridill.oar.moneyPiles.data.repository
 
-import android.content.Context
 import dev.ridill.oar.core.data.db.withWriteTransaction
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_pile_not_found
+import dev.ridill.oar.shared.resources.error_unknown
+import dev.ridill.oar.shared.resources.pile_tx_linked_tx_note
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.model.BasicError
 import dev.ridill.oar.core.domain.model.FundMovement
@@ -20,15 +22,16 @@ import dev.ridill.oar.moneyPiles.domain.repository.PileFundMovementRepository
 import dev.ridill.oar.moneyPiles.domain.repository.PileFundMovementThrowable
 import dev.ridill.oar.transactions.domain.repository.TransactionRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
+import org.jetbrains.compose.resources.getString
 
-internal class PileFundMovementRepositoryImpl(
+class PileFundMovementRepositoryImpl(
     private val db: OarDatabase,
     private val pileRepo: MoneyPileRepository,
     private val transactionRepo: TransactionRepository,
-    private val context: Context,
 ) : PileFundMovementRepository {
     override fun getPileById(id: Long): Flow<MoneyPileDetails?> = pileRepo
         .getPileDetailsFlow(id)
@@ -50,7 +53,7 @@ internal class PileFundMovementRepositoryImpl(
                     linkedTxId = transactionRepo.saveTransaction(
                         cycleId = cycleId,
                         amount = amount,
-                        note = context.getString(R.string.pile_tx_linked_tx_note, pile.name),
+                        note = getString(Res.string.pile_tx_linked_tx_note, pile.name),
                         timestamp = timestamp,
                         type = FundMovement.OUT,
                         excluded = false,
@@ -73,12 +76,12 @@ internal class PileFundMovementRepositoryImpl(
             logW { "Move fund failed, pile $pileId not found" }
             Result.Error(
                 PileFundMovementError.PileNotFound,
-                UiText.StringResource(R.string.error_pile_not_found, isErrorText = true)
+                UiText.StringResource(Res.string.error_pile_not_found, isErrorText = true)
             )
         } catch (t: Throwable) {
             t.rethrowIfCoroutineCancellation()
             logW { "Move fund failed for pile $pileId: ${t::class.simpleName}" }
-            Result.Error(BasicError.UNKNOWN, UiText.StringResource(R.string.error_unknown))
+            Result.Error(BasicError.UNKNOWN, UiText.StringResource(Res.string.error_unknown))
         }
     }
 }

@@ -13,11 +13,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_confirm
+import dev.ridill.oar.shared.resources.destination_edit_folder
+import dev.ridill.oar.shared.resources.destination_new_folder
+import dev.ridill.oar.shared.resources.folder_name
+import dev.ridill.oar.shared.resources.new_folder_input_text
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.ui.components.ButtonWithLoadingIndicator
@@ -53,8 +58,8 @@ fun AddEditFolderSheet(
             ) {
                 Text(
                     text = stringResource(
-                        id = if (!isEditMode) R.string.destination_new_folder
-                        else R.string.destination_edit_folder
+                        resource = if (!isEditMode) Res.string.destination_new_folder
+                        else Res.string.destination_edit_folder
                     ),
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier
@@ -66,7 +71,7 @@ fun AddEditFolderSheet(
         text = {
             if (!isEditMode) {
                 Text(
-                    text = stringResource(R.string.new_folder_input_text),
+                    text = stringResource(Res.string.new_folder_input_text),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier
                         .padding(horizontal = MaterialTheme.spacing.medium)
@@ -78,7 +83,7 @@ fun AddEditFolderSheet(
             capitalization = KeyboardCapitalization.Words,
             imeAction = ImeAction.Done
         ),
-        label = stringResource(R.string.folder_name),
+        label = stringResource(Res.string.folder_name),
         errorMessage = errorMessage,
         focusRequester = focusRequester,
         contentAfterTextField = {
@@ -94,7 +99,7 @@ fun AddEditFolderSheet(
         actionButton = {
             ButtonWithLoadingIndicator(
                 onClick = actions::onConfirm,
-                textRes = R.string.action_confirm,
+                textRes = Res.string.action_confirm,
                 loading = isLoading,
                 modifier = Modifier
                     .fillMaxWidth()

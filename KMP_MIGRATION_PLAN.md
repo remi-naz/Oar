@@ -295,10 +295,76 @@ the build Mac has no simulator.
 `commonTest`, the schema JSONs are unchanged renames, and `shared` compiles for Android and both
 iOS targets.
 
+### Phase 12: Strings to Compose Resources (staged commits, 1 PR)
+
+Branch: `357-kmp-phase-12-compose-resources`, PR into `323-multiplatform-migration`.
+
+**Setup.** `shared` applies `org.jetbrains.compose` 1.13.0 and the Compose compiler plugin (the
+resources plugin requires it, and the compiler in turn needs `org.jetbrains.compose.runtime` on the
+classpath). `components-resources` is an `api` dependency of `commonMain`, because `UiText` exposes
+its types. `compose.resources { publicResClass = true; packageOfResClass =
+"dev.ridill.oar.shared.resources"; generateResClass = always }`. The Android target sets
+`androidResources { enable = true }` so the strings ship as assets, and `compileSdk` is 37.1 like
+`app`, which Compose UI 1.13 requires.
+
+**Strings.** 598 strings and 12 plurals moved to
+`shared/src/commonMain/composeResources/values/strings.xml`. There are no translations. Compose
+Resources only formats positional `%1$s`/`%1$d` and does not unescape `\'` or `\"`, so the copy uses
+positional placeholders and plain quotes, and the one multi-line string is joined the way Android
+collapsed it. A temporary `StringParityTest` (commit 1, removed in commit 3) compared every copied
+string and plural with its Android original, with and without arguments, under Robolectric.
+
+**Stayed Android** (`app/src/main/res/values/strings.xml`, 31 strings, text unchanged): `app_name`
+(manifest label and the Drive backup file name; a copy also lives in Compose Resources for the UI),
+the launcher shortcut label (`res/xml/shortcuts.xml`), the biometric prompt title and the
+`tools:override` of the androidx.biometric message, notification channel and group names,
+notification texts (backup failure, schedule reminder and its action, cycle completed and summary,
+pile reminders), and the worker-only progress titles and result messages. The rule: a string stays
+Android when only Android platform code (manifest/XML, notification helpers, workers) reads it; a
+string any shared or Compose code uses moves, and platform code reads it with the suspend
+`getString` (the backup/restore workers, `MarkScheduleAsPaidActionReceiver`, and
+`postCycleCompleted`/`postCycleStartFailed`, which became suspend).
+
+**UiText.** `UiText.StringResource(resource: StringResource, ...)` and
+`UiText.PluralResource(resource: PluralStringResource, ...)`. Saved state stores the resource key and
+looks it up in `Res.allStringResources`/`allPluralStringResources`, so it no longer depends on
+build-specific Int IDs. `UiText.asString(context)` became the suspend `UiText.getString()`, used from
+the `CollectFlowEffect` collectors and the snackbar controller. `@StringRes Int` holders (enum labels,
+component parameters, `core/ui/resources` mappings) are `StringResource`.
+
+**Repositories moved** to `commonMain` with unchanged packages, bindings in `sharedDataModule` with the
+same factory scope: `BudgetCycleRepositoryImpl`, `PileFundMovementRepositoryImpl` (no longer takes a
+`Context`; now public for its test), `PileSweepOutRepositoryImpl`, `AllSchedulesRepositoryImpl`
+(`localizedMessage` became `message`). `CycleManager` and `PileReminder` are still bound in `app`.
+
+**Persisted data.** No Room schema, migration, backup, DataStore key, WorkManager name or class name
+changed. `pile_tx_linked_tx_note` is the one localized string written to the database. Its old text
+was `Contribution to \'%s\'` and the new one is `Contribution to '%1$s'`; both produce
+`Contribution to '<pile name>'`. `PileLinkedNoteTextTest` and `PileFundMovementRepositoryImplTest`
+pin it.
+
+**Behaviour changes.**
+- `%1$d` strings (`statistics_day_x_of_y`, `statistics_tag_count`) are formatted with `toString()`,
+  not `String.format` with the device locale, so locales with non-Latin digits now show Latin digits.
+- The schedules list keys its sticky headers by `ScheduleSeparator.name` instead of the label text.
+- The mark-as-paid notification title is read when the notification is updated, not when the
+  broadcast arrives.
+
+**Commit order.**
+1. Compose Resources setup in `shared` and the strings copied, with the parity and pile note tests.
+2. `UiText` switch and all call sites; platform code reads moved strings with `getString`.
+3. Remove the moved strings from `app` and the parity test.
+4. Move the four repositories and their Koin bindings.
+5. This section.
+
+**Left for later.** 87 strings have no code reference (old destination labels, content descriptions,
+unused messages). They moved as they were; deleting them is a separate cleanup. Animation JSON in
+`res/raw` and the drawables are still Android resources.
+
 ### Deferred (decide after base is ready)
 Firebase (Auth, Crashlytics, Remote Config, Messaging), Google sign-in/Credentials, biometrics,
-notifications/alarms/boot receivers on iOS, Compose Resources migration for `strings.xml`
-(713 lines, 136 usages), test migration (Robolectric to common tests), and the actual Gradle
+notifications/alarms/boot receivers on iOS, Compose Resources for drawables and `res/raw`
+(strings moved in Phase 12), test migration (Robolectric to common tests), and the actual Gradle
 conversion (`androidApp` + `shared` modules, iOS host app).
 
 ## Suggested order

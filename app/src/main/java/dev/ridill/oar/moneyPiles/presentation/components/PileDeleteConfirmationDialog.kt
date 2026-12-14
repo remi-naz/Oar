@@ -2,9 +2,11 @@ package dev.ridill.oar.moneyPiles.presentation.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.delete_pile_confirmation_note
+import dev.ridill.oar.shared.resources.delete_pile_confirmation_title
 import dev.ridill.oar.core.ui.components.ConfirmationDialog
 import dev.ridill.oar.core.ui.theme.OarTheme
 
@@ -15,11 +17,11 @@ internal fun PileDeleteConfirmationDialog(
     modifier: Modifier = Modifier,
 ) {
     ConfirmationDialog(
-        titleRes = R.string.delete_pile_confirmation_title,
+        titleRes = Res.string.delete_pile_confirmation_title,
         onConfirm = onConfirm,
         onDismiss = onDismiss,
         modifier = modifier,
-        additionalNote = stringResource(R.string.delete_pile_confirmation_note),
+        additionalNote = stringResource(Res.string.delete_pile_confirmation_note),
     )
 }
 

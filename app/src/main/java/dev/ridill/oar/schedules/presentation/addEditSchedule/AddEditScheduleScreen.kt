@@ -54,8 +54,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -68,6 +68,21 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_irreversible_message
+import dev.ridill.oar.shared.resources.add_a_note
+import dev.ridill.oar.shared.resources.cd_add_transaction_to_folder
+import dev.ridill.oar.shared.resources.cd_pick_timestamp
+import dev.ridill.oar.shared.resources.cd_save_schedule
+import dev.ridill.oar.shared.resources.cd_transaction_repeat_mode
+import dev.ridill.oar.shared.resources.cd_transaction_type_selector
+import dev.ridill.oar.shared.resources.delete_schedules_confirmation_title
+import dev.ridill.oar.shared.resources.edit_schedule
+import dev.ridill.oar.shared.resources.new_schedule
+import dev.ridill.oar.shared.resources.repeats
+import dev.ridill.oar.shared.resources.tap_to_select_folder
+import dev.ridill.oar.shared.resources.timestamp_label
+import dev.ridill.oar.shared.resources.transaction_folder_indicator_label
 import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelectionButton
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.EntityIds
@@ -156,8 +171,8 @@ fun AddEditScheduleScreen(
                 title = {
                     Text(
                         text = stringResource(
-                            id = if (isEditMode) R.string.edit_schedule
-                            else R.string.new_schedule
+                            resource = if (isEditMode) Res.string.edit_schedule
+                            else Res.string.new_schedule
                         )
                     )
                 },
@@ -277,7 +292,7 @@ fun AddEditScheduleScreen(
                     ) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_save),
-                            contentDescription = stringResource(R.string.cd_save_schedule)
+                            contentDescription = stringResource(Res.string.cd_save_schedule)
                         )
                     }
                 },
@@ -307,10 +322,10 @@ fun AddEditScheduleScreen(
     if (state.showDeleteConfirmation) {
         ConfirmationDialog(
             title = pluralStringResource(
-                R.plurals.delete_schedules_confirmation_title,
+                Res.plurals.delete_schedules_confirmation_title,
                 Int.One
             ),
-            content = stringResource(R.string.action_irreversible_message),
+            content = stringResource(Res.string.action_irreversible_message),
             onConfirm = actions::onDeleteConfirm,
             onDismiss = actions::onDeleteDismiss
         )
@@ -346,7 +361,7 @@ private fun NoteInput(
             .defaultMinSize(minWidth = InputMinWidth),
         placeholder = {
             Text(
-                text = stringResource(R.string.add_a_note),
+                text = stringResource(Res.string.add_a_note),
                 textAlign = TextAlign.Center,
                 style = LocalTextStyle.current,
                 modifier = Modifier
@@ -390,7 +405,7 @@ private fun ScheduleTimestamp(
             horizontalAlignment = Alignment.End
         ) {
             Text(
-                text = stringResource(R.string.timestamp_label),
+                text = stringResource(Res.string.timestamp_label),
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold
             )
@@ -404,7 +419,7 @@ private fun ScheduleTimestamp(
         FilledTonalIconButton(onClick = onClick) {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_date_time),
-                contentDescription = stringResource(R.string.cd_pick_timestamp)
+                contentDescription = stringResource(Res.string.cd_pick_timestamp)
             )
         }
     }
@@ -417,17 +432,17 @@ private fun FolderIndicator(
     modifier: Modifier = Modifier
 ) {
     SimplePreference(
-        title = folderName ?: stringResource(R.string.transaction_folder_indicator_label),
+        title = folderName ?: stringResource(Res.string.transaction_folder_indicator_label),
         leadingIcon = {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_folder_import),
-                contentDescription = stringResource(R.string.cd_add_transaction_to_folder)
+                contentDescription = stringResource(Res.string.cd_add_transaction_to_folder)
             )
         },
         onClick = onSelectFolderClick,
         modifier = modifier
             .fillMaxWidth(),
-        summary = stringResource(R.string.tap_to_select_folder)
+        summary = stringResource(Res.string.tap_to_select_folder)
     )
 }
 
@@ -439,7 +454,7 @@ private fun TransactionTypeSelector(
     modifier: Modifier = Modifier
 ) {
     val typeSelectorContentDescription = stringResource(
-        R.string.cd_transaction_type_selector,
+        Res.string.cd_transaction_type_selector,
         stringResource(selectedType.creditOrDebitLabel)
     )
 
@@ -494,11 +509,11 @@ private fun RepetitionSelection(
         ) {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_repeat),
-                contentDescription = stringResource(R.string.cd_transaction_repeat_mode)
+                contentDescription = stringResource(Res.string.cd_transaction_repeat_mode)
             )
 
             Text(
-                text = stringResource(R.string.repeats),
+                text = stringResource(Res.string.repeats),
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold
             )

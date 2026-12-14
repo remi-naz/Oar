@@ -1,12 +1,13 @@
 package dev.ridill.oar.tags.presentation.nav
 
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.paging.compose.collectAsLazyPagingItems
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.tag_saved
 import dev.ridill.oar.core.ui.components.CollectFlowEffect
 import dev.ridill.oar.core.ui.components.rememberSnackbarController
 import dev.ridill.oar.core.ui.navigation.AddEditTagSheetRoute
@@ -38,7 +39,7 @@ fun EntryProviderScope<NavKey>.tagEntries(navigator: OarNavigator) {
         val state by viewModel.state.collectAsStateWithLifecycle()
 
         val snackbarController = rememberSnackbarController()
-        val tagSavedMessage = stringResource(R.string.tag_saved)
+        val tagSavedMessage = stringResource(Res.string.tag_saved)
         ResultEffect<TagSavedResult> { _ ->
             snackbarController.showSnackbar(tagSavedMessage)
         }

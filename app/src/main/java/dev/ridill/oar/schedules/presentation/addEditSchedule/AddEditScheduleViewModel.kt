@@ -9,7 +9,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_invalid_amount
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.EntityIds
@@ -372,7 +373,7 @@ class AddEditScheduleViewModel(
             if (amountInput.isEmpty()) {
                 eventBus.send(
                     AddEditScheduleEvent.ShowUiMessage(
-                        UiText.StringResource(R.string.error_invalid_amount, true)
+                        UiText.StringResource(Res.string.error_invalid_amount, true)
                     )
                 )
                 return@launch
@@ -385,7 +386,7 @@ class AddEditScheduleViewModel(
                 eventBus.send(
                     AddEditScheduleEvent.ShowUiMessage(
                         UiText.StringResource(
-                            R.string.error_invalid_amount,
+                            Res.string.error_invalid_amount,
                             true
                         )
                     )

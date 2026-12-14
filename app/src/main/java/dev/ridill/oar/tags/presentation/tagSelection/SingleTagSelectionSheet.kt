@@ -9,9 +9,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.ui.tooling.preview.Preview
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.select_tag
 import dev.ridill.oar.core.ui.components.TitleLargeText
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
@@ -29,7 +30,7 @@ fun SingleTagSelectionSheetContent(
             .padding(bottom = MaterialTheme.spacing.large)
             .imePadding()
     ) {
-        TitleLargeText(text = pluralStringResource(id = R.plurals.select_tag, count = 1))
+        TitleLargeText(text = pluralStringResource(resource = Res.plurals.select_tag, quantity = 1))
 
         TagSelectionField(
             selectedId = preSelectedId,

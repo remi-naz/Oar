@@ -52,6 +52,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_biometric_auth_failed
 import dev.ridill.oar.core.data.util.BuildUtil
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
@@ -261,7 +263,7 @@ class OarActivity : AppCompatActivity() {
 
             override fun onAuthenticationFailed(activity: FragmentActivity?) {
                 super.onAuthenticationFailed(activity)
-                viewModel.updateAppLockErrorMessage(UiText.StringResource(R.string.error_biometric_auth_failed))
+                viewModel.updateAppLockErrorMessage(UiText.StringResource(Res.string.error_biometric_auth_failed))
             }
         }
 

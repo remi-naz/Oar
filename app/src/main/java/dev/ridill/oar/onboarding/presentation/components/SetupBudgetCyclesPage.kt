@@ -24,10 +24,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.enter_budget
+import dev.ridill.oar.shared.resources.onboarding_page_set_budget_message
+import dev.ridill.oar.shared.resources.onboarding_page_setup_budget_cycle_title
+import dev.ridill.oar.shared.resources.start_budgeting
+import dev.ridill.oar.shared.resources.you_can_change_budget_later_in_settings
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.ui.components.DisplayMediumText
 import dev.ridill.oar.core.ui.components.OarTextField
@@ -57,7 +62,7 @@ fun SetupBudgetCyclesPage(
             .verticalScroll(rememberScrollState())
     ) {
         DisplayMediumText(
-            text = stringResource(R.string.onboarding_page_setup_budget_cycle_title),
+            text = stringResource(Res.string.onboarding_page_setup_budget_cycle_title),
             modifier = Modifier
                 .padding(vertical = MaterialTheme.spacing.medium)
         )
@@ -79,7 +84,7 @@ fun SetupBudgetCyclesPage(
                     onStartBudgetingClick()
                 }
             ) {
-                Text(stringResource(R.string.start_budgeting))
+                Text(stringResource(Res.string.start_budgeting))
             }
         }
     }
@@ -97,7 +102,7 @@ private fun BudgetInput(
         modifier = modifier
     ) {
         Text(
-            text = stringResource(R.string.onboarding_page_set_budget_message),
+            text = stringResource(Res.string.onboarding_page_set_budget_message),
             style = MaterialTheme.typography.labelMedium
         )
         OarTextField(
@@ -122,8 +127,8 @@ private fun BudgetInput(
                 cursorColor = contentColor,
             ),
             shape = MaterialTheme.shapes.medium,
-            placeholder = { Text(stringResource(R.string.enter_budget)) },
-            supportingText = { Text(stringResource(R.string.you_can_change_budget_later_in_settings)) },
+            placeholder = { Text(stringResource(Res.string.enter_budget)) },
+            supportingText = { Text(stringResource(Res.string.you_can_change_budget_later_in_settings)) },
             outputTransformation = rememberAmountOutputTransformation(),
             prefix = {
                 OutlinedIconButton(

@@ -1,7 +1,9 @@
 package dev.ridill.oar.core.ui.util
 
 import com.google.common.truth.Truth.assertThat
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.days_past
+import dev.ridill.oar.shared.resources.today
 import dev.ridill.oar.core.data.service.JdkDateFormatter
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.DatePattern
@@ -20,7 +22,7 @@ class PrettyDateAgoTest {
     fun prettyDateAgo_today() {
         val result = formatter.prettyDateAgo(DateUtil.dateNow())
         assertThat(result).isInstanceOf(UiText.StringResource::class.java)
-        assertThat((result as UiText.StringResource).resId).isEqualTo(R.string.today)
+        assertThat((result as UiText.StringResource).resource).isEqualTo(Res.string.today)
     }
 
     @Test
@@ -28,7 +30,7 @@ class PrettyDateAgoTest {
         val result = formatter.prettyDateAgo(DateUtil.dateNow().minus(2, DateTimeUnit.DAY))
         assertThat(result).isInstanceOf(UiText.PluralResource::class.java)
         result as UiText.PluralResource
-        assertThat(result.resId).isEqualTo(R.plurals.days_past)
+        assertThat(result.resource).isEqualTo(Res.plurals.days_past)
         assertThat(result.count).isEqualTo(2)
         assertThat(result.args.toList()).containsExactly("2")
     }

@@ -1,7 +1,9 @@
 package dev.ridill.oar.moneyPiles.data.repository
 
 import dev.ridill.oar.core.data.db.withWriteTransaction
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_pile_not_found
+import dev.ridill.oar.shared.resources.error_unknown
 import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.data.db.OarDatabase
@@ -25,6 +27,7 @@ import dev.ridill.oar.moneyPiles.domain.repository.PileNotFoundThrowable
 import dev.ridill.oar.moneyPiles.domain.repository.PileSweepOutRepository
 import dev.ridill.oar.transactions.domain.repository.TransactionRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
@@ -100,14 +103,14 @@ internal class PileSweepOutRepositoryImpl(
                 logW { "Sweep out failed, pile $pileId not found" }
                 Result.Error(
                     MoneyPileError.NotFound,
-                    UiText.StringResource(R.string.error_pile_not_found, isErrorText = true)
+                    UiText.StringResource(Res.string.error_pile_not_found, isErrorText = true)
                 )
             } catch (t: Throwable) {
                 t.rethrowIfCoroutineCancellation()
                 logW { "Sweep out failed for pile $pileId: ${t::class.simpleName}" }
                 Result.Error(
                     MoneyPileError.Unknown,
-                    UiText.StringResource(R.string.error_unknown, isErrorText = true)
+                    UiText.StringResource(Res.string.error_unknown, isErrorText = true)
                 )
             }
         }

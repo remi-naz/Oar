@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.transaction_deleted
+import dev.ridill.oar.shared.resources.transaction_saved
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.Zero
@@ -89,13 +91,13 @@ class DashboardViewModel(
             AddEditTxResult.TRANSACTION_DELETED ->
                 DashboardEvent.ShowUiMessage(
                     UiText.PluralResource(
-                        R.plurals.transaction_deleted,
+                        Res.plurals.transaction_deleted,
                         1
                     )
                 )
 
             AddEditTxResult.TRANSACTION_SAVED ->
-                DashboardEvent.ShowUiMessage(UiText.StringResource(R.string.transaction_saved))
+                DashboardEvent.ShowUiMessage(UiText.StringResource(Res.string.transaction_saved))
         }
 
         eventBus.send(event)

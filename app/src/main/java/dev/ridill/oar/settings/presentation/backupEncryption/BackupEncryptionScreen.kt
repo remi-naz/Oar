@@ -28,7 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
@@ -37,6 +37,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_confirm
+import dev.ridill.oar.shared.resources.backup_encryption_message
+import dev.ridill.oar.shared.resources.confirm_new_password
+import dev.ridill.oar.shared.resources.current_password
+import dev.ridill.oar.shared.resources.destination_backup_encryption
+import dev.ridill.oar.shared.resources.forgot_password
+import dev.ridill.oar.shared.resources.new_password
+import dev.ridill.oar.shared.resources.update_password
 import dev.ridill.oar.core.ui.components.ArrangementTopWithFooter
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.ButtonWithLoadingIndicator
@@ -68,7 +77,7 @@ fun BackupEncryptionScreen(
         isLoading = state.isLoading,
         topBar = {
             MediumFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.destination_backup_encryption)) },
+                title = { Text(stringResource(Res.string.destination_backup_encryption)) },
                 navigationIcon = { BackArrowButton(onClick = navigateUp) },
                 scrollBehavior = topAppBarScrollBehavior
             )
@@ -93,12 +102,12 @@ fun BackupEncryptionScreen(
                 modifier = Modifier
                     .size(IconSize)
             )
-            DisplaySmallText(stringResource(R.string.destination_backup_encryption))
+            DisplaySmallText(stringResource(Res.string.destination_backup_encryption))
 
             SpacerMedium()
 
             Text(
-                text = stringResource(R.string.backup_encryption_message),
+                text = stringResource(Res.string.backup_encryption_message),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
@@ -110,7 +119,7 @@ fun BackupEncryptionScreen(
                 modifier = Modifier
                     .fillMaxWidth()
             ) {
-                Text(text = stringResource(R.string.update_password))
+                Text(text = stringResource(Res.string.update_password))
             }
         }
 
@@ -160,12 +169,12 @@ private fun PasswordUpdateSheet(
                 .padding(MaterialTheme.spacing.medium),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
         ) {
-            DisplayMediumText(text = stringResource(R.string.update_password))
+            DisplayMediumText(text = stringResource(Res.string.update_password))
             AnimatedVisibility(hasExistingPassword) {
                 Column {
                     PasswordField(
                         state = currentPasswordState,
-                        label = stringResource(R.string.current_password),
+                        label = stringResource(Res.string.current_password),
                         modifier = Modifier
                             .fillMaxWidth()
                             .semantics {
@@ -180,14 +189,14 @@ private fun PasswordUpdateSheet(
                         modifier = Modifier
                             .align(Alignment.End)
                     ) {
-                        Text(stringResource(R.string.forgot_password))
+                        Text(stringResource(Res.string.forgot_password))
                     }
                 }
             }
 
             PasswordField(
                 state = newPasswordState,
-                label = stringResource(R.string.new_password),
+                label = stringResource(Res.string.new_password),
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics {
@@ -200,7 +209,7 @@ private fun PasswordUpdateSheet(
 
             PasswordField(
                 state = confirmNewPasswordState,
-                label = stringResource(R.string.confirm_new_password),
+                label = stringResource(Res.string.confirm_new_password),
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics {
@@ -212,7 +221,7 @@ private fun PasswordUpdateSheet(
             )
 
             ButtonWithLoadingIndicator(
-                textRes = R.string.action_confirm,
+                textRes = Res.string.action_confirm,
                 loading = isLoading,
                 onClick = onConfirmClick,
                 modifier = Modifier

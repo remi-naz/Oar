@@ -24,7 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +32,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_next
+import dev.ridill.oar.shared.resources.action_skip
+import dev.ridill.oar.shared.resources.cd_sign_in
+import dev.ridill.oar.shared.resources.check_for_backups
+import dev.ridill.oar.shared.resources.checking_for_backups
+import dev.ridill.oar.shared.resources.data_restore_caution_message
+import dev.ridill.oar.shared.resources.data_restore_in_progress
+import dev.ridill.oar.shared.resources.do_not_restore
+import dev.ridill.oar.shared.resources.downloading_app_data
+import dev.ridill.oar.shared.resources.enter_password
+import dev.ridill.oar.shared.resources.error_app_data_restore_failed
+import dev.ridill.oar.shared.resources.onboarding_page_restore_data_message
+import dev.ridill.oar.shared.resources.onboarding_page_restore_data_title
+import dev.ridill.oar.shared.resources.onboarding_page_sign_in_message
+import dev.ridill.oar.shared.resources.onboarding_page_sign_in_title
+import dev.ridill.oar.shared.resources.restarting_app_in_time
+import dev.ridill.oar.shared.resources.restore_backup
+import dev.ridill.oar.shared.resources.verify_your_password
 import dev.ridill.oar.account.domain.model.AuthState
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.One
@@ -77,9 +96,9 @@ fun SignInAndDataRestore(
         Crossfade(state) { screenState ->
             DisplayMediumText(
                 text = stringResource(
-                    id = when (screenState) {
-                        SignInAndDataRestoreState.SIGN_IN -> R.string.onboarding_page_sign_in_title
-                        SignInAndDataRestoreState.DATA_RESTORE -> R.string.onboarding_page_restore_data_title
+                    resource = when (screenState) {
+                        SignInAndDataRestoreState.SIGN_IN -> Res.string.onboarding_page_sign_in_title
+                        SignInAndDataRestoreState.DATA_RESTORE -> Res.string.onboarding_page_restore_data_title
                     }
                 ),
                 modifier = Modifier
@@ -89,9 +108,9 @@ fun SignInAndDataRestore(
         Crossfade(state) { screenState ->
             TitleLargeText(
                 text = stringResource(
-                    id = when (screenState) {
-                        SignInAndDataRestoreState.SIGN_IN -> R.string.onboarding_page_sign_in_message
-                        SignInAndDataRestoreState.DATA_RESTORE -> R.string.onboarding_page_restore_data_message
+                    resource = when (screenState) {
+                        SignInAndDataRestoreState.SIGN_IN -> Res.string.onboarding_page_sign_in_message
+                        SignInAndDataRestoreState.DATA_RESTORE -> Res.string.onboarding_page_restore_data_message
                     }
                 ),
                 fontWeight = FontWeight.Normal
@@ -166,7 +185,7 @@ private fun AccountSignInSection(
                         modifier = Modifier
                             .clickable(
                                 onClick = onSignInClick,
-                                onClickLabel = stringResource(R.string.cd_sign_in)
+                                onClickLabel = stringResource(Res.string.cd_sign_in)
                             )
                             .padding(MaterialTheme.spacing.small)
                     )
@@ -211,9 +230,9 @@ private fun GoogleSignInActions(
         ) {
             Text(
                 stringResource(
-                    id = when (authState) {
-                        is AuthState.Authenticated -> R.string.action_next
-                        AuthState.UnAuthenticated -> R.string.action_skip
+                    resource = when (authState) {
+                        is AuthState.Authenticated -> Res.string.action_next
+                        AuthState.UnAuthenticated -> Res.string.action_skip
                     }
                 )
             )
@@ -293,7 +312,7 @@ private fun DataRestoreSection(
         if (showEncryptionPasswordInput) {
             val passwordInput = rememberTextFieldState()
             OutlinedPasswordFieldSheet(
-                titleRes = R.string.enter_password,
+                titleRes = Res.string.enter_password,
                 inputState = passwordInput,
                 onDismiss = onEncryptionPasswordInputDismiss,
                 onConfirm = {
@@ -307,7 +326,7 @@ private fun DataRestoreSection(
                     .semantics {
                         contentType = ContentType.Password
                     },
-                label = stringResource(R.string.enter_password)
+                label = stringResource(Res.string.enter_password)
             )
         }
     }
@@ -329,16 +348,16 @@ private fun RestoreStatus(
         ) { restoreState ->
             val uiText = when (restoreState) {
                 DataRestoreState.IDLE -> null
-                DataRestoreState.CHECKING_FOR_BACKUP -> UiText.StringResource(R.string.checking_for_backups)
-                DataRestoreState.DOWNLOADING_DATA -> UiText.StringResource(R.string.downloading_app_data)
-                DataRestoreState.PASSWORD_VERIFICATION -> UiText.StringResource(R.string.verify_your_password)
-                DataRestoreState.RESTORE_IN_PROGRESS -> UiText.StringResource(R.string.data_restore_in_progress)
+                DataRestoreState.CHECKING_FOR_BACKUP -> UiText.StringResource(Res.string.checking_for_backups)
+                DataRestoreState.DOWNLOADING_DATA -> UiText.StringResource(Res.string.downloading_app_data)
+                DataRestoreState.PASSWORD_VERIFICATION -> UiText.StringResource(Res.string.verify_your_password)
+                DataRestoreState.RESTORE_IN_PROGRESS -> UiText.StringResource(Res.string.data_restore_in_progress)
                 DataRestoreState.COMPLETED -> UiText.StringResource(
-                    R.string.restarting_app_in_time,
+                    Res.string.restarting_app_in_time,
                     args = listOf(restartTimer.toString())
                 )
 
-                DataRestoreState.FAILED -> UiText.StringResource(R.string.error_app_data_restore_failed)
+                DataRestoreState.FAILED -> UiText.StringResource(Res.string.error_app_data_restore_failed)
             }
 
             Text(
@@ -350,7 +369,7 @@ private fun RestoreStatus(
         SpacerSmall()
 
         Text(
-            text = stringResource(R.string.data_restore_caution_message),
+            text = stringResource(Res.string.data_restore_caution_message),
             style = MaterialTheme.typography.labelSmall,
             textAlign = TextAlign.Center,
             modifier = Modifier
@@ -379,8 +398,8 @@ private fun RestoreBackupActions(
         ) {
             Text(
                 text = stringResource(
-                    id = if (isBackupDownloaded) R.string.restore_backup
-                    else R.string.check_for_backups
+                    resource = if (isBackupDownloaded) Res.string.restore_backup
+                    else Res.string.check_for_backups
                 )
             )
         }
@@ -389,7 +408,7 @@ private fun RestoreBackupActions(
             onClick = onSkipClick,
             enabled = !isRestoreInProgress
         ) {
-            Text(stringResource(R.string.do_not_restore))
+            Text(stringResource(Res.string.do_not_restore))
         }
     }
 }

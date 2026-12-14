@@ -9,7 +9,33 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.paging.cachedIn
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.all_transaction_search_placeholder
+import dev.ridill.oar.shared.resources.all_transactions
+import dev.ridill.oar.shared.resources.cycle_update_for_transaction
+import dev.ridill.oar.shared.resources.search_eg_placeholder_amount_decimal
+import dev.ridill.oar.shared.resources.search_eg_placeholder_amount_round
+import dev.ridill.oar.shared.resources.search_eg_placeholder_coffee_run
+import dev.ridill.oar.shared.resources.search_eg_placeholder_dumb_purchase
+import dev.ridill.oar.shared.resources.search_eg_placeholder_food_out_with_friends
+import dev.ridill.oar.shared.resources.search_eg_placeholder_gas_money
+import dev.ridill.oar.shared.resources.search_eg_placeholder_gift_for_someone
+import dev.ridill.oar.shared.resources.search_eg_placeholder_late_night_snack
+import dev.ridill.oar.shared.resources.search_eg_placeholder_not_regrettable_purchase
+import dev.ridill.oar.shared.resources.search_eg_placeholder_online_shopping_spree
+import dev.ridill.oar.shared.resources.search_eg_placeholder_rent_and_utils
+import dev.ridill.oar.shared.resources.search_eg_placeholder_subscription_i_forgot_about
+import dev.ridill.oar.shared.resources.search_eg_placeholder_weekend_getaway
+import dev.ridill.oar.shared.resources.search_eg_placeholder_weekly_groceries
+import dev.ridill.oar.shared.resources.tag_assigned_to_transactions
+import dev.ridill.oar.shared.resources.tag_removed_from_transactions
+import dev.ridill.oar.shared.resources.transaction_added_to_folder_message
+import dev.ridill.oar.shared.resources.transaction_deleted
+import dev.ridill.oar.shared.resources.transaction_saved
+import dev.ridill.oar.shared.resources.transactions_deleted
+import dev.ridill.oar.shared.resources.transactions_excluded_from_expenditure
+import dev.ridill.oar.shared.resources.transactions_included_in_expenditure
+import dev.ridill.oar.shared.resources.transactions_removed_from_their_folders
 import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.DateUtil
@@ -41,7 +67,7 @@ class AllTransactionsViewModel(
 ) : ViewModel(), AllTransactionsActions {
 
     private val searchBarPlaceholder =
-        MutableStateFlow<UiText>(UiText.StringResource(R.string.all_transaction_search_placeholder))
+        MutableStateFlow<UiText>(UiText.StringResource(Res.string.all_transaction_search_placeholder))
 
     val searchQueryState = savedStateHandle.saveable(
         key = "SEARCH_QUERY_STATE",
@@ -104,7 +130,7 @@ class AllTransactionsViewModel(
     private val transactionListLabel = transactionTypeFilter.mapLatest { type ->
         when {
             type != TransactionTypeFilter.ALL -> UiText.StringResource(type.labelRes)
-            else -> UiText.StringResource(R.string.all_transactions)
+            else -> UiText.StringResource(Res.string.all_transactions)
         }
     }.distinctUntilChanged()
 
@@ -178,25 +204,25 @@ class AllTransactionsViewModel(
         viewModelScope.launch {
             delay(2.seconds)
             val selection = listOf(
-                R.string.search_eg_placeholder_food_out_with_friends,
-                R.string.search_eg_placeholder_dumb_purchase,
-                R.string.search_eg_placeholder_not_regrettable_purchase,
-                R.string.search_eg_placeholder_rent_and_utils,
-                R.string.search_eg_placeholder_coffee_run,
-                R.string.search_eg_placeholder_weekly_groceries,
-                R.string.search_eg_placeholder_subscription_i_forgot_about,
-                R.string.search_eg_placeholder_gift_for_someone,
-                R.string.search_eg_placeholder_weekend_getaway,
-                R.string.search_eg_placeholder_late_night_snack,
-                R.string.search_eg_placeholder_online_shopping_spree,
-                R.string.search_eg_placeholder_gas_money,
-                R.string.search_eg_placeholder_amount_decimal,
-                R.string.search_eg_placeholder_amount_round,
+                Res.string.search_eg_placeholder_food_out_with_friends,
+                Res.string.search_eg_placeholder_dumb_purchase,
+                Res.string.search_eg_placeholder_not_regrettable_purchase,
+                Res.string.search_eg_placeholder_rent_and_utils,
+                Res.string.search_eg_placeholder_coffee_run,
+                Res.string.search_eg_placeholder_weekly_groceries,
+                Res.string.search_eg_placeholder_subscription_i_forgot_about,
+                Res.string.search_eg_placeholder_gift_for_someone,
+                Res.string.search_eg_placeholder_weekend_getaway,
+                Res.string.search_eg_placeholder_late_night_snack,
+                Res.string.search_eg_placeholder_online_shopping_spree,
+                Res.string.search_eg_placeholder_gas_money,
+                Res.string.search_eg_placeholder_amount_decimal,
+                Res.string.search_eg_placeholder_amount_round,
             ).random()
 
             searchBarPlaceholder.update { UiText.StringResource(selection) }
             delay(2.seconds)
-            searchBarPlaceholder.update { UiText.StringResource(R.string.all_transaction_search_placeholder) }
+            searchBarPlaceholder.update { UiText.StringResource(Res.string.all_transaction_search_placeholder) }
         }
     }
 
@@ -302,13 +328,13 @@ class AllTransactionsViewModel(
     private suspend fun assignTagToTransactions(selectedId: Long) {
         transactionRepo.setTagIdToTransactions(selectedId, selectedTransactionIds.value)
         dismissMultiSelectionMode()
-        eventBus.send(AllTransactionsEvent.ShowUiMessage(UiText.StringResource(R.string.tag_assigned_to_transactions)))
+        eventBus.send(AllTransactionsEvent.ShowUiMessage(UiText.StringResource(Res.string.tag_assigned_to_transactions)))
     }
 
     private suspend fun removeTagForTransactions(ids: Set<Long>) {
         transactionRepo.setTagIdToTransactions(null, ids)
         dismissMultiSelectionMode()
-        eventBus.send(AllTransactionsEvent.ShowUiMessage(UiText.StringResource(R.string.tag_removed_from_transactions)))
+        eventBus.send(AllTransactionsEvent.ShowUiMessage(UiText.StringResource(Res.string.tag_removed_from_transactions)))
     }
 
     private suspend fun toggleTransactionExclusion(ids: Set<Long>, excluded: Boolean) {
@@ -320,8 +346,8 @@ class AllTransactionsViewModel(
         eventBus.send(
             AllTransactionsEvent.ShowUiMessage(
                 UiText.StringResource(
-                    if (excluded) R.string.transactions_excluded_from_expenditure
-                    else R.string.transactions_included_in_expenditure
+                    if (excluded) Res.string.transactions_excluded_from_expenditure
+                    else Res.string.transactions_included_in_expenditure
                 )
             )
         )
@@ -338,7 +364,7 @@ class AllTransactionsViewModel(
     private suspend fun removeTransactionsFromFolders(ids: Set<Long>) {
         transactionRepo.removeTransactionsFromFolders(ids)
         dismissMultiSelectionMode()
-        eventBus.send(AllTransactionsEvent.ShowUiMessage(UiText.StringResource(R.string.transactions_removed_from_their_folders)))
+        eventBus.send(AllTransactionsEvent.ShowUiMessage(UiText.StringResource(Res.string.transactions_removed_from_their_folders)))
     }
 
     fun onFolderSelect(folderId: Long) {
@@ -352,7 +378,7 @@ class AllTransactionsViewModel(
             eventBus.send(
                 AllTransactionsEvent.ShowUiMessage(
                     UiText.PluralResource(
-                        R.plurals.transaction_added_to_folder_message,
+                        Res.plurals.transaction_added_to_folder_message,
                         selectedIds.size
                     )
                 )
@@ -366,13 +392,13 @@ class AllTransactionsViewModel(
             AddEditTxResult.TRANSACTION_DELETED ->
                 AllTransactionsEvent.ShowUiMessage(
                     UiText.PluralResource(
-                        R.plurals.transaction_deleted,
+                        Res.plurals.transaction_deleted,
                         1
                     )
                 )
 
             AddEditTxResult.TRANSACTION_SAVED ->
-                AllTransactionsEvent.ShowUiMessage(UiText.StringResource(R.string.transaction_saved))
+                AllTransactionsEvent.ShowUiMessage(UiText.StringResource(Res.string.transaction_saved))
         }
 
         eventBus.send(event)
@@ -403,7 +429,7 @@ class AllTransactionsViewModel(
 
     private suspend fun deleteTransactions(ids: Set<Long>) {
         transactionRepo.deleteTransactionsByIds(ids)
-        eventBus.send(AllTransactionsEvent.ShowUiMessage(UiText.StringResource(R.string.transactions_deleted)))
+        eventBus.send(AllTransactionsEvent.ShowUiMessage(UiText.StringResource(Res.string.transactions_deleted)))
     }
 
     override fun onAggregationDismiss() {
@@ -447,7 +473,7 @@ class AllTransactionsViewModel(
         eventBus.send(
             AllTransactionsEvent.ShowUiMessage(
                 UiText.PluralResource(
-                    R.plurals.cycle_update_for_transaction,
+                    Res.plurals.cycle_update_for_transaction,
                     selectedIds.size
                 )
             )

@@ -1,6 +1,8 @@
 package dev.ridill.oar.account.data.repository
 
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_authorization_failed
+import dev.ridill.oar.shared.resources.error_authorization_required
 import dev.ridill.oar.account.domain.model.AuthState
 import dev.ridill.oar.account.domain.model.UserAccount
 import dev.ridill.oar.account.domain.repository.AuthRepository
@@ -54,21 +56,21 @@ class AuthRepositoryImpl(
             logI { "Authorization needs user resolution" }
             Result.Error(
                 error = AuthorizationService.AuthorizationError.NEEDS_RESOLUTION,
-                message = UiText.StringResource(R.string.error_authorization_required, true),
+                message = UiText.StringResource(Res.string.error_authorization_required, true),
                 data = t.resolution
             )
         } catch (_: AuthorizationFailedThrowable) {
             logW { "Authorization request failed" }
             Result.Error(
                 error = AuthorizationService.AuthorizationError.AUTHORIZATION_FAILED,
-                message = UiText.StringResource(R.string.error_authorization_failed, true)
+                message = UiText.StringResource(Res.string.error_authorization_failed, true)
             )
         } catch (t: Throwable) {
             t.rethrowIfCoroutineCancellation()
             logW { "Authorization request failed: ${t::class.simpleName}" }
             Result.Error(
                 error = AuthorizationService.AuthorizationError.AUTHORIZATION_FAILED,
-                message = UiText.StringResource(R.string.error_authorization_failed, true)
+                message = UiText.StringResource(Res.string.error_authorization_failed, true)
             )
         }
 
@@ -80,20 +82,20 @@ class AuthRepositoryImpl(
             logI { "Authorization result needs user resolution" }
             Result.Error(
                 error = AuthorizationService.AuthorizationError.NEEDS_RESOLUTION,
-                message = UiText.StringResource(R.string.error_authorization_required, true)
+                message = UiText.StringResource(Res.string.error_authorization_required, true)
             )
         } catch (_: AuthorizationFailedThrowable) {
             logW { "Authorization result verification failed" }
             Result.Error(
                 error = AuthorizationService.AuthorizationError.AUTHORIZATION_FAILED,
-                message = UiText.StringResource(R.string.error_authorization_failed, true)
+                message = UiText.StringResource(Res.string.error_authorization_failed, true)
             )
         } catch (t: Throwable) {
             t.rethrowIfCoroutineCancellation()
             logW { "Authorization result verification failed: ${t::class.simpleName}" }
             Result.Error(
                 error = AuthorizationService.AuthorizationError.AUTHORIZATION_FAILED,
-                message = UiText.StringResource(R.string.error_authorization_failed, true)
+                message = UiText.StringResource(Res.string.error_authorization_failed, true)
             )
         }
 

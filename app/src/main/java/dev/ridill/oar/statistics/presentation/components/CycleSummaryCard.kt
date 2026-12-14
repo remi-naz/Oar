@@ -16,12 +16,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.LastBaseline
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.of_value
+import dev.ridill.oar.shared.resources.statistics_budget_used
+import dev.ridill.oar.shared.resources.statistics_day_x_of_y
+import dev.ridill.oar.shared.resources.statistics_net_this_cycle
+import dev.ridill.oar.shared.resources.statistics_received
+import dev.ridill.oar.shared.resources.statistics_spent
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.ui.components.BodySmallText
 import dev.ridill.oar.core.ui.components.DisplaySmallText
@@ -64,7 +70,7 @@ internal fun CycleSummaryCard(
         ) {
             Column {
                 BodySmallText(
-                    text = stringResource(R.string.statistics_net_this_cycle),
+                    text = stringResource(Res.string.statistics_net_this_cycle),
                     color = LocalContentColor.current.copy(alpha = ContentAlpha.SUB_CONTENT)
                 )
 
@@ -93,7 +99,7 @@ internal fun CycleSummaryCard(
                     ) {
                         TitleMediumText(
                             text = stringResource(
-                                R.string.of_value,
+                                Res.string.of_value,
                                 formatCurrency(amount = it, currency = baseCurrency),
                             ),
                             maxLines = 2,
@@ -127,14 +133,14 @@ internal fun CycleSummaryCard(
                 ) {
                     BodySmallText(
                         text = stringResource(
-                            R.string.statistics_budget_used,
+                            Res.string.statistics_budget_used,
                             formatPercent(animatedFraction.value)
                         ),
                         color = LocalContentColor.current.copy(alpha = ContentAlpha.SUB_CONTENT)
                     )
                     BodySmallText(
                         text = stringResource(
-                            R.string.statistics_day_x_of_y,
+                            Res.string.statistics_day_x_of_y,
                             elapsedDays,
                             totalDays
                         ),
@@ -150,13 +156,13 @@ internal fun CycleSummaryCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 SummaryTile(
-                    label = stringResource(R.string.statistics_spent),
+                    label = stringResource(Res.string.statistics_spent),
                     value = formatCurrency(amount = spent, currency = currency),
                     color = NegativeRed,
                     modifier = Modifier.weight(1f)
                 )
                 SummaryTile(
-                    label = stringResource(R.string.statistics_received),
+                    label = stringResource(Res.string.statistics_received),
                     value = formatCurrency(amount = received, currency = currency),
                     color = PositiveGreen,
                     modifier = Modifier.weight(1f)

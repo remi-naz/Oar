@@ -10,7 +10,8 @@ import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_invalid_tag_name
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.capitalizeFirstChar
@@ -97,7 +98,7 @@ class AddEditTagViewModel(
             if (name.isEmpty()) {
                 _tagInputError.update {
                     UiText.StringResource(
-                        R.string.error_invalid_tag_name,
+                        Res.string.error_invalid_tag_name,
                         isErrorText = true
                     )
                 }

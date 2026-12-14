@@ -1,6 +1,5 @@
 package dev.ridill.oar.moneyPiles.presentation.movePileFund
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,7 +35,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -44,6 +43,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.cd_pick_timestamp
+import dev.ridill.oar.shared.resources.cd_save_transaction
+import dev.ridill.oar.shared.resources.cycle
+import dev.ridill.oar.shared.resources.pile_action_add
+import dev.ridill.oar.shared.resources.pile_action_withdraw
+import dev.ridill.oar.shared.resources.pile_target_label
+import dev.ridill.oar.shared.resources.recommended_colon_amount
+import dev.ridill.oar.shared.resources.timestamp_label
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
@@ -76,6 +84,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlin.time.Duration.Companion.milliseconds
+import org.jetbrains.compose.resources.StringResource
 
 @Composable
 internal fun MovePileFundScreen(
@@ -134,7 +143,7 @@ internal fun MovePileFundScreen(
             ) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_save),
-                    contentDescription = stringResource(R.string.cd_save_transaction)
+                    contentDescription = stringResource(Res.string.cd_save_transaction)
                 )
             }
         },
@@ -175,7 +184,7 @@ internal fun MovePileFundScreen(
                         label = {
                             Text(
                                 text = stringResource(
-                                    R.string.recommended_colon_amount,
+                                    Res.string.recommended_colon_amount,
                                     formatCurrency(state.pile.reminderAmount.orZero())
                                 )
                             )
@@ -195,7 +204,7 @@ internal fun MovePileFundScreen(
             )
 
             SimplePreference(
-                titleRes = R.string.cycle,
+                titleRes = Res.string.cycle,
                 summary = state.cycleDescription.orEmpty(),
                 onClick = navigateToCycleSelection,
                 modifier = Modifier.fillMaxWidth()
@@ -231,11 +240,10 @@ internal fun MovePileFundScreen(
     }
 }
 
-@get:StringRes
-private val FundMovement.pileTransactionMovement: Int
+private val FundMovement.pileTransactionMovement: StringResource
     get() = when (this) {
-        FundMovement.IN -> R.string.pile_action_add
-        FundMovement.OUT -> R.string.pile_action_withdraw
+        FundMovement.IN -> Res.string.pile_action_add
+        FundMovement.OUT -> Res.string.pile_action_withdraw
     }
 
 @Composable
@@ -245,7 +253,7 @@ private fun PileInfoField(
 ) {
     val contributionModeHelpText = stringResource(pile.contributionMode.helpTextRes)
     val targetLabel = pile.targetAmount?.let {
-        stringResource(R.string.pile_target_label, formatCurrency(it))
+        stringResource(Res.string.pile_target_label, formatCurrency(it))
     }
     val targetDateLabel = pile.targetDate
         ?.takeIf { targetLabel != null }
@@ -291,7 +299,7 @@ private fun MovePileFundTimestamp(
             horizontalAlignment = Alignment.End
         ) {
             Text(
-                text = stringResource(R.string.timestamp_label),
+                text = stringResource(Res.string.timestamp_label),
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold
             )
@@ -305,7 +313,7 @@ private fun MovePileFundTimestamp(
         FilledTonalIconButton(onClick = onClick) {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_date_time),
-                contentDescription = stringResource(R.string.cd_pick_timestamp)
+                contentDescription = stringResource(Res.string.cd_pick_timestamp)
             )
         }
     }

@@ -2,7 +2,6 @@ package dev.ridill.oar.onboarding.presentation.components
 
 import androidx.compose.ui.res.vectorResource
 import android.Manifest
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,11 +23,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_skip
+import dev.ridill.oar.shared.resources.app_name
+import dev.ridill.oar.shared.resources.give_permission
+import dev.ridill.oar.shared.resources.i_understand
+import dev.ridill.oar.shared.resources.onboarding_page_permissions_title
+import dev.ridill.oar.shared.resources.permission_notification
+import dev.ridill.oar.shared.resources.permission_rationale_notification
+import org.jetbrains.compose.resources.StringResource
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.ui.components.DisplayMediumText
 import dev.ridill.oar.core.ui.components.MultiplePermissionsState
@@ -51,7 +59,7 @@ fun PermissionsPage(
             .padding(MaterialTheme.spacing.large),
     ) {
         DisplayMediumText(
-            text = stringResource(R.string.onboarding_page_permissions_title),
+            text = stringResource(Res.string.onboarding_page_permissions_title),
             modifier = Modifier
                 .padding(vertical = MaterialTheme.spacing.medium)
         )
@@ -69,18 +77,18 @@ fun PermissionsPage(
                     else -> null
                 }
                 val titleRes = when (permission) {
-                    Manifest.permission.POST_NOTIFICATIONS -> R.string.permission_notification
+                    Manifest.permission.POST_NOTIFICATIONS -> Res.string.permission_notification
                     else -> null
                 }
                 val messageRes = when (permission) {
-                    Manifest.permission.POST_NOTIFICATIONS -> R.string.permission_rationale_notification
+                    Manifest.permission.POST_NOTIFICATIONS -> Res.string.permission_rationale_notification
                     else -> null
                 }
                 if (icon != null && titleRes != null && messageRes != null) {
                     PermissionDetails(
                         icon = icon,
                         titleRes = titleRes,
-                        message = stringResource(messageRes, stringResource(R.string.app_name)),
+                        message = stringResource(messageRes, stringResource(Res.string.app_name)),
                         modifier = Modifier
                             .fillMaxWidth()
                     )
@@ -98,13 +106,13 @@ fun PermissionsPage(
                 OnboardingTextButton(
                     onClick = onSkipClick,
                 ) {
-                    Text(stringResource(R.string.action_skip))
+                    Text(stringResource(Res.string.action_skip))
                 }
 
                 OnboardingButton(
                     onClick = onGivePermissionClick,
                 ) {
-                    Text(stringResource(R.string.give_permission))
+                    Text(stringResource(Res.string.give_permission))
                 }
             }
         } else {
@@ -113,7 +121,7 @@ fun PermissionsPage(
                 modifier = Modifier
                     .align(Alignment.End)
             ) {
-                Text(stringResource(R.string.i_understand))
+                Text(stringResource(Res.string.i_understand))
             }
         }
     }
@@ -122,7 +130,7 @@ fun PermissionsPage(
 @Composable
 private fun PermissionDetails(
     icon: ImageVector,
-    @StringRes titleRes: Int,
+    titleRes: StringResource,
     message: String,
     modifier: Modifier = Modifier
 ) {

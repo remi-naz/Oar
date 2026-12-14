@@ -1,6 +1,5 @@
 package dev.ridill.oar.core.ui.components
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
@@ -12,14 +11,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import dev.ridill.oar.core.ui.theme.spacing
+import org.jetbrains.compose.resources.StringResource
 
 @Composable
 fun LabelledRadioButton(
-    @StringRes labelRes: Int,
+    labelRes: StringResource,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
