@@ -14,13 +14,11 @@ import dev.ridill.oar.settings.data.notification.BackupNotificationHelper
 import dev.ridill.oar.settings.data.remote.GDriveApi
 import dev.ridill.oar.settings.data.remote.GoogleAccessTokenPlugin
 import dev.ridill.oar.settings.data.repository.BackupRepositoryImpl
-import dev.ridill.oar.settings.data.repository.BackupSettingsRepositoryImpl
 import dev.ridill.oar.settings.data.repository.DataResetRepositoryImpl
 import dev.ridill.oar.settings.domain.appInit.AppInitWorkManager
 import dev.ridill.oar.settings.domain.appLock.AppLockScheduler
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
-import dev.ridill.oar.settings.domain.repositoty.BackupSettingsRepository
 import dev.ridill.oar.settings.domain.repositoty.DataResetRepository
 import dev.ridill.oar.settings.presentation.backupEncryption.BackupEncryptionViewModel
 import dev.ridill.oar.settings.presentation.backupSettings.BackupSettingsViewModel
@@ -83,16 +81,6 @@ val settingsModule = module {
     }
     factory<AppInitWorkManager> { AppInitWorkManagerImpl(androidContext()) }
 
-    factory<BackupSettingsRepository> {
-        BackupSettingsRepositoryImpl(
-            dao = get(),
-            preferencesManager = get(),
-            backupWorkManager = get(),
-            backupEncryptionPreferencesManager = get(),
-            argon2CryptoManager = get(OarQualifier.Argon2CryptoManager),
-            legacyCryptoManager = get()
-        )
-    }
     factoryOf(::DataResetRepositoryImpl) bind DataResetRepository::class
 
     viewModelOf(::BackupEncryptionViewModel)

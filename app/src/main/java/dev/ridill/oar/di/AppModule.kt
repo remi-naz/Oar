@@ -22,12 +22,8 @@ import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.db.TagTrigramBackfillSpec
 import dev.ridill.oar.core.data.logging.LogFileManager
 import dev.ridill.oar.core.data.preferences.PreferencesManager
-import dev.ridill.oar.core.data.preferences.PreferencesManagerImpl
 import dev.ridill.oar.core.data.preferences.animPreferences.AnimPreferencesManager
-import dev.ridill.oar.core.data.preferences.animPreferences.AnimPreferencesManagerImpl
 import dev.ridill.oar.core.data.preferences.backupEncryption.BACKUP_ENCRYPTION_STORE_FILE_NAME
-import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPreferencesManager
-import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPreferencesManagerImpl
 import dev.ridill.oar.core.data.preferences.backupEncryption.LegacyBackupEncryptionPreferencesMigration
 import dev.ridill.oar.core.data.preferences.backupEncryption.backupEncryptionPreferencesSerializer
 import dev.ridill.oar.core.data.service.AndroidReceiverService
@@ -63,18 +59,11 @@ val appModule = module {
     single(OarQualifier.AppPreferences) {
         androidContext().buildPreferencesDataStore(PreferencesManager.NAME)
     }
-    factory<PreferencesManager> { PreferencesManagerImpl(get(OarQualifier.AppPreferences)) }
-
     single(OarQualifier.AnimPreferences) {
         androidContext().buildPreferencesDataStore(AnimPreferencesManager.NAME)
     }
-    factory<AnimPreferencesManager> { AnimPreferencesManagerImpl(get(OarQualifier.AnimPreferences)) }
-
     single(OarQualifier.BackupEncryptionPreferences) {
         androidContext().buildBackupEncryptionDataStore(keystoreCryptoManager = get())
-    }
-    factory<BackupEncryptionPreferencesManager> {
-        BackupEncryptionPreferencesManagerImpl(get(OarQualifier.BackupEncryptionPreferences))
     }
 
     factory<CoroutineDispatcher>(OarQualifier.DefaultDispatcher) { Dispatchers.Default }
