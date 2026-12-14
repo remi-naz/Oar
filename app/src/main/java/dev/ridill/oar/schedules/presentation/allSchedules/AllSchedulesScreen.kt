@@ -44,8 +44,8 @@ import dev.ridill.oar.core.ui.components.PermissionState
 import dev.ridill.oar.core.ui.components.SnackbarController
 import dev.ridill.oar.core.ui.components.SwipeActionsContainer
 import dev.ridill.oar.core.ui.components.listEmptyIndicator
+import dev.ridill.oar.core.ui.resources.labelRes
 import dev.ridill.oar.core.ui.theme.spacing
-import dev.ridill.oar.core.ui.util.asString
 import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.schedules.domain.model.ScheduleListItemUiModel
@@ -146,11 +146,11 @@ fun AllSchedulesScreen(
                     when (item) {
                         is ScheduleListItemUiModel.TypeSeparator -> {
                             stickyHeader(
-                                key = item.label.asString(context),
+                                key = context.getString(item.type.labelRes),
                                 contentType = "TypeSeparator"
                             ) {
                                 ListSeparator(
-                                    label = item.label.asString(),
+                                    label = stringResource(item.type.labelRes),
                                     modifier = Modifier
                                         .animateItem()
                                 )

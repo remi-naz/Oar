@@ -115,7 +115,7 @@ class KoinGraphTest {
 
         assertWithMessage("oarModules must include the shared module's definitions")
             .that(oarModules)
-            .containsAtLeast(sharedModule, sharedAndroidModule)
+            .containsAtLeast(sharedModule, sharedDataModule, sharedAndroidModule)
     }
 
     @OptIn(KoinInternalApi::class)

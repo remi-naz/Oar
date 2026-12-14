@@ -10,14 +10,12 @@ import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelection
 import dev.ridill.oar.budgetCycles.presentation.cycleHistory.BudgetCyclesViewModel
 import dev.ridill.oar.budgetCycles.presentation.cycleSelection.CycleSelectionViewModel
 import dev.ridill.oar.budgetCycles.presentation.notification.CycleNotificationHelper
-import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.notification.NotificationHelper
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val budgetCycleModule = module {
-    factory { get<OarDatabase>().budgetCycleDao() }
     factory<CycleManager> { CycleAlarmManager(androidContext(), get()) }
     factory<BudgetCycleRepository> {
         BudgetCycleRepositoryImpl(
