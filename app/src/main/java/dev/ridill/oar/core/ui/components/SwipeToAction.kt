@@ -33,12 +33,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastFirst
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.swipe_to_complete_cycle
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.ui.theme.OarTheme
@@ -170,7 +172,7 @@ private fun Track(
         contentAlignment = Alignment.Center
     ) {
         LabelLargeText(
-            text = stringResource(R.string.swipe_to_complete_cycle),
+            text = stringResource(Res.string.swipe_to_complete_cycle),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .graphicsLayer {

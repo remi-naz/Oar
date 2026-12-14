@@ -34,13 +34,26 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_irreversible_message
+import dev.ridill.oar.shared.resources.all_tags_list_empty_message
+import dev.ridill.oar.shared.resources.cd_clear_search_query
+import dev.ridill.oar.shared.resources.cd_clear_tag_selection
+import dev.ridill.oar.shared.resources.cd_create_new_tag
+import dev.ridill.oar.shared.resources.cd_delete_selected_tags
+import dev.ridill.oar.shared.resources.cd_toggle_selection
+import dev.ridill.oar.shared.resources.count_selected
+import dev.ridill.oar.shared.resources.delete_tag_confirmation_note
+import dev.ridill.oar.shared.resources.delete_tags_confirmation_title
+import dev.ridill.oar.shared.resources.destination_all_tags
+import dev.ridill.oar.shared.resources.search_tags
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.ConfirmationDialog
@@ -108,7 +121,7 @@ fun AllTagsScreen(
             FloatingActionButton(onClick = { navigateToAddEditTag(null) }) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_add),
-                    contentDescription = stringResource(R.string.cd_create_new_tag)
+                    contentDescription = stringResource(Res.string.cd_create_new_tag)
                 )
             }
         },
@@ -129,7 +142,7 @@ fun AllTagsScreen(
             ) {
                 listEmptyIndicator(
                     isListEmpty = isTagsListEmpty,
-                    messageRes = R.string.all_tags_list_empty_message
+                    messageRes = Res.string.all_tags_list_empty_message
                 )
 
                 items(
@@ -149,7 +162,7 @@ fun AllTagsScreen(
                                 hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
                                 actions.onTagLongPress(item.id)
                             },
-                            onLongClickLabel = stringResource(R.string.cd_toggle_selection),
+                            onLongClickLabel = stringResource(Res.string.cd_toggle_selection),
                             name = item.name,
                             color = item.color,
                             excluded = item.excluded,
@@ -168,13 +181,13 @@ fun AllTagsScreen(
     if (state.showDeleteConfirmation) {
         ConfirmationDialog(
             title = pluralStringResource(
-                R.plurals.delete_tags_confirmation_title,
+                Res.plurals.delete_tags_confirmation_title,
                 state.selectedIds.size
             ),
-            content = stringResource(R.string.action_irreversible_message),
+            content = stringResource(Res.string.action_irreversible_message),
             onConfirm = actions::onDeleteConfirm,
             onDismiss = actions::onDeleteDismiss,
-            additionalNote = stringResource(R.string.delete_tag_confirmation_note)
+            additionalNote = stringResource(Res.string.delete_tag_confirmation_note)
         )
     }
 }
@@ -206,14 +219,14 @@ private fun AllTagsTopAppBar(
                 coroutineScope.launch { searchBarState.animateToCollapsed() }
             },
             placeholder = {
-                Text(text = stringResource(R.string.search_tags))
+                Text(text = stringResource(Res.string.search_tags))
             },
             trailingIcon = if (isQueryNotEmpty) {
                 {
                     IconButton(onClick = onClearSearchQuery) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
-                            contentDescription = stringResource(R.string.cd_clear_search_query)
+                            contentDescription = stringResource(Res.string.cd_clear_search_query)
                         )
                     }
                 }
@@ -229,9 +242,9 @@ private fun AllTagsTopAppBar(
     MediumFlexibleTopAppBar(
         title = {
             if (multiSelectionModeActive) {
-                Text(stringResource(R.string.count_selected, selectionCount))
+                Text(stringResource(Res.string.count_selected, selectionCount))
             } else {
-                Text(stringResource(R.string.destination_all_tags))
+                Text(stringResource(Res.string.destination_all_tags))
             }
         },
         navigationIcon = {
@@ -239,7 +252,7 @@ private fun AllTagsTopAppBar(
                 IconButton(onClick = onMultiSelectionModeDismiss) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
-                        contentDescription = stringResource(R.string.cd_clear_tag_selection)
+                        contentDescription = stringResource(Res.string.cd_clear_tag_selection)
                     )
                 }
             } else {
@@ -251,14 +264,14 @@ private fun AllTagsTopAppBar(
                 IconButton(onClick = onDeleteTagsClick) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_delete),
-                        contentDescription = stringResource(R.string.cd_delete_selected_tags)
+                        contentDescription = stringResource(Res.string.cd_delete_selected_tags)
                     )
                 }
             } else {
                 IconButton(onClick = { coroutineScope.launch { searchBarState.animateToExpanded() } }) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_search),
-                        contentDescription = stringResource(R.string.search_tags)
+                        contentDescription = stringResource(Res.string.search_tags)
                     )
                 }
             }

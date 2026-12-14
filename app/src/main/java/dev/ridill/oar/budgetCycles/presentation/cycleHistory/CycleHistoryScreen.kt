@@ -27,7 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -40,6 +40,14 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.amounts_divided
+import dev.ridill.oar.shared.resources.complete_cycle_confirmation_message
+import dev.ridill.oar.shared.resources.complete_cycle_confirmation_title
+import dev.ridill.oar.shared.resources.completed_cycles
+import dev.ridill.oar.shared.resources.cycle
+import dev.ridill.oar.shared.resources.destination_budget_cycles
+import dev.ridill.oar.shared.resources.your_completed_cycles_will_appear_here
 import dev.ridill.oar.budgetCycles.domain.model.CycleHistoryEntry
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.One
@@ -92,7 +100,7 @@ fun BudgetCyclesScreenContent(
     OarScaffold(
         topBar = {
             MediumFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.destination_budget_cycles)) },
+                title = { Text(stringResource(Res.string.destination_budget_cycles)) },
                 navigationIcon = { BackArrowButton(onClick = navigateUp) },
                 scrollBehavior = topAppBarScrollBehavior
             )
@@ -132,7 +140,7 @@ fun BudgetCyclesScreenContent(
 
             listEmptyIndicator(
                 isListEmpty = history.isEmpty(),
-                messageRes = R.string.your_completed_cycles_will_appear_here
+                messageRes = Res.string.your_completed_cycles_will_appear_here
             )
 
             if (history.isNotEmpty()) {
@@ -146,7 +154,7 @@ fun BudgetCyclesScreenContent(
                     ) {
                         SpacerMedium()
                         ListSeparator(
-                            label = stringResource(R.string.completed_cycles)
+                            label = stringResource(Res.string.completed_cycles)
                         )
                         SpacerMedium()
                     }
@@ -174,8 +182,8 @@ fun BudgetCyclesScreenContent(
 
     if (state.showCycleCompletionWarning) {
         ConfirmationDialog(
-            titleRes = R.string.complete_cycle_confirmation_title,
-            contentRes = R.string.complete_cycle_confirmation_message,
+            titleRes = Res.string.complete_cycle_confirmation_title,
+            contentRes = Res.string.complete_cycle_confirmation_message,
             onDismiss = actions::onCompleteActiveCycleDismiss,
             onConfirm = actions::onCompleteActiveCycleConfirm
         )
@@ -253,7 +261,7 @@ private fun ActiveCycleDetails(
                 LabelLargeText(
                     text = buildAnnotatedString {
                         withStyle(SpanStyle(color = contentColor.copy(alpha = ContentAlpha.SUB_CONTENT))) {
-                            append(stringResource(R.string.cycle))
+                            append(stringResource(Res.string.cycle))
                             append(String.WhiteSpace)
                         }
                         withStyle(SpanStyle(color = contentColor)) {
@@ -323,7 +331,7 @@ private fun CycleHistoryItem(
         modifier = modifier,
         trailingContent = {
             TitleMediumText(
-                text = stringResource(R.string.amounts_divided, aggregate, budget),
+                text = stringResource(Res.string.amounts_divided, aggregate, budget),
                 color = if (isUnderBudget) PositiveGreen else NegativeRed
             )
         },

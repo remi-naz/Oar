@@ -1,6 +1,5 @@
 package dev.ridill.oar.core.ui.components
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -19,12 +18,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.gms.common.SignInButton
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_cancel
+import dev.ridill.oar.shared.resources.action_confirm
+import dev.ridill.oar.shared.resources.cd_navigate_back
+import org.jetbrains.compose.resources.StringResource
 import dev.ridill.oar.core.ui.theme.OarTheme
 
 @Composable
@@ -38,7 +42,7 @@ fun BackArrowButton(
     ) {
         Icon(
             imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_automirrorred_arrow_back),
-            contentDescription = stringResource(R.string.cd_navigate_back)
+            contentDescription = stringResource(Res.string.cd_navigate_back)
         )
     }
 }
@@ -46,7 +50,7 @@ fun BackArrowButton(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ButtonWithLoadingIndicator(
-    @StringRes textRes: Int,
+    textRes: StringResource,
     loading: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -102,7 +106,7 @@ private fun PreviewButtonWithLoadingIndicator() {
     OarTheme {
         var isLoading by remember { mutableStateOf(false) }
         ButtonWithLoadingIndicator(
-            textRes = R.string.action_confirm,
+            textRes = Res.string.action_confirm,
             loading = isLoading,
             onClick = {
                 isLoading = !isLoading
@@ -117,7 +121,7 @@ private fun PreviewButtonWithLoadingIndicator() {
 fun CancelButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    contentDescription: String? = stringResource(R.string.action_cancel)
+    contentDescription: String? = stringResource(Res.string.action_cancel)
 ) {
     IconButton(
         onClick = onClick,

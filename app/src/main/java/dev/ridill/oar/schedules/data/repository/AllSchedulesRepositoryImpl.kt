@@ -5,7 +5,9 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.insertSeparators
 import androidx.paging.map
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_schedule_not_found
+import dev.ridill.oar.shared.resources.error_unknown
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.preferences.animPreferences.AnimPreferencesManager
 import dev.ridill.oar.core.domain.model.Result
@@ -119,7 +121,7 @@ class AllSchedulesRepositoryImpl(
             logW { "Mark schedule as paid failed, schedule $id not found" }
             Result.Error(
                 ScheduleError.SCHEDULE_NOT_FOUND,
-                UiText.StringResource(R.string.error_schedule_not_found)
+                UiText.StringResource(Res.string.error_schedule_not_found)
             )
         } catch (t: Throwable) {
             t.rethrowIfCoroutineCancellation()
@@ -128,7 +130,7 @@ class AllSchedulesRepositoryImpl(
                 ScheduleError.UNKNOWN,
                 t.localizedMessage?.let {
                     UiText.DynamicString(it)
-                } ?: UiText.StringResource(R.string.error_unknown)
+                } ?: UiText.StringResource(Res.string.error_unknown)
             )
         }
     }

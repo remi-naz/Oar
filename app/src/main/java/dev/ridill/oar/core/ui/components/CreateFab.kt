@@ -2,7 +2,6 @@ package dev.ridill.oar.core.ui.components
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -34,7 +33,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -42,7 +41,13 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.cd_close_menu
+import dev.ridill.oar.shared.resources.new_folder
+import dev.ridill.oar.shared.resources.new_schedule
+import dev.ridill.oar.shared.resources.new_transaction
 import kotlin.math.hypot
+import org.jetbrains.compose.resources.StringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -139,7 +144,7 @@ fun CreateFloatingActionMenu(
         },
         modifier = modifier,
     ) {
-        val closeMenuContentDesc = stringResource(R.string.cd_close_menu)
+        val closeMenuContentDesc = stringResource(Res.string.cd_close_menu)
         nonDefaultOptions.forEachIndexed { index, option ->
             FloatingActionButtonMenuItem(
                 modifier =
@@ -178,22 +183,22 @@ fun CreateFloatingActionMenu(
 }
 
 enum class CreateOption(
-    @param:StringRes val labelRes: Int,
+    val labelRes: StringResource,
     @param:DrawableRes val iconRes: Int,
     val default: Boolean,
 ) {
     CREATE_TRANSACTION(
-        labelRes = R.string.new_transaction,
+        labelRes = Res.string.new_transaction,
         iconRes = R.drawable.ic_outlined_money_add,
         default = true
     ),
     CREATE_SCHEDULE(
-        labelRes = R.string.new_schedule,
+        labelRes = Res.string.new_schedule,
         iconRes = R.drawable.ic_outlined_calendar_days,
         default = false
     ),
     CREATE_FOLDER(
-        labelRes = R.string.new_folder,
+        labelRes = Res.string.new_folder,
         iconRes = R.drawable.ic_outlined_folder,
         default = false
     );

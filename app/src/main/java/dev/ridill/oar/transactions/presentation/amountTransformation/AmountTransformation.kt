@@ -1,13 +1,16 @@
 package dev.ridill.oar.transactions.presentation.amountTransformation
 
-import androidx.annotation.StringRes
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.amount_transformation_label_divide_by
+import dev.ridill.oar.shared.resources.amount_transformation_label_multiplier
+import dev.ridill.oar.shared.resources.amount_transformation_label_percent
+import org.jetbrains.compose.resources.StringResource
 
 enum class AmountTransformation(
-    @StringRes val labelRes: Int,
+    val labelRes: StringResource,
     val symbol: String
 ) {
-    DIVIDE_BY(R.string.amount_transformation_label_divide_by, "/"),
-    MULTIPLIER(R.string.amount_transformation_label_multiplier, "x"),
-    PERCENT(R.string.amount_transformation_label_percent, "%")
+    DIVIDE_BY(Res.string.amount_transformation_label_divide_by, "/"),
+    MULTIPLIER(Res.string.amount_transformation_label_multiplier, "x"),
+    PERCENT(Res.string.amount_transformation_label_percent, "%")
 }

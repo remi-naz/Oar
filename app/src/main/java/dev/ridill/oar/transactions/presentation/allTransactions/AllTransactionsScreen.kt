@@ -1,7 +1,6 @@
 package dev.ridill.oar.transactions.presentation.allTransactions
 
 import androidx.activity.compose.BackHandler
-import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -61,8 +60,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextDecoration
@@ -71,6 +70,29 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_irreversible_message
+import dev.ridill.oar.shared.resources.all_transaction_search_placeholder
+import dev.ridill.oar.shared.resources.all_transactions_list_empty_message
+import dev.ridill.oar.shared.resources.cd_clear_search_query
+import dev.ridill.oar.shared.resources.cd_clear_transaction_selection
+import dev.ridill.oar.shared.resources.cd_filter_options
+import dev.ridill.oar.shared.resources.cd_more_options
+import dev.ridill.oar.shared.resources.cd_scroll_to_top
+import dev.ridill.oar.shared.resources.cd_see_cycle_aggregate
+import dev.ridill.oar.shared.resources.cd_toggle_selection
+import dev.ridill.oar.shared.resources.clear
+import dev.ridill.oar.shared.resources.clear_all
+import dev.ridill.oar.shared.resources.count_selected
+import dev.ridill.oar.shared.resources.delete_transactions_confirmation_title
+import dev.ridill.oar.shared.resources.filter
+import dev.ridill.oar.shared.resources.filter_section_more
+import dev.ridill.oar.shared.resources.filter_section_tags
+import dev.ridill.oar.shared.resources.filter_section_transaction_type
+import dev.ridill.oar.shared.resources.show_excluded_transactions
+import dev.ridill.oar.shared.resources.transaction_aggregation_confirmation_message
+import dev.ridill.oar.shared.resources.transaction_aggregation_confirmation_title
+import org.jetbrains.compose.resources.StringResource
 import dev.ridill.oar.aggregations.presentation.AmountAggregatesList
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.DatePattern
@@ -229,7 +251,7 @@ internal fun AllTransactionsScreen(
                 ) {
                     listEmptyIndicator(
                         isListEmpty = areTransactionsEmpty,
-                        messageRes = R.string.all_transactions_list_empty_message
+                        messageRes = Res.string.all_transactions_list_empty_message
                     )
 
                     repeat(transactionsLazyPagingItems.itemCount) { index ->
@@ -245,7 +267,7 @@ internal fun AllTransactionsScreen(
                                             modifier = Modifier
                                                 .clickable(
                                                     onClick = { actions.onCycleHeaderClick(item.cycle.id) },
-                                                    onClickLabel = stringResource(R.string.cd_see_cycle_aggregate)
+                                                    onClickLabel = stringResource(Res.string.cd_see_cycle_aggregate)
                                                 )
                                                 .animateItem()
                                         )
@@ -269,7 +291,7 @@ internal fun AllTransactionsScreen(
                                                     .performHapticFeedback(HapticFeedbackType.LongPress)
                                                 actions.onTransactionLongPress(item.id)
                                             },
-                                            onLongClickLabel = stringResource(R.string.cd_toggle_selection),
+                                            onLongClickLabel = stringResource(Res.string.cd_toggle_selection),
                                             note = item.note,
                                             amount = formatCurrency(
                                                 item.amount,
@@ -336,7 +358,7 @@ internal fun AllTransactionsScreen(
                     ) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_chevron_arrow_up),
-                            contentDescription = stringResource(R.string.cd_scroll_to_top),
+                            contentDescription = stringResource(Res.string.cd_scroll_to_top),
                         )
                     }
                 }
@@ -347,10 +369,10 @@ internal fun AllTransactionsScreen(
     if (state.showDeleteTransactionConfirmation) {
         ConfirmationDialog(
             title = pluralStringResource(
-                R.plurals.delete_transactions_confirmation_title,
+                Res.plurals.delete_transactions_confirmation_title,
                 state.selectedTransactionIds.size
             ),
-            content = stringResource(R.string.action_irreversible_message),
+            content = stringResource(Res.string.action_irreversible_message),
             onConfirm = actions::onDeleteTransactionConfirm,
             onDismiss = actions::onDeleteTransactionDismiss
         )
@@ -358,8 +380,8 @@ internal fun AllTransactionsScreen(
 
     if (state.showAggregationConfirmation) {
         ConfirmationDialog(
-            titleRes = R.string.transaction_aggregation_confirmation_title,
-            contentRes = R.string.transaction_aggregation_confirmation_message,
+            titleRes = Res.string.transaction_aggregation_confirmation_title,
+            contentRes = Res.string.transaction_aggregation_confirmation_message,
             onConfirm = actions::onAggregationConfirm,
             onDismiss = actions::onAggregationDismiss
         )
@@ -417,7 +439,7 @@ private fun AllTransactionsTopAppBar(
             placeholder = {
                 if (searchBarState.currentValue == SearchBarValue.Expanded) {
                     Text(
-                        text = stringResource(R.string.all_transaction_search_placeholder),
+                        text = stringResource(Res.string.all_transaction_search_placeholder),
                         modifier = Modifier
                             .clearAndSetSemantics {}
                     )
@@ -446,7 +468,7 @@ private fun AllTransactionsTopAppBar(
                     IconButton(onClick = onClearSearchQuery) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
-                            contentDescription = stringResource(R.string.cd_clear_search_query)
+                            contentDescription = stringResource(Res.string.cd_clear_search_query)
                         )
                     }
                 }
@@ -469,7 +491,7 @@ private fun AllTransactionsTopAppBar(
                 title = {
                     Text(
                         stringResource(
-                            R.string.count_selected,
+                            Res.string.count_selected,
                             selectionCount
                         )
                     )
@@ -478,7 +500,7 @@ private fun AllTransactionsTopAppBar(
                     IconButton(onClick = onDismissMultiSelectionMode) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
-                            contentDescription = stringResource(R.string.cd_clear_transaction_selection)
+                            contentDescription = stringResource(Res.string.cd_clear_transaction_selection)
                         )
                     }
                 },
@@ -486,7 +508,7 @@ private fun AllTransactionsTopAppBar(
                     IconButton(onClick = onMultiSelectionOptionsClick) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_more_vert),
-                            contentDescription = stringResource(R.string.cd_more_options)
+                            contentDescription = stringResource(Res.string.cd_more_options)
                         )
                     }
                 }
@@ -504,7 +526,7 @@ private fun AllTransactionsTopAppBar(
                     IconButton(onClick = onFilterOptionsClick) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_filter),
-                            contentDescription = stringResource(id = R.string.cd_filter_options)
+                            contentDescription = stringResource(resource = Res.string.cd_filter_options)
                         )
                     }
                 }
@@ -680,12 +702,12 @@ private fun FilterOptionsSheet(
                     .fillMaxWidth()
                     .padding(horizontal = MaterialTheme.spacing.medium)
             ) {
-                DisplaySmallText(stringResource(R.string.filter))
+                DisplaySmallText(stringResource(Res.string.filter))
                 TextButton(
                     onClick = onClearAllFiltersClick
                 ) {
                     Text(
-                        text = stringResource(R.string.clear_all),
+                        text = stringResource(Res.string.clear_all),
                         textDecoration = TextDecoration.Underline
                     )
                 }
@@ -697,7 +719,7 @@ private fun FilterOptionsSheet(
             )
 
             FilterSectionTitle(
-                resId = R.string.filter_section_tags,
+                resId = Res.string.filter_section_tags,
                 showClearOption = selectedTagFilterIds.isNotEmpty(),
                 onClearClick = { onTagFilterIdsChange(emptySet()) }
             )
@@ -709,9 +731,9 @@ private fun FilterOptionsSheet(
                     .padding(horizontal = MaterialTheme.spacing.medium)
             )
 
-            FilterSectionTitle(resId = R.string.filter_section_more)
+            FilterSectionTitle(resId = Res.string.filter_section_more)
             SwitchPreference(
-                titleRes = R.string.show_excluded_transactions,
+                titleRes = Res.string.show_excluded_transactions,
                 value = showExcluded,
                 onValueChange = onShowExcludedToggle
             )
@@ -721,7 +743,7 @@ private fun FilterOptionsSheet(
 
 @Composable
 private fun FilterSectionTitle(
-    @StringRes resId: Int,
+    resId: StringResource,
     modifier: Modifier = Modifier,
     showClearOption: Boolean = false,
     onClearClick: () -> Unit = {},
@@ -745,7 +767,7 @@ private fun FilterSectionTitle(
             ) {
                 TextButton(onClick = onClearClick) {
                     Text(
-                        text = stringResource(R.string.clear),
+                        text = stringResource(Res.string.clear),
                         textDecoration = TextDecoration.Underline
                     )
                 }
@@ -764,7 +786,7 @@ private fun TypeFilterSection(
     onTypeFilterSelect: (TransactionTypeFilter) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    FilterSectionTitle(R.string.filter_section_transaction_type)
+    FilterSectionTitle(Res.string.filter_section_transaction_type)
     val filterEntries = remember { TransactionTypeFilter.entries }
     val filterEntriesSize = remember(filterEntries) { filterEntries.size }
     SingleChoiceSegmentedButtonRow(

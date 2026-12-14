@@ -9,7 +9,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_amount_greater_than_pile_aggregate
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.service.NumberFormatter
@@ -137,7 +138,7 @@ class PileSweepOutViewModel(
 
             amountInputError.update {
                 if (amount > aggregate) UiText
-                    .StringResource(R.string.error_amount_greater_than_pile_aggregate)
+                    .StringResource(Res.string.error_amount_greater_than_pile_aggregate)
                 else null
             }
         }

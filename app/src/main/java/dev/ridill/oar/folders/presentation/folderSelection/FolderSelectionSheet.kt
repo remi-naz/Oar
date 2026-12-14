@@ -18,7 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -26,6 +26,13 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_confirm
+import dev.ridill.oar.shared.resources.cd_create_new_folder
+import dev.ridill.oar.shared.resources.clear_selection
+import dev.ridill.oar.shared.resources.create_new_folder
+import dev.ridill.oar.shared.resources.search_folder
+import dev.ridill.oar.shared.resources.select_folder
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.ui.components.ExcludedIconSmall
 import dev.ridill.oar.core.ui.components.ListItemLeadingContentContainer
@@ -47,9 +54,9 @@ fun FolderSelectionSheet(
     modifier: Modifier = Modifier
 ) {
     ListSearchSheetContent(
-        title = stringResource(R.string.select_folder),
+        title = stringResource(Res.string.select_folder),
         inputState = queryState,
-        placeholder = stringResource(R.string.search_folder),
+        placeholder = stringResource(Res.string.search_folder),
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
         additionalEndContent = {
@@ -59,7 +66,7 @@ fun FolderSelectionSheet(
                     .fillMaxWidth()
                     .padding(horizontal = MaterialTheme.spacing.medium)
             ) {
-                Text(stringResource(R.string.action_confirm))
+                Text(stringResource(Res.string.action_confirm))
             }
         }
     ) {
@@ -78,7 +85,7 @@ fun FolderSelectionSheet(
                         .align(Alignment.CenterEnd)
                 ) {
                     Text(
-                        text = stringResource(R.string.clear_selection),
+                        text = stringResource(Res.string.clear_selection),
                         textDecoration = TextDecoration.Underline
                     )
                 }
@@ -125,7 +132,7 @@ private fun NewFolderItem(
         trailingContent = {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_folder_add),
-                contentDescription = stringResource(R.string.cd_create_new_folder)
+                contentDescription = stringResource(Res.string.cd_create_new_folder)
             )
         },
         colors = ListItemDefaults.colors(
@@ -133,7 +140,7 @@ private fun NewFolderItem(
         ),
         elevation = ListItemDefaults.elevation(BottomSheetDefaults.Elevation),
     ) {
-        Text(stringResource(R.string.create_new_folder))
+        Text(stringResource(Res.string.create_new_folder))
     }
 }
 

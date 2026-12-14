@@ -6,7 +6,12 @@ import androidx.paging.PagingData
 import androidx.paging.filter
 import androidx.paging.map
 import dev.ridill.oar.core.data.db.withWriteTransaction
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_cycle_not_active
+import dev.ridill.oar.shared.resources.error_cycle_not_found
+import dev.ridill.oar.shared.resources.error_failed_to_start_cycle
+import dev.ridill.oar.shared.resources.error_illegal_cycle_action
+import dev.ridill.oar.shared.resources.error_unknown
 import dev.ridill.oar.aggregations.data.local.AggregationsDao
 import dev.ridill.oar.budgetCycles.data.local.BudgetCycleDao
 import dev.ridill.oar.budgetCycles.data.local.entity.BudgetCycleEntity
@@ -224,7 +229,7 @@ class BudgetCycleRepositoryImpl(
                 logE(t, TAG) { "scheduleLastCycleOrNew failed" }
                 Result.Error(
                     error = BudgetCycleError.UNKNOWN,
-                    message = UiText.StringResource(R.string.error_failed_to_start_cycle, true)
+                    message = UiText.StringResource(Res.string.error_failed_to_start_cycle, true)
                 )
             }
         }
@@ -271,14 +276,14 @@ class BudgetCycleRepositoryImpl(
             logE(t, TAG) { "createNewCycleAndScheduleCompletion" }
             Result.Error(
                 error = BudgetCycleError.CREATION_FAILED,
-                message = UiText.StringResource(R.string.error_failed_to_start_cycle, true)
+                message = UiText.StringResource(Res.string.error_failed_to_start_cycle, true)
             )
         } catch (t: Throwable) {
             t.rethrowIfCoroutineCancellation()
             logE(t, TAG) { "createNewCycleAndScheduleCompletion" }
             Result.Error(
                 error = BudgetCycleError.UNKNOWN,
-                message = UiText.StringResource(R.string.error_unknown, true)
+                message = UiText.StringResource(Res.string.error_unknown, true)
             )
         }
     }
@@ -373,32 +378,32 @@ class BudgetCycleRepositoryImpl(
             logE(t) { "completeCurrentCycleAndStartNext" }
             Result.Error(
                 error = BudgetCycleError.CYCLE_NOT_FOUND,
-                message = UiText.StringResource(R.string.error_cycle_not_found, true)
+                message = UiText.StringResource(Res.string.error_cycle_not_found, true)
             )
         } catch (t: CycleNotActiveThrowable) {
             logE(t) { "completeCurrentCycleAndStartNext" }
             Result.Error(
                 error = BudgetCycleError.CYCLE_NOT_ACTIVE,
-                message = UiText.StringResource(R.string.error_cycle_not_active, true)
+                message = UiText.StringResource(Res.string.error_cycle_not_active, true)
             )
         } catch (t: IllegalCycleThrowable) {
             logE(t) { "completeCurrentCycleAndStartNext" }
             Result.Error(
                 error = BudgetCycleError.ILLEGAL_CYCLE,
-                message = UiText.StringResource(R.string.error_illegal_cycle_action, true)
+                message = UiText.StringResource(Res.string.error_illegal_cycle_action, true)
             )
         } catch (t: CycleEntryCreationFailedThrowable) {
             logE(t) { "completeCurrentCycleAndStartNext" }
             Result.Error(
                 error = BudgetCycleError.CREATION_FAILED,
-                message = UiText.StringResource(R.string.error_failed_to_start_cycle, true)
+                message = UiText.StringResource(Res.string.error_failed_to_start_cycle, true)
             )
         } catch (t: Throwable) {
             logE(t) { "completeCurrentCycleAndStartNext" }
             t.rethrowIfCoroutineCancellation()
             Result.Error(
                 error = BudgetCycleError.UNKNOWN,
-                message = UiText.StringResource(R.string.error_unknown)
+                message = UiText.StringResource(Res.string.error_unknown)
             )
         }
     }

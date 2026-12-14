@@ -18,12 +18,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.cd_content_desc_on_date_append
+import dev.ridill.oar.shared.resources.cd_excluded_append
+import dev.ridill.oar.shared.resources.cd_pile_contribution_of_amount_towards_pile
+import dev.ridill.oar.shared.resources.contribution_source_from_pile
+import dev.ridill.oar.shared.resources.contribution_source_to_pile
+import dev.ridill.oar.shared.resources.pile_contribution_transaction_supporting_text
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
@@ -58,8 +65,8 @@ private fun Content(
         }
         Text(
             text = stringResource(
-                if (source == ContributionSource.SWEEP_OUT) R.string.contribution_source_from_pile
-                else R.string.contribution_source_to_pile,
+                if (source == ContributionSource.SWEEP_OUT) Res.string.contribution_source_from_pile
+                else Res.string.contribution_source_to_pile,
                 stringResource(source.labelRes),
                 pileName
             ),
@@ -91,7 +98,7 @@ private fun SupportingContent(
                     .size(IconSizeMedium)
             )
             Text(
-                text = stringResource(R.string.pile_contribution_transaction_supporting_text),
+                text = stringResource(Res.string.pile_contribution_transaction_supporting_text),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -108,7 +115,7 @@ private fun buildContributionContentDesc(
 ): String = buildString {
     append(
         stringResource(
-            R.string.cd_pile_contribution_of_amount_towards_pile,
+            Res.string.cd_pile_contribution_of_amount_towards_pile,
             amount,
             pileName
         )
@@ -116,7 +123,7 @@ private fun buildContributionContentDesc(
     append(String.WhiteSpace)
     append(
         stringResource(
-            R.string.cd_content_desc_on_date_append,
+            Res.string.cd_content_desc_on_date_append,
             timestamp.format(DatePattern.LongDate)
         )
     )
@@ -124,7 +131,7 @@ private fun buildContributionContentDesc(
     if (excluded) {
         append(",")
         append(String.WhiteSpace)
-        append(stringResource(R.string.cd_excluded_append))
+        append(stringResource(Res.string.cd_excluded_append))
     }
 }
 

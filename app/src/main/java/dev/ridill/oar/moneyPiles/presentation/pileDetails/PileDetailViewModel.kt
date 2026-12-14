@@ -5,7 +5,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.fund_added_to_pile
+import dev.ridill.oar.shared.resources.fund_withdrawn_from_pile
+import dev.ridill.oar.shared.resources.pile_deleted
+import dev.ridill.oar.shared.resources.pile_saved
+import dev.ridill.oar.shared.resources.pile_swept_out
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
@@ -161,8 +166,8 @@ class PileDetailViewModel(
 
     fun onAddEditPileResult(result: AddEditMoneyPileResult) = viewModelScope.launch {
         val message = when (result) {
-            AddEditMoneyPileResult.PILE_DELETED -> UiText.StringResource(R.string.pile_deleted)
-            AddEditMoneyPileResult.PILE_SAVED -> UiText.StringResource(R.string.pile_saved)
+            AddEditMoneyPileResult.PILE_DELETED -> UiText.StringResource(Res.string.pile_deleted)
+            AddEditMoneyPileResult.PILE_SAVED -> UiText.StringResource(Res.string.pile_saved)
         }
 
         eventBus.send(PileDetailEvent.ShowUiMessage(message))
@@ -173,8 +178,8 @@ class PileDetailViewModel(
             PileDetailEvent.ShowUiMessage(
                 UiText.StringResource(
                     when (result) {
-                        PileFundMovementResult.FUND_ADDED -> R.string.fund_added_to_pile
-                        PileFundMovementResult.FUND_WITHDRAWN -> R.string.fund_withdrawn_from_pile
+                        PileFundMovementResult.FUND_ADDED -> Res.string.fund_added_to_pile
+                        PileFundMovementResult.FUND_WITHDRAWN -> Res.string.fund_withdrawn_from_pile
                     }
                 )
             )
@@ -182,7 +187,7 @@ class PileDetailViewModel(
     }
 
     fun onPileSweptOut() = viewModelScope.launch {
-        eventBus.send(PileDetailEvent.ShowUiMessage(UiText.StringResource(R.string.pile_swept_out)))
+        eventBus.send(PileDetailEvent.ShowUiMessage(UiText.StringResource(Res.string.pile_swept_out)))
     }
 
     fun refreshDateNow() {

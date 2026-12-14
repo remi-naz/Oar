@@ -17,12 +17,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.mark_excluded_question
 import dev.ridill.oar.core.ui.theme.spacing
 
 @Composable
@@ -83,7 +85,7 @@ fun MarkExcludedSwitch(
                 .size(SwitchDefaults.IconSize)
         )
         Text(
-            text = stringResource(R.string.mark_excluded_question),
+            text = stringResource(Res.string.mark_excluded_question),
             style = style
         )
         Switch(

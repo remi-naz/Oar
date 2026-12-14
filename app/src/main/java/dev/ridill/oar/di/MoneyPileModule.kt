@@ -30,7 +30,6 @@ val moneyPileModule = module {
             db = get(),
             pileRepo = get(),
             transactionRepo = get(),
-            context = androidContext(),
         )
     }
     factoryOf(::PileSweepOutRepositoryImpl) bind PileSweepOutRepository::class

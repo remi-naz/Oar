@@ -4,7 +4,8 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_failed_to_schedule_cycle
 import dev.ridill.oar.budgetCycles.domain.cycleManager.CycleCompletionReceiver
 import dev.ridill.oar.budgetCycles.domain.cycleManager.CycleManager
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleError
@@ -49,7 +50,7 @@ class CycleAlarmManager(
         logE(t, CycleManager::class.simpleName)
         Result.Error(
             BudgetCycleError.CYCLE_SCHEDULE_FAILED,
-            UiText.StringResource(R.string.error_failed_to_schedule_cycle, true)
+            UiText.StringResource(Res.string.error_failed_to_schedule_cycle, true)
         )
     }
 

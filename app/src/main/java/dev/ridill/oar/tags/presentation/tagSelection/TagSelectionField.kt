@@ -44,7 +44,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
@@ -58,6 +58,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.create_colon_label
+import dev.ridill.oar.shared.resources.search_tag_placeholder
+import dev.ridill.oar.shared.resources.suggested
+import dev.ridill.oar.shared.resources.tags
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.ui.components.CollectFlowEffect
 import dev.ridill.oar.core.ui.components.ComponentViewModelScope
@@ -77,8 +82,8 @@ fun TagSelectionField(
     selectedIds: Set<Long>,
     onSelectedIdsChange: (Set<Long>) -> Unit,
     modifier: Modifier = Modifier,
-    label: String = stringResource(R.string.tags),
-    placeholder: String = stringResource(R.string.search_tag_placeholder),
+    label: String = stringResource(Res.string.tags),
+    placeholder: String = stringResource(Res.string.search_tag_placeholder),
     shape: Shape = MaterialTheme.shapes.medium,
 ) {
     if (LocalInspectionMode.current) return
@@ -123,8 +128,8 @@ fun TagSelectionField(
     selectedId: Long?,
     onSelectedIdChange: (Long?) -> Unit,
     modifier: Modifier = Modifier,
-    label: String = stringResource(R.string.tags),
-    placeholder: String = stringResource(R.string.search_tag_placeholder),
+    label: String = stringResource(Res.string.tags),
+    placeholder: String = stringResource(Res.string.search_tag_placeholder),
     shape: Shape = MaterialTheme.shapes.medium,
 ) {
     if (LocalInspectionMode.current) return
@@ -172,8 +177,8 @@ private fun TagSelectionField(
     onTagSelect: (Long) -> Unit,
     onNewTagIndicatorClick: (String) -> Unit,
     modifier: Modifier = Modifier,
-    label: String = stringResource(R.string.tags),
-    placeholder: String = stringResource(R.string.search_tag_placeholder),
+    label: String = stringResource(Res.string.tags),
+    placeholder: String = stringResource(Res.string.search_tag_placeholder),
     shape: Shape = MaterialTheme.shapes.medium,
 ) {
     val textMeasurer = rememberTextMeasurer()
@@ -288,7 +293,7 @@ private fun TagSelectionField(
         ) {
             Column {
                 Text(
-                    text = stringResource(R.string.suggested).uppercase(),
+                    text = stringResource(Res.string.suggested).uppercase(),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -306,7 +311,7 @@ private fun TagSelectionField(
                                     label = {
                                         Text(
                                             stringResource(
-                                                R.string.create_colon_label,
+                                                Res.string.create_colon_label,
                                                 tag.label
                                             )
                                         )

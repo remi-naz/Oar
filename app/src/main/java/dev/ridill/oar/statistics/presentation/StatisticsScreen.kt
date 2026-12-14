@@ -39,12 +39,21 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_cancel
+import dev.ridill.oar.shared.resources.action_done
+import dev.ridill.oar.shared.resources.cd_more_options
+import dev.ridill.oar.shared.resources.destination_budget_cycle_selection
+import dev.ridill.oar.shared.resources.destination_statistics
+import dev.ridill.oar.shared.resources.hide_excluded_transactions
+import dev.ridill.oar.shared.resources.show_excluded_transactions
+import dev.ridill.oar.shared.resources.statistics_reorder_cards
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelectionButton
 import dev.ridill.oar.core.domain.model.ChartSlice
@@ -111,13 +120,13 @@ fun StatisticsScreen(
             .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
         topBar = {
             MediumFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.destination_statistics)) },
+                title = { Text(stringResource(Res.string.destination_statistics)) },
                 navigationIcon = {
                     if (state.isReordering) {
                         IconButton(onClick = actions::onReorderCancel) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
-                                contentDescription = stringResource(R.string.action_cancel)
+                                contentDescription = stringResource(Res.string.action_cancel)
                             )
                         }
                     } else {
@@ -129,7 +138,7 @@ fun StatisticsScreen(
                         IconButton(onClick = actions::onReorderDone) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_check),
-                                contentDescription = stringResource(R.string.action_done)
+                                contentDescription = stringResource(Res.string.action_done)
                             )
                         }
                     } else {
@@ -142,7 +151,7 @@ fun StatisticsScreen(
                             IconButton(onClick = { menuExpanded = true }) {
                                 Icon(
                                     imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_more_vert),
-                                    contentDescription = stringResource(R.string.cd_more_options)
+                                    contentDescription = stringResource(Res.string.cd_more_options)
                                 )
                             }
                             DropdownMenu(
@@ -153,8 +162,8 @@ fun StatisticsScreen(
                                     text = {
                                         Text(
                                             stringResource(
-                                                if (state.showExcluded) R.string.hide_excluded_transactions
-                                                else R.string.show_excluded_transactions
+                                                if (state.showExcluded) Res.string.hide_excluded_transactions
+                                                else Res.string.show_excluded_transactions
                                             )
                                         )
                                     },
@@ -165,7 +174,7 @@ fun StatisticsScreen(
                                 )
                                 if (!state.isEmpty) {
                                     DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.statistics_reorder_cards)) },
+                                        text = { Text(stringResource(Res.string.statistics_reorder_cards)) },
                                         onClick = {
                                             menuExpanded = false
                                             actions.onReorderStart()
@@ -226,7 +235,7 @@ fun StatisticsScreen(
                             trailingIcon = {
                                 Icon(
                                     imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_arrow_down),
-                                    contentDescription = stringResource(R.string.destination_budget_cycle_selection)
+                                    contentDescription = stringResource(Res.string.destination_budget_cycle_selection)
                                 )
                             }
                         )

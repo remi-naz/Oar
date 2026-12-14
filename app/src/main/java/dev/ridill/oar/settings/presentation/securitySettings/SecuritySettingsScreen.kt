@@ -18,8 +18,18 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.app_name
+import dev.ridill.oar.shared.resources.auto_lock_after
+import dev.ridill.oar.shared.resources.destination_security_settings
+import dev.ridill.oar.shared.resources.preference_app_lock
+import dev.ridill.oar.shared.resources.preference_app_lock_summary
+import dev.ridill.oar.shared.resources.preference_exact_alarm_permission
+import dev.ridill.oar.shared.resources.preference_exact_alarm_permission_summary
+import dev.ridill.oar.shared.resources.preference_screen_security
+import dev.ridill.oar.shared.resources.preference_screen_security_summary
 import dev.ridill.oar.core.ui.components.BackArrowButton
 import dev.ridill.oar.core.ui.components.LabelledRadioButton
 import dev.ridill.oar.core.ui.components.OarScaffold
@@ -42,7 +52,7 @@ fun SecuritySettingsScreen(
     OarScaffold(
         topBar = {
             MediumFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.destination_security_settings)) },
+                title = { Text(stringResource(Res.string.destination_security_settings)) },
                 navigationIcon = { BackArrowButton(onClick = navigateUp) },
                 scrollBehavior = topAppBarScrollBehavior
             )
@@ -58,10 +68,10 @@ fun SecuritySettingsScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             SwitchPreference(
-                titleRes = R.string.preference_app_lock,
+                titleRes = Res.string.preference_app_lock,
                 summary = stringResource(
-                    R.string.preference_app_lock_summary,
-                    stringResource(R.string.app_name)
+                    Res.string.preference_app_lock_summary,
+                    stringResource(Res.string.app_name)
                 ),
                 value = state.appLockEnabled,
                 onValueChange = actions::onAppLockToggle
@@ -80,10 +90,10 @@ fun SecuritySettingsScreen(
 
                     if (state.exactAlarmPermissionRequired) {
                         SimpleSettingsPreference(
-                            titleRes = R.string.preference_exact_alarm_permission,
+                            titleRes = Res.string.preference_exact_alarm_permission,
                             summary = stringResource(
-                                R.string.preference_exact_alarm_permission_summary,
-                                stringResource(R.string.app_name)
+                                Res.string.preference_exact_alarm_permission_summary,
+                                stringResource(Res.string.app_name)
                             ),
                             leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_clock),
                             onClick = actions::onExactAlarmPermissionClick
@@ -95,8 +105,8 @@ fun SecuritySettingsScreen(
             }
 
             SwitchPreference(
-                titleRes = R.string.preference_screen_security,
-                summary = stringResource(R.string.preference_screen_security_summary),
+                titleRes = Res.string.preference_screen_security,
+                summary = stringResource(Res.string.preference_screen_security_summary),
                 value = state.screenSecurityEnabled,
                 onValueChange = actions::onScreenSecurityToggle
             )
@@ -113,7 +123,7 @@ private fun AutoLockIntervalSelection(
     Column(
         modifier = modifier
     ) {
-        SimpleSettingsPreference(titleRes = R.string.auto_lock_after)
+        SimpleSettingsPreference(titleRes = Res.string.auto_lock_after)
         AppAutoLockInterval.entries.forEach { interval ->
             LabelledRadioButton(
                 label = stringResource(interval.labelRes),

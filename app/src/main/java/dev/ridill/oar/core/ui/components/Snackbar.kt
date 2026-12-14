@@ -21,7 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import dev.ridill.oar.core.domain.model.UiText
-import dev.ridill.oar.core.ui.util.asString
+import dev.ridill.oar.core.ui.util.getString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -147,7 +147,7 @@ class SnackbarController(
                 isError = message.isErrorText,
                 actionLabel = actionLabel,
                 duration = duration,
-                message = message.asString(context),
+                message = message.getString(),
                 withDismissAction = withDismissAction
             )
 

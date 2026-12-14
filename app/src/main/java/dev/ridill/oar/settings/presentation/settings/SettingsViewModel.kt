@@ -4,7 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zhuinden.flowcombinetuplekt.combineTuple
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_clear_local_data_failed
+import dev.ridill.oar.shared.resources.error_sign_out_failed
+import dev.ridill.oar.shared.resources.sign_in_success
 import dev.ridill.oar.account.domain.repository.AuthRepository
 import dev.ridill.oar.account.presentation.util.CredentialService
 import dev.ridill.oar.core.domain.model.Result
@@ -143,7 +146,7 @@ class SettingsViewModel(
             }
 
             is Result.Success -> {
-                eventBus.send(SettingsEvent.ShowUiMessage(UiText.StringResource(R.string.sign_in_success)))
+                eventBus.send(SettingsEvent.ShowUiMessage(UiText.StringResource(Res.string.sign_in_success)))
             }
         }
     }
@@ -181,7 +184,7 @@ class SettingsViewModel(
                     if (authRepo.signUserOut() is Result.Error) {
                         eventBus.send(
                             SettingsEvent.ShowUiMessage(
-                                UiText.StringResource(R.string.error_sign_out_failed, true)
+                                UiText.StringResource(Res.string.error_sign_out_failed, true)
                             )
                         )
                         // Keep the data if the account is still signed in
@@ -203,7 +206,7 @@ class SettingsViewModel(
             logE(t) { "Failed to clear local data" }
             eventBus.send(
                 SettingsEvent.ShowUiMessage(
-                    UiText.StringResource(R.string.error_clear_local_data_failed, true)
+                    UiText.StringResource(Res.string.error_clear_local_data_failed, true)
                 )
             )
         }

@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -33,6 +33,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.cd_content_desc_on_date_append
+import dev.ridill.oar.shared.resources.cd_credit_of_amount
+import dev.ridill.oar.shared.resources.cd_credit_of_amount_for_note
+import dev.ridill.oar.shared.resources.cd_debit_of_amount
+import dev.ridill.oar.shared.resources.cd_debit_of_amount_for_note
+import dev.ridill.oar.shared.resources.cd_excluded_append
+import dev.ridill.oar.shared.resources.cd_new_transaction_fab
+import dev.ridill.oar.shared.resources.cd_transaction_list_item_folder_append
+import dev.ridill.oar.shared.resources.cd_transaction_list_item_tag_append
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.ui.resources.color
 import dev.ridill.oar.core.ui.resources.creditOrDebitLabel
@@ -155,8 +165,8 @@ private fun buildContentDesc(
         append(
             stringResource(
                 when (movement) {
-                    FundMovement.IN -> R.string.cd_credit_of_amount_for_note
-                    FundMovement.OUT -> R.string.cd_debit_of_amount_for_note
+                    FundMovement.IN -> Res.string.cd_credit_of_amount_for_note
+                    FundMovement.OUT -> Res.string.cd_debit_of_amount_for_note
                 },
                 amount,
                 note
@@ -166,32 +176,32 @@ private fun buildContentDesc(
         append(
             stringResource(
                 when (movement) {
-                    FundMovement.IN -> R.string.cd_credit_of_amount
-                    FundMovement.OUT -> R.string.cd_debit_of_amount
+                    FundMovement.IN -> Res.string.cd_credit_of_amount
+                    FundMovement.OUT -> Res.string.cd_debit_of_amount
                 },
                 amount
             )
         )
     }
     append(String.WhiteSpace)
-    append(stringResource(R.string.cd_content_desc_on_date_append, timestampFormatted))
+    append(stringResource(Res.string.cd_content_desc_on_date_append, timestampFormatted))
 
     if (excluded) {
         append(",")
         append(String.WhiteSpace)
-        append(stringResource(R.string.cd_excluded_append))
+        append(stringResource(Res.string.cd_excluded_append))
     }
 
     tag?.let {
         append(",")
         append(String.WhiteSpace)
-        append(stringResource(R.string.cd_transaction_list_item_tag_append, it.name))
+        append(stringResource(Res.string.cd_transaction_list_item_tag_append, it.name))
     }
 
     folder?.let {
         append(",")
         append(String.WhiteSpace)
-        append(stringResource(R.string.cd_transaction_list_item_folder_append, it.name))
+        append(stringResource(Res.string.cd_transaction_list_item_folder_append, it.name))
     }
 }
 
@@ -412,7 +422,7 @@ fun NewTransactionFab(
     ) {
         Icon(
             imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_money_add),
-            contentDescription = stringResource(R.string.cd_new_transaction_fab)
+            contentDescription = stringResource(Res.string.cd_new_transaction_fab)
         )
     }
 }

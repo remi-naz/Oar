@@ -21,11 +21,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_done
+import dev.ridill.oar.shared.resources.pile_color_selection_label
+import dev.ridill.oar.shared.resources.pile_icon_selection_label
 import dev.ridill.oar.core.ui.components.HorizontalColorSelectionList
 import dev.ridill.oar.core.ui.components.OarModalBottomSheet
 import dev.ridill.oar.core.ui.components.SpacerMedium
@@ -85,7 +88,7 @@ private fun IconColorSelectionSheetContent(
         )
 
         SpacerSmall()
-        SectionLabel(stringResource(R.string.pile_icon_selection_label))
+        SectionLabel(stringResource(Res.string.pile_icon_selection_label))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(
                 MaterialTheme.spacing.small,
@@ -115,7 +118,7 @@ private fun IconColorSelectionSheetContent(
 
         SpacerMedium()
 
-        SectionLabel(text = stringResource(R.string.pile_color_selection_label))
+        SectionLabel(text = stringResource(Res.string.pile_color_selection_label))
         HorizontalColorSelectionList(
             onColorSelect = { colorState = it },
             selectedColorCode = { colorState.toArgb() },
@@ -131,7 +134,7 @@ private fun IconColorSelectionSheetContent(
                 .padding(horizontal = MaterialTheme.spacing.medium)
         ) {
             Text(
-                text = stringResource(R.string.action_done),
+                text = stringResource(Res.string.action_done),
                 overflow = TextOverflow.Ellipsis
             )
         }

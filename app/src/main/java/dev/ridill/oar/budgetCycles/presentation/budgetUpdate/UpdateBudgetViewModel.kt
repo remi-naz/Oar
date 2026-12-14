@@ -7,7 +7,8 @@ import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_invalid_amount
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
@@ -57,7 +58,7 @@ class UpdateBudgetViewModel(
         if (longValue <= -1L) {
             _budgetInputError.update {
                 UiText.StringResource(
-                    R.string.error_invalid_amount,
+                    Res.string.error_invalid_amount,
                     true
                 )
             }

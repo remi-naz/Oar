@@ -3,13 +3,19 @@ package dev.ridill.oar.folders.presentation.nav
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.paging.compose.collectAsLazyPagingItems
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.action_undo
+import dev.ridill.oar.shared.resources.folder_archived
+import dev.ridill.oar.shared.resources.folder_unarchived
+import dev.ridill.oar.shared.resources.transaction_folder_deleted
+import dev.ridill.oar.shared.resources.transaction_folder_updated
+import dev.ridill.oar.shared.resources.transaction_removed_from_this_folder
 import dev.ridill.oar.core.ui.components.CollectFlowEffect
 import dev.ridill.oar.core.ui.components.rememberSnackbarController
 import dev.ridill.oar.core.ui.navigation.AddEditFolderSheetRoute
@@ -28,7 +34,7 @@ import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
 import dev.ridill.oar.core.ui.navigation.LocalResultBus
 import dev.ridill.oar.core.ui.navigation.OarNavigator
 import dev.ridill.oar.core.ui.navigation.ResultEffect
-import dev.ridill.oar.core.ui.util.asString
+import dev.ridill.oar.core.ui.util.getString
 import dev.ridill.oar.folders.presentation.addEditFolder.AddEditFolderSheet
 import dev.ridill.oar.folders.presentation.addEditFolder.AddEditFolderViewModel
 import dev.ridill.oar.folders.presentation.allFolders.AllFoldersScreen
@@ -55,11 +61,11 @@ fun EntryProviderScope<NavKey>.folderEntries(navigator: OarNavigator) {
         ResultEffect<FolderSavedResult> { result ->
             navigator.navigate(FolderDetailsRoute(result.id))
         }
-        val folderDeletedMessage = stringResource(R.string.transaction_folder_deleted)
+        val folderDeletedMessage = stringResource(Res.string.transaction_folder_deleted)
         ResultEffect<FolderDeletedResult> { _ ->
             snackbarController.showSnackbar(folderDeletedMessage)
         }
-        val folderArchivedMessage = stringResource(R.string.folder_archived)
+        val folderArchivedMessage = stringResource(Res.string.folder_archived)
         ResultEffect<FolderArchivedResult> { _ ->
             snackbarController.showSnackbar(folderArchivedMessage)
         }
@@ -92,21 +98,21 @@ fun EntryProviderScope<NavKey>.folderEntries(navigator: OarNavigator) {
         ResultEffect<AddEditScheduleResult> { result ->
             viewModel.onAddEditScheduleNavResult(result)
         }
-        val folderUpdatedMessage = stringResource(R.string.transaction_folder_updated)
+        val folderUpdatedMessage = stringResource(Res.string.transaction_folder_updated)
         ResultEffect<FolderSavedResult> { _ ->
             snackbarController.showSnackbar(folderUpdatedMessage)
         }
 
-        val folderUnarchivedMessage = stringResource(R.string.folder_unarchived)
+        val folderUnarchivedMessage = stringResource(Res.string.folder_unarchived)
         val transactionRemovedMessage = pluralStringResource(
-            R.plurals.transaction_removed_from_this_folder, 1
+            Res.plurals.transaction_removed_from_this_folder, 1
         )
-        val undoActionLabel = stringResource(R.string.action_undo)
+        val undoActionLabel = stringResource(Res.string.action_undo)
         CollectFlowEffect(viewModel.events, context, snackbarController) { event ->
             when (event) {
                 is FolderDetailsViewModel.FolderDetailsEvent.ShowUiMessage -> {
                     snackbarController.showSnackbar(
-                        event.uiText.asString(context),
+                        event.uiText.getString(),
                         event.uiText.isErrorText
                     )
                 }
