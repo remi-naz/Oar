@@ -24,8 +24,8 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
-import java.io.IOException
 import kotlin.time.Instant
+import okio.IOException
 
 class PreferencesManagerImpl(
     private val dataStore: DataStore<Preferences>

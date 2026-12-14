@@ -2,6 +2,7 @@ package dev.ridill.oar.core.data.db
 
 import androidx.room.AutoMigration
 import androidx.room.Database
+import androidx.room.ProvidedAutoMigrationSpec
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.AutoMigrationSpec
@@ -36,7 +37,6 @@ import dev.ridill.oar.tags.data.local.TagsDao
 import dev.ridill.oar.tags.data.local.entity.TagEntity
 import dev.ridill.oar.tags.data.local.entity.TagFtsEntity
 import dev.ridill.oar.tags.data.local.entity.TagTrigramEntity
-import dev.ridill.oar.tags.domain.util.TextNormalizer
 import dev.ridill.oar.tags.domain.util.TrigramGenerator
 import dev.ridill.oar.transactions.data.local.TransactionDao
 import dev.ridill.oar.transactions.data.local.entity.TransactionEntity
@@ -125,10 +125,12 @@ class FtsIndexRebuildSpec : AutoMigrationSpec {
  * empty until each tag is next written - this backfills it from every tag that already exists,
  * batched inside one transaction so large tag lists don't hold everything in memory at once.
  */
-class TagTrigramBackfillSpec : AutoMigrationSpec {
-    // Not part of the Hilt graph - Room instantiates AutoMigrationSpecs itself via a no-arg
-    // constructor, so these are built directly rather than injected.
-    private val trigramGenerator = TrigramGenerator(TextNormalizer())
+@ProvidedAutoMigrationSpec
+class TagTrigramBackfillSpec(
+    // Provided to the database builder, because Room can only create specs with no-arg
+    // constructors itself
+    private val trigramGenerator: TrigramGenerator
+) : AutoMigrationSpec {
 
     // Overrides the SQLiteConnection variant: with a SQLiteDriver configured, Room never calls the
     // SupportSQLiteDatabase one. Room already runs auto-migrations inside a transaction.

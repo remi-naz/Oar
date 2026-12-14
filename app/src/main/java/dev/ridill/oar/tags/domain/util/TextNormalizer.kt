@@ -1,12 +1,14 @@
 package dev.ridill.oar.tags.domain.util
 
-import java.text.Normalizer
+import dev.ridill.oar.core.domain.service.UnicodeNormalizer
 
-class TextNormalizer {
+class TextNormalizer(
+    private val unicodeNormalizer: UnicodeNormalizer
+) {
     private val combiningMarksRegex = Regex("\\p{Mn}+")
     private val tokenSplitRegex = Regex("\\W+")
 
-    fun normalize(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFD)
+    fun normalize(text: String): String = unicodeNormalizer.decompose(text)
         .replace(combiningMarksRegex, "")
         .lowercase()
         .trim()

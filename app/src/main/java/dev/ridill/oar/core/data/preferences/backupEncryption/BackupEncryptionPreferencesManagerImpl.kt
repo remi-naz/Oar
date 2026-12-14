@@ -11,7 +11,7 @@ import dev.ridill.oar.core.domain.util.logE
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.mapLatest
-import java.io.IOException
+import okio.IOException
 
 internal class BackupEncryptionPreferencesManagerImpl(
     private val dataStore: DataStore<Preferences>

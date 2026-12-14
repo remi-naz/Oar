@@ -20,6 +20,7 @@ import dev.ridill.oar.schedules.data.local.SchedulePagingSource
 import dev.ridill.oar.schedules.data.local.SchedulesDao
 import dev.ridill.oar.schedules.data.toScheduleItem
 import dev.ridill.oar.schedules.domain.model.ScheduleListItemUiModel
+import dev.ridill.oar.schedules.domain.model.ScheduleSeparator
 import dev.ridill.oar.schedules.domain.repository.AllSchedulesRepository
 import dev.ridill.oar.schedules.domain.repository.ScheduleError
 import dev.ridill.oar.schedules.domain.repository.SchedulesRepository
@@ -84,21 +85,21 @@ class AllSchedulesRepositoryImpl(
                                 ?.isSameMonthAs(currentMonthStartDateTime) != true
                                     && after?.nextPaymentTimestamp
                                 ?.isSameMonthAs(currentMonthStartDateTime) == true
-                                -> ScheduleListItemUiModel.TypeSeparator(UiText.StringResource(R.string.this_month))
+                                -> ScheduleListItemUiModel.TypeSeparator(ScheduleSeparator.THIS_MONTH)
 
                             before?.nextPaymentTimestamp?.let { it < currentMonthStartDateTime } != true
                                     && after?.nextPaymentTimestamp?.let { it < currentMonthStartDateTime } == true
-                                -> ScheduleListItemUiModel.TypeSeparator(UiText.StringResource(R.string.past_due))
+                                -> ScheduleListItemUiModel.TypeSeparator(ScheduleSeparator.PAST_DUE)
 
                             before?.nextPaymentTimestamp?.let { it > nextMonthStartDateTime } != true
                                     && after?.nextPaymentTimestamp?.let { it > nextMonthStartDateTime } == true
-                                -> ScheduleListItemUiModel.TypeSeparator(UiText.StringResource(R.string.upcoming))
+                                -> ScheduleListItemUiModel.TypeSeparator(ScheduleSeparator.UPCOMING)
 
                             (before == null
                                     || before.nextPaymentTimestamp != null)
                                     && after != null
                                     && after.nextPaymentTimestamp == null ->
-                                ScheduleListItemUiModel.TypeSeparator(UiText.StringResource(R.string.retired))
+                                ScheduleListItemUiModel.TypeSeparator(ScheduleSeparator.RETIRED)
 
                             else -> null
                         }

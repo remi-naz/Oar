@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
-import java.io.IOException
+import okio.IOException
 
 class AnimPreferencesManagerImpl(
     private val dataStore: DataStore<Preferences>

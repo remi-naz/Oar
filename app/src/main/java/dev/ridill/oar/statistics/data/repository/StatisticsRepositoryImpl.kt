@@ -1,6 +1,5 @@
 package dev.ridill.oar.statistics.data.repository
 
-import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.aggregations.data.local.AggregationsDao
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.core.domain.model.Currency
@@ -19,6 +18,7 @@ import dev.ridill.oar.statistics.domain.model.StatisticsCardConfig
 import dev.ridill.oar.statistics.domain.model.TagSpend
 import dev.ridill.oar.statistics.domain.repository.StatisticsRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -61,13 +61,10 @@ internal class StatisticsRepositoryImpl(
         cycleId: Long,
         currency: Currency,
         addExcluded: Boolean
-    ): Flow<Double> = combineTuple(
+    ): Flow<Double> = combine(
         getCycleBudget(cycleId),
         getTransactionsSum(cycleId, currency, addExcluded, FundMovement.IN),
-    ).mapLatest { (
-                      budget,
-                      credits,
-                  ) ->
+    ) { budget, credits ->
         budget + credits
     }.distinctUntilChanged()
 

@@ -20,6 +20,7 @@ import dev.ridill.oar.core.data.db.FtsQueryFormatter
 import dev.ridill.oar.core.data.db.MIGRATION_5_6
 import dev.ridill.oar.core.data.db.MIGRATION_6_7
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.data.db.TagTrigramBackfillSpec
 import dev.ridill.oar.core.data.logging.LogFileManager
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.data.preferences.PreferencesManagerImpl
@@ -59,7 +60,7 @@ import org.koin.dsl.module
 private const val DB_TAG = "OarDatabase"
 
 val appModule = module {
-    single { buildOarDatabase(androidContext()) }
+    single { buildOarDatabase(androidContext(), TagTrigramBackfillSpec(get())) }
 
     single(OarQualifier.AppPreferences) {
         androidContext().buildPreferencesDataStore(PreferencesManager.NAME)
@@ -128,7 +129,10 @@ val appModule = module {
     }
 }
 
-private fun buildOarDatabase(context: Context): OarDatabase = Room
+private fun buildOarDatabase(
+    context: Context,
+    tagTrigramBackfillSpec: TagTrigramBackfillSpec
+): OarDatabase = Room
     .databaseBuilder(
         context = context,
         klass = OarDatabase::class.java,
@@ -137,6 +141,7 @@ private fun buildOarDatabase(context: Context): OarDatabase = Room
     // Platform SQLite through the KMP driver API: same SQLite build and FTS support as before
     .setDriver(AndroidSQLiteDriver())
     .addMigrations(MIGRATION_5_6, MIGRATION_6_7)
+    .addAutoMigrationSpec(tagTrigramBackfillSpec)
     .fallbackToDestructiveMigration(dropAllTables = false)
     .addCallback(object : RoomDatabase.Callback() {
         // SQLiteConnection overrides: with a driver, Room never calls the SupportSQLiteDatabase ones

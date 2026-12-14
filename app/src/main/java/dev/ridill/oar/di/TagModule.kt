@@ -1,6 +1,8 @@
 package dev.ridill.oar.di
 
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.data.service.JdkUnicodeNormalizer
+import dev.ridill.oar.core.domain.service.UnicodeNormalizer
 import dev.ridill.oar.tags.data.local.TagPagedQueryBuilder
 import dev.ridill.oar.tags.data.repository.TagsRepositoryImpl
 import dev.ridill.oar.tags.domain.repository.TagsRepository
@@ -17,6 +19,7 @@ val tagModule = module {
     factory { get<OarDatabase>().tagsDao() }
     factory { get<OarDatabase>().tagTrigramDao() }
     factoryOf(::TagPagedQueryBuilder)
+    factory<UnicodeNormalizer> { JdkUnicodeNormalizer() }
     factoryOf(::TextNormalizer)
     factoryOf(::TrigramGenerator)
     factory<TagsRepository> {
