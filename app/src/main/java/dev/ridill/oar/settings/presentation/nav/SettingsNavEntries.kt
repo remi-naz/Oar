@@ -160,7 +160,8 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
             navigateUp = navigator::goBack,
             launchUriInBrowser = {
                 context.startActivity(Intent(Intent.ACTION_VIEW, it.toUri()))
-            }
+            },
+            appVersionName = BuildUtil.versionName
         )
     }
 

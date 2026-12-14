@@ -27,12 +27,6 @@ object BuildUtil {
     val isApiLevelAtLeast30: Boolean
         get() = Build.VERSION.SDK_INT >= 30
 
-    val isApiLevelAtLeastTiramisu: Boolean
-        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-
-    fun isDynamicColorsSupported(): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-
     fun isNotificationRuntimePermissionNeeded(): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 }
