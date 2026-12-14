@@ -37,6 +37,23 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
 
+    compilerOptions {
+        // Same opt-ins as app, for the moved ViewModels and UI
+        optIn.addAll(
+            "androidx.compose.animation.ExperimentalAnimationApi",
+            "androidx.compose.ui.ExperimentalComposeUiApi",
+            "androidx.compose.foundation.ExperimentalFoundationApi",
+            "androidx.compose.material3.ExperimentalMaterial3Api",
+            "androidx.compose.foundation.layout.ExperimentalLayoutApi",
+            "kotlinx.coroutines.ExperimentalCoroutinesApi",
+            "kotlinx.coroutines.FlowPreview",
+            "androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi",
+            "androidx.compose.ui.text.ExperimentalTextApi",
+            "androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi",
+            "kotlinx.serialization.ExperimentalSerializationApi",
+        )
+    }
+
     sourceSets {
         commonMain.dependencies {
             implementation(libs.org.jetbrains.kotlinx.coroutines.core)
@@ -75,6 +92,10 @@ kotlin {
             implementation(libs.androidx.room.paging)
             implementation(libs.androidx.sqlite.core)
             implementation(libs.androidx.datastore.preferences.core)
+        }
+        androidMain.dependencies {
+            // WindowCompat for the status bar appearance
+            implementation(libs.androidx.core.ktx)
         }
         commonTest.dependencies {
             implementation(libs.org.jetbrains.kotlin.test)

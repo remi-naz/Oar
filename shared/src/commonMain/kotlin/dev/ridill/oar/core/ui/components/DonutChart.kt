@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.core.domain.model.ChartSlice
 import dev.ridill.oar.core.domain.util.Zero
+import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.sin
@@ -150,7 +151,7 @@ private fun pieSlicePath(
     if (sweep <= 0f || sweep >= FULL_CIRCLE_DEGREES) return null
 
     // Angle that equals half the gap, measured at the outer rim.
-    val halfGapAngle = Math.toDegrees((halfGap / radius).toDouble()).toFloat()
+    val halfGapAngle = radiansToDegrees((halfGap / radius).toDouble()).toFloat()
 
     val edgeStartAngle = startAngle + halfGapAngle
     val edgeEndAngle = startAngle + sweep - halfGapAngle
@@ -161,11 +162,11 @@ private fun pieSlicePath(
     // Each fillet uses up filletAngleOffset of the outer arc at both ends. Past 180 degrees
     // the slice is wide enough for any fillet, so the sine is capped at its peak.
     val halfEdgeSweepSin = sin(
-        Math.toRadians((minOf(edgeSweep, 180f) / 2f).toDouble())
+        degreesToRadians((minOf(edgeSweep, 180f) / 2f).toDouble())
     ).toFloat()
     val maxFilletForSweep = radius * halfEdgeSweepSin / (1f + halfEdgeSweepSin)
     val fillet = cornerRadius.coerceIn(0f, minOf(radius / 4f, maxFilletForSweep))
-    val filletAngleOffset = Math.toDegrees(
+    val filletAngleOffset = radiansToDegrees(
         asin((fillet / (radius - fillet)).toDouble().coerceIn(-1.0, 1.0))
     ).toFloat()
     val startFilletCenter = polar(center, edgeStartAngle + filletAngleOffset, radius - fillet)
@@ -204,7 +205,7 @@ private fun polar(
     angleDegrees: Float,
     distance: Float
 ): Offset {
-    val rad = Math.toRadians(angleDegrees.toDouble())
+    val rad = degreesToRadians(angleDegrees.toDouble())
     return Offset(
         x = from.x + distance * cos(rad).toFloat(),
         y = from.y + distance * sin(rad).toFloat()
@@ -218,3 +219,8 @@ private const val PIE_START_ANGLE_DEGREES = -90f
 private val DefaultDonutSize = 148.dp
 private val DefaultSliceCornerRadius = 4.dp
 private val DefaultSliceGap = 0.dp
+
+// Same factors as java.lang.Math.toDegrees and toRadians
+private fun radiansToDegrees(radians: Double): Double = radians * (180.0 / PI)
+
+private fun degreesToRadians(degrees: Double): Double = degrees * (PI / 180.0)

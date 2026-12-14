@@ -3,7 +3,8 @@ package dev.ridill.oar.core.ui.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
-import androidx.core.graphics.ColorUtils
+import kotlin.math.abs
+import kotlin.math.floor
 
 val PrimaryBrandColor = Color(0xFF466644)
 val onPrimaryBrandColor = Color(0xFFE3F5BD)
@@ -356,9 +357,60 @@ private const val ON_CONTAINER_LIGHTNESS_LIGHT = 0.20f
 private const val ON_CONTAINER_LIGHTNESS_DARK = 0.90f
 
 fun Color.adjustedContentColor(): Color {
-    val hsl = FloatArray(3)
-    ColorUtils.colorToHSL(this.toArgb(), hsl)
+    val hsl = colorToHsl(this.toArgb())
     hsl[2] = if (this.luminance() >= 0.4f) ON_CONTAINER_LIGHTNESS_LIGHT
     else ON_CONTAINER_LIGHTNESS_DARK
-    return Color(ColorUtils.HSLToColor(hsl))
+    return Color(hslToColor(hsl))
 }
+
+// Same conversions as androidx.core's ColorUtils.colorToHSL and HSLToColor, which are Android-only
+
+internal fun colorToHsl(argb: Int): FloatArray {
+    val rf = ((argb shr 16) and 0xFF) / 255f
+    val gf = ((argb shr 8) and 0xFF) / 255f
+    val bf = (argb and 0xFF) / 255f
+    val max = maxOf(rf, gf, bf)
+    val min = minOf(rf, gf, bf)
+    val deltaMaxMin = max - min
+    var h: Float
+    val s: Float
+    val l = (max + min) / 2f
+    if (max == min) {
+        h = 0f
+        s = 0f
+    } else {
+        h = when (max) {
+            rf -> ((gf - bf) / deltaMaxMin) % 6f
+            gf -> ((bf - rf) / deltaMaxMin) + 2f
+            else -> ((rf - gf) / deltaMaxMin) + 4f
+        }
+        s = deltaMaxMin / (1f - abs(2f * l - 1f))
+    }
+    h = (h * 60f) % 360f
+    if (h < 0) h += 360f
+    return floatArrayOf(h.coerceIn(0f, 360f), s.coerceIn(0f, 1f), l.coerceIn(0f, 1f))
+}
+
+/** Returns an opaque ARGB color, like ColorUtils.HSLToColor. */
+internal fun hslToColor(hsl: FloatArray): Int {
+    val h = hsl[0]
+    val s = hsl[1]
+    val l = hsl[2]
+    val c = (1f - abs(2 * l - 1f)) * s
+    val m = l - 0.5f * c
+    val x = c * (1f - abs((h / 60f % 2f) - 1f))
+    val (r, g, b) = when ((h / 60).toInt()) {
+        0 -> Triple(c + m, x + m, m)
+        1 -> Triple(x + m, c + m, m)
+        2 -> Triple(m, c + m, x + m)
+        3 -> Triple(m, x + m, c + m)
+        4 -> Triple(x + m, m, c + m)
+        5, 6 -> Triple(c + m, m, x + m)
+        else -> Triple(0f, 0f, 0f)
+    }
+    fun channel(value: Float): Int = (255f * value).roundToIntLikeJava().coerceIn(0, 255)
+    return (0xFF shl 24) or (channel(r) shl 16) or (channel(g) shl 8) or channel(b)
+}
+
+// java.lang.Math.round(float): floor(x + 0.5)
+private fun Float.roundToIntLikeJava(): Int = floor(this + 0.5f).toInt()

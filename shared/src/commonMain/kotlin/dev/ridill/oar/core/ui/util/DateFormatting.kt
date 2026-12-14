@@ -1,14 +1,11 @@
 package dev.ridill.oar.core.ui.util
 
-import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.platform.LocalContext
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.days_past
 import dev.ridill.oar.shared.resources.today
-import dev.ridill.oar.core.data.service.JdkDateFormatter
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.service.DateFormatter
 import dev.ridill.oar.core.domain.util.DatePattern
@@ -22,7 +19,7 @@ import kotlinx.datetime.daysUntil
 /**
  * Provided from Koin by OarActivity. The default only serves previews, which run without Koin.
  */
-val LocalDateFormatter = staticCompositionLocalOf<DateFormatter> { JdkDateFormatter() }
+val LocalDateFormatter = staticCompositionLocalOf<DateFormatter> { previewDateFormatter() }
 
 /** [DateFormatter.format] in composition */
 @Composable
@@ -44,7 +41,7 @@ fun formatDateRange(start: LocalDate, end: LocalDate): String =
 
 /** Whether the device shows time in 24-hour format. */
 @Composable
-fun is24HourFormat(): Boolean = DateFormat.is24HourFormat(LocalContext.current)
+expect fun is24HourFormat(): Boolean
 
 /**
  * Eg. Today / 2 days ago / June 30, 2026. Empty for future dates.

@@ -3,8 +3,6 @@ package dev.ridill.oar.core.ui.util
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
-import dev.ridill.oar.core.data.service.JdkCurrencyInfoProvider
-import dev.ridill.oar.core.data.service.JdkNumberFormatter
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.service.NumberFormatter
 
@@ -12,7 +10,7 @@ import dev.ridill.oar.core.domain.service.NumberFormatter
  * Provided from Koin by OarActivity. The default only serves previews, which run without Koin.
  */
 val LocalNumberFormatter = staticCompositionLocalOf<NumberFormatter> {
-    JdkNumberFormatter(JdkCurrencyInfoProvider())
+    previewNumberFormatter()
 }
 
 /** [NumberFormatter.currency], defaulting to the app's currency preference */
