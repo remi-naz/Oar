@@ -82,7 +82,7 @@ fun EntryProviderScope<NavKey>.scheduleEntries(
 
         AllSchedulesScreen(
             snackbarController = snackbarController,
-            notificationPermissionState = notificationPermissionState,
+            isNotificationPermissionGranted = notificationPermissionState?.isGranted != false,
             allSchedulesPagingItems = allSchedulesPagingItems,
             state = state,
             actions = viewModel,

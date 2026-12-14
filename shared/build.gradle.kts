@@ -37,6 +37,23 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
 
+    compilerOptions {
+        // Same opt-ins as app, for the moved ViewModels and UI
+        optIn.addAll(
+            "androidx.compose.animation.ExperimentalAnimationApi",
+            "androidx.compose.ui.ExperimentalComposeUiApi",
+            "androidx.compose.foundation.ExperimentalFoundationApi",
+            "androidx.compose.material3.ExperimentalMaterial3Api",
+            "androidx.compose.foundation.layout.ExperimentalLayoutApi",
+            "kotlinx.coroutines.ExperimentalCoroutinesApi",
+            "kotlinx.coroutines.FlowPreview",
+            "androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi",
+            "androidx.compose.ui.text.ExperimentalTextApi",
+            "androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi",
+            "kotlinx.serialization.ExperimentalSerializationApi",
+        )
+    }
+
     sourceSets {
         commonMain.dependencies {
             implementation(libs.org.jetbrains.kotlinx.coroutines.core)
@@ -53,11 +70,32 @@ kotlin {
             // The Compose compiler, which the resources plugin requires, needs the runtime
             implementation(libs.org.jetbrains.compose.runtime)
 
+            // Compose UI, ViewModels and navigation (Phase 13)
+            implementation(libs.org.jetbrains.compose.foundation)
+            implementation(libs.org.jetbrains.compose.animation)
+            implementation(libs.org.jetbrains.compose.ui)
+            implementation(libs.org.jetbrains.compose.ui.tooling.preview)
+            implementation(libs.org.jetbrains.compose.material3)
+            implementation(libs.org.jetbrains.compose.material3.windowSize)
+            implementation(libs.org.jetbrains.androidx.lifecycle.viewmodel.compose)
+            implementation(libs.org.jetbrains.androidx.lifecycle.runtime.compose)
+            implementation(libs.org.jetbrains.androidx.lifecycle.viewmodel.navigation3)
+            implementation(libs.androidx.navigation3.runtime)
+            implementation(libs.org.jetbrains.androidx.navigation3.ui)
+            implementation(libs.androidx.paging.compose)
+            implementation(libs.io.insert.koin.compose.viewmodel)
+            implementation(libs.io.coil.kt.coil3.compose.multiplatform)
+            implementation(libs.io.github.alexzhirkevich.compottie)
+
             // Room and DataStore (common artifacts)
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.room.paging)
             implementation(libs.androidx.sqlite.core)
             implementation(libs.androidx.datastore.preferences.core)
+        }
+        androidMain.dependencies {
+            // WindowCompat for the status bar appearance
+            implementation(libs.androidx.core.ktx)
         }
         commonTest.dependencies {
             implementation(libs.org.jetbrains.kotlin.test)

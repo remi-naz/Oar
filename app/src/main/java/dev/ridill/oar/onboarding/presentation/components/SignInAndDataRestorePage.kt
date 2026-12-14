@@ -23,15 +23,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.graphics.vector.ImageVector
+import dev.ridill.oar.shared.resources.ic_outlined_cloud_download
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_next
 import dev.ridill.oar.shared.resources.action_skip
@@ -72,6 +70,7 @@ import dev.ridill.oar.onboarding.domain.model.DataRestoreState
 import dev.ridill.oar.onboarding.domain.model.SignInAndDataRestoreState
 import dev.ridill.oar.settings.presentation.components.LoggedInAccountInfo
 import kotlin.time.Duration
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun SignInAndDataRestore(
@@ -125,7 +124,7 @@ fun SignInAndDataRestore(
                 .align(Alignment.CenterHorizontally)
         ) {
             Icon(
-                imageVector = ImageVector.vectorResource(id = R.drawable.ic_outlined_cloud_download),
+                imageVector = vectorResource(Res.drawable.ic_outlined_cloud_download),
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxHeight(DOWNLOAD_ICON_HEIGHT_FRACTION)

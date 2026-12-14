@@ -12,6 +12,7 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import dev.ridill.oar.R
+import dev.ridill.oar.account.domain.model.CredentialError
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.error_sign_in_failed
 import dev.ridill.oar.core.domain.model.Result
@@ -30,14 +31,14 @@ class DefaultCredentialService(
     override suspend fun startGetCredentialFlow(
         filterByAuthorizedUsers: Boolean,
         activityContext: Context,
-    ): Result<String, CredentialService.CredentialError> = getCredential(
+    ): Result<String, CredentialError> = getCredential(
         request = buildGoogleIdOptionRequest(filterByAuthorizedUsers),
         activityContext = activityContext
     )
 
     override suspend fun startManualGetCredentialFlow(
         activityContext: Context
-    ): Result<String, CredentialService.CredentialError> = getCredential(
+    ): Result<String, CredentialError> = getCredential(
         request = buildSignInWithGoogleOptionRequest(),
         activityContext = activityContext
     )
@@ -45,7 +46,7 @@ class DefaultCredentialService(
     private suspend fun getCredential(
         request: GetCredentialRequest,
         activityContext: Context
-    ): Result<String, CredentialService.CredentialError> = withContext(Dispatchers.IO) {
+    ): Result<String, CredentialError> = withContext(Dispatchers.IO) {
         try {
             val response = credentialManager.getCredential(activityContext, request)
             val idTokenCredential = when (val credential = response.credential) {
@@ -62,32 +63,32 @@ class DefaultCredentialService(
         } catch (e: NoCredentialException) {
             logE(e)
             Result.Error(
-                CredentialService.CredentialError.NO_AUTHORIZED_CREDENTIAL,
+                CredentialError.NO_AUTHORIZED_CREDENTIAL,
                 UiText.StringResource(Res.string.error_sign_in_failed, true)
             )
         } catch (e: GetCredentialException) {
             logE(e)
             Result.Error(
-                CredentialService.CredentialError.CREDENTIAL_PROCESS_FAILED,
+                CredentialError.CREDENTIAL_PROCESS_FAILED,
                 UiText.StringResource(Res.string.error_sign_in_failed, true)
             )
         } catch (e: GoogleIdTokenParsingException) {
             logE(e)
             Result.Error(
-                CredentialService.CredentialError.CREDENTIAL_PROCESS_FAILED,
+                CredentialError.CREDENTIAL_PROCESS_FAILED,
                 UiText.StringResource(Res.string.error_sign_in_failed, true)
             )
         } catch (t: UnexpectedCredentialTypeThrowable) {
             logE(t)
             Result.Error(
-                CredentialService.CredentialError.CREDENTIAL_PROCESS_FAILED,
+                CredentialError.CREDENTIAL_PROCESS_FAILED,
                 UiText.StringResource(Res.string.error_sign_in_failed, true)
             )
         } catch (t: Throwable) {
             t.rethrowIfCoroutineCancellation()
             logE(t)
             Result.Error(
-                CredentialService.CredentialError.CREDENTIAL_PROCESS_FAILED,
+                CredentialError.CREDENTIAL_PROCESS_FAILED,
                 UiText.StringResource(Res.string.error_sign_in_failed, true)
             )
         }

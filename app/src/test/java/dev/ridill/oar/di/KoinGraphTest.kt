@@ -115,7 +115,7 @@ class KoinGraphTest {
 
         assertWithMessage("oarModules must include the shared module's definitions")
             .that(oarModules)
-            .containsAtLeast(sharedModule, sharedDataModule, sharedAndroidModule)
+            .containsAtLeast(sharedModule, sharedDataModule, sharedAndroidModule, sharedViewModelModule)
     }
 
     @OptIn(KoinInternalApi::class)
@@ -160,7 +160,9 @@ class KoinGraphTest {
             .map { it.beanDefinition.primaryType.simpleName }
             .toSet()
 
-        val declared = File("src/main/java").walkTopDown()
+        // ViewModels live in shared since Phase 13, so both source trees are scanned
+        val declared = listOf(File("src/main/java"), File("../shared/src/commonMain/kotlin"))
+            .flatMap { it.walkTopDown() }
             .filter { it.extension == "kt" }
             .flatMap { file -> DECLARATION.findAll(file.readText()).map { it.groupValues[1] } }
             .toSet()

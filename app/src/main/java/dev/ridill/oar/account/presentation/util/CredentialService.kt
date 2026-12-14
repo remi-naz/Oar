@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import dev.ridill.oar.core.domain.model.Error
+import dev.ridill.oar.account.domain.model.CredentialError
 import dev.ridill.oar.core.domain.model.Result
 
 typealias IdToken = String
@@ -21,11 +21,6 @@ interface CredentialService {
     ): Result<IdToken, CredentialError>
 
     suspend fun clearCredentials()
-
-    enum class CredentialError : Error {
-        NO_AUTHORIZED_CREDENTIAL,
-        CREDENTIAL_PROCESS_FAILED
-    }
 }
 
 @Composable
