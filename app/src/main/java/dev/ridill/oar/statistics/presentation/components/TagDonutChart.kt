@@ -20,13 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.ImageVector
+import dev.ridill.oar.shared.resources.ic_outlined_info
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.statistics_by_tag
 import dev.ridill.oar.shared.resources.statistics_remaining_funds
@@ -45,6 +43,7 @@ import dev.ridill.oar.core.ui.theme.SelectableColorsList
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.formatCurrency
 import dev.ridill.oar.core.ui.util.formatPercent
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun TagDonutChart(
@@ -115,7 +114,7 @@ internal fun TagDonutChart(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_info),
+                    imageVector = vectorResource(Res.drawable.ic_outlined_info),
                     contentDescription = null,
                     tint = LocalContentColor.current.copy(alpha = ContentAlpha.SUB_CONTENT),
                     modifier = Modifier.size(16.dp)

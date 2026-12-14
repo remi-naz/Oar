@@ -14,11 +14,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastFirst
@@ -28,6 +26,7 @@ import dev.ridill.oar.core.ui.theme.BorderWidthStandard
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.adjustedContentColor
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun PileIconIndicator(
@@ -71,7 +70,7 @@ internal fun PileIconIndicator(
 
     val pileIcon = @Composable {
         Icon(
-            imageVector = ImageVector.vectorResource(icon.iconRes),
+            imageVector = vectorResource(icon.iconRes),
             contentDescription = stringResource(icon.labelRes),
             tint = color(),
             modifier = Modifier

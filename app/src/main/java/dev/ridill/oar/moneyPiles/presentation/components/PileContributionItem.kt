@@ -17,13 +17,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import dev.ridill.oar.shared.resources.ic_outlined_money_pile
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.cd_content_desc_on_date_append
 import dev.ridill.oar.shared.resources.cd_excluded_append
@@ -47,6 +45,7 @@ import dev.ridill.oar.core.ui.util.format
 import dev.ridill.oar.core.ui.util.mergedContentDescription
 import dev.ridill.oar.moneyPiles.domain.model.ContributionSource
 import kotlinx.datetime.LocalDateTime
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 private fun Content(
@@ -92,7 +91,7 @@ private fun SupportingContent(
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)
         ) {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_money_pile),
+                imageVector = vectorResource(Res.drawable.ic_outlined_money_pile),
                 contentDescription = null,
                 modifier = Modifier
                     .size(IconSizeMedium)

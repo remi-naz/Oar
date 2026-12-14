@@ -27,17 +27,17 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import dev.ridill.oar.shared.resources.ic_outlined_calendar
+import dev.ridill.oar.shared.resources.ic_outlined_clock
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_cancel
 import dev.ridill.oar.shared.resources.action_confirm
 import dev.ridill.oar.shared.resources.cd_pick_date
 import dev.ridill.oar.shared.resources.cd_pick_time
 import dev.ridill.oar.core.ui.theme.spacing
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun OarDatePickerDialog(
@@ -73,7 +73,7 @@ fun OarDatePickerDialog(
             }
         ) {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_clock),
+                imageVector = vectorResource(Res.drawable.ic_outlined_clock),
                 contentDescription = stringResource(Res.string.cd_pick_time)
             )
         }
@@ -129,7 +129,7 @@ fun OarTimePickerDialog(
             }
         ) {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_calendar),
+                imageVector = vectorResource(Res.drawable.ic_outlined_calendar),
                 contentDescription = stringResource(Res.string.cd_pick_date)
             )
         }

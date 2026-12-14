@@ -23,7 +23,6 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
@@ -32,8 +31,8 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.ScaleFactor
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.times
+import dev.ridill.oar.shared.resources.ic_outlined_archive
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,7 +42,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastFirst
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.cd_archived_append
 import dev.ridill.oar.shared.resources.cd_excluded_append
@@ -58,6 +56,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.exclusionGraphicsLayer
 import dev.ridill.oar.core.ui.util.format
 import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 private fun buildFolderContentDesc(
@@ -180,7 +179,7 @@ internal fun FolderCard(
 
                 if (archived) {
                     Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_archive),
+                        imageVector = vectorResource(Res.drawable.ic_outlined_archive),
                         contentDescription = null,
                         modifier = Modifier
                             .padding(top = MaterialTheme.spacing.extraSmall)

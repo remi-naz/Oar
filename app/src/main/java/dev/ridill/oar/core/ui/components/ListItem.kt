@@ -1,6 +1,5 @@
 package dev.ridill.oar.core.ui.components
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -11,14 +10,14 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.vectorResource
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.settings.presentation.components.PreferenceIconSize
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun OptionListItem(
-    @DrawableRes iconRes: Int,
+    iconRes: DrawableResource,
     label: String,
     onClick: () -> Unit,
     onClickLabel: String?,
@@ -38,7 +37,7 @@ fun OptionListItem(
             )
     ) {
         Icon(
-            imageVector = ImageVector.vectorResource(iconRes),
+            imageVector = vectorResource(iconRes),
             contentDescription = null,
             modifier = Modifier
                 .size(PreferenceIconSize)

@@ -17,15 +17,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import dev.ridill.oar.shared.resources.ic_outlined_folder
+import dev.ridill.oar.shared.resources.ic_outlined_folder_add
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_confirm
 import dev.ridill.oar.shared.resources.cd_create_new_folder
@@ -41,6 +40,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.exclusionGraphicsLayer
 import dev.ridill.oar.core.ui.util.format
 import dev.ridill.oar.folders.domain.model.Folder
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun FolderSelectionSheet(
@@ -131,7 +131,7 @@ private fun NewFolderItem(
         modifier = modifier,
         trailingContent = {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_folder_add),
+                imageVector = vectorResource(Res.drawable.ic_outlined_folder_add),
                 contentDescription = stringResource(Res.string.cd_create_new_folder)
             )
         },
@@ -163,7 +163,7 @@ private fun FolderSelectionCard(
                 containerColor = MaterialTheme.colorScheme.tertiary
             ) {
                 Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_folder),
+                    imageVector = vectorResource(Res.drawable.ic_outlined_folder),
                     contentDescription = null
                 )
             }

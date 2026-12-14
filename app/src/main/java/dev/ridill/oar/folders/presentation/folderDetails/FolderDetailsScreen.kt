@@ -31,20 +31,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import dev.ridill.oar.shared.resources.ic_outlined_archive_in
+import dev.ridill.oar.shared.resources.ic_outlined_archive_out
+import dev.ridill.oar.shared.resources.ic_outlined_calendar_clock
+import dev.ridill.oar.shared.resources.ic_outlined_delete
+import dev.ridill.oar.shared.resources.ic_outlined_edit
+import dev.ridill.oar.shared.resources.ic_outlined_folder_export
+import dev.ridill.oar.shared.resources.ic_rounded_close
+import dev.ridill.oar.shared.resources.ic_rounded_more_vert
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_irreversible_message
 import dev.ridill.oar.shared.resources.cd_archive_folder
@@ -103,6 +108,7 @@ import dev.ridill.oar.transactions.presentation.components.NewTransactionFab
 import dev.ridill.oar.transactions.presentation.components.TransactionListItem
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDateTime
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun FolderDetailsScreen(
@@ -152,7 +158,7 @@ internal fun FolderDetailsScreen(
                     if (state.transactionMultiSelectionModeActive) {
                         IconButton(onClick = actions::onMultiSelectionModeDismiss) {
                             Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
+                                imageVector = vectorResource(Res.drawable.ic_rounded_close),
                                 contentDescription = stringResource(Res.string.cd_clear_transaction_selection)
                             )
                         }
@@ -164,7 +170,7 @@ internal fun FolderDetailsScreen(
                     if (state.transactionMultiSelectionModeActive) {
                         IconButton(onClick = actions::onMultiSelectionOptionsClick) {
                             Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_more_vert),
+                                imageVector = vectorResource(Res.drawable.ic_rounded_more_vert),
                                 contentDescription = stringResource(Res.string.cd_more_options)
                             )
                         }
@@ -174,8 +180,8 @@ internal fun FolderDetailsScreen(
                             else actions::onArchiveClick
                         ) {
                             Icon(
-                                imageVector = if (state.isArchived) ImageVector.vectorResource(R.drawable.ic_outlined_archive_out)
-                                else ImageVector.vectorResource(R.drawable.ic_outlined_archive_in),
+                                imageVector = if (state.isArchived) vectorResource(Res.drawable.ic_outlined_archive_out)
+                                else vectorResource(Res.drawable.ic_outlined_archive_in),
                                 contentDescription = stringResource(
                                     if (state.isArchived) Res.string.cd_unarchive_folder
                                     else Res.string.cd_archive_folder
@@ -185,14 +191,14 @@ internal fun FolderDetailsScreen(
 
                         IconButton(onClick = navigateToEditFolder) {
                             Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_edit),
+                                imageVector = vectorResource(Res.drawable.ic_outlined_edit),
                                 contentDescription = stringResource(Res.string.cd_edit_folder)
                             )
                         }
 
                         IconButton(onClick = actions::onDeleteClick) {
                             Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_delete),
+                                imageVector = vectorResource(Res.drawable.ic_outlined_delete),
                                 contentDescription = stringResource(Res.string.cd_delete_folder)
                             )
                         }
@@ -447,7 +453,7 @@ private fun FolderCreatedDate(
         }
         SpacerSmall()
         Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_calendar_clock),
+            imageVector = vectorResource(Res.drawable.ic_outlined_calendar_clock),
             contentDescription = stringResource(Res.string.cd_folder_created_date)
         )
     }
@@ -497,7 +503,7 @@ private fun TransactionInFolderItem(
                     }
                 ) {
                     Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_folder_export),
+                        imageVector = vectorResource(Res.drawable.ic_outlined_folder_export),
                         contentDescription = stringResource(Res.string.cd_remove_from_folder)
                     )
                 }

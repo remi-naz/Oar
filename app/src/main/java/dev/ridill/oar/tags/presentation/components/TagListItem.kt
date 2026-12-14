@@ -12,13 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import dev.ridill.oar.shared.resources.ic_outlined_tag
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.datasource.LoremIpsum
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.cd_excluded_append
 import dev.ridill.oar.shared.resources.cd_tag_list_item
@@ -33,6 +31,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.exclusionGraphicsLayer
 import dev.ridill.oar.core.ui.util.format
 import dev.ridill.oar.core.ui.util.mergedContentDescription
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 private fun LeadingContent(
@@ -40,7 +39,7 @@ private fun LeadingContent(
     modifier: Modifier = Modifier
 ) {
     Icon(
-        imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_tag),
+        imageVector = vectorResource(Res.drawable.ic_outlined_tag),
         contentDescription = null,
         tint = color,
         modifier = modifier

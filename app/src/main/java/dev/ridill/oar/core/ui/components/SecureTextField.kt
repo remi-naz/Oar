@@ -24,17 +24,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
+import dev.ridill.oar.shared.resources.ic_rounded_eye
+import dev.ridill.oar.shared.resources.ic_rounded_eye_off
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Density
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.cd_hide_password
 import dev.ridill.oar.shared.resources.cd_show_password
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun OutlinedPasswordField(
@@ -81,8 +81,8 @@ fun OutlinedPasswordField(
         leadingIcon = leadingIcon,
         trailingIcon = {
             IconButton(onClick = { passwordHidden = !passwordHidden }) {
-                val visibilityIcon = if (passwordHidden) ImageVector.vectorResource(R.drawable.ic_rounded_eye)
-                else ImageVector.vectorResource(R.drawable.ic_rounded_eye_off)
+                val visibilityIcon = if (passwordHidden) vectorResource(Res.drawable.ic_rounded_eye)
+                else vectorResource(Res.drawable.ic_rounded_eye_off)
                 val description = stringResource(
                     if (passwordHidden) Res.string.cd_show_password
                     else Res.string.cd_hide_password
@@ -158,8 +158,8 @@ fun PasswordField(
         leadingIcon = leadingIcon,
         trailingIcon = {
             IconButton(onClick = { passwordHidden = !passwordHidden }) {
-                val visibilityIcon = if (passwordHidden) ImageVector.vectorResource(R.drawable.ic_rounded_eye)
-                else ImageVector.vectorResource(R.drawable.ic_rounded_eye_off)
+                val visibilityIcon = if (passwordHidden) vectorResource(Res.drawable.ic_rounded_eye)
+                else vectorResource(Res.drawable.ic_rounded_eye_off)
                 val description = stringResource(
                     if (passwordHidden) Res.string.cd_show_password
                     else Res.string.cd_hide_password

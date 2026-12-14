@@ -1,53 +1,67 @@
 package dev.ridill.oar.core.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import dev.ridill.oar.R
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.clash_grotesk
+import org.jetbrains.compose.resources.Font
 
-private val ClashGroteskFontFamily = FontFamily(
-    listOf(
-        FontWeight.Thin,
-        FontWeight.ExtraLight,
-        FontWeight.Light,
-        FontWeight.Normal,
-        FontWeight.Medium,
-        FontWeight.SemiBold,
-        FontWeight.Bold,
-        FontWeight.ExtraBold,
-        FontWeight.Black
-    ).map { weight ->
+private val ClashGroteskWeights = listOf(
+    FontWeight.Thin,
+    FontWeight.ExtraLight,
+    FontWeight.Light,
+    FontWeight.Normal,
+    FontWeight.Medium,
+    FontWeight.SemiBold,
+    FontWeight.Bold,
+    FontWeight.ExtraBold,
+    FontWeight.Black
+)
+
+// Compose Resources loads fonts in composition
+@Composable
+private fun clashGroteskFontFamily(): FontFamily = FontFamily(
+    ClashGroteskWeights.map { weight ->
         Font(
-            resId = R.font.clash_grotesk,
+            resource = Res.font.clash_grotesk,
             weight = weight,
             variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight))
         )
     }
 )
 
-private fun TextStyle.clashGrotesk() = copy(fontFamily = ClashGroteskFontFamily)
+private fun TextStyle.clashGrotesk(fontFamily: FontFamily) = copy(fontFamily = fontFamily)
 
 private val DefaultTypography = Typography()
-val Typography = with(DefaultTypography) {
+
+@Composable
+fun oarTypography(): Typography {
+    val fontFamily = clashGroteskFontFamily()
+    return remember(fontFamily) { oarTypography(fontFamily) }
+}
+
+private fun oarTypography(fontFamily: FontFamily): Typography = with(DefaultTypography) {
     Typography(
-        displayLarge = displayLarge.clashGrotesk(),
-        displayMedium = displayMedium.clashGrotesk(),
-        displaySmall = displaySmall.clashGrotesk(),
-        headlineLarge = headlineLarge.clashGrotesk(),
-        headlineMedium = headlineMedium.clashGrotesk(),
-        headlineSmall = headlineSmall.clashGrotesk(),
-        titleLarge = titleLarge.clashGrotesk(),
-        titleMedium = titleMedium.clashGrotesk().copy(fontSize = 18.sp),
-        titleSmall = titleSmall.clashGrotesk(),
-        bodyLarge = bodyLarge.clashGrotesk(),
-        bodyMedium = bodyMedium.clashGrotesk(),
-        bodySmall = bodySmall.clashGrotesk(),
-        labelLarge = labelLarge.clashGrotesk(),
-        labelMedium = labelMedium.clashGrotesk(),
-        labelSmall = labelSmall.clashGrotesk()
+        displayLarge = displayLarge.clashGrotesk(fontFamily),
+        displayMedium = displayMedium.clashGrotesk(fontFamily),
+        displaySmall = displaySmall.clashGrotesk(fontFamily),
+        headlineLarge = headlineLarge.clashGrotesk(fontFamily),
+        headlineMedium = headlineMedium.clashGrotesk(fontFamily),
+        headlineSmall = headlineSmall.clashGrotesk(fontFamily),
+        titleLarge = titleLarge.clashGrotesk(fontFamily),
+        titleMedium = titleMedium.clashGrotesk(fontFamily).copy(fontSize = 18.sp),
+        titleSmall = titleSmall.clashGrotesk(fontFamily),
+        bodyLarge = bodyLarge.clashGrotesk(fontFamily),
+        bodyMedium = bodyMedium.clashGrotesk(fontFamily),
+        bodySmall = bodySmall.clashGrotesk(fontFamily),
+        labelLarge = labelLarge.clashGrotesk(fontFamily),
+        labelMedium = labelMedium.clashGrotesk(fontFamily),
+        labelSmall = labelSmall.clashGrotesk(fontFamily)
     )
 }

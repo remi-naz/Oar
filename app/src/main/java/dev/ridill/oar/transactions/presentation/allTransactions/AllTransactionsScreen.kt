@@ -56,20 +56,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import dev.ridill.oar.shared.resources.ic_rounded_chevron_arrow_up
+import dev.ridill.oar.shared.resources.ic_rounded_close
+import dev.ridill.oar.shared.resources.ic_rounded_filter
+import dev.ridill.oar.shared.resources.ic_rounded_more_vert
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_irreversible_message
 import dev.ridill.oar.shared.resources.all_transaction_search_placeholder
@@ -129,6 +130,7 @@ import dev.ridill.oar.transactions.domain.model.TransactionEntryUiModel
 import dev.ridill.oar.transactions.presentation.components.TransactionListItem
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun AllTransactionsScreen(
@@ -357,7 +359,7 @@ internal fun AllTransactionsScreen(
                         shape = CircleShape
                     ) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_chevron_arrow_up),
+                            imageVector = vectorResource(Res.drawable.ic_rounded_chevron_arrow_up),
                             contentDescription = stringResource(Res.string.cd_scroll_to_top),
                         )
                     }
@@ -467,7 +469,7 @@ private fun AllTransactionsTopAppBar(
                 {
                     IconButton(onClick = onClearSearchQuery) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
+                            imageVector = vectorResource(Res.drawable.ic_rounded_close),
                             contentDescription = stringResource(Res.string.cd_clear_search_query)
                         )
                     }
@@ -499,7 +501,7 @@ private fun AllTransactionsTopAppBar(
                 navigationIcon = {
                     IconButton(onClick = onDismissMultiSelectionMode) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
+                            imageVector = vectorResource(Res.drawable.ic_rounded_close),
                             contentDescription = stringResource(Res.string.cd_clear_transaction_selection)
                         )
                     }
@@ -507,7 +509,7 @@ private fun AllTransactionsTopAppBar(
                 actions = {
                     IconButton(onClick = onMultiSelectionOptionsClick) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_more_vert),
+                            imageVector = vectorResource(Res.drawable.ic_rounded_more_vert),
                             contentDescription = stringResource(Res.string.cd_more_options)
                         )
                     }
@@ -525,7 +527,7 @@ private fun AllTransactionsTopAppBar(
                 actions = {
                     IconButton(onClick = onFilterOptionsClick) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_filter),
+                            imageVector = vectorResource(Res.drawable.ic_rounded_filter),
                             contentDescription = stringResource(resource = Res.string.cd_filter_options)
                         )
                     }

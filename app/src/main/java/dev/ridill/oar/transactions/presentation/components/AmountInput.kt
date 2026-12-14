@@ -24,16 +24,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInspectionMode
+import dev.ridill.oar.shared.resources.ic_rounded_equals
+import dev.ridill.oar.shared.resources.ic_rounded_gears
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.amount_zero
 import dev.ridill.oar.shared.resources.cd_evaluate_expression
@@ -49,6 +48,7 @@ import dev.ridill.oar.core.ui.theme.IconSizeMedium
 import dev.ridill.oar.core.ui.util.LocalCurrencyInfoProvider
 import dev.ridill.oar.transactions.presentation.amountTransformation.AmountTransformationSheet
 import dev.ridill.oar.transactions.presentation.amountTransformation.AmountTransformationViewModel
+import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -119,7 +119,7 @@ fun AmountInput(
                     isInputAnExpression -> {
                         IconButton(onClick = onExpressionEvalClick) {
                             Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_equals),
+                                imageVector = vectorResource(Res.drawable.ic_rounded_equals),
                                 contentDescription = stringResource(Res.string.cd_evaluate_expression),
                                 modifier = Modifier
                                     .size(IconSizeMedium)
@@ -130,7 +130,7 @@ fun AmountInput(
                     showTransformButton -> {
                         IconButton(onClick = { showTransformationSheet = true }) {
                             Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_gears),
+                                imageVector = vectorResource(Res.drawable.ic_rounded_gears),
                                 contentDescription = stringResource(Res.string.cd_transform_amount)
                             )
                         }

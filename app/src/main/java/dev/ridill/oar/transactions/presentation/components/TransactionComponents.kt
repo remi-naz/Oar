@@ -21,9 +21,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.ImageVector
+import dev.ridill.oar.shared.resources.ic_outlined_folder
+import dev.ridill.oar.shared.resources.ic_outlined_money_add
+import dev.ridill.oar.shared.resources.ic_outlined_tag
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -32,7 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.cd_content_desc_on_date_append
 import dev.ridill.oar.shared.resources.cd_credit_of_amount
@@ -62,6 +62,7 @@ import dev.ridill.oar.core.ui.util.format
 import dev.ridill.oar.transactions.domain.model.FolderIndicator
 import dev.ridill.oar.transactions.domain.model.TagIndicator
 import kotlinx.datetime.LocalDateTime
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 private fun LeadingContent(
@@ -364,7 +365,7 @@ private fun TagLabel(
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)
         ) {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_tag),
+                imageVector = vectorResource(Res.drawable.ic_outlined_tag),
                 contentDescription = null,
                 modifier = Modifier
                     .size(SmallIndicatorSize)
@@ -393,7 +394,7 @@ private fun FolderLabel(
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)
         ) {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_folder),
+                imageVector = vectorResource(Res.drawable.ic_outlined_folder),
                 contentDescription = null,
                 modifier = Modifier
                     .size(SmallIndicatorSize)
@@ -421,7 +422,7 @@ fun NewTransactionFab(
         modifier = modifier
     ) {
         Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_money_add),
+            imageVector = vectorResource(Res.drawable.ic_outlined_money_add),
             contentDescription = stringResource(Res.string.cd_new_transaction_fab)
         )
     }

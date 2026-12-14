@@ -1,12 +1,11 @@
 package dev.ridill.oar.core.ui.components
 
-import androidx.annotation.RawRes
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalResources
+import dev.ridill.oar.shared.resources.Res
 import io.github.alexzhirkevich.compottie.Compottie
 import io.github.alexzhirkevich.compottie.LottieComposition
 import io.github.alexzhirkevich.compottie.LottieCompositionSpec
@@ -19,12 +18,12 @@ import kotlinx.coroutines.withContext
 /** Plays the animation once. */
 @Composable
 fun LottieAnim(
-    @RawRes resId: Int,
+    file: LottieFile,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Fit,
     dynamicProperties: LottieDynamicProperties? = null
 ) {
-    val composition = rememberRawResComposition(resId)
+    val composition = rememberLottieFileComposition(file)
     Image(
         painter = rememberLottiePainter(
             composition = composition,
@@ -39,13 +38,13 @@ fun LottieAnim(
 /** Shows the frame at [progress], from 0 to 1, so the caller drives the animation. */
 @Composable
 fun ManualLottieAnim(
-    @RawRes resId: Int,
+    file: LottieFile,
     progress: () -> Float,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Fit,
     dynamicProperties: LottieDynamicProperties? = null
 ) {
-    val composition = rememberRawResComposition(resId)
+    val composition = rememberLottieFileComposition(file)
     Image(
         painter = rememberLottiePainter(
             composition = composition,
@@ -61,12 +60,12 @@ fun ManualLottieAnim(
 /** Loops the animation for as long as it is shown. */
 @Composable
 fun InfiniteLottieAnim(
-    @RawRes resId: Int,
+    file: LottieFile,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Fit,
     dynamicProperties: LottieDynamicProperties? = null
 ) {
-    val composition = rememberRawResComposition(resId)
+    val composition = rememberLottieFileComposition(file)
     Image(
         painter = rememberLottiePainter(
             composition = composition,
@@ -79,16 +78,18 @@ fun InfiniteLottieAnim(
     )
 }
 
-/**
- * Loads an animation JSON from `res/raw`. Android-only until the files move to Compose
- * Resources, which is the only part of these composables tied to Android.
- */
+/** Lottie animations bundled in Compose Resources (`composeResources/files`). */
+enum class LottieFile(val path: String) {
+    EMPTY_LIST_GHOST("files/lottie_empty_list_ghost.json"),
+    FINGERPRINT_SUCCESS("files/lottie_fingerprint_success.json"),
+    WALLET("files/lottie_wallet.json")
+}
+
 @Composable
-private fun rememberRawResComposition(@RawRes resId: Int): LottieComposition? {
-    val resources = LocalResources.current
-    val composition by rememberLottieComposition(resources, resId) {
-        val json = withContext(Dispatchers.IO) {
-            resources.openRawResource(resId).bufferedReader().use { it.readText() }
+private fun rememberLottieFileComposition(file: LottieFile): LottieComposition? {
+    val composition by rememberLottieComposition(file) {
+        val json = withContext(Dispatchers.Default) {
+            Res.readBytes(file.path).decodeToString()
         }
         LottieCompositionSpec.JsonString(json)
     }

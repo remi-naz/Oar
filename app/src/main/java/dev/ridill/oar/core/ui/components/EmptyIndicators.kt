@@ -1,6 +1,5 @@
 package dev.ridill.oar.core.ui.components
 
-import androidx.annotation.RawRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,14 +16,13 @@ import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.R
 import org.jetbrains.compose.resources.StringResource
 import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.spacing
 
 @Composable
 fun EmptyListIndicator(
-    @RawRes rawResId: Int,
+    animFile: LottieFile,
     modifier: Modifier = Modifier,
     messageRes: StringResource? = null,
     size: Dp = DefaultSize,
@@ -37,7 +35,7 @@ fun EmptyListIndicator(
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
     ) {
         InfiniteLottieAnim(
-            resId = rawResId,
+            file = animFile,
             modifier = Modifier
                 .size(size)
         )
@@ -67,7 +65,7 @@ fun LazyListScope.listEmptyIndicator(
     modifier: Modifier = Modifier,
     key: String = DEFAULT_KEY,
     contentType: String = DEFAULT_CONTENT_TYPE,
-    @RawRes animResId: Int = R.raw.lottie_empty_list_ghost,
+    animFile: LottieFile = LottieFile.EMPTY_LIST_GHOST,
     messageRes: StringResource? = null,
     heightFraction: Float = LIST_EMPTY_INDICATOR_CONTAINER_HEIGHT_FRACTION,
     size: Dp = DefaultSize,
@@ -81,7 +79,7 @@ fun LazyListScope.listEmptyIndicator(
         ) {
             ListEmptyIndicatorItem(
                 modifier = modifier,
-                animResId = animResId,
+                animFile = animFile,
                 messageRes = messageRes,
                 heightFraction = heightFraction,
                 size = size,
@@ -98,7 +96,7 @@ private const val DEFAULT_CONTENT_TYPE = "ListEmptyIndicator"
 @Composable
 fun LazyItemScope.ListEmptyIndicatorItem(
     modifier: Modifier = Modifier,
-    @RawRes animResId: Int = R.raw.lottie_empty_list_ghost,
+    animFile: LottieFile = LottieFile.EMPTY_LIST_GHOST,
     messageRes: StringResource? = null,
     heightFraction: Float = LIST_EMPTY_INDICATOR_CONTAINER_HEIGHT_FRACTION,
     size: Dp = DefaultSize,
@@ -114,7 +112,7 @@ fun LazyItemScope.ListEmptyIndicatorItem(
         contentAlignment = Alignment.Center
     ) {
         EmptyListIndicator(
-            rawResId = animResId,
+            animFile = animFile,
             messageRes = messageRes,
             size = size,
             actionLabel = actionLabel,

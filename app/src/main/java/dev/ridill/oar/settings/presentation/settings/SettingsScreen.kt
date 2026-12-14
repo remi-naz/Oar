@@ -20,16 +20,19 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
+import dev.ridill.oar.shared.resources.ic_outlined_help
+import dev.ridill.oar.shared.resources.ic_outlined_notification_bell
+import dev.ridill.oar.shared.resources.ic_outlined_palette
+import dev.ridill.oar.shared.resources.ic_outlined_sun_medium
+import dev.ridill.oar.shared.resources.ic_rounded_login
+import dev.ridill.oar.shared.resources.ic_rounded_logout
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.choose_theme
 import dev.ridill.oar.shared.resources.destination_settings
@@ -78,6 +81,7 @@ import dev.ridill.oar.settings.domain.modal.AppTheme
 import dev.ridill.oar.settings.presentation.components.PreferenceIcon
 import dev.ridill.oar.settings.presentation.components.SimpleSettingsPreference
 import dev.ridill.oar.settings.presentation.components.SwitchPreference
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun SettingsScreen(
@@ -122,7 +126,7 @@ fun SettingsScreen(
                 titleRes = Res.string.preference_app_theme,
                 summary = stringResource(state.appTheme.labelRes),
                 onClick = actions::onAppThemePreferenceClick,
-                leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_sun_medium)
+                leadingIcon = vectorResource(Res.drawable.ic_outlined_sun_medium)
             )
 
             if (BuildUtil.isDynamicColorsSupported()) {
@@ -131,7 +135,7 @@ fun SettingsScreen(
                     summary = stringResource(Res.string.preference_dynamic_colors_summary),
                     value = state.dynamicColorsEnabled,
                     onValueChange = actions::onDynamicThemeEnabledChange,
-                    leadingIcon = { PreferenceIcon(imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_palette)) }
+                    leadingIcon = { PreferenceIcon(imageVector = vectorResource(Res.drawable.ic_outlined_palette)) }
                 )
             }
 
@@ -139,7 +143,7 @@ fun SettingsScreen(
                 titleRes = Res.string.preference_notifications,
                 summary = stringResource(Res.string.preference_notification_summary),
                 onClick = navigateToNotificationSettings,
-                leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_notification_bell)
+                leadingIcon = vectorResource(Res.drawable.ic_outlined_notification_bell)
             )
 
             HorizontalDivider(
@@ -183,7 +187,7 @@ fun SettingsScreen(
                     is AuthState.Authenticated -> {
                         SimpleSettingsPreference(
                             titleRes = Res.string.preference_logout,
-                            leadingIcon = ImageVector.vectorResource(R.drawable.ic_rounded_logout),
+                            leadingIcon = vectorResource(Res.drawable.ic_rounded_logout),
                             onClick = actions::onLogoutClick,
                             contentColor = MaterialTheme.colorScheme.error
                         )
@@ -192,7 +196,7 @@ fun SettingsScreen(
                     AuthState.UnAuthenticated -> {
                         SimpleSettingsPreference(
                             titleRes = Res.string.preference_login,
-                            leadingIcon = ImageVector.vectorResource(R.drawable.ic_rounded_login),
+                            leadingIcon = vectorResource(Res.drawable.ic_rounded_login),
                             onClick = actions::onLoginClick,
                         )
                     }
@@ -202,7 +206,7 @@ fun SettingsScreen(
             SimpleSettingsPreference(
                 titleRes = Res.string.preference_help,
                 summary = stringResource(Res.string.preference_help_summary),
-                leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_help),
+                leadingIcon = vectorResource(Res.drawable.ic_outlined_help),
                 onClick = navigateToHelp
             )
         }
@@ -277,7 +281,7 @@ fun PreviewSimplePreference() {
                 modifier = Modifier
                     .fillMaxWidth(),
                 summary = stringResource(AppTheme.SYSTEM_DEFAULT.labelRes),
-                leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_sun_medium)
+                leadingIcon = vectorResource(Res.drawable.ic_outlined_sun_medium)
             )
         }
     }

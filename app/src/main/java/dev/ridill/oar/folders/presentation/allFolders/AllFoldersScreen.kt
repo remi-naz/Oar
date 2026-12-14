@@ -30,16 +30,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import dev.ridill.oar.core.ui.components.LottieFile
+import dev.ridill.oar.shared.resources.ic_outlined_folder_add
+import dev.ridill.oar.shared.resources.ic_rounded_more_vert
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.archived
 import dev.ridill.oar.shared.resources.archived_folders_present
@@ -65,6 +65,7 @@ import dev.ridill.oar.folders.domain.model.Folder
 import dev.ridill.oar.folders.domain.model.FolderListItemUiModel
 import kotlin.random.Random
 import kotlinx.coroutines.flow.flowOf
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun AllFoldersScreen(
@@ -90,7 +91,7 @@ fun AllFoldersScreen(
                     var showOptionsMenu by remember { mutableStateOf(false) }
                     IconButton(onClick = { showOptionsMenu = true }) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_more_vert),
+                            imageVector = vectorResource(Res.drawable.ic_rounded_more_vert),
                             contentDescription = stringResource(Res.string.cd_more_options)
                         )
                     }
@@ -122,7 +123,7 @@ fun AllFoldersScreen(
         floatingActionButton = {
             FloatingActionButton(onClick = navigateToAddFolder) {
                 Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_folder_add),
+                    imageVector = vectorResource(Res.drawable.ic_outlined_folder_add),
                     contentDescription = stringResource(Res.string.cd_new_folder)
                 )
             }
@@ -139,7 +140,7 @@ fun AllFoldersScreen(
             ) {
                 if (areFoldersListEmpty) {
                     EmptyListIndicator(
-                        rawResId = R.raw.lottie_empty_list_ghost,
+                        animFile = LottieFile.EMPTY_LIST_GHOST,
                         messageRes = Res.string.folders_list_empty_message
                     )
                 }

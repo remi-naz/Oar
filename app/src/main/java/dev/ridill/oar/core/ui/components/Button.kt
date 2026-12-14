@@ -17,17 +17,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import dev.ridill.oar.shared.resources.ic_rounded_automirrorred_arrow_back
+import dev.ridill.oar.shared.resources.ic_rounded_close
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_cancel
 import dev.ridill.oar.shared.resources.action_confirm
 import dev.ridill.oar.shared.resources.cd_navigate_back
 import org.jetbrains.compose.resources.StringResource
 import dev.ridill.oar.core.ui.theme.OarTheme
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun BackArrowButton(
@@ -39,7 +39,7 @@ fun BackArrowButton(
         modifier = modifier
     ) {
         Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_automirrorred_arrow_back),
+            imageVector = vectorResource(Res.drawable.ic_rounded_automirrorred_arrow_back),
             contentDescription = stringResource(Res.string.cd_navigate_back)
         )
     }
@@ -126,7 +126,7 @@ fun CancelButton(
         modifier = modifier
     ) {
         Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
+            imageVector = vectorResource(Res.drawable.ic_rounded_close),
             contentDescription = contentDescription
         )
     }

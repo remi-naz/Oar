@@ -41,11 +41,11 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
+import dev.ridill.oar.shared.resources.ic_rounded_add
+import dev.ridill.oar.shared.resources.ic_rounded_close
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.input.ImeAction
@@ -57,7 +57,6 @@ import androidx.compose.ui.tooling.preview.datasource.LoremIpsum
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.create_colon_label
 import dev.ridill.oar.shared.resources.search_tag_placeholder
@@ -75,6 +74,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.tags.domain.model.Tag
 import dev.ridill.oar.tags.domain.model.TagSelectionEntry
 import dev.ridill.oar.tags.presentation.components.TagChip
+import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -243,7 +243,7 @@ private fun TagSelectionField(
                                 onClick = { onTagRemove(tag.id) },
                                 trailingIcon = {
                                     Icon(
-                                        imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
+                                        imageVector = vectorResource(Res.drawable.ic_rounded_close),
                                         contentDescription = null,
                                         modifier = Modifier.size(InputChipDefaults.IconSize)
                                     )
@@ -318,7 +318,7 @@ private fun TagSelectionField(
                                     },
                                     trailingIcon = {
                                         Icon(
-                                            imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_add),
+                                            imageVector = vectorResource(Res.drawable.ic_rounded_add),
                                             contentDescription = null
                                         )
                                     }

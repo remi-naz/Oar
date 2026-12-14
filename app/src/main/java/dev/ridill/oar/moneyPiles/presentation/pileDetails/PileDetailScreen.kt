@@ -45,10 +45,15 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import dev.ridill.oar.shared.resources.ic_outlined_delete
+import dev.ridill.oar.shared.resources.ic_outlined_edit
+import dev.ridill.oar.shared.resources.ic_outlined_notification_bell
+import dev.ridill.oar.shared.resources.ic_outlined_notification_bell_off
+import dev.ridill.oar.shared.resources.ic_outlined_sweep
+import dev.ridill.oar.shared.resources.ic_rounded_circle_lock
+import dev.ridill.oar.shared.resources.ic_rounded_more_vert
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -58,7 +63,6 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.cd_delete_pile
 import dev.ridill.oar.shared.resources.cd_edit_pile
@@ -137,6 +141,7 @@ import dev.ridill.oar.moneyPiles.presentation.components.PileIconIndicator
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -164,14 +169,14 @@ internal fun PileDetailScreen(
                     if (!state.isComplete && pile != null) {
                         IconButton(onClick = navigateToEditPile) {
                             Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_edit),
+                                imageVector = vectorResource(Res.drawable.ic_outlined_edit),
                                 contentDescription = stringResource(Res.string.cd_edit_pile)
                             )
                         }
                     } else if (pile != null) {
                         IconButton(onClick = actions::onDeletePileClick) {
                             Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_delete),
+                                imageVector = vectorResource(Res.drawable.ic_outlined_delete),
                                 contentDescription = stringResource(Res.string.cd_delete_pile)
                             )
                         }
@@ -180,7 +185,7 @@ internal fun PileDetailScreen(
                     var showOptionsMenu by remember { mutableStateOf(false) }
                     IconButton(onClick = { showOptionsMenu = true }) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_more_vert),
+                            imageVector = vectorResource(Res.drawable.ic_rounded_more_vert),
                             contentDescription = stringResource(Res.string.cd_more_options)
                         )
                     }
@@ -429,7 +434,7 @@ private fun PileHeroSection(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_circle_lock),
+                            imageVector = vectorResource(Res.drawable.ic_rounded_circle_lock),
                             contentDescription = stringResource(Res.string.pile_locked),
                             modifier = Modifier.size(IconSizeMedium)
                         )
@@ -565,8 +570,8 @@ private fun PileReminderRow(
                 .padding(MaterialTheme.spacing.medium)
         ) {
             Icon(
-                imageVector = if (cadence == PileReminderCadence.NO_REMIND) ImageVector.vectorResource(R.drawable.ic_outlined_notification_bell_off)
-                else ImageVector.vectorResource(R.drawable.ic_outlined_notification_bell),
+                imageVector = if (cadence == PileReminderCadence.NO_REMIND) vectorResource(Res.drawable.ic_outlined_notification_bell_off)
+                else vectorResource(Res.drawable.ic_outlined_notification_bell),
                 contentDescription = null
             )
             Column {
@@ -608,7 +613,7 @@ private fun PileActionsBar(
                         .weight(0.5f)
                 ) {
                     Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_sweep),
+                        imageVector = vectorResource(Res.drawable.ic_outlined_sweep),
                         contentDescription = stringResource(Res.string.cd_sweep_out_pile)
                     )
                 }
@@ -662,7 +667,7 @@ private fun PileHistoryItem(
                     },
                 ) {
                     Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_delete),
+                        imageVector = vectorResource(Res.drawable.ic_outlined_delete),
                         contentDescription = stringResource(Res.string.delete)
                     )
                 }
@@ -732,7 +737,7 @@ private fun LockedEntriesExistIndicator(
                 .padding(horizontal = MaterialTheme.spacing.small)
         ) {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_circle_lock),
+                imageVector = vectorResource(Res.drawable.ic_rounded_circle_lock),
                 contentDescription = null
             )
             Text(
@@ -774,7 +779,7 @@ private fun PileCompletedBanner(
                     .padding(MaterialTheme.spacing.medium)
             ) {
                 Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_circle_lock),
+                    imageVector = vectorResource(Res.drawable.ic_rounded_circle_lock),
                     contentDescription = null,
                     modifier = Modifier.size(IconSizeMedium)
                 )

@@ -30,17 +30,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
+import dev.ridill.oar.shared.resources.ic_outlined_delete
+import dev.ridill.oar.shared.resources.ic_outlined_search
+import dev.ridill.oar.shared.resources.ic_rounded_add
+import dev.ridill.oar.shared.resources.ic_rounded_close
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_irreversible_message
 import dev.ridill.oar.shared.resources.all_tags_list_empty_message
@@ -68,6 +69,7 @@ import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.tags.domain.model.Tag
 import dev.ridill.oar.tags.presentation.components.TagListItem
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun AllTagsScreen(
@@ -120,7 +122,7 @@ fun AllTagsScreen(
         floatingActionButton = {
             FloatingActionButton(onClick = { navigateToAddEditTag(null) }) {
                 Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_add),
+                    imageVector = vectorResource(Res.drawable.ic_rounded_add),
                     contentDescription = stringResource(Res.string.cd_create_new_tag)
                 )
             }
@@ -225,7 +227,7 @@ private fun AllTagsTopAppBar(
                 {
                     IconButton(onClick = onClearSearchQuery) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
+                            imageVector = vectorResource(Res.drawable.ic_rounded_close),
                             contentDescription = stringResource(Res.string.cd_clear_search_query)
                         )
                     }
@@ -251,7 +253,7 @@ private fun AllTagsTopAppBar(
             if (multiSelectionModeActive) {
                 IconButton(onClick = onMultiSelectionModeDismiss) {
                     Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
+                        imageVector = vectorResource(Res.drawable.ic_rounded_close),
                         contentDescription = stringResource(Res.string.cd_clear_tag_selection)
                     )
                 }
@@ -263,14 +265,14 @@ private fun AllTagsTopAppBar(
             if (multiSelectionModeActive) {
                 IconButton(onClick = onDeleteTagsClick) {
                     Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_delete),
+                        imageVector = vectorResource(Res.drawable.ic_outlined_delete),
                         contentDescription = stringResource(Res.string.cd_delete_selected_tags)
                     )
                 }
             } else {
                 IconButton(onClick = { coroutineScope.launch { searchBarState.animateToExpanded() } }) {
                     Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_search),
+                        imageVector = vectorResource(Res.drawable.ic_outlined_search),
                         contentDescription = stringResource(Res.string.search_tags)
                     )
                 }

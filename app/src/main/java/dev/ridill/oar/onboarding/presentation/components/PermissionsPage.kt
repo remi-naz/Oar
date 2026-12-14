@@ -1,6 +1,5 @@
 package dev.ridill.oar.onboarding.presentation.components
 
-import androidx.compose.ui.res.vectorResource
 import android.Manifest
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,11 +22,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import dev.ridill.oar.shared.resources.ic_outlined_notification_bell
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_skip
 import dev.ridill.oar.shared.resources.app_name
@@ -42,6 +41,7 @@ import dev.ridill.oar.core.ui.components.DisplayMediumText
 import dev.ridill.oar.core.ui.components.MultiplePermissionsState
 import dev.ridill.oar.core.ui.components.SpacerMedium
 import dev.ridill.oar.core.ui.theme.spacing
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun PermissionsPage(
@@ -73,7 +73,7 @@ fun PermissionsPage(
         ) {
             permissionsState.permissions.forEach { permission ->
                 val icon = when (permission) {
-                    Manifest.permission.POST_NOTIFICATIONS -> ImageVector.vectorResource(R.drawable.ic_outlined_notification_bell)
+                    Manifest.permission.POST_NOTIFICATIONS -> vectorResource(Res.drawable.ic_outlined_notification_bell)
                     else -> null
                 }
                 val titleRes = when (permission) {

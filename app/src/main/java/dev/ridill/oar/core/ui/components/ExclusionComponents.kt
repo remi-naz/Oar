@@ -16,16 +16,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import dev.ridill.oar.shared.resources.ic_excluded
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.mark_excluded_question
 import dev.ridill.oar.core.ui.theme.spacing
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun ExcludedIcon(
@@ -33,7 +32,7 @@ fun ExcludedIcon(
     tint: Color = DefaultTint,
 ) {
     Icon(
-        imageVector = ImageVector.vectorResource(R.drawable.ic_excluded),
+        imageVector = vectorResource(Res.drawable.ic_excluded),
         contentDescription = null,
         tint = tint,
         modifier = modifier

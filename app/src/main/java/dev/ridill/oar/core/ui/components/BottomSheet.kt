@@ -47,12 +47,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
+import dev.ridill.oar.shared.resources.ic_rounded_close
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_confirm
 import dev.ridill.oar.shared.resources.cd_clear
@@ -62,6 +60,7 @@ import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.asString
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun OarModalBottomSheet(
@@ -252,7 +251,7 @@ fun OutlinedTextFieldSheetContent(
                 if (!isInputEmpty) {
                     IconButton(onClick = inputState::clearText) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
+                            imageVector = vectorResource(Res.drawable.ic_rounded_close),
                             contentDescription = stringResource(Res.string.cd_clear)
                         )
                     }
@@ -551,7 +550,7 @@ fun TextFieldSheetContent(
                 if (showClearOption && !isInputEmpty) {
                     IconButton(onClick = inputState::clearText) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
+                            imageVector = vectorResource(Res.drawable.ic_rounded_close),
                             contentDescription = stringResource(Res.string.cd_clear)
                         )
                     }

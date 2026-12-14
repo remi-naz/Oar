@@ -50,12 +50,13 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
+import dev.ridill.oar.shared.resources.ic_outlined_date_time
+import dev.ridill.oar.shared.resources.ic_outlined_folder_import
+import dev.ridill.oar.shared.resources.ic_outlined_save
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -66,7 +67,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_irreversible_message
 import dev.ridill.oar.shared.resources.add_a_note
@@ -123,6 +123,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -302,7 +303,7 @@ fun AddEditTransactionScreen(
                         onClick = actions::onSaveClick,
                     ) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_save),
+                            imageVector = vectorResource(Res.drawable.ic_outlined_save),
                             contentDescription = stringResource(Res.string.cd_save_transaction)
                         )
                     }
@@ -320,7 +321,7 @@ fun AddEditTransactionScreen(
                             onClick = { actions.onOptionClick(option) }
                         ) {
                             Icon(
-                                imageVector = ImageVector.vectorResource(option.iconRes),
+                                imageVector = vectorResource(option.iconRes),
                                 contentDescription = null
                             )
                         }
@@ -435,7 +436,7 @@ private fun TransactionTimestamp(
         }
         FilledTonalIconButton(onClick = onClick) {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_date_time),
+                imageVector = vectorResource(Res.drawable.ic_outlined_date_time),
                 contentDescription = stringResource(Res.string.cd_pick_timestamp)
             )
         }
@@ -452,7 +453,7 @@ private fun FolderIndicator(
         title = folderName ?: stringResource(Res.string.transaction_folder_indicator_label),
         leadingIcon = {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_folder_import),
+                imageVector = vectorResource(Res.drawable.ic_outlined_folder_import),
                 contentDescription = stringResource(Res.string.cd_add_transaction_to_folder)
             )
         },
@@ -497,7 +498,7 @@ private fun TransactionTypeSelector(
                     .weight(1f)
             ) {
                 Icon(
-                    imageVector = ImageVector.vectorResource(type.iconRes),
+                    imageVector = vectorResource(type.iconRes),
                     contentDescription = null,
                     modifier = Modifier
                         .size(IconSizeSmall)

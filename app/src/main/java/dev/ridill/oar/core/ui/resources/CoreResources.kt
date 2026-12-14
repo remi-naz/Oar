@@ -1,9 +1,9 @@
 package dev.ridill.oar.core.ui.resources
 
-import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.Color
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.ic_arrow_bottom_right
+import dev.ridill.oar.shared.resources.ic_arrow_top_right
 import dev.ridill.oar.shared.resources.part_of_day_afternoon
 import dev.ridill.oar.shared.resources.part_of_day_evening
 import dev.ridill.oar.shared.resources.part_of_day_morning
@@ -14,13 +14,13 @@ import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.util.PartOfDay
 import dev.ridill.oar.core.ui.theme.NegativeRed
 import dev.ridill.oar.core.ui.theme.PositiveGreen
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 
-@get:DrawableRes
-val FundMovement.iconRes: Int
+val FundMovement.iconRes: DrawableResource
     get() = when (this) {
-        FundMovement.IN -> R.drawable.ic_arrow_bottom_right
-        FundMovement.OUT -> R.drawable.ic_arrow_top_right
+        FundMovement.IN -> Res.drawable.ic_arrow_bottom_right
+        FundMovement.OUT -> Res.drawable.ic_arrow_top_right
     }
 
 val FundMovement.color: Color

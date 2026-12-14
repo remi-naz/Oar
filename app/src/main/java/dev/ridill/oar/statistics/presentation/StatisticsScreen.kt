@@ -36,15 +36,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import dev.ridill.oar.shared.resources.ic_rounded_arrow_down
+import dev.ridill.oar.shared.resources.ic_rounded_check
+import dev.ridill.oar.shared.resources.ic_rounded_close
+import dev.ridill.oar.shared.resources.ic_rounded_more_vert
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_cancel
 import dev.ridill.oar.shared.resources.action_done
@@ -83,6 +84,7 @@ import dev.ridill.oar.statistics.presentation.components.rememberGridDragState
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun StatisticsScreen(
@@ -125,7 +127,7 @@ fun StatisticsScreen(
                     if (state.isReordering) {
                         IconButton(onClick = actions::onReorderCancel) {
                             Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_close),
+                                imageVector = vectorResource(Res.drawable.ic_rounded_close),
                                 contentDescription = stringResource(Res.string.action_cancel)
                             )
                         }
@@ -137,7 +139,7 @@ fun StatisticsScreen(
                     if (state.isReordering) {
                         IconButton(onClick = actions::onReorderDone) {
                             Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_check),
+                                imageVector = vectorResource(Res.drawable.ic_rounded_check),
                                 contentDescription = stringResource(Res.string.action_done)
                             )
                         }
@@ -150,7 +152,7 @@ fun StatisticsScreen(
                         Box {
                             IconButton(onClick = { menuExpanded = true }) {
                                 Icon(
-                                    imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_more_vert),
+                                    imageVector = vectorResource(Res.drawable.ic_rounded_more_vert),
                                     contentDescription = stringResource(Res.string.cd_more_options)
                                 )
                             }
@@ -234,7 +236,7 @@ fun StatisticsScreen(
                             label = { Text(formatDateRange(cycle.startDate, cycle.endDate)) },
                             trailingIcon = {
                                 Icon(
-                                    imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_arrow_down),
+                                    imageVector = vectorResource(Res.drawable.ic_rounded_arrow_down),
                                     contentDescription = stringResource(Res.string.destination_budget_cycle_selection)
                                 )
                             }

@@ -37,17 +37,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import dev.ridill.oar.core.ui.components.LottieFile
+import dev.ridill.oar.shared.resources.ic_rounded_add
+import dev.ridill.oar.shared.resources.ic_rounded_more_vert
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_retry
 import dev.ridill.oar.shared.resources.cd_more_options
@@ -74,6 +74,7 @@ import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileEntryUiModel
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
 import kotlinx.coroutines.flow.flowOf
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -117,7 +118,7 @@ fun AllPilesScreen(
                     var showOptionsMenu by remember { mutableStateOf(false) }
                     IconButton(onClick = { showOptionsMenu = true }) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_more_vert),
+                            imageVector = vectorResource(Res.drawable.ic_rounded_more_vert),
                             contentDescription = stringResource(Res.string.cd_more_options)
                         )
                     }
@@ -149,7 +150,7 @@ fun AllPilesScreen(
         floatingActionButton = {
             FloatingActionButton(onClick = navigateToAddPile) {
                 Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_add),
+                    imageVector = vectorResource(Res.drawable.ic_rounded_add),
                     contentDescription = stringResource(Res.string.cd_new_pile)
                 )
             }
@@ -165,14 +166,14 @@ fun AllPilesScreen(
                 if (pilesPagingItems.isEmpty()) {
                     if (refreshLoadState is LoadState.Error) {
                         EmptyListIndicator(
-                            rawResId = R.raw.lottie_empty_list_ghost,
+                            animFile = LottieFile.EMPTY_LIST_GHOST,
                             messageRes = Res.string.piles_list_load_error_message,
                             actionLabel = retryLabel,
                             onActionClick = pilesPagingItems::retry
                         )
                     } else {
                         EmptyListIndicator(
-                            rawResId = R.raw.lottie_empty_list_ghost,
+                            animFile = LottieFile.EMPTY_LIST_GHOST,
                             messageRes = Res.string.piles_list_empty_message
                         )
                     }

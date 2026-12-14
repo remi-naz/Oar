@@ -293,7 +293,7 @@ fun OarTheme(
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = Typography,
+            typography = oarTypography(),
             shapes = Shapes,
             content = content,
             motionScheme = MotionScheme.expressive()

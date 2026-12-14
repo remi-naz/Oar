@@ -15,14 +15,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.vector.ImageVector
+import dev.ridill.oar.shared.resources.ic_outlined_delete
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_confirm
 import dev.ridill.oar.shared.resources.action_irreversible_message
@@ -43,6 +41,7 @@ import dev.ridill.oar.core.ui.components.OutlinedTextFieldSheetContent
 import dev.ridill.oar.core.ui.theme.spacing
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun AddEditTagSheet(
@@ -83,7 +82,7 @@ fun AddEditTagSheet(
                 if (isEditMode) {
                     IconButton(onClick = actions::onDeleteClick) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_delete),
+                            imageVector = vectorResource(Res.drawable.ic_outlined_delete),
                             contentDescription = stringResource(Res.string.cd_delete_tag)
                         )
                     }

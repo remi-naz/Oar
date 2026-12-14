@@ -42,10 +42,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.LastBaseline
+import dev.ridill.oar.shared.resources.ic_outlined_calendar_days
+import dev.ridill.oar.shared.resources.ic_outlined_chart
+import dev.ridill.oar.shared.resources.ic_outlined_folder
+import dev.ridill.oar.shared.resources.ic_outlined_settings
+import dev.ridill.oar.shared.resources.ic_rounded_close
+import dev.ridill.oar.shared.resources.ic_rounded_menu_grid
+import dev.ridill.oar.shared.resources.ic_rounded_person
+import dev.ridill.oar.shared.resources.ic_rounded_pile
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -60,7 +66,6 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.app_greeting
 import dev.ridill.oar.shared.resources.cd_balance_and_budget_amounts
@@ -126,6 +131,7 @@ import dev.ridill.oar.transactions.domain.model.TransactionEntryUiModel
 import dev.ridill.oar.transactions.presentation.components.NewTransactionFab
 import dev.ridill.oar.transactions.presentation.components.TransactionListItem
 import kotlinx.coroutines.flow.flowOf
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun DashboardScreen(
@@ -299,27 +305,27 @@ private fun FeatureMenu(
         listOf(
             Triple(
                 StatisticsRoute,
-                R.drawable.ic_outlined_chart,
+                Res.drawable.ic_outlined_chart,
                 Res.string.destination_statistics
             ),
             Triple(
                 AllMoneyPilesRoute,
-                R.drawable.ic_rounded_pile,
+                Res.drawable.ic_rounded_pile,
                 Res.string.destination_money_piles_graph
             ),
             Triple(
                 AllSchedulesRoute,
-                R.drawable.ic_outlined_calendar_days,
+                Res.drawable.ic_outlined_calendar_days,
                 Res.string.destination_schedules_graph
             ),
             Triple(
                 AllFoldersRoute,
-                R.drawable.ic_outlined_folder,
+                Res.drawable.ic_outlined_folder,
                 Res.string.destination_folders_graph
             ),
             Triple(
                 SettingsRoute,
-                R.drawable.ic_outlined_settings,
+                Res.drawable.ic_outlined_settings,
                 Res.string.destination_settings
             ),
         )
@@ -360,8 +366,8 @@ private fun FeatureMenu(
                     ),
                 ) {
                     Icon(
-                        imageVector = if (expanded) ImageVector.vectorResource(R.drawable.ic_rounded_close)
-                        else ImageVector.vectorResource(R.drawable.ic_rounded_menu_grid),
+                        imageVector = if (expanded) vectorResource(Res.drawable.ic_rounded_close)
+                        else vectorResource(Res.drawable.ic_rounded_menu_grid),
                         contentDescription = null,
                     )
                 }
@@ -385,7 +391,7 @@ private fun FeatureMenu(
                     },
                     icon = {
                         Icon(
-                            imageVector = ImageVector.vectorResource(iconRes),
+                            imageVector = vectorResource(iconRes),
                             contentDescription = stringResource(labelRes),
                         )
                     },
@@ -484,7 +490,7 @@ private fun GreetingBar(
                 url = it.photoUrl,
                 contentDescription = it.displayName,
                 size = ProfileIconSize,
-                placeholderRes = R.drawable.ic_rounded_person,
+                placeholderRes = Res.drawable.ic_rounded_person,
                 modifier = Modifier
                     .clickable(
                         interactionSource = null,

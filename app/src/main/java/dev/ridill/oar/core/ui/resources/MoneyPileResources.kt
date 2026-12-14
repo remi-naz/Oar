@@ -1,8 +1,28 @@
 package dev.ridill.oar.core.ui.resources
 
-import androidx.annotation.DrawableRes
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.ic_pile_icon_baby_family
+import dev.ridill.oar.shared.resources.ic_pile_icon_business_startup
+import dev.ridill.oar.shared.resources.ic_pile_icon_debt_payoff
+import dev.ridill.oar.shared.resources.ic_pile_icon_down_payment
+import dev.ridill.oar.shared.resources.ic_pile_icon_education
+import dev.ridill.oar.shared.resources.ic_pile_icon_electronics
+import dev.ridill.oar.shared.resources.ic_pile_icon_emergency_fund
+import dev.ridill.oar.shared.resources.ic_pile_icon_financial_independence
+import dev.ridill.oar.shared.resources.ic_pile_icon_general
+import dev.ridill.oar.shared.resources.ic_pile_icon_gift
+import dev.ridill.oar.shared.resources.ic_pile_icon_health
+import dev.ridill.oar.shared.resources.ic_pile_icon_home
+import dev.ridill.oar.shared.resources.ic_pile_icon_home_renovation
+import dev.ridill.oar.shared.resources.ic_pile_icon_investment
+import dev.ridill.oar.shared.resources.ic_pile_icon_land_property
+import dev.ridill.oar.shared.resources.ic_pile_icon_legacy_inheritance
+import dev.ridill.oar.shared.resources.ic_pile_icon_purchase
+import dev.ridill.oar.shared.resources.ic_pile_icon_retirement
+import dev.ridill.oar.shared.resources.ic_pile_icon_savings
+import dev.ridill.oar.shared.resources.ic_pile_icon_travel
+import dev.ridill.oar.shared.resources.ic_pile_icon_vehicle
+import dev.ridill.oar.shared.resources.ic_pile_icon_wedding
 import dev.ridill.oar.shared.resources.pile_contribution_mode_from_balance
 import dev.ridill.oar.shared.resources.pile_contribution_mode_from_balance_help
 import dev.ridill.oar.shared.resources.pile_contribution_mode_track_only
@@ -45,33 +65,33 @@ import dev.ridill.oar.moneyPiles.domain.model.PileContributionMode
 import dev.ridill.oar.moneyPiles.domain.model.PileIcon
 import dev.ridill.oar.moneyPiles.domain.model.PileReminderBehavior
 import dev.ridill.oar.moneyPiles.domain.model.PileReminderCadence
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 
-@get:DrawableRes
-val PileIcon.iconRes: Int
+val PileIcon.iconRes: DrawableResource
     get() = when (this) {
-        PileIcon.General -> R.drawable.ic_pile_icon_general
-        PileIcon.BabyFamily -> R.drawable.ic_pile_icon_baby_family
-        PileIcon.BusinessStartup -> R.drawable.ic_pile_icon_business_startup
-        PileIcon.DebtPayoff -> R.drawable.ic_pile_icon_debt_payoff
-        PileIcon.DownPayment -> R.drawable.ic_pile_icon_down_payment
-        PileIcon.Education -> R.drawable.ic_pile_icon_education
-        PileIcon.Electronics -> R.drawable.ic_pile_icon_electronics
-        PileIcon.EmergencyFund -> R.drawable.ic_pile_icon_emergency_fund
-        PileIcon.FinancialIndependence -> R.drawable.ic_pile_icon_financial_independence
-        PileIcon.Gift -> R.drawable.ic_pile_icon_gift
-        PileIcon.Health -> R.drawable.ic_pile_icon_health
-        PileIcon.Home -> R.drawable.ic_pile_icon_home
-        PileIcon.HomeRenovation -> R.drawable.ic_pile_icon_home_renovation
-        PileIcon.Investment -> R.drawable.ic_pile_icon_investment
-        PileIcon.LandProperty -> R.drawable.ic_pile_icon_land_property
-        PileIcon.LegacyInheritance -> R.drawable.ic_pile_icon_legacy_inheritance
-        PileIcon.Purchase -> R.drawable.ic_pile_icon_purchase
-        PileIcon.Retirement -> R.drawable.ic_pile_icon_retirement
-        PileIcon.Savings -> R.drawable.ic_pile_icon_savings
-        PileIcon.Travel -> R.drawable.ic_pile_icon_travel
-        PileIcon.Vehicle -> R.drawable.ic_pile_icon_vehicle
-        PileIcon.Wedding -> R.drawable.ic_pile_icon_wedding
+        PileIcon.General -> Res.drawable.ic_pile_icon_general
+        PileIcon.BabyFamily -> Res.drawable.ic_pile_icon_baby_family
+        PileIcon.BusinessStartup -> Res.drawable.ic_pile_icon_business_startup
+        PileIcon.DebtPayoff -> Res.drawable.ic_pile_icon_debt_payoff
+        PileIcon.DownPayment -> Res.drawable.ic_pile_icon_down_payment
+        PileIcon.Education -> Res.drawable.ic_pile_icon_education
+        PileIcon.Electronics -> Res.drawable.ic_pile_icon_electronics
+        PileIcon.EmergencyFund -> Res.drawable.ic_pile_icon_emergency_fund
+        PileIcon.FinancialIndependence -> Res.drawable.ic_pile_icon_financial_independence
+        PileIcon.Gift -> Res.drawable.ic_pile_icon_gift
+        PileIcon.Health -> Res.drawable.ic_pile_icon_health
+        PileIcon.Home -> Res.drawable.ic_pile_icon_home
+        PileIcon.HomeRenovation -> Res.drawable.ic_pile_icon_home_renovation
+        PileIcon.Investment -> Res.drawable.ic_pile_icon_investment
+        PileIcon.LandProperty -> Res.drawable.ic_pile_icon_land_property
+        PileIcon.LegacyInheritance -> Res.drawable.ic_pile_icon_legacy_inheritance
+        PileIcon.Purchase -> Res.drawable.ic_pile_icon_purchase
+        PileIcon.Retirement -> Res.drawable.ic_pile_icon_retirement
+        PileIcon.Savings -> Res.drawable.ic_pile_icon_savings
+        PileIcon.Travel -> Res.drawable.ic_pile_icon_travel
+        PileIcon.Vehicle -> Res.drawable.ic_pile_icon_vehicle
+        PileIcon.Wedding -> Res.drawable.ic_pile_icon_wedding
     }
 
 val PileIcon.labelRes: StringResource

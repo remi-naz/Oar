@@ -26,14 +26,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
+import dev.ridill.oar.shared.resources.ic_outlined_wallet_done
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.datasource.LoremIpsum
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.cd_credit_of_amount
 import dev.ridill.oar.shared.resources.cd_credit_of_amount_for_note
@@ -63,6 +61,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.format
 import dev.ridill.oar.core.ui.util.mergedContentDescription
 import kotlinx.datetime.LocalDateTime
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 private fun LeadingContent(
@@ -77,7 +76,7 @@ private fun LeadingContent(
             )
         } else {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_wallet_done),
+                imageVector = vectorResource(Res.drawable.ic_outlined_wallet_done),
                 contentDescription = null,
             )
         }

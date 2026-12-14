@@ -1,7 +1,5 @@
 package dev.ridill.oar.settings.presentation.securitySettings
 
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,8 +16,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import dev.ridill.oar.shared.resources.ic_outlined_clock
 import org.jetbrains.compose.resources.stringResource
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.app_name
 import dev.ridill.oar.shared.resources.auto_lock_after
@@ -39,6 +37,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.settings.domain.appLock.AppAutoLockInterval
 import dev.ridill.oar.settings.presentation.components.SimpleSettingsPreference
 import dev.ridill.oar.settings.presentation.components.SwitchPreference
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -95,7 +94,7 @@ fun SecuritySettingsScreen(
                                 Res.string.preference_exact_alarm_permission_summary,
                                 stringResource(Res.string.app_name)
                             ),
-                            leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_clock),
+                            leadingIcon = vectorResource(Res.drawable.ic_outlined_clock),
                             onClick = actions::onExactAlarmPermissionClick
                         )
 

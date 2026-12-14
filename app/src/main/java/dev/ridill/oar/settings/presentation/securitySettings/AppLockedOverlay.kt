@@ -20,10 +20,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import dev.ridill.oar.core.ui.components.LottieFile
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.tap_to_unlock
 import dev.ridill.oar.core.domain.model.UiText
@@ -72,7 +72,7 @@ fun AppLockedOverlay(
                     contentAlignment = Alignment.Center
                 ) {
                     ManualLottieAnim(
-                        resId = R.raw.lottie_fingerprint_success,
+                        file = LottieFile.FINGERPRINT_SUCCESS,
                         progress = { unlockAnimProgress.value },
                         modifier = Modifier
                             .size(FingerprintIconSize)

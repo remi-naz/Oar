@@ -12,10 +12,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import dev.ridill.oar.core.ui.components.LottieFile
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.new_transaction
 import dev.ridill.oar.shared.resources.statistics_choose_another_cycle
@@ -45,7 +45,7 @@ internal fun StatisticsEmptyState(
                 vertical = MaterialTheme.spacing.extraLarge
             )
     ) {
-        EmptyListIndicator(rawResId = R.raw.lottie_empty_list_ghost)
+        EmptyListIndicator(animFile = LottieFile.EMPTY_LIST_GHOST)
 
         SpacerMedium()
 

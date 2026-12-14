@@ -12,13 +12,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
+import dev.ridill.oar.shared.resources.ic_rounded_collapse
+import dev.ridill.oar.shared.resources.ic_rounded_expand
+import dev.ridill.oar.shared.resources.ic_rounded_eye
+import dev.ridill.oar.shared.resources.ic_rounded_eye_off
+import dev.ridill.oar.shared.resources.ic_rounded_grip
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.cd_drag_to_reorder
 import dev.ridill.oar.shared.resources.cd_expand_card
@@ -33,6 +35,7 @@ import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.statistics.domain.model.StatisticsCard
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /**
  * Controls shown above a card while the Statistics screen is in reorder mode.
@@ -60,7 +63,7 @@ internal fun CardReorderHeader(
             modifier = dragHandleModifier.size(DragHandleSize)
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_rounded_grip),
+                painter = painterResource(Res.drawable.ic_rounded_grip),
                 contentDescription = stringResource(Res.string.cd_drag_to_reorder)
             )
         }
@@ -71,8 +74,8 @@ internal fun CardReorderHeader(
         if (showCompactToggle && card.supportsCompact) {
             IconButton(onClick = onCompactToggle) {
                 Icon(
-                    imageVector = if (isCompact) ImageVector.vectorResource(R.drawable.ic_rounded_expand)
-                    else ImageVector.vectorResource(R.drawable.ic_rounded_collapse),
+                    imageVector = if (isCompact) vectorResource(Res.drawable.ic_rounded_expand)
+                    else vectorResource(Res.drawable.ic_rounded_collapse),
                     contentDescription = stringResource(
                         if (isCompact) Res.string.cd_expand_card
                         else Res.string.cd_make_card_compact
@@ -82,8 +85,8 @@ internal fun CardReorderHeader(
         }
         IconButton(onClick = onVisibilityToggle) {
             Icon(
-                imageVector = if (isVisible) ImageVector.vectorResource(R.drawable.ic_rounded_eye)
-                else ImageVector.vectorResource(R.drawable.ic_rounded_eye_off),
+                imageVector = if (isVisible) vectorResource(Res.drawable.ic_rounded_eye)
+                else vectorResource(Res.drawable.ic_rounded_eye_off),
                 contentDescription = stringResource(
                     if (isVisible) Res.string.cd_hide_card
                     else Res.string.cd_show_card

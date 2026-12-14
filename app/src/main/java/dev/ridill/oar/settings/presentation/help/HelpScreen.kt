@@ -10,12 +10,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import dev.ridill.oar.shared.resources.ic_outlined_contracts
+import dev.ridill.oar.shared.resources.ic_outlined_git_commit
+import dev.ridill.oar.shared.resources.ic_outlined_globe
+import dev.ridill.oar.shared.resources.ic_outlined_tree
+import dev.ridill.oar.shared.resources.ic_rounded_link_square
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.app_name
 import dev.ridill.oar.shared.resources.destination_help
@@ -34,6 +36,7 @@ import dev.ridill.oar.core.ui.components.rememberSnackbarController
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.PaddingScrollEnd
 import dev.ridill.oar.settings.presentation.components.SimpleSettingsPreference
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun HelpScreen(
@@ -70,8 +73,8 @@ fun HelpScreen(
                         stringResource(Res.string.app_name)
                     ),
                     summary = stringResource(Res.string.preference_about_summary),
-                    leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_globe),
-                    trailingIcon = ImageVector.vectorResource(R.drawable.ic_rounded_link_square),
+                    leadingIcon = vectorResource(Res.drawable.ic_outlined_globe),
+                    trailingIcon = vectorResource(Res.drawable.ic_rounded_link_square),
                     onClick = {
                         state.websiteUrl?.let { launchUriInBrowser(it) }
                     }
@@ -82,8 +85,8 @@ fun HelpScreen(
                 SimpleSettingsPreference(
                     titleRes = Res.string.preference_privacy_policy,
                     summary = stringResource(Res.string.preference_privacy_policy_summary),
-                    leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_contracts),
-                    trailingIcon = ImageVector.vectorResource(R.drawable.ic_rounded_link_square),
+                    leadingIcon = vectorResource(Res.drawable.ic_outlined_contracts),
+                    trailingIcon = vectorResource(Res.drawable.ic_rounded_link_square),
                     onClick = {
                         state.privacyPolicyUrl?.let { launchUriInBrowser(it) }
                     }
@@ -93,13 +96,13 @@ fun HelpScreen(
             SimpleSettingsPreference(
                 titleRes = Res.string.preference_export_logs,
                 summary = stringResource(Res.string.preference_export_logs_summary),
-                leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_tree),
+                leadingIcon = vectorResource(Res.drawable.ic_outlined_tree),
                 onClick = actions::onExportLogsClick
             )
 
             SimpleSettingsPreference(
                 titleRes = Res.string.preference_version,
-                leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_git_commit),
+                leadingIcon = vectorResource(Res.drawable.ic_outlined_git_commit),
                 summary = BuildUtil.versionName
             )
         }

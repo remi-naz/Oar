@@ -21,14 +21,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
+import dev.ridill.oar.shared.resources.ic_outlined_delete
+import dev.ridill.oar.shared.resources.ic_outlined_double_tick
+import dev.ridill.oar.shared.resources.ic_outlined_notification_bell
+import dev.ridill.oar.shared.resources.ic_outlined_notification_bell_off
+import dev.ridill.oar.shared.resources.ic_rounded_add
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.paging.compose.LazyPagingItems
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_irreversible_message
 import dev.ridill.oar.shared.resources.app_name
@@ -62,6 +64,7 @@ import dev.ridill.oar.core.ui.util.isEmpty
 import dev.ridill.oar.schedules.domain.model.ScheduleListItemUiModel
 import dev.ridill.oar.schedules.presentation.components.ScheduleListItem
 import kotlinx.datetime.LocalDateTime
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -114,7 +117,7 @@ fun AllSchedulesScreen(
                     if (state.multiSelectionModeActive) {
                         IconButton(onClick = actions::onDeleteSelectedSchedulesClick) {
                             Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_delete),
+                                imageVector = vectorResource(Res.drawable.ic_outlined_delete),
                                 contentDescription = stringResource(Res.string.cd_delete_selected_schedules)
                             )
                         }
@@ -133,7 +136,7 @@ fun AllSchedulesScreen(
         floatingActionButton = {
             FloatingActionButton(onClick = { navigateToAddEditSchedule(null) }) {
                 Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_add),
+                    imageVector = vectorResource(Res.drawable.ic_rounded_add),
                     contentDescription = stringResource(Res.string.cd_new_schedule_fab)
                 )
             }
@@ -216,7 +219,7 @@ fun AllSchedulesScreen(
 
         if (state.showNotificationRationale) {
             PermissionRationaleDialog(
-                icon = ImageVector.vectorResource(R.drawable.ic_outlined_notification_bell),
+                icon = vectorResource(Res.drawable.ic_outlined_notification_bell),
                 rationaleText = stringResource(
                     Res.string.permission_rationale_notification,
                     stringResource(Res.string.app_name)
@@ -238,7 +241,7 @@ private fun NotificationPermissionWarning(
         modifier = modifier
     ) {
         Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_notification_bell_off),
+            imageVector = vectorResource(Res.drawable.ic_outlined_notification_bell_off),
             contentDescription = stringResource(Res.string.cd_notification_off_warning)
         )
     }
@@ -287,7 +290,7 @@ private fun ScheduleItem(
                     },
                 ) {
                     Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_double_tick),
+                        imageVector = vectorResource(Res.drawable.ic_outlined_double_tick),
                         contentDescription = stringResource(Res.string.cd_mark_as_paid)
                     )
                 }

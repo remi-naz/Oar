@@ -43,16 +43,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import dev.ridill.oar.shared.resources.ic_outlined_save
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.cd_save_transaction
 import dev.ridill.oar.shared.resources.destination_add_money_pile
@@ -92,6 +90,7 @@ import dev.ridill.oar.moneyPiles.presentation.components.PileIconDefaults
 import dev.ridill.oar.moneyPiles.presentation.components.PileIconIndicator
 import dev.ridill.oar.settings.presentation.components.SwitchPreference
 import dev.ridill.oar.transactions.presentation.components.AmountInput
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -354,7 +353,7 @@ internal fun AddEditPileScreen(
                         onClick = actions::onSaveClick,
                     ) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_save),
+                            imageVector = vectorResource(Res.drawable.ic_outlined_save),
                             contentDescription = stringResource(Res.string.cd_save_transaction)
                         )
                     }
@@ -372,7 +371,7 @@ internal fun AddEditPileScreen(
                             onClick = { actions.onOptionClick(option) }
                         ) {
                             Icon(
-                                imageVector = ImageVector.vectorResource(option.iconRes),
+                                imageVector = vectorResource(option.iconRes),
                                 contentDescription = null
                             )
                         }

@@ -26,17 +26,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import dev.ridill.oar.shared.resources.ic_rounded_shield_key
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_confirm
 import dev.ridill.oar.shared.resources.backup_encryption_message
@@ -60,6 +58,7 @@ import dev.ridill.oar.core.ui.components.SpacerMedium
 import dev.ridill.oar.core.ui.components.rememberSnackbarController
 import dev.ridill.oar.core.ui.theme.OarTheme
 import dev.ridill.oar.core.ui.theme.spacing
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -97,7 +96,7 @@ fun BackupEncryptionScreen(
             verticalArrangement = ArrangementTopWithFooter(MaterialTheme.spacing.medium)
         ) {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_shield_key),
+                imageVector = vectorResource(Res.drawable.ic_rounded_shield_key),
                 contentDescription = null,
                 modifier = Modifier
                     .size(IconSize)

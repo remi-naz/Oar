@@ -24,11 +24,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import dev.ridill.oar.shared.resources.ic_outlined_flask_conical
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_acknowledge
 import dev.ridill.oar.shared.resources.action_cancel
@@ -43,6 +42,7 @@ import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.IconSizeMedium
 import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.mergedContentDescription
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun ConfirmationDialog(
@@ -319,7 +319,7 @@ fun FeatureInfoDialog(
                             )
                     ) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_flask_conical),
+                            imageVector = vectorResource(Res.drawable.ic_outlined_flask_conical),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier

@@ -33,16 +33,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import dev.ridill.oar.shared.resources.ic_outlined_date_time
+import dev.ridill.oar.shared.resources.ic_outlined_info
+import dev.ridill.oar.shared.resources.ic_outlined_save
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.cd_pick_timestamp
 import dev.ridill.oar.shared.resources.cd_save_transaction
@@ -85,6 +85,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlin.time.Duration.Companion.milliseconds
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun MovePileFundScreen(
@@ -142,7 +143,7 @@ internal fun MovePileFundScreen(
                 onClick = actions::onConfirm,
             ) {
                 Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_save),
+                    imageVector = vectorResource(Res.drawable.ic_outlined_save),
                     contentDescription = stringResource(Res.string.cd_save_transaction)
                 )
             }
@@ -276,7 +277,7 @@ private fun PileInfoField(
         summary = summary,
         leadingIcon = {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_info),
+                imageVector = vectorResource(Res.drawable.ic_outlined_info),
                 contentDescription = null
             )
         },
@@ -312,7 +313,7 @@ private fun MovePileFundTimestamp(
         }
         FilledTonalIconButton(onClick = onClick) {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_date_time),
+                imageVector = vectorResource(Res.drawable.ic_outlined_date_time),
                 contentDescription = stringResource(Res.string.cd_pick_timestamp)
             )
         }

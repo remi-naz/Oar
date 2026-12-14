@@ -1,6 +1,5 @@
 package dev.ridill.oar.core.ui.components
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -28,18 +27,20 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import dev.ridill.oar.shared.resources.ic_outlined_calendar_days
+import dev.ridill.oar.shared.resources.ic_outlined_folder
+import dev.ridill.oar.shared.resources.ic_outlined_money_add
+import dev.ridill.oar.shared.resources.ic_rounded_close
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.cd_close_menu
 import dev.ridill.oar.shared.resources.new_folder
@@ -47,6 +48,7 @@ import dev.ridill.oar.shared.resources.new_schedule
 import dev.ridill.oar.shared.resources.new_transaction
 import kotlin.math.hypot
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -127,8 +129,8 @@ fun CreateFloatingActionMenu(
                             }
                         }
                 ) {
-                    val optionIcon = ImageVector.vectorResource(defaultOption.iconRes)
-                    val closeIcon = ImageVector.vectorResource(R.drawable.ic_rounded_close)
+                    val optionIcon = vectorResource(defaultOption.iconRes)
+                    val closeIcon = vectorResource(Res.drawable.ic_rounded_close)
                     val icon by remember {
                         derivedStateOf { if (checkedProgress.value > 0.5f) closeIcon else optionIcon }
                     }
@@ -170,7 +172,7 @@ fun CreateFloatingActionMenu(
                 },
                 icon = {
                     Icon(
-                        imageVector = ImageVector.vectorResource(option.iconRes),
+                        imageVector = vectorResource(option.iconRes),
                         contentDescription = null
                     )
                 },
@@ -183,22 +185,22 @@ fun CreateFloatingActionMenu(
 
 enum class CreateOption(
     val labelRes: StringResource,
-    @param:DrawableRes val iconRes: Int,
+    val iconRes: DrawableResource,
     val default: Boolean,
 ) {
     CREATE_TRANSACTION(
         labelRes = Res.string.new_transaction,
-        iconRes = R.drawable.ic_outlined_money_add,
+        iconRes = Res.drawable.ic_outlined_money_add,
         default = true
     ),
     CREATE_SCHEDULE(
         labelRes = Res.string.new_schedule,
-        iconRes = R.drawable.ic_outlined_calendar_days,
+        iconRes = Res.drawable.ic_outlined_calendar_days,
         default = false
     ),
     CREATE_FOLDER(
         labelRes = Res.string.new_folder,
-        iconRes = R.drawable.ic_outlined_folder,
+        iconRes = Res.drawable.ic_outlined_folder,
         default = false
     );
 

@@ -29,16 +29,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.painterResource
 import dev.ridill.oar.core.ui.util.is24HourFormat
+import dev.ridill.oar.shared.resources.ic_google
+import dev.ridill.oar.shared.resources.ic_outlined_alert_triangle
+import dev.ridill.oar.shared.resources.ic_outlined_google_drive
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.app_name
 import dev.ridill.oar.shared.resources.backup_now
@@ -75,6 +75,7 @@ import dev.ridill.oar.settings.presentation.components.EmptyPreferenceIconSpacer
 import dev.ridill.oar.settings.presentation.components.PreferenceIcon
 import dev.ridill.oar.settings.presentation.components.PreferenceIconSize
 import dev.ridill.oar.settings.presentation.components.SimplePreference
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -137,7 +138,7 @@ fun BackupSettingsScreen(
                 leadingIcon = {
                     // Google's brand guidelines require the full-colour G, so it is drawn untinted.
                     Image(
-                        painter = painterResource(R.drawable.ic_google),
+                        painter = painterResource(Res.drawable.ic_google),
                         contentDescription = null,
                         modifier = Modifier.size(PreferenceIconSize)
                     )
@@ -170,7 +171,7 @@ fun BackupSettingsScreen(
                 leadingIcon = {
                     if (!state.isEncryptionPasswordAvailable) {
                         PreferenceIcon(
-                            imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_alert_triangle),
+                            imageVector = vectorResource(Res.drawable.ic_outlined_alert_triangle),
                             tint = MaterialTheme.colorScheme.error
                         )
                     }
@@ -207,7 +208,7 @@ private fun BackupInfoText(
         },
         leadingIcon = {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_google_drive),
+                imageVector = vectorResource(Res.drawable.ic_outlined_google_drive),
                 contentDescription = null,
                 modifier = Modifier
                     .size(PreferenceIconSize)
@@ -285,7 +286,7 @@ private fun FatalBackupErrorMessage(
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
         ) {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_outlined_alert_triangle),
+                imageVector = vectorResource(Res.drawable.ic_outlined_alert_triangle),
                 contentDescription = null
             )
 

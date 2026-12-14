@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import dev.ridill.oar.core.ui.components.LottieFile
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.app_name
 import dev.ridill.oar.shared.resources.onboarding_page_welcome_title
@@ -64,7 +64,7 @@ fun WelcomeMessagePage(
             }
         }
         LottieAnim(
-            resId = R.raw.lottie_wallet,
+            file = LottieFile.WALLET,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(WelcomeAnimHeight),

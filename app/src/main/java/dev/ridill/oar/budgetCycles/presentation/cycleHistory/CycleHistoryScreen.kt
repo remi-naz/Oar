@@ -25,10 +25,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import dev.ridill.oar.shared.resources.ic_rounded_gears
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -39,7 +38,6 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
-import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.amounts_divided
 import dev.ridill.oar.shared.resources.complete_cycle_confirmation_message
@@ -84,6 +82,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun BudgetCyclesScreenContent(
@@ -278,7 +277,7 @@ private fun ActiveCycleDetails(
                 )
             ) {
                 Icon(
-                    imageVector = ImageVector.vectorResource(R.drawable.ic_rounded_gears),
+                    imageVector = vectorResource(Res.drawable.ic_rounded_gears),
                     contentDescription = null
                 )
             }
