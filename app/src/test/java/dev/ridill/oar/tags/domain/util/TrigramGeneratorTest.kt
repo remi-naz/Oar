@@ -1,6 +1,7 @@
 package dev.ridill.oar.tags.domain.util
 
 import com.google.common.truth.Truth.assertThat
+import dev.ridill.oar.core.data.service.JdkUnicodeNormalizer
 import org.junit.Before
 import org.junit.Test
 
@@ -10,7 +11,7 @@ class TrigramGeneratorTest {
 
     @Before
     fun setUp() {
-        trigramGenerator = TrigramGenerator(TextNormalizer())
+        trigramGenerator = TrigramGenerator(TextNormalizer(JdkUnicodeNormalizer()))
     }
 
     @Test

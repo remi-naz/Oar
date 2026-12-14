@@ -16,18 +16,14 @@ import dev.ridill.oar.application.OarViewModel
 import dev.ridill.oar.core.data.crypto.Argon2CryptoManager
 import dev.ridill.oar.core.data.crypto.DefaultCryptoManager
 import dev.ridill.oar.core.data.crypto.DefaultKeystoreCryptoManager
-import dev.ridill.oar.core.data.db.FtsQueryFormatter
 import dev.ridill.oar.core.data.db.MIGRATION_5_6
 import dev.ridill.oar.core.data.db.MIGRATION_6_7
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.data.db.TagTrigramBackfillSpec
 import dev.ridill.oar.core.data.logging.LogFileManager
 import dev.ridill.oar.core.data.preferences.PreferencesManager
-import dev.ridill.oar.core.data.preferences.PreferencesManagerImpl
 import dev.ridill.oar.core.data.preferences.animPreferences.AnimPreferencesManager
-import dev.ridill.oar.core.data.preferences.animPreferences.AnimPreferencesManagerImpl
 import dev.ridill.oar.core.data.preferences.backupEncryption.BACKUP_ENCRYPTION_STORE_FILE_NAME
-import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPreferencesManager
-import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPreferencesManagerImpl
 import dev.ridill.oar.core.data.preferences.backupEncryption.LegacyBackupEncryptionPreferencesMigration
 import dev.ridill.oar.core.data.preferences.backupEncryption.backupEncryptionPreferencesSerializer
 import dev.ridill.oar.core.data.service.AndroidReceiverService
@@ -52,30 +48,22 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.factoryOf
-import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 private const val DB_TAG = "OarDatabase"
 
 val appModule = module {
-    single { buildOarDatabase(androidContext()) }
+    single { buildOarDatabase(androidContext(), TagTrigramBackfillSpec(get())) }
 
     single(OarQualifier.AppPreferences) {
         androidContext().buildPreferencesDataStore(PreferencesManager.NAME)
     }
-    factory<PreferencesManager> { PreferencesManagerImpl(get(OarQualifier.AppPreferences)) }
-
     single(OarQualifier.AnimPreferences) {
         androidContext().buildPreferencesDataStore(AnimPreferencesManager.NAME)
     }
-    factory<AnimPreferencesManager> { AnimPreferencesManagerImpl(get(OarQualifier.AnimPreferences)) }
-
     single(OarQualifier.BackupEncryptionPreferences) {
         androidContext().buildBackupEncryptionDataStore(keystoreCryptoManager = get())
-    }
-    factory<BackupEncryptionPreferencesManager> {
-        BackupEncryptionPreferencesManagerImpl(get(OarQualifier.BackupEncryptionPreferences))
     }
 
     factory<CoroutineDispatcher>(OarQualifier.DefaultDispatcher) { Dispatchers.Default }
@@ -110,7 +98,6 @@ val appModule = module {
             applicationScope = get(OarQualifier.ApplicationScope)
         )
     }
-    singleOf(::FtsQueryFormatter)
     factoryOf(::PushMessagingManager)
 
     viewModel {
@@ -128,7 +115,10 @@ val appModule = module {
     }
 }
 
-private fun buildOarDatabase(context: Context): OarDatabase = Room
+private fun buildOarDatabase(
+    context: Context,
+    tagTrigramBackfillSpec: TagTrigramBackfillSpec
+): OarDatabase = Room
     .databaseBuilder(
         context = context,
         klass = OarDatabase::class.java,
@@ -137,6 +127,7 @@ private fun buildOarDatabase(context: Context): OarDatabase = Room
     // Platform SQLite through the KMP driver API: same SQLite build and FTS support as before
     .setDriver(AndroidSQLiteDriver())
     .addMigrations(MIGRATION_5_6, MIGRATION_6_7)
+    .addAutoMigrationSpec(tagTrigramBackfillSpec)
     .fallbackToDestructiveMigration(dropAllTables = false)
     .addCallback(object : RoomDatabase.Callback() {
         // SQLiteConnection overrides: with a driver, Room never calls the SupportSQLiteDatabase ones

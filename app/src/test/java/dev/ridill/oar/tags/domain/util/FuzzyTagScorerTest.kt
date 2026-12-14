@@ -1,6 +1,7 @@
 package dev.ridill.oar.tags.domain.util
 
 import com.google.common.truth.Truth.assertThat
+import dev.ridill.oar.core.data.service.JdkUnicodeNormalizer
 import org.junit.Before
 import org.junit.Test
 
@@ -11,7 +12,7 @@ class FuzzyTagScorerTest {
 
     @Before
     fun setUp() {
-        textNormalizer = TextNormalizer()
+        textNormalizer = TextNormalizer(JdkUnicodeNormalizer())
         fuzzyTagScorer = FuzzyTagScorer(EditDistance())
     }
 

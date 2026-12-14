@@ -2,6 +2,7 @@ package dev.ridill.oar.core.data.db
 
 import androidx.sqlite.execSQL
 import com.google.common.truth.Truth.assertThat
+import dev.ridill.oar.core.data.service.JdkUnicodeNormalizer
 import dev.ridill.oar.tags.domain.util.TextNormalizer
 import dev.ridill.oar.tags.domain.util.TrigramGenerator
 import org.junit.Rule
@@ -12,12 +13,12 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class TagTrigramMigrationTest {
 
-    private val trigramGenerator = TrigramGenerator(TextNormalizer())
+    private val trigramGenerator = TrigramGenerator(TextNormalizer(JdkUnicodeNormalizer()))
 
     @get:Rule
     val helper = driverMigrationTestHelper(
         dbName = "tag-trigram-migration-test",
-        autoMigrationSpecs = listOf(TagTrigramBackfillSpec())
+        autoMigrationSpecs = listOf(TagTrigramBackfillSpec(trigramGenerator))
     )
 
     @Test

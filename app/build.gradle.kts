@@ -16,7 +16,6 @@ plugins {
     alias(libs.plugins.com.android.application)
     alias(libs.plugins.org.jetbrains.kotlin.plugin.serialization)
     alias(libs.plugins.com.google.gms.google.services)
-    alias(libs.plugins.com.google.devtools.ksp)
     alias(libs.plugins.com.google.firebase.crashlytics)
     alias(libs.plugins.compose.compiler)
 }
@@ -107,7 +106,7 @@ android {
         // Room's exported schema jsons, needed by MigrationTestHelper under Robolectric - debug
         // only, since Robolectric's local unit tests read the debug variant's merged assets.
         getByName("debug") {
-            assets.srcDirs("$projectDir/schemas")
+            assets.srcDirs("$rootDir/shared/schemas")
         }
     }
     buildFeatures {
@@ -202,8 +201,6 @@ dependencies {
 
     // Room Persistence
     implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
-    ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.room.paging)
     implementation(libs.androidx.sqlite)
 
@@ -263,8 +260,4 @@ dependencies {
     testImplementation(libs.androidx.room.testing)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.androidx.junit)
-}
-
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
 }

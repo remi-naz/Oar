@@ -52,13 +52,3 @@ suspend inline fun <T, E : DataError> tryNetworkCall(
         Result.Error(DataError.Network.UNKNOWN, message)
     }
 }
-
-suspend inline fun <T> trySuspend(
-    crossinline block: suspend () -> T
-): T? = try {
-    block()
-} catch (t: Throwable) {
-    t.rethrowIfCoroutineCancellation()
-    logE(t, "trySuspend")
-    null
-}
