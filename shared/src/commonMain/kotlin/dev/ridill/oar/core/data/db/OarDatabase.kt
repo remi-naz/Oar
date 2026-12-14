@@ -1,9 +1,11 @@
 package dev.ridill.oar.core.data.db
 
 import androidx.room.AutoMigration
+import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.ProvidedAutoMigrationSpec
 import androidx.room.RoomDatabase
+import androidx.room.RoomDatabaseConstructor
 import androidx.room.TypeConverters
 import androidx.room.migration.AutoMigrationSpec
 import androidx.room.migration.Migration
@@ -85,6 +87,7 @@ import kotlinx.datetime.toInstant
     ]
 )
 @TypeConverters(DateTimeConverter::class)
+@ConstructedBy(OarDatabaseConstructor::class)
 abstract class OarDatabase : RoomDatabase() {
     companion object {
         const val NAME = "Oar.db"
@@ -103,6 +106,12 @@ abstract class OarDatabase : RoomDatabase() {
     abstract fun moneyPileTransactionsDao(): MoneyPileTransactionDao
     abstract fun tagTrigramDao(): TagTrigramDao
     abstract fun statisticsCardDao(): StatisticsCardDao
+}
+
+// Room generates the actual object for each target
+@Suppress("KotlinNoActualForExpect")
+expect object OarDatabaseConstructor : RoomDatabaseConstructor<OarDatabase> {
+    override fun initialize(): OarDatabase
 }
 
 /**

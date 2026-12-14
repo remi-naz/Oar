@@ -47,7 +47,16 @@ kotlin {
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.org.jetbrains.kotlinx.coroutines.test)
         }
+        // Host tests run on the desktop JVM, which needs the JVM artifact's desktop native library
+        getByName("androidHostTest").dependencies {
+            implementation(libs.androidx.sqlite.bundled.jvm)
+        }
     }
+}
+
+// The Android artifact only carries Android native libraries; the JVM one replaces it in host tests
+configurations.named("androidHostTestRuntimeClasspath") {
+    exclude(group = "androidx.sqlite", module = "sqlite-bundled-android")
 }
 
 dependencies {

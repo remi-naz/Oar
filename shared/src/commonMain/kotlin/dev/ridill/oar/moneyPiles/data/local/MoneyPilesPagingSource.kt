@@ -6,7 +6,7 @@ import dev.ridill.oar.core.data.db.PageLoadDirection
 import dev.ridill.oar.moneyPiles.data.local.view.MoneyPileAggregateView
 import kotlinx.coroutines.CoroutineScope
 
-internal class MoneyPilesPagingSource(
+class MoneyPilesPagingSource(
     db: OarDatabase,
     applicationScope: CoroutineScope,
     private val query: String,
