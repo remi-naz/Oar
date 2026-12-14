@@ -18,11 +18,6 @@ import dev.ridill.oar.settings.domain.appInit.AppInitWorkManager
 import dev.ridill.oar.settings.domain.appLock.AppLockScheduler
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
-import dev.ridill.oar.settings.presentation.backupEncryption.BackupEncryptionViewModel
-import dev.ridill.oar.settings.presentation.backupSettings.BackupSettingsViewModel
-import dev.ridill.oar.settings.presentation.help.HelpViewModel
-import dev.ridill.oar.settings.presentation.securitySettings.SecuritySettingsViewModel
-import dev.ridill.oar.settings.presentation.settings.SettingsViewModel
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -76,12 +71,6 @@ val settingsModule = module {
         AppInitNotificationHelper(androidContext())
     }
     factory<AppInitWorkManager> { AppInitWorkManagerImpl(androidContext()) }
-
-    viewModelOf(::BackupEncryptionViewModel)
-    viewModelOf(::BackupSettingsViewModel)
-    viewModelOf(::HelpViewModel)
-    viewModelOf(::SecuritySettingsViewModel)
-    viewModelOf(::SettingsViewModel)
 }
 
 private fun buildGoogleApisHttpClient(
