@@ -9,6 +9,7 @@ import dev.ridill.oar.core.domain.model.AnimPreferences
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.orTrue
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.mapLatest

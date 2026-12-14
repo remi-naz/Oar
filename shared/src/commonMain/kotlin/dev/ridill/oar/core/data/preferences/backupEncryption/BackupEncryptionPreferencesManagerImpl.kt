@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.mapLatest
 import okio.IOException
 
-internal class BackupEncryptionPreferencesManagerImpl(
+class BackupEncryptionPreferencesManagerImpl(
     private val dataStore: DataStore<Preferences>
 ) : BackupEncryptionPreferencesManager {
     override val preferences: Flow<BackupEncryptionPreferences> = dataStore.data
