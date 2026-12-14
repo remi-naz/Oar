@@ -9,4 +9,5 @@ plugins {
     alias(libs.plugins.com.google.firebase.crashlytics) apply false
     alias(libs.plugins.androidx.room) apply false
     alias(libs.plugins.compose.compiler) apply false
+    alias(libs.plugins.org.jetbrains.compose) apply false
 }
