@@ -1,6 +1,6 @@
 package dev.ridill.oar.statistics.presentation
 
-import androidx.activity.compose.BackHandler
+import dev.ridill.oar.core.ui.components.BackHandler
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

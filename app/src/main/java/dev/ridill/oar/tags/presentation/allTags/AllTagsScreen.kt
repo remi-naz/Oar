@@ -1,6 +1,6 @@
 package dev.ridill.oar.tags.presentation.allTags
 
-import androidx.activity.compose.BackHandler
+import dev.ridill.oar.core.ui.components.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues

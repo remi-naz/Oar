@@ -1,6 +1,6 @@
 package dev.ridill.oar.folders.presentation.folderDetails
 
-import androidx.activity.compose.BackHandler
+import dev.ridill.oar.core.ui.components.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically

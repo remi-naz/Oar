@@ -1,6 +1,6 @@
 package dev.ridill.oar.transactions.presentation.allTransactions
 
-import androidx.activity.compose.BackHandler
+import dev.ridill.oar.core.ui.components.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade

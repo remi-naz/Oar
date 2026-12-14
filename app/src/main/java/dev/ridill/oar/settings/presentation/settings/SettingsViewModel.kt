@@ -3,13 +3,13 @@ package dev.ridill.oar.settings.presentation.settings
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.zhuinden.flowcombinetuplekt.combineTuple
+import dev.ridill.oar.account.domain.model.CredentialError
+import dev.ridill.oar.core.domain.util.combineTuple
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.error_clear_local_data_failed
 import dev.ridill.oar.shared.resources.error_sign_out_failed
 import dev.ridill.oar.shared.resources.sign_in_success
 import dev.ridill.oar.account.domain.repository.AuthRepository
-import dev.ridill.oar.account.presentation.util.CredentialService
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.EventBus
@@ -118,16 +118,16 @@ class SettingsViewModel(
     }
 
     fun onCredentialResult(
-        result: Result<String, CredentialService.CredentialError>
+        result: Result<String, CredentialError>
     ) = viewModelScope.launch {
         when (result) {
             is Result.Error -> {
                 when (result.error) {
-                    CredentialService.CredentialError.NO_AUTHORIZED_CREDENTIAL -> {
+                    CredentialError.NO_AUTHORIZED_CREDENTIAL -> {
                         eventBus.send(SettingsEvent.StartManualSignInFlow)
                     }
 
-                    CredentialService.CredentialError.CREDENTIAL_PROCESS_FAILED -> eventBus.send(
+                    CredentialError.CREDENTIAL_PROCESS_FAILED -> eventBus.send(
                         SettingsEvent.ShowUiMessage(result.message)
                     )
                 }

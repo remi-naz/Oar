@@ -2,10 +2,10 @@ package dev.ridill.oar.settings.presentation.securitySettings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.asStateFlow
+import dev.ridill.oar.core.domain.util.combineTuple
 import dev.ridill.oar.settings.domain.appLock.AppAutoLockInterval
 import dev.ridill.oar.settings.domain.appLock.AppLockScheduler
 import kotlinx.coroutines.flow.MutableStateFlow

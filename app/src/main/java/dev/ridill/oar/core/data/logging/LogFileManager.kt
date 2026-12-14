@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
 import dev.ridill.oar.core.data.util.BuildUtil
+import dev.ridill.oar.core.domain.logging.LogExporter
 import dev.ridill.oar.core.domain.util.DateUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +33,7 @@ import java.util.zip.ZipOutputStream
 class LogFileManager(
     private val context: Context,
     applicationScope: CoroutineScope
-) {
+) : LogExporter {
     private val logDir = File(context.noBackupFilesDir, LOG_DIR)
     private val pendingLines = Channel<String>(
         capacity = BUFFER_CAPACITY,
@@ -68,7 +69,7 @@ class LogFileManager(
      * Zips the log files along with non-identifying device info and returns a shareable
      * content URI, as a string so callers outside the Android layer don't depend on [Uri].
      */
-    suspend fun exportLogs(): String = withContext(Dispatchers.IO) {
+    override suspend fun exportLogs(): String = withContext(Dispatchers.IO) {
         fileMutex.withLock {
             writeLines(drainPendingLines())
 

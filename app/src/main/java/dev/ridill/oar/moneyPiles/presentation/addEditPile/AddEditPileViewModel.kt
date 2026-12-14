@@ -10,7 +10,7 @@ import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.savedstate.serialization.serializers.MutableStateFlowSerializer
-import com.zhuinden.flowcombinetuplekt.combineTuple
+import dev.ridill.oar.core.domain.util.combineTuple
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.error_invalid_pile_name
 import dev.ridill.oar.shared.resources.error_invalid_pile_reminder_amount

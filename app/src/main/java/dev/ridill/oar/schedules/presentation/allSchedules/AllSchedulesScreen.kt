@@ -1,6 +1,6 @@
 package dev.ridill.oar.schedules.presentation.allSchedules
 
-import androidx.activity.compose.BackHandler
+import dev.ridill.oar.core.ui.components.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn

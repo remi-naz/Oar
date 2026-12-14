@@ -1,6 +1,5 @@
 package dev.ridill.oar.settings.presentation.help
 
-import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -16,7 +15,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.core.net.toUri
 import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.app_name
@@ -43,7 +41,7 @@ fun HelpScreen(
     state: HelpState,
     actions: HelpActions,
     navigateUp: () -> Unit,
-    launchUriInBrowser: (Uri) -> Unit
+    launchUriInBrowser: (String) -> Unit
 ) {
     val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     OarScaffold(
@@ -75,7 +73,7 @@ fun HelpScreen(
                     leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_globe),
                     trailingIcon = ImageVector.vectorResource(R.drawable.ic_rounded_link_square),
                     onClick = {
-                        state.websiteUrl?.let { launchUriInBrowser(it.toUri()) }
+                        state.websiteUrl?.let { launchUriInBrowser(it) }
                     }
                 )
             }
@@ -87,7 +85,7 @@ fun HelpScreen(
                     leadingIcon = ImageVector.vectorResource(R.drawable.ic_outlined_contracts),
                     trailingIcon = ImageVector.vectorResource(R.drawable.ic_rounded_link_square),
                     onClick = {
-                        state.privacyPolicyUrl?.let { launchUriInBrowser(it.toUri()) }
+                        state.privacyPolicyUrl?.let { launchUriInBrowser(it) }
                     }
                 )
             }

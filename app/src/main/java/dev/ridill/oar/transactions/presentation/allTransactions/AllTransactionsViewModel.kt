@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.paging.cachedIn
-import com.zhuinden.flowcombinetuplekt.combineTuple
+import dev.ridill.oar.core.domain.util.combineTuple
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.all_transaction_search_placeholder
 import dev.ridill.oar.shared.resources.all_transactions

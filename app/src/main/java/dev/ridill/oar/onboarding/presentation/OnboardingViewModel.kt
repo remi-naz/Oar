@@ -6,7 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
-import com.zhuinden.flowcombinetuplekt.combineTuple
+import dev.ridill.oar.account.domain.model.CredentialError
+import dev.ridill.oar.core.domain.util.combineTuple
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.error_app_data_restore_failed
 import dev.ridill.oar.shared.resources.error_invalid_amount
@@ -15,7 +16,6 @@ import dev.ridill.oar.account.domain.repository.AuthRepository
 import dev.ridill.oar.account.domain.service.AuthorizationResolution
 import dev.ridill.oar.account.domain.service.AuthorizationResponse
 import dev.ridill.oar.account.domain.service.AuthorizationService
-import dev.ridill.oar.account.presentation.util.CredentialService
 import dev.ridill.oar.budgetCycles.domain.model.CycleDurationUnit
 import dev.ridill.oar.budgetCycles.domain.model.CycleStartDay
 import dev.ridill.oar.budgetCycles.domain.model.CycleStartDayType
@@ -276,16 +276,16 @@ class OnboardingViewModel(
     }
 
     fun onCredentialResult(
-        result: Result<String, CredentialService.CredentialError>
+        result: Result<String, CredentialError>
     ) = viewModelScope.launch {
         when (result) {
             is Result.Error -> {
                 when (result.error) {
-                    CredentialService.CredentialError.NO_AUTHORIZED_CREDENTIAL -> {
+                    CredentialError.NO_AUTHORIZED_CREDENTIAL -> {
                         eventBus.send(OnboardingEvent.StartAutoSignInFlow(false))
                     }
 
-                    CredentialService.CredentialError.CREDENTIAL_PROCESS_FAILED -> eventBus.send(
+                    CredentialError.CREDENTIAL_PROCESS_FAILED -> eventBus.send(
                         OnboardingEvent.ShowUiMessage(result.message)
                     )
                 }

@@ -6,7 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
-import com.zhuinden.flowcombinetuplekt.combineTuple
+import dev.ridill.oar.core.domain.util.combineTuple
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.error_invalid_amount
 import dev.ridill.oar.shared.resources.error_no_cycle_selected

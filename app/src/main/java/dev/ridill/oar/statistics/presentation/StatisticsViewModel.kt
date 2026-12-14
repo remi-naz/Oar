@@ -3,7 +3,7 @@ package dev.ridill.oar.statistics.presentation
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.zhuinden.flowcombinetuplekt.combineTuple
+import dev.ridill.oar.core.domain.util.combineTuple
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.statistics_average_per_day
 import dev.ridill.oar.shared.resources.statistics_busiest_tag

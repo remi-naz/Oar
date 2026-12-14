@@ -21,8 +21,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.viewinterop.AndroidView
-import com.google.android.gms.common.SignInButton
 import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_cancel
@@ -132,20 +130,4 @@ fun CancelButton(
             contentDescription = contentDescription
         )
     }
-}
-
-@Composable
-fun GoogleSignInButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    AndroidView(
-        factory = {
-            SignInButton(it).apply {
-                this.setStyle(SignInButton.SIZE_WIDE, SignInButton.COLOR_AUTO)
-                this.setOnClickListener { onClick() }
-            }
-        },
-        modifier = modifier
-    )
 }

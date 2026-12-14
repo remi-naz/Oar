@@ -7,12 +7,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.saveable
-import com.zhuinden.flowcombinetuplekt.combineTuple
 import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.domain.util.UtilConstants
 import dev.ridill.oar.core.domain.util.asStateFlow
+import dev.ridill.oar.core.domain.util.combineTuple
 import dev.ridill.oar.core.ui.util.textAsFlow
 import dev.ridill.oar.core.ui.theme.SelectableColorsList
 import dev.ridill.oar.tags.domain.model.TagSelectionEntry

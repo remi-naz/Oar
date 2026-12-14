@@ -5,7 +5,7 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.zhuinden.flowcombinetuplekt.combineTuple
+import dev.ridill.oar.core.domain.util.combineTuple
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.error_incorrect_existing_encryption_password
 import dev.ridill.oar.shared.resources.error_passwords_do_not_match

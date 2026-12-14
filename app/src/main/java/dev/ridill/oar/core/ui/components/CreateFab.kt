@@ -1,6 +1,5 @@
 package dev.ridill.oar.core.ui.components
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.combinedClickable

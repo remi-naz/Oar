@@ -1,8 +1,10 @@
 package dev.ridill.oar.core.ui.util
 
+import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalContext
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.days_past
 import dev.ridill.oar.shared.resources.today
@@ -39,6 +41,10 @@ fun LocalDateTime.format(pattern: DatePattern): String =
 @ReadOnlyComposable
 fun formatDateRange(start: LocalDate, end: LocalDate): String =
     LocalDateFormatter.current.dateRange(start, end)
+
+/** Whether the device shows time in 24-hour format. */
+@Composable
+fun is24HourFormat(): Boolean = DateFormat.is24HourFormat(LocalContext.current)
 
 /**
  * Eg. Today / 2 days ago / June 30, 2026. Empty for future dates.

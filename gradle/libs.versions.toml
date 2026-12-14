@@ -52,7 +52,6 @@ compottie = "2.4.0"
 compose-multiplatform = "1.13.0"
 jetbrains-lifecycle = "2.11.0"
 jetbrains-navigation3 = "1.2.0"
-flow-combinetuple-kt = "1.3.0"
 kermit = "2.2.1"
 keval = "2.1.0"
 bcrypt = "0.4"
@@ -173,7 +172,6 @@ org-jetbrains-androidx-lifecycle-runtime-compose = { group = "org.jetbrains.andr
 org-jetbrains-androidx-lifecycle-viewmodel-navigation3 = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel-navigation3", version.ref = "jetbrains-lifecycle" }
 org-jetbrains-androidx-navigation3-ui = { group = "org.jetbrains.androidx.navigation3", name = "navigation3-ui", version.ref = "jetbrains-navigation3" }
 io-github-alexzhirkevich-compottie = { group = "io.github.alexzhirkevich", name = "compottie", version.ref = "compottie" }
-com-github-zhuinden-flow-combinetuple-kt = { group = "com.github.Zhuinden", name = "flow-combinetuple-kt", version.ref = "flow-combinetuple-kt" }
 co-touchlab-kermit = { group = "co.touchlab", name = "kermit", version.ref = "kermit" }
 com-notkamui-keval = { group = "com.notkamui.libs", name = "keval", version.ref = "keval" }
 org-mindrot-jbcrypt = { group = "org.mindrot", name = "jbcrypt", version.ref = "bcrypt" }

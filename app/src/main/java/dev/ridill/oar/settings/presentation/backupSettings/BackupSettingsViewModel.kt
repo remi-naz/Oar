@@ -3,7 +3,7 @@ package dev.ridill.oar.settings.presentation.backupSettings
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.zhuinden.flowcombinetuplekt.combineTuple
+import dev.ridill.oar.core.domain.util.combineTuple
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.backup_complete
 import dev.ridill.oar.shared.resources.encryption_password_updated

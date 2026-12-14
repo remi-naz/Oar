@@ -2,9 +2,9 @@ package dev.ridill.oar.settings.presentation.help
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.ridill.oar.core.domain.logging.LogExporter
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.error_export_logs_failed
-import dev.ridill.oar.core.data.logging.LogFileManager
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.remoteConfig.RemoteConfigService
 import dev.ridill.oar.core.domain.util.EventBus
@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 
 class HelpViewModel(
     private val remoteConfigService: RemoteConfigService,
-    private val logFileManager: LogFileManager,
+    private val logExporter: LogExporter,
     private val eventBus: EventBus<HelpEvent>
 ) : ViewModel(), HelpActions {
 
@@ -46,7 +46,7 @@ class HelpViewModel(
         exportLogsJob?.cancel()
         exportLogsJob = viewModelScope.launch {
             try {
-                val logsUri = logFileManager.exportLogs()
+                val logsUri = logExporter.exportLogs()
                 eventBus.send(HelpEvent.ShareLogs(logsUri))
             } catch (t: Throwable) {
                 t.rethrowIfCoroutineCancellation()

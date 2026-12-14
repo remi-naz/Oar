@@ -35,6 +35,7 @@ import dev.ridill.oar.core.domain.crypto.KeystoreCryptoManager
 import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
 import dev.ridill.oar.core.data.messaging.PushMessagingManager
 import dev.ridill.oar.core.data.remoteConfig.FirebaseRemoteConfigService
+import dev.ridill.oar.core.domain.logging.LogExporter
 import dev.ridill.oar.core.domain.remoteConfig.RemoteConfigService
 import dev.ridill.oar.core.domain.service.ReceiverService
 import dev.ridill.oar.core.domain.util.logE
@@ -49,6 +50,7 @@ import kotlinx.serialization.json.Json
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 private const val DB_TAG = "OarDatabase"
@@ -97,7 +99,7 @@ val appModule = module {
             context = androidContext(),
             applicationScope = get(OarQualifier.ApplicationScope)
         )
-    }
+    } bind LogExporter::class
     factoryOf(::PushMessagingManager)
 
     viewModel {

@@ -1,6 +1,5 @@
 package dev.ridill.oar.core.ui.components
 
-import android.content.Context
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
@@ -19,7 +18,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.platform.LocalContext
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.ui.util.getString
 import kotlinx.coroutines.CoroutineScope
@@ -96,7 +94,6 @@ class OarSnackbarVisuals(
 
 class SnackbarController(
     val snackbarHostState: SnackbarHostState,
-    private val context: Context,
     private val coroutineScope: CoroutineScope
 ) {
     private var snackbarJob: Job? = null
@@ -160,12 +157,10 @@ class SnackbarController(
 @Composable
 fun rememberSnackbarController(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
-    context: Context = LocalContext.current,
     coroutineScope: CoroutineScope = rememberCoroutineScope()
 ): SnackbarController = remember(snackbarHostState, coroutineScope) {
     SnackbarController(
         snackbarHostState = snackbarHostState,
-        context = context,
         coroutineScope = coroutineScope
     )
 }

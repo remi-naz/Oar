@@ -159,7 +159,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
             actions = viewModel,
             navigateUp = navigator::goBack,
             launchUriInBrowser = {
-                context.startActivity(Intent(Intent.ACTION_VIEW, it))
+                context.startActivity(Intent(Intent.ACTION_VIEW, it.toUri()))
             }
         )
     }
@@ -230,7 +230,6 @@ fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
         }
 
         BackupSettingsScreen(
-            context = context,
             snackbarController = snackbarController,
             state = state,
             actions = viewModel,

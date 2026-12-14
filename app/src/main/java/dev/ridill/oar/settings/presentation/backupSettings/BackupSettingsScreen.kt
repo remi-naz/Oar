@@ -1,7 +1,5 @@
 package dev.ridill.oar.settings.presentation.backupSettings
 
-import android.content.Context
-import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
@@ -33,8 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import dev.ridill.oar.core.ui.util.is24HourFormat
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
@@ -81,7 +79,6 @@ import dev.ridill.oar.settings.presentation.components.SimplePreference
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BackupSettingsScreen(
-    context: Context,
     snackbarController: SnackbarController,
     state: BackupSettingsState,
     actions: BackupSettingsActions,
@@ -154,12 +151,13 @@ fun BackupSettingsScreen(
                 leadingIcon = { EmptyPreferenceIconSpacer() }
             )
 
+            val is24HourFormat = is24HourFormat()
             PreviousBackupDetails(
                 lastBackupDate = state.lastBackupDateTime
                     ?.let { dateFormatter.prettyDateAgo(it.date) }
                     ?.asString(),
                 lastBackupTime = state.lastBackupDateTime?.let {
-                    dateFormatter.shortTime(it, DateFormat.is24HourFormat(context))
+                    dateFormatter.shortTime(it, is24HourFormat)
                 },
                 onBackupNowClick = actions::onBackupNowClick,
                 isBackupRunning = state.isBackupRunning
@@ -310,7 +308,6 @@ private fun FatalBackupErrorMessage(
 private fun PreviewBackupSettingsScreen() {
     OarTheme {
         BackupSettingsScreen(
-            context = LocalContext.current,
             snackbarController = rememberSnackbarController(),
             state = BackupSettingsState(),
             actions = object : BackupSettingsActions {
