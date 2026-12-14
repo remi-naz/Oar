@@ -16,7 +16,6 @@ import dev.ridill.oar.application.OarViewModel
 import dev.ridill.oar.core.data.crypto.Argon2CryptoManager
 import dev.ridill.oar.core.data.crypto.DefaultCryptoManager
 import dev.ridill.oar.core.data.crypto.DefaultKeystoreCryptoManager
-import dev.ridill.oar.core.data.db.FtsQueryFormatter
 import dev.ridill.oar.core.data.db.MIGRATION_5_6
 import dev.ridill.oar.core.data.db.MIGRATION_6_7
 import dev.ridill.oar.core.data.db.OarDatabase
@@ -53,7 +52,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.factoryOf
-import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -111,7 +109,6 @@ val appModule = module {
             applicationScope = get(OarQualifier.ApplicationScope)
         )
     }
-    singleOf(::FtsQueryFormatter)
     factoryOf(::PushMessagingManager)
 
     viewModel {
