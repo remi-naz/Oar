@@ -37,8 +37,9 @@ class FileLogWriterTest {
     }
 
     // LogFileManager writes on a background coroutine, so a line can still be in flight after a
-    // flush; poll until the expected text has landed instead of reading once.
-    private fun persistedLog(until: String): String {
+    // flush (the writer may hold an earlier line while a flush writes a later one); poll until
+    // every expected text has landed instead of reading once.
+    private fun persistedLog(vararg until: String): String {
         val deadline = System.currentTimeMillis() + 3_000
         var log: String
         do {
@@ -46,7 +47,7 @@ class FileLogWriterTest {
             log = context.noBackupFilesDir.walkTopDown()
                 .filter { it.isFile }
                 .joinToString("\n") { it.readText() }
-            if (log.contains(until)) break
+            if (until.all { log.contains(it) }) break
             Thread.sleep(10)
         } while (System.currentTimeMillis() < deadline)
         return log
@@ -57,7 +58,7 @@ class FileLogWriterTest {
         logger.i(tag = "Tag") { "hello" }
         logger.e(tag = "Tag") { "boom" }
 
-        val log = persistedLog(until = " E/Tag: boom")
+        val log = persistedLog(" I/Tag: hello", " E/Tag: boom")
         assertThat(log).contains(" I/Tag: hello")
         assertThat(log).contains(" E/Tag: boom")
     }
@@ -69,14 +70,14 @@ class FileLogWriterTest {
         logger.i { "sentinel" }
 
         // The sentinel is written after the filtered lines, so once it lands they would have too
-        assertThat(persistedLog(until = "sentinel")).doesNotContain("-only")
+        assertThat(persistedLog("sentinel")).doesNotContain("-only")
     }
 
     @Test
     fun messageIsRedacted() {
         logger.w { "token Bearer ya29.a0AfH6SMB-xyz" }
 
-        val log = persistedLog(until = "token")
+        val log = persistedLog("token")
         assertThat(log).contains("Bearer [REDACTED]")
         assertThat(log).doesNotContain("ya29")
     }
@@ -85,7 +86,7 @@ class FileLogWriterTest {
     fun throwableStackTrace_isAppendedAndRedacted() {
         logger.e(throwable = IllegalStateException("user a.b@example.com failed")) { "failure" }
 
-        val log = persistedLog(until = "[EMAIL]")
+        val log = persistedLog("[EMAIL]")
         assertThat(log).contains("failure\njava.lang.IllegalStateException")
         assertThat(log).contains("[EMAIL]")
         assertThat(log).doesNotContain("a.b@example.com")
@@ -96,6 +97,6 @@ class FileLogWriterTest {
         logger.e(throwable = IllegalStateException("oops")) { "" }
 
         val expected = " E/Test: java.lang.IllegalStateException: oops"
-        assertThat(persistedLog(until = expected)).contains(expected)
+        assertThat(persistedLog(expected)).contains(expected)
     }
 }
