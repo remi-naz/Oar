@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.org.jetbrains.kotlin.multiplatform)
     alias(libs.plugins.com.android.kotlin.multiplatform.library)
     alias(libs.plugins.org.jetbrains.kotlin.plugin.serialization)
+    alias(libs.plugins.com.google.devtools.ksp)
+    alias(libs.plugins.androidx.room)
 }
 
 kotlin {
@@ -15,6 +17,8 @@ kotlin {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
+
+        withHostTest {}
     }
 
     // Compile-only for now: building for iOS proves commonMain uses no JVM-only API
@@ -31,6 +35,27 @@ kotlin {
             implementation(libs.androidx.paging.common)
             implementation(libs.co.touchlab.kermit)
             implementation(libs.com.notkamui.keval)
+
+            // Room and DataStore (common artifacts)
+            implementation(libs.androidx.room.runtime)
+            implementation(libs.androidx.room.paging)
+            implementation(libs.androidx.sqlite.core)
+            implementation(libs.androidx.datastore.preferences.core)
+        }
+        commonTest.dependencies {
+            implementation(libs.org.jetbrains.kotlin.test)
+            implementation(libs.androidx.sqlite.bundled)
+            implementation(libs.org.jetbrains.kotlinx.coroutines.test)
         }
     }
+}
+
+dependencies {
+    add("kspAndroid", libs.androidx.room.compiler)
+    add("kspIosArm64", libs.androidx.room.compiler)
+    add("kspIosSimulatorArm64", libs.androidx.room.compiler)
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }

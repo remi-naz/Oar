@@ -196,6 +196,79 @@ and depends on `shared`. Split `shared` into feature modules later only if build
 `Res.string.*` from common code instead of losing their resource IDs. Rejected: it keeps domain tied
 to UI resources and puts the largest resource change before anything else has moved.
 
+### Phase 11: Move the data layer to `shared` (staged commits, 1 PR)
+
+Branch: `356-kmp-phase-11-move-the-data-layer-to-shared`, PR into `323-multiplatform-migration`.
+
+**Stays in `app`:**
+- Notifications, alarms and the receiver service: `*NotificationHelper`,
+  `CycleCompletionNotifications`, `AlarmManager*`, `CycleAlarmManager`, `AndroidReceiverService`,
+  `PendingIntents`.
+- WorkManager implementations: `AppInitWorkManagerImpl`, `BackupWorkManagerImpl`.
+- The Drive backup stack: `GDriveApi`, `GoogleAccessTokenPlugin`, the 5 DTOs, `BackupFileMapper`,
+  `BackupService`, `BackupRepositoryImpl`, `tryNetworkCall` in `Utils.kt`.
+- Crypto (`Argon2CryptoManager`, `DefaultCryptoManager`, `DefaultKeystoreCryptoManager`) and Tink
+  (`BackupEncryptionSerializer`, `BackupEncryptionDataStoreSupport`).
+- Firebase: `FirebaseAuthService`, `AccountMapper`, `AuthRepositoryImpl`, Crashlytics, Remote
+  Config, `PushMessagingManager`, `PushMessageMapper`.
+- Logging (`LogFileManager`, `FileLogWriter`), `AndroidConnectivityObserver`,
+  `ConnectivityObserver`, `BuildUtil`, `JvmExts`.
+- Repositories that use `R.string`: `BudgetCycleRepositoryImpl`, `PileFundMovementRepositoryImpl`,
+  `PileSweepOutRepositoryImpl` (move in Phase 12).
+
+**Root causes fixed inside `app` first (commit 2):**
+- `java.text.Normalizer` in `TextNormalizer` (used by `OarDatabase`'s `TagTrigramBackfillSpec` and
+  `TagsRepositoryImpl`) becomes a `UnicodeNormalizer` interface with a JVM implementation.
+- `AllSchedulesRepositoryImpl` puts `R.string` labels in `ScheduleListItemUiModel.TypeSeparator`.
+  It becomes an enum that presentation maps to a string.
+
+**Module layout.** Same `shared` module, same packages. Moved files go to `shared/commonMain`
+unless noted. The DB and DataStore builders stay in `app/di/AppModule.kt`.
+
+**Dependencies.**
+- `libs.versions.toml`: plugin `androidx-room`; libraries `androidx-sqlite-core`
+  (`androidx.sqlite:sqlite`), `androidx-sqlite-bundled` (tests only),
+  `androidx-datastore-preferences-core`, `org-jetbrains-kotlin-test`.
+- `shared/build.gradle.kts`: plugins KSP and `androidx.room`. `commonMain`: room-runtime,
+  room-paging, sqlite, paging-common, datastore-preferences-core. `commonTest`: kotlin-test,
+  sqlite-bundled, kotlinx-coroutines-test. KSP runs the Room compiler for `android`, `iosArm64` and
+  `iosSimulatorArm64`. `room { schemaDirectory("$projectDir/schemas") }`.
+- `app/build.gradle.kts`: drop the Room compiler, the `room.schemaLocation` KSP argument and the
+  KSP plugin (Room is its only user), and room-ktx. Keep room-runtime and sqlite for the builder and
+  `AndroidSQLiteDriver`. Debug test assets point at `$rootDir/shared/schemas`.
+- `flow-combinetuple-kt` (`combineTuple` in `StatisticsRepositoryImpl`) is JVM-only, so that one use
+  becomes `kotlinx.coroutines.flow.combine`. Presentation keeps the library.
+
+**Checks (2026-12-14).** room-paging 2.8.5 and datastore-preferences-core 1.3.0 resolve for
+`iosArm64` and `iosSimulatorArm64`. `RoomDatabase.clearAllTables()` is Android-only in Room 2.8.5
+(not in common or native), so `DataResetRepositoryImpl` stays in `app`. `flow-combinetuple-kt`
+1.3.0 is a JVM jar.
+
+**Commit order.**
+1. Build setup: catalog, `shared` plugins and dependencies, no code moves.
+2. Decouple inside `app`, behaviour unchanged: `UnicodeNormalizer` + `JdkUnicodeNormalizer`;
+   `TagTrigramBackfillSpec` becomes a `@ProvidedAutoMigrationSpec` taking a `TrigramGenerator`,
+   added to the builder with `.addAutoMigrationSpec(...)` (nothing else in the builder changes);
+   `ScheduleSeparator` enum replaces the `R.string` labels; `trySuspend` moves to `TrySuspend.kt`;
+   `java.io.IOException` becomes `okio.IOException` in the preference managers; `combineTuple` in
+   `StatisticsRepositoryImpl` becomes `combine`.
+3. Move the Room layer and schemas together: `core/data/db/*`, every `*/data/local/**` file,
+   `TextNormalizer` and `TrigramGenerator` to `commonMain`, `JdkUnicodeNormalizer` to `androidMain`.
+   `OarDatabase` gets `@ConstructedBy(OarDatabaseConstructor::class)`. `git mv app/schemas
+   shared/schemas`; the JSON must not change. New `KeysetCursorTest` in `commonTest` on an in-memory
+   `BundledSQLiteDriver` database. Migration, converter and trigram tests stay in `app`.
+4. Move the DataStore preference managers. Builders, file names and
+   `LegacyBackupEncryptionPreferencesMigration` stay in `AppModule`.
+5. Move the mappers and repositories that do not depend on anything staying in `app`, plus
+   `TrySuspend.kt`.
+6. Common Koin module `SharedDataModule` for what moved, keeping today's single/factory scopes.
+   `JdkUnicodeNormalizer` joins `SharedAndroidModule`. `app` keeps `OarDatabase`, the three
+   DataStores, qualifiers and platform bindings. Lower the `check_kmp_imports.sh` baseline.
+
+**Done when** the app builds, unit and migration tests pass, `KeysetCursorTest` passes in
+`commonTest`, the schema JSONs are unchanged renames, and `shared` compiles for Android and both
+iOS targets.
+
 ### Deferred (decide after base is ready)
 Firebase (Auth, Crashlytics, Remote Config, Messaging), Google sign-in/Credentials, biometrics,
 notifications/alarms/boot receivers on iOS, Compose Resources migration for `strings.xml`
