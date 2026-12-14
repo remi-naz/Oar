@@ -25,12 +25,13 @@ import dev.ridill.oar.transactions.domain.model.TransactionEntryUiModel
 import dev.ridill.oar.transactions.domain.repository.TransactionRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 
-internal class TransactionRepositoryImpl(
+class TransactionRepositoryImpl(
     private val dao: TransactionDao,
     private val queryBuilder: TransactionPagedQueryBuilder,
     private val db: OarDatabase,

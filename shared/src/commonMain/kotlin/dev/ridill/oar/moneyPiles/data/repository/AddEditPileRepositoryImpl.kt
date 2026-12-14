@@ -16,9 +16,10 @@ import dev.ridill.oar.moneyPiles.domain.pileReminder.PileReminder
 import dev.ridill.oar.moneyPiles.domain.repository.AddEditPileRepository
 import dev.ridill.oar.moneyPiles.domain.repository.MoneyPileRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 
-internal class AddEditPileRepositoryImpl(
+class AddEditPileRepositoryImpl(
     private val db: OarDatabase,
     private val pileDao: MoneyPileDao,
     private val pileTransactionDao: MoneyPileTransactionDao,

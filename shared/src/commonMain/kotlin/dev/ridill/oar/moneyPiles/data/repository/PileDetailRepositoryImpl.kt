@@ -19,12 +19,13 @@ import dev.ridill.oar.moneyPiles.domain.repository.MoneyPileRepository
 import dev.ridill.oar.moneyPiles.domain.repository.PileDetailRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 
-internal class PileDetailRepositoryImpl(
+class PileDetailRepositoryImpl(
     private val db: OarDatabase,
     private val applicationScope: CoroutineScope,
     private val dao: MoneyPileTransactionDao,

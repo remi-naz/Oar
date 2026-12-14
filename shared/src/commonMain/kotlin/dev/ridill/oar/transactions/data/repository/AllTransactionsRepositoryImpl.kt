@@ -19,6 +19,7 @@ import dev.ridill.oar.transactions.domain.model.TransactionEntryUiModel
 import dev.ridill.oar.transactions.domain.repository.AllTransactionsRepository
 import dev.ridill.oar.transactions.domain.repository.TransactionRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -27,7 +28,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlin.math.absoluteValue
 
-internal class AllTransactionsRepositoryImpl(
+class AllTransactionsRepositoryImpl(
     private val db: OarDatabase,
     private val transactionsDao: TransactionDao,
     private val aggregationsDao: AggregationsDao,

@@ -28,6 +28,7 @@ import dev.ridill.oar.tags.domain.util.TrigramGenerator
 import dev.ridill.oar.transactions.data.local.relation.TagAndAggregateRelation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
@@ -35,7 +36,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
-internal class TagsRepositoryImpl(
+class TagsRepositoryImpl(
     private val dao: TagsDao,
     private val trigramDao: TagTrigramDao,
     private val queryBuilder: TagPagedQueryBuilder,

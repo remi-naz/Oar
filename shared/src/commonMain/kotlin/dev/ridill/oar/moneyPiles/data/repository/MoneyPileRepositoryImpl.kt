@@ -10,12 +10,13 @@ import dev.ridill.oar.moneyPiles.domain.model.ContributionSource
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import dev.ridill.oar.moneyPiles.domain.repository.MoneyPileRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 
-internal class MoneyPileRepositoryImpl(
+class MoneyPileRepositoryImpl(
     private val pileDao: MoneyPileDao,
     private val transactionDao: MoneyPileTransactionDao,
 ) : MoneyPileRepository {

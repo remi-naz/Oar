@@ -11,12 +11,13 @@ import dev.ridill.oar.transactions.data.local.TransactionDao
 import dev.ridill.oar.transactions.domain.model.DateSeparatedTransactionEntryUiModel
 import dev.ridill.oar.transactions.domain.repository.TransactionRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 
-internal class FolderDetailsRepositoryImpl(
+class FolderDetailsRepositoryImpl(
     private val dao: FolderDao,
     private val transactionDao: TransactionDao,
     private val transactionRepo: TransactionRepository,
