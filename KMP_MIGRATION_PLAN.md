@@ -361,11 +361,87 @@ pin it.
 unused messages). They moved as they were; deleting them is a separate cleanup. Animation JSON in
 `res/raw` and the drawables are still Android resources.
 
+### Phase 13: Move the ViewModels and UI to `shared` (staged commits, 1 PR)
+
+Branch: `358-kmp-phase-13-move-viewmodels-and-ui-to-shared`, PR into `323-multiplatform-migration`.
+
+**Scope.** ViewModels and UI move together: state classes held drawable IDs, and the ViewModels use
+the nav keys, theme and components, so they could not move apart. That pulled drawables, the font and
+the Lottie files into Compose Resources in this phase.
+
+**Moved to `commonMain`** with unchanged packages: `core/ui` (theme, components, nav keys, scenes and
+result bus, resource mappings, formatting utilities; 63 files) and every feature's presentation package
+(135 files: 29 ViewModels, their state, actions and UI models, screens, sheets and components).
+
+**Stays in `app`:** `OarActivity`, `OarApplication`, `OarViewModel`, the receivers and deep links; the
+`*NavEntries` files and `OarNavEntries` (they hold `Context`, activity result launchers and the
+credential and authorization flows, and call the shared screens); `OnboardingScreen` with
+`PermissionsPage` and `SignInAndDataRestorePage`; `Permissions`/`MultiplePermissions`,
+`GoogleSignInButton`, `BiometricUtil`, `ContextExts`; the account credential and authorization
+services; `CycleNotificationHelper` and the other notification helpers.
+
+**Dependencies.** `shared/commonMain` gets Compose Multiplatform 1.13.0 foundation, animation, ui,
+ui-tooling-preview, material3 and material3-window-size-class; JetBrains lifecycle 2.11.0
+(viewmodel-compose, runtime-compose, viewmodel-navigation3); Navigation 3 runtime (androidx) and ui
+(JetBrains 1.2.0); paging-compose; koin-compose-viewmodel; Coil and Compottie. `androidMain` gets
+core-ktx. Coil's 3.7.0 iOS klibs are built with Kotlin 2.5, which Kotlin 2.4 cannot read, so `shared`
+declares Coil 3.6.3; Android still resolves 3.7.0 from `app`. Raise it with Kotlin 2.5. `shared` uses
+`app`'s compiler opt-ins. `flow-combinetuple-kt` (JVM-only) is removed: `combineTuple` and `Tuple4`
+to `Tuple15` are our own, in `core/domain/util/CombineTuple.kt`, built on kotlinx `combine`.
+
+**Platform seams.**
+- `expect`/`actual`: `isDynamicColorSupported`, `dynamicColorScheme` and `StatusBarAppearance` (theme),
+  `is24HourFormat` (iOS reads `NSDateFormatter`'s "j" template), the preview defaults of the
+  formatting CompositionLocals (the Jdk* services on Android, an error on iOS until it has its own), and
+  `rememberWaveShader` (the AGSL wave on Android 13+, the flat fill elsewhere and on iOS).
+- Interfaces: `LogExporter` (implemented by `LogFileManager`) for `HelpViewModel`. `CredentialError`
+  is a domain enum, so ViewModels do not see `CredentialService`.
+- Parameters: `HelpScreen` takes the version name and opens URLs as strings;
+  `AllSchedulesScreen` takes `isNotificationPermissionGranted` instead of `PermissionState`.
+- `BackHandler` is a `core/ui` wrapper over the common `NavigationBackHandler`, which activity-compose's
+  `BackHandler` also uses.
+- `ColorUtils` HSL conversion and `Math.toDegrees`/`toRadians` have common ports with the same
+  arithmetic.
+
+**Resources.** 101 vector drawables and `ic_google` (all densities) moved to
+`composeResources/drawable`, with `@android:color/white` written as `#FFFFFFFF`, which renders the same.
+The three Lottie JSONs moved to `composeResources/files` (`LottieFile` enum, `Res.readBytes`), and
+Clash Grotesk to `composeResources/font`. Typography is built in composition (`oarTypography()`).
+Android keeps `ic_notification`, `ic_launcher_foreground` and a copy of `ic_rounded_add` for the
+launcher shortcut.
+
+**Koin.** `sharedViewModelModule` (commonMain) binds the 29 ViewModels with the same `viewModelOf`
+definitions; the six `app` modules that only held ViewModels were removed. `KoinGraphTest` scans
+`shared/src/commonMain` as well for unregistered ViewModels and workers.
+
+**Persisted data.** No Room schema, migration, backup, DataStore key, WorkManager name or class name
+changed. Nav keys and `SavedStateHandle` keys keep their packages and names. Pile icons are stored as
+the `PileIcon` enum, not as drawable IDs.
+
+**Behaviour changes.** None intended. Icons, the font and Lottie now load through Compose Resources
+instead of Android resources, so icons, font weights, the empty-list/fingerprint/wallet animations
+and the pile wave need a device spot-check.
+
+**Commit order.**
+0. Fix a race in `FileLogWriterTest` (it could read the log before an earlier line landed).
+1. Dependencies in `shared`, no code moves.
+2. Decouple inside `app`: `combineTuple`, `LogExporter`, `CredentialError`, `BackHandler`, Help and
+   backup settings screens, `GoogleSignInButton` in its own file.
+3. Drawables, font and Lottie to Compose Resources.
+4. Move `core/ui` with the theme and formatting `expect`s.
+5. Move the feature presentation packages.
+6. `sharedViewModelModule`.
+7. This section.
+
+**Left for later.** `OnboardingScreen` and the permission and sign-in composables need common
+abstractions (permissions, Google sign-in) before they can move. The `*NavEntries` files need the same
+for launchers and `Context`. Android Studio previews of the moved composables are not checked yet;
+the Android target may need `ui-tooling` as a debug dependency. The iOS `actual`s for the formatting services are still to come.
+
 ### Deferred (decide after base is ready)
 Firebase (Auth, Crashlytics, Remote Config, Messaging), Google sign-in/Credentials, biometrics,
-notifications/alarms/boot receivers on iOS, Compose Resources for drawables and `res/raw`
-(strings moved in Phase 12), test migration (Robolectric to common tests), and the actual Gradle
-conversion (`androidApp` + `shared` modules, iOS host app).
+notifications/alarms/boot receivers on iOS, test migration (Robolectric to common tests), and the
+actual Gradle conversion (`androidApp` + `shared` modules, iOS host app).
 
 ## Suggested order
 0, 1, then **start 2 and 7 in parallel** (different files), then 3, 4, 5, 6, 8, 9.
