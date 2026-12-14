@@ -3,6 +3,7 @@ package dev.ridill.oar.settings.data.repository
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.sqlite.driver.AndroidSQLiteDriver
+import dev.ridill.oar.core.data.db.AndroidDatabaseCleaner
 import dev.ridill.oar.core.data.db.addProvidedAutoMigrationSpecs
 import dev.ridill.oar.core.data.db.queryAllBlocking
 import com.google.common.truth.Truth.assertThat
@@ -68,6 +69,7 @@ class DataResetRepositoryImplTest {
 
         repo = DataResetRepositoryImpl(
             database = db,
+            databaseCleaner = AndroidDatabaseCleaner(db),
             preferencesManager = preferencesManager,
             backupEncryptionPreferencesManager = backupEncryptionPreferences,
             backupRepository = backupRepository,

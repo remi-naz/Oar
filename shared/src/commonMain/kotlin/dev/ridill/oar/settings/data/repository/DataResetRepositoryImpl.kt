@@ -1,6 +1,7 @@
 package dev.ridill.oar.settings.data.repository
 
 import dev.ridill.oar.budgetCycles.domain.cycleManager.CycleManager
+import dev.ridill.oar.core.data.db.DatabaseCleaner
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPreferencesManager
@@ -13,12 +14,14 @@ import dev.ridill.oar.settings.domain.backup.BackupWorkManager
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import dev.ridill.oar.settings.domain.repositoty.DataResetRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-internal class DataResetRepositoryImpl(
+class DataResetRepositoryImpl(
     private val database: OarDatabase,
+    private val databaseCleaner: DatabaseCleaner,
     private val preferencesManager: PreferencesManager,
     private val backupEncryptionPreferencesManager: BackupEncryptionPreferencesManager,
     private val backupRepository: BackupRepository,
@@ -43,7 +46,7 @@ internal class DataResetRepositoryImpl(
 
         // clearAllTables runs in its own Room transaction; the rest live outside the database
         coroutineScope {
-            launch { database.clearAllTables() }
+            launch { databaseCleaner.clearAllTables() }
             launch {
                 backupEncryptionPreferencesManager.updateBackupEncryptionHash(
                     hash = null,

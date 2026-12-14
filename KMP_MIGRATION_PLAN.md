@@ -214,7 +214,12 @@ Branch: `356-kmp-phase-11-move-the-data-layer-to-shared`, PR into `323-multiplat
 - Logging (`LogFileManager`, `FileLogWriter`), `AndroidConnectivityObserver`,
   `ConnectivityObserver`, `BuildUtil`, `JvmExts`.
 - Repositories that use `R.string`: `BudgetCycleRepositoryImpl`, `PileFundMovementRepositoryImpl`,
-  `PileSweepOutRepositoryImpl` (move in Phase 12).
+  `PileSweepOutRepositoryImpl` and `AllSchedulesRepositoryImpl` (its error messages). They move in
+  Phase 12, once their strings come from Compose Resources (`Res.string`).
+  `PileFundMovementRepositoryImpl` saves a localized string (`pile_tx_linked_tx_note`) as a
+  transaction note, so that text must come out the same after the move.
+- `AuthRepositoryImpl` (Firebase) and `BackupRepositoryImpl` (Drive, `Context`, crypto) stay until
+  their deferred phases.
 
 **Root causes fixed inside `app` first (commit 2):**
 - `java.text.Normalizer` in `TextNormalizer` (used by `OarDatabase`'s `TagTrigramBackfillSpec` and
@@ -238,11 +243,14 @@ unless noted. The DB and DataStore builders stay in `app/di/AppModule.kt`.
   `AndroidSQLiteDriver`. Debug test assets point at `$rootDir/shared/schemas`.
 - `flow-combinetuple-kt` (`combineTuple` in `StatisticsRepositoryImpl`) is JVM-only, so that one use
   becomes `kotlinx.coroutines.flow.combine`. Presentation keeps the library.
+- Host tests (`androidHostTest`) use `androidx-sqlite-bundled-jvm`, which has the desktop native
+  library, in place of `sqlite-bundled-android`.
 
 **Checks (2026-12-14).** room-paging 2.8.5 and datastore-preferences-core 1.3.0 resolve for
 `iosArm64` and `iosSimulatorArm64`. `RoomDatabase.clearAllTables()` is Android-only in Room 2.8.5
-(not in common or native), so `DataResetRepositoryImpl` stays in `app`. `flow-combinetuple-kt`
-1.3.0 is a JVM jar.
+(not in common or native), so `DataResetRepositoryImpl` goes through a `DatabaseCleaner` interface
+(commit 8). `flow-combinetuple-kt` 1.3.0 is a JVM jar. The iOS tests compile but are not run yet:
+the build Mac has no simulator.
 
 **Commit order.**
 1. Build setup: catalog, `shared` plugins and dependencies, no code moves.
@@ -264,6 +272,24 @@ unless noted. The DB and DataStore builders stay in `app/di/AppModule.kt`.
 6. Common Koin module `SharedDataModule` for what moved, keeping today's single/factory scopes.
    `JdkUnicodeNormalizer` joins `SharedAndroidModule`. `app` keeps `OarDatabase`, the three
    DataStores, qualifiers and platform bindings. Lower the `check_kmp_imports.sh` baseline.
+7. Move `OarQualifier` (a plain Koin qualifier enum) to `commonMain`, and with it the bindings that
+   inject by qualifier: the three preference managers and the FolderList, AllPiles, PileDetail,
+   Tags, Transaction and BackupSettings repositories. `app` still provides the DataStores, the
+   application scope and the crypto managers.
+8. `DatabaseCleaner` in `core/data/db` (`commonMain`), with `AndroidDatabaseCleaner` calling
+   `clearAllTables()` in `androidMain`. `DataResetRepositoryImpl` uses it and moves to `commonMain`;
+   its order of steps is unchanged. Hand-written `DELETE`s were rejected: they would have to track
+   every table, including the FTS and trigram ones.
+
+**What changed against the first plan.**
+- `TransactionMapper` moved in commit 3, not 5: code in `app` can't smart-cast the nullable view
+  properties of a class from another module.
+- `MoneyPilesPagingSource`, `BackupEncryptionPreferencesManagerImpl` and the repository classes
+  that were `internal` are public, because their bindings or tests were still in `app`.
+- Room checks for provided auto-migration specs when it builds the database. Test builders and
+  the migration helper add `TagTrigramBackfillSpec` through `DbTestSupport.kt`, and
+  `OarDatabaseOpenTest` opens a database through the real Koin graph.
+- The aggregations and currency Koin modules ended up empty and were removed.
 
 **Done when** the app builds, unit and migration tests pass, `KeysetCursorTest` passes in
 `commonTest`, the schema JSONs are unchanged renames, and `shared` compiles for Android and both

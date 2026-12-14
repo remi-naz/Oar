@@ -36,9 +36,11 @@ import dev.ridill.oar.schedules.domain.repository.AddEditScheduleRepository
 import dev.ridill.oar.schedules.domain.repository.SchedulesRepository
 import dev.ridill.oar.settings.data.repository.BackupSettingsRepositoryImpl
 import dev.ridill.oar.settings.data.repository.CurrencyRepositoryImpl
+import dev.ridill.oar.settings.data.repository.DataResetRepositoryImpl
 import dev.ridill.oar.settings.data.repository.SettingsRepositoryImpl
 import dev.ridill.oar.settings.domain.repositoty.BackupSettingsRepository
 import dev.ridill.oar.settings.domain.repositoty.CurrencyRepository
+import dev.ridill.oar.settings.domain.repositoty.DataResetRepository
 import dev.ridill.oar.settings.domain.repositoty.SettingsRepository
 import dev.ridill.oar.statistics.data.repository.StatisticsRepositoryImpl
 import dev.ridill.oar.statistics.domain.repository.StatisticsRepository
@@ -169,4 +171,5 @@ val sharedDataModule = module {
     factoryOf(::StatisticsRepositoryImpl) bind StatisticsRepository::class
     factoryOf(::AddEditTransactionRepositoryImpl) bind AddEditTransactionRepository::class
     factoryOf(::AllTransactionsRepositoryImpl) bind AllTransactionsRepository::class
+    factoryOf(::DataResetRepositoryImpl) bind DataResetRepository::class
 }
