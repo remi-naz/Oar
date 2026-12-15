@@ -11,7 +11,7 @@ import kotlinx.coroutines.CoroutineScope
  * TransactionPagingSource so cost shrinks with the remaining unseen rows instead of staying
  * constant on every page load.
  */
-class FolderPagingSource(
+internal class FolderPagingSource(
     private val dao: FolderDao,
     private val queryBuilder: FolderPagedQueryBuilder,
     db: OarDatabase,

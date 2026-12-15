@@ -45,7 +45,7 @@ import dev.ridill.oar.core.ui.util.mergedContentDescription
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-fun ConfirmationDialog(
+internal fun ConfirmationDialog(
     titleRes: StringResource,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
@@ -70,7 +70,7 @@ fun ConfirmationDialog(
 )
 
 @Composable
-fun ConfirmationDialog(
+internal fun ConfirmationDialog(
     title: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
@@ -116,7 +116,7 @@ fun ConfirmationDialog(
 }
 
 @Composable
-fun PermissionRationaleDialog(
+internal fun PermissionRationaleDialog(
     icon: ImageVector,
     rationaleText: String,
     onDismiss: () -> Unit,
@@ -183,7 +183,7 @@ private val RationaleContentPadding = 24.dp
 private val PermissionIconSize = 40.dp
 
 @Composable
-fun <T> RadioOptionListDialog(
+internal fun <T> RadioOptionListDialog(
     titleRes: StringResource,
     options: List<T>,
     optionLabelRes: (T) -> StringResource,
@@ -223,7 +223,7 @@ fun <T> RadioOptionListDialog(
 }
 
 @Composable
-fun MultiActionConfirmationDialog(
+internal fun MultiActionConfirmationDialog(
     title: String,
     text: String,
     primaryActionLabelRes: StringResource,
@@ -283,7 +283,7 @@ fun MultiActionConfirmationDialog(
 }
 
 @Composable
-fun FeatureInfoDialog(
+internal fun FeatureInfoDialog(
     title: String,
     text: String,
     onAcknowledge: () -> Unit,

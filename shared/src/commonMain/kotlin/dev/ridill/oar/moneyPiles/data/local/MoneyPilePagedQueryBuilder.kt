@@ -7,7 +7,7 @@ import dev.ridill.oar.core.data.db.KeysetPagedQuery
 import dev.ridill.oar.core.data.db.PageLoadDirection
 import dev.ridill.oar.core.data.db.SortDirection
 
-class MoneyPilePagedQueryBuilder(
+internal class MoneyPilePagedQueryBuilder(
     private val formatter: FtsQueryFormatter
 ) {
     private val columns = listOf(

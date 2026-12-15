@@ -12,5 +12,5 @@ import androidx.room.useWriterConnection
  * and fails once a SQLiteDriver is configured. DAO calls made inside [block] join this
  * transaction's connection, and nested calls become savepoints.
  */
-suspend fun <R> RoomDatabase.withWriteTransaction(block: suspend TransactionScope<R>.() -> R): R =
+internal suspend fun <R> RoomDatabase.withWriteTransaction(block: suspend TransactionScope<R>.() -> R): R =
     useWriterConnection { transactor -> transactor.immediateTransaction(block) }

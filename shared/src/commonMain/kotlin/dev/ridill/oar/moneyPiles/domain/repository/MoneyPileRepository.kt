@@ -21,9 +21,9 @@ interface MoneyPileRepository {
     ): Long
 }
 
-enum class MoneyPileError : RootError {
+internal enum class MoneyPileError : RootError {
     NotFound,
     Unknown
 }
 
-class PileNotFoundThrowable : Throwable()
+internal class PileNotFoundThrowable : Throwable()

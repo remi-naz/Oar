@@ -223,7 +223,7 @@ private fun BackupInfoText(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun PreviousBackupDetails(
+internal fun PreviousBackupDetails(
     lastBackupDate: String?,
     lastBackupTime: String?,
     onBackupNowClick: () -> Unit,

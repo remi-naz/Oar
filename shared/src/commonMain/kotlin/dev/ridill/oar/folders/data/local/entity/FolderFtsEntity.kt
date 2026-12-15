@@ -11,7 +11,7 @@ import androidx.room.FtsOptions
     tokenizerArgs = ["remove_diacritics=2"]
 )
 @Entity(tableName = "folder_fts")
-data class FolderFtsEntity(
+internal data class FolderFtsEntity(
     @ColumnInfo(name = "name")
     val name: String
 )

@@ -13,7 +13,7 @@ import kotlinx.coroutines.CoroutineScope
  * caps the total rows ever returned across pages - mirroring the bounded-list behavior the
  * previous LIMIT-clause-based PagingSource supported.
  */
-class TagPagingSource(
+internal class TagPagingSource(
     private val dao: TagsDao,
     private val queryBuilder: TagPagedQueryBuilder,
     db: OarDatabase,

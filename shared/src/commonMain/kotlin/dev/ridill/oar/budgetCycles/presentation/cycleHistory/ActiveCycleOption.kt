@@ -8,7 +8,7 @@ import dev.ridill.oar.shared.resources.update_budget
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 
-enum class ActiveCycleOption(
+internal enum class ActiveCycleOption(
     val iconRes: DrawableResource,
     val labelRes: StringResource
 ) {

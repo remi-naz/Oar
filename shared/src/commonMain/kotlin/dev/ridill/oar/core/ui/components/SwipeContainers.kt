@@ -46,7 +46,7 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun SwipeActionsContainer(
+internal fun SwipeActionsContainer(
     isRevealed: Boolean,
     onRevealedChange: (Boolean) -> Unit,
     actions: @Composable RowScope.() -> Unit,
@@ -210,7 +210,7 @@ fun SwipeActionsContainer(
 private val PreviewAnimInitialDelay = 1.seconds
 private val PreviewAnimIterationDelay = 3.seconds
 
-enum class SwipeActionsSide(
+internal enum class SwipeActionsSide(
     val directionMultiplier: Int
 ) {
     Start(1),
@@ -218,7 +218,7 @@ enum class SwipeActionsSide(
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-object SwipeContainerDefaults {
+internal object SwipeContainerDefaults {
 
     val containerColor: Color
         @Composable get() = MaterialTheme.colorScheme.surfaceVariant

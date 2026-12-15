@@ -411,7 +411,7 @@ private fun FolderLabel(
 private val SmallIndicatorSize = 12.dp
 
 @Composable
-fun NewTransactionFab(
+internal fun NewTransactionFab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     elevation: FloatingActionButtonElevation = FloatingActionButtonDefaults.elevation()

@@ -59,7 +59,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
-class AllTransactionsViewModel(
+class AllTransactionsViewModel internal constructor(
     private val transactionRepo: AllTransactionsRepository,
     private val aggregatesRepo: AggregationsRepository,
     private val savedStateHandle: SavedStateHandle,

@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToLong
 
-class AddEditScheduleRepositoryImpl(
+internal class AddEditScheduleRepositoryImpl(
     private val schedulesRepo: SchedulesRepository,
     private val transactionDao: TransactionDao,
     private val folderRepo: FolderDetailsRepository

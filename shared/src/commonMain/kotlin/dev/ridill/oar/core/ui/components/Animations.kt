@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.IntOffset
 import dev.ridill.oar.core.domain.util.Zero
 
 @Composable
-fun <T> VerticalNumberSpinnerContent(
+internal fun <T> VerticalNumberSpinnerContent(
     number: T,
     modifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.TopStart,
@@ -52,7 +52,7 @@ fun <T> VerticalNumberSpinnerContent(
 }
 
 @Composable
-fun FadedVisibility(
+internal fun FadedVisibility(
     visible: Boolean,
     modifier: Modifier = Modifier,
     label: String = "FadedVisibility",
@@ -67,12 +67,12 @@ fun FadedVisibility(
     content = content
 )
 
-fun simpleFadeIn(
+internal fun simpleFadeIn(
     animationSpec: FiniteAnimationSpec<Float> = tween(),
     initialAlpha: Float = Float.Zero
 ): EnterTransition = fadeIn(animationSpec, initialAlpha)
 
-fun simpleFadeOut(
+internal fun simpleFadeOut(
     animationSpec: FiniteAnimationSpec<Float> = tween(),
     targetAlpha: Float = Float.Zero
 ): ExitTransition = fadeOut(animationSpec, targetAlpha)

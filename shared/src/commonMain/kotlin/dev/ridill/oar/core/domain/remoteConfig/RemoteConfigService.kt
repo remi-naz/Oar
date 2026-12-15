@@ -11,4 +11,4 @@ interface RemoteConfigService {
     fun getConfig(): RemoteConfig
 }
 
-val DEFAULT_FETCH_INTERVAL_SECONDS: Long = 12.hours.inWholeSeconds
+internal val DEFAULT_FETCH_INTERVAL_SECONDS: Long = 12.hours.inWholeSeconds

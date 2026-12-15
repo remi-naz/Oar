@@ -32,7 +32,7 @@ import kotlinx.datetime.plus
 import kotlin.math.ceil
 import kotlin.math.roundToLong
 
-class PileDetailViewModel(
+class PileDetailViewModel internal constructor(
     val route: MoneyPileDetailsRoute,
     private val savedStateHandle: SavedStateHandle,
     private val repo: PileDetailRepository,

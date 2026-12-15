@@ -17,7 +17,7 @@ import dev.ridill.oar.core.domain.util.One
 import kotlin.math.roundToInt
 
 @Composable
-fun ScrollableHeaderLayout(
+internal fun ScrollableHeaderLayout(
     header: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     scrollBehavior: ScrollableLayoutBehaviour = ScrollableLayoutDefaults.exitUntilCollapsedScrollBehavior(),

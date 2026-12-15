@@ -70,7 +70,7 @@ import kotlin.math.absoluteValue
 
 private const val TAG = "BudgetCycleRepository"
 
-class BudgetCycleRepositoryImpl(
+internal class BudgetCycleRepositoryImpl(
     private val db: OarDatabase,
     private val cycleDao: BudgetCycleDao,
     private val aggDao: AggregationsDao,

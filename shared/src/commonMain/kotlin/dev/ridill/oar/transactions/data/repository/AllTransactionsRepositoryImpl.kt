@@ -28,7 +28,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlin.math.absoluteValue
 
-class AllTransactionsRepositoryImpl(
+internal class AllTransactionsRepositoryImpl(
     private val db: OarDatabase,
     private val transactionsDao: TransactionDao,
     private val aggregationsDao: AggregationsDao,

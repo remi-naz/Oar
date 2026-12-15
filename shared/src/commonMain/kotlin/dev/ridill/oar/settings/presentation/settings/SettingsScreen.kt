@@ -273,7 +273,7 @@ private val PreferenceDividerVerticalPadding = 12.dp
 
 @Preview(showBackground = true)
 @Composable
-fun PreviewSimplePreference() {
+internal fun PreviewSimplePreference() {
     OarTheme {
         Surface {
             SimpleSettingsPreference(

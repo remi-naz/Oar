@@ -4,10 +4,10 @@ import androidx.room.RoomRawQuery
 import androidx.sqlite.SQLiteStatement
 
 /** Binds one or more placeholders starting at `startIndex`; returns the next free 1-based index. */
-typealias StatementBinder = (statement: SQLiteStatement, startIndex: Int) -> Int
+internal typealias StatementBinder = (statement: SQLiteStatement, startIndex: Int) -> Int
 
 /** Common shape of every feature's `*PageKey`: the ordered cursor values fed to [KeysetCursor]. */
-interface KeysetPageKey {
+internal interface KeysetPageKey {
     /** Cursor values in the same order as the query's [KeysetColumn] list. */
     fun toValues(): List<Any>
 }
@@ -16,7 +16,7 @@ interface KeysetPageKey {
  * Builds keyset-paginated `SELECT * FROM table WHERE ... ORDER BY ... LIMIT ?` raw queries,
  * collapsing the conditions/binders/SQL assembly repeated across the `*PagedQueryBuilder`s.
  */
-class KeysetPagedQuery(
+internal class KeysetPagedQuery(
     private val table: String,
     private val columns: List<KeysetColumn>
 ) {

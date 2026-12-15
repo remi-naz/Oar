@@ -26,7 +26,7 @@ object DateUtil {
 
     fun parseDateTimeOrNull(value: String): LocalDateTime? = tryOrNull { parseDateTime(value) }
 
-    fun getPartOfDay(): PartOfDay = when (now().hour) {
+    internal fun getPartOfDay(): PartOfDay = when (now().hour) {
         in (0..11) -> PartOfDay.MORNING
         12 -> PartOfDay.NOON
         in (13..15) -> PartOfDay.AFTERNOON
@@ -59,7 +59,7 @@ object DateUtil {
     )
 }
 
-enum class PartOfDay {
+internal enum class PartOfDay {
     MORNING,
     NOON,
     AFTERNOON,

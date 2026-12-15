@@ -18,7 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapLatest
 
-class AllPilesRepositoryImpl(
+internal class AllPilesRepositoryImpl(
     private val db: OarDatabase,
     private val applicationScope: CoroutineScope,
     private val dao: MoneyPileDao,

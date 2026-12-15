@@ -42,7 +42,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.daysUntil
 
-class StatisticsViewModel(
+class StatisticsViewModel internal constructor(
     private val savedStateHandle: SavedStateHandle,
     private val cycleRepo: BudgetCycleRepository,
     private val statisticsRepo: StatisticsRepository,

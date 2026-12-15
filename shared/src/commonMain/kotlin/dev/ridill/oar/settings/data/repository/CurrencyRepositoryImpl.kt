@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 
-class CurrencyRepositoryImpl(
+internal class CurrencyRepositoryImpl(
     private val currencyListDao: CurrencyListDao,
     private val currencyInfo: CurrencyInfoProvider
 ) : CurrencyRepository {

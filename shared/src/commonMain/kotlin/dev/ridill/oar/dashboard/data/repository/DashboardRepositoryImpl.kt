@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.mapLatest
 import kotlin.math.absoluteValue
 
-class DashboardRepositoryImpl(
+internal class DashboardRepositoryImpl(
     private val cycleRepo: BudgetCycleRepository,
     private val authRepo: AuthRepository,
     private val aggRepo: AggregationsRepository,

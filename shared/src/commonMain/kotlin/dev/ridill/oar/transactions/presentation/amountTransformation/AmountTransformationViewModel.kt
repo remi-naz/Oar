@@ -8,7 +8,7 @@ import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.domain.util.ifInfinite
 import dev.ridill.oar.core.domain.util.orZero
 
-class AmountTransformationViewModel(
+internal class AmountTransformationViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val numberFormatter: NumberFormatter
 ) : ViewModel() {

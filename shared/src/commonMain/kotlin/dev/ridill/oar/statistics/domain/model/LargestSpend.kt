@@ -3,7 +3,7 @@ package dev.ridill.oar.statistics.domain.model
 import dev.ridill.oar.core.domain.model.Currency
 import kotlinx.datetime.LocalDateTime
 
-data class LargestSpend(
+internal data class LargestSpend(
     val amount: Double,
     val note: String,
     val tagName: String?,

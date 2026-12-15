@@ -17,7 +17,7 @@ import dev.ridill.oar.moneyPiles.domain.repository.AllPilesRepository
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
-class AllPilesViewModel(
+class AllPilesViewModel internal constructor(
     private val savedStateHandle: SavedStateHandle,
     repo: AllPilesRepository,
     private val eventBus: EventBus<AllPilesEvent>,

@@ -15,7 +15,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun OarImage(
+internal fun OarImage(
     url: String,
     contentDescription: String?,
     size: Dp,

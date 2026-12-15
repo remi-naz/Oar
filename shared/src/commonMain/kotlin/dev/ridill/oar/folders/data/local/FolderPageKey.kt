@@ -8,7 +8,7 @@ import dev.ridill.oar.folders.data.local.entity.FolderEntity
  * Keyset cursor mirroring FolderPagedQueryBuilder's ORDER BY (archived ASC, name ASC, created_timestamp DESC,
  * id ASC).
  */
-data class FolderPageKey(
+internal data class FolderPageKey(
     val archived: Long,
     val name: String,
     val createdTimestamp: String,
@@ -17,7 +17,7 @@ data class FolderPageKey(
     override fun toValues(): List<Any> = listOf(archived, name, createdTimestamp, id)
 }
 
-fun FolderEntity.toPageKey(): FolderPageKey = FolderPageKey(
+internal fun FolderEntity.toPageKey(): FolderPageKey = FolderPageKey(
     archived = if (archivedTimestamp != null) 1L else 0L,
     name = name,
     createdTimestamp = createdTimestamp.toSqliteUtcDateTimeString(),

@@ -133,7 +133,7 @@ private val SmallIndicatorMinSize = 40.dp
 private val IndicatorContainerShape: CornerBasedShape
     @Composable get() = MaterialTheme.shapes.medium
 
-object PileIconDefaults {
+internal object PileIconDefaults {
     fun accentedBorder(color: Color): BorderStroke = BorderStroke(
         width = BorderWidthStandard,
         color = color

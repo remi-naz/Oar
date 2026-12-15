@@ -46,7 +46,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.serialization.builtins.nullable
 
-class AddEditScheduleViewModel(
+class AddEditScheduleViewModel internal constructor(
     val route: AddEditScheduleRoute,
     private val savedStateHandle: SavedStateHandle,
     private val cycleRepo: BudgetCycleRepository,

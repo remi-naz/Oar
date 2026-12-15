@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.mapLatest
 
-class StatisticsRepositoryImpl(
+internal class StatisticsRepositoryImpl(
     private val dao: AggregationsDao,
     private val cardDao: StatisticsCardDao,
     private val cycleRepo: BudgetCycleRepository

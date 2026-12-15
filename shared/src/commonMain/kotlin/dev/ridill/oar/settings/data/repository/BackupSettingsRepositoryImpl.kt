@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 
-class BackupSettingsRepositoryImpl(
+internal class BackupSettingsRepositoryImpl(
     private val dao: ConfigDao,
     private val preferencesManager: PreferencesManager,
     private val backupEncryptionPreferencesManager: BackupEncryptionPreferencesManager,

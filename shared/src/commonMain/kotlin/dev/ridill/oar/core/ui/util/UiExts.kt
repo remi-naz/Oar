@@ -16,10 +16,10 @@ import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.domain.util.Zero
 import dev.ridill.oar.core.ui.theme.ContentAlpha
 
-fun <T : Any> LazyPagingItems<T>.isEmpty(): Boolean = this.itemCount == 0
-fun <T : Any> LazyPagingItems<T>.isNotEmpty(): Boolean = !this.isEmpty()
+internal fun <T : Any> LazyPagingItems<T>.isEmpty(): Boolean = this.itemCount == 0
+internal fun <T : Any> LazyPagingItems<T>.isNotEmpty(): Boolean = !this.isEmpty()
 
-fun Modifier.mergedContentDescription(
+internal fun Modifier.mergedContentDescription(
     contentDescription: String?
 ): Modifier = this
     .semantics(mergeDescendants = true) {}
@@ -29,7 +29,7 @@ fun Modifier.mergedContentDescription(
         }
     }
 
-fun Modifier.exclusionGraphicsLayer(excluded: Boolean): Modifier = this
+internal fun Modifier.exclusionGraphicsLayer(excluded: Boolean): Modifier = this
     .graphicsLayer {
         alpha = if (excluded) ContentAlpha.EXCLUDED
         else Float.One

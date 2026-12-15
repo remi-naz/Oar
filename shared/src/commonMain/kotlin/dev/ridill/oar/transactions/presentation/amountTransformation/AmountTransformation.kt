@@ -6,7 +6,7 @@ import dev.ridill.oar.shared.resources.amount_transformation_label_multiplier
 import dev.ridill.oar.shared.resources.amount_transformation_label_percent
 import org.jetbrains.compose.resources.StringResource
 
-enum class AmountTransformation(
+internal enum class AmountTransformation(
     val labelRes: StringResource,
     val symbol: String
 ) {

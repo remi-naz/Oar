@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 
-class SettingsRepositoryImpl(
+internal class SettingsRepositoryImpl(
     private val preferencesManager: PreferencesManager,
 ) : SettingsRepository {
     private val currentDate = MutableStateFlow(DateUtil.dateNow())

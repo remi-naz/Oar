@@ -5,7 +5,7 @@ import dev.ridill.oar.folders.domain.model.FolderDetails
 import dev.ridill.oar.transactions.domain.model.DateSeparatedTransactionEntryUiModel
 import kotlinx.coroutines.flow.Flow
 
-interface FolderDetailsRepository {
+internal interface FolderDetailsRepository {
     fun getFolderDetailsById(id: Long): Flow<FolderDetails?>
     suspend fun archiveFolder(id: Long)
     suspend fun unarchiveFolder(id: Long)

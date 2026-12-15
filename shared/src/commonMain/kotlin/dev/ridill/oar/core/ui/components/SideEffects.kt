@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-fun OnLifecycleEventEffect(
+internal fun OnLifecycleEventEffect(
     lifecycleEvent: Lifecycle.Event,
     vararg keys: Any?,
     lifecycleOwner: LifecycleOwner = LocalLifecycleOwner.current,

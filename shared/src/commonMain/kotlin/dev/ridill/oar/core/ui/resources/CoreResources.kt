@@ -17,25 +17,25 @@ import dev.ridill.oar.core.ui.theme.PositiveGreen
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 
-val FundMovement.iconRes: DrawableResource
+internal val FundMovement.iconRes: DrawableResource
     get() = when (this) {
         FundMovement.IN -> Res.drawable.ic_arrow_bottom_right
         FundMovement.OUT -> Res.drawable.ic_arrow_top_right
     }
 
-val FundMovement.color: Color
+internal val FundMovement.color: Color
     get() = when (this) {
         FundMovement.IN -> PositiveGreen
         FundMovement.OUT -> NegativeRed
     }
 
-val FundMovement.creditOrDebitLabel: StringResource
+internal val FundMovement.creditOrDebitLabel: StringResource
     get() = when (this) {
         FundMovement.IN -> Res.string.transaction_type_label_credit
         FundMovement.OUT -> Res.string.transaction_type_label_debit
     }
 
-val PartOfDay.labelRes: StringResource
+internal val PartOfDay.labelRes: StringResource
     get() = when (this) {
         PartOfDay.MORNING -> Res.string.part_of_day_morning
         PartOfDay.NOON -> Res.string.part_of_day_noon

@@ -7,7 +7,7 @@ import dev.ridill.oar.core.data.db.KeysetPagedQuery
 import dev.ridill.oar.core.data.db.PageLoadDirection
 import dev.ridill.oar.core.data.db.SortDirection
 
-class FolderPagedQueryBuilder(
+internal class FolderPagedQueryBuilder(
     private val formatter: FtsQueryFormatter
 ) {
 

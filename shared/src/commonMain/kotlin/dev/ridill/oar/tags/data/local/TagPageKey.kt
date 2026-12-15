@@ -16,7 +16,7 @@ data class TagPageKey(
     override fun toValues(): List<Any> = listOf(createdTimestamp, name, id)
 }
 
-fun TagEntity.toPageKey(): TagPageKey = TagPageKey(
+internal fun TagEntity.toPageKey(): TagPageKey = TagPageKey(
     createdTimestamp = createdTimestamp.toSqliteUtcDateTimeString(),
     name = name,
     id = id

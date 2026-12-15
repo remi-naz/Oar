@@ -20,7 +20,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.window.PopupPositionProvider
 
 @Composable
-fun OarPlainTooltip(
+internal fun OarPlainTooltip(
     tooltipText: String,
     modifier: Modifier = Modifier,
     state: TooltipState = rememberTooltipState(),
@@ -61,7 +61,7 @@ fun OarPlainTooltip(
 }
 
 @Composable
-fun OarRichTooltip(
+internal fun OarRichTooltip(
     tooltipText: String,
     modifier: Modifier = Modifier,
     tooltipTitle: String? = null,

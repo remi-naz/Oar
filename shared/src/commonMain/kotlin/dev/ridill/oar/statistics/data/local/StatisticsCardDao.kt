@@ -8,7 +8,7 @@ import dev.ridill.oar.statistics.data.local.entity.StatisticsCardEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface StatisticsCardDao : BaseDao<StatisticsCardEntity> {
+internal interface StatisticsCardDao : BaseDao<StatisticsCardEntity> {
     /** All saved card rows in display order. Emits again whenever the layout is saved. */
     @Query("SELECT * FROM statistics_card_table ORDER BY position ASC")
     fun getAll(): Flow<List<StatisticsCardEntity>>

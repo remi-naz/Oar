@@ -17,7 +17,7 @@ import androidx.compose.ui.text.TextStyle
 import org.jetbrains.compose.resources.StringResource
 
 @Composable
-fun LabelledSwitch(
+internal fun LabelledSwitch(
     labelRes: StringResource,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,

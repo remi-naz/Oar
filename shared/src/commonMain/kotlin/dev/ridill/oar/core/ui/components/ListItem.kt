@@ -16,7 +16,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-fun OptionListItem(
+internal fun OptionListItem(
     iconRes: DrawableResource,
     label: String,
     onClick: () -> Unit,

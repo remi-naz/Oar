@@ -6,14 +6,14 @@ import kotlinx.coroutines.flow.combine
 // Combines flows into a tuple that call sites destructure, like the JVM-only flow-combinetuple-kt
 // library this replaces. Each emits the latest value of every flow, as kotlinx combine does.
 
-data class Tuple4<out T1, out T2, out T3, out T4>(
+internal data class Tuple4<out T1, out T2, out T3, out T4>(
     val t1: T1,
     val t2: T2,
     val t3: T3,
     val t4: T4
 )
 
-data class Tuple5<out T1, out T2, out T3, out T4, out T5>(
+internal data class Tuple5<out T1, out T2, out T3, out T4, out T5>(
     val t1: T1,
     val t2: T2,
     val t3: T3,
@@ -21,7 +21,7 @@ data class Tuple5<out T1, out T2, out T3, out T4, out T5>(
     val t5: T5
 )
 
-data class Tuple6<out T1, out T2, out T3, out T4, out T5, out T6>(
+internal data class Tuple6<out T1, out T2, out T3, out T4, out T5, out T6>(
     val t1: T1,
     val t2: T2,
     val t3: T3,
@@ -30,7 +30,7 @@ data class Tuple6<out T1, out T2, out T3, out T4, out T5, out T6>(
     val t6: T6
 )
 
-data class Tuple7<out T1, out T2, out T3, out T4, out T5, out T6, out T7>(
+internal data class Tuple7<out T1, out T2, out T3, out T4, out T5, out T6, out T7>(
     val t1: T1,
     val t2: T2,
     val t3: T3,
@@ -40,7 +40,7 @@ data class Tuple7<out T1, out T2, out T3, out T4, out T5, out T6, out T7>(
     val t7: T7
 )
 
-data class Tuple8<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8>(
+internal data class Tuple8<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8>(
     val t1: T1,
     val t2: T2,
     val t3: T3,
@@ -51,7 +51,7 @@ data class Tuple8<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8
     val t8: T8
 )
 
-data class Tuple9<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8, out T9>(
+internal data class Tuple9<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8, out T9>(
     val t1: T1,
     val t2: T2,
     val t3: T3,
@@ -63,7 +63,7 @@ data class Tuple9<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8
     val t9: T9
 )
 
-data class Tuple10<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8, out T9, out T10>(
+internal data class Tuple10<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8, out T9, out T10>(
     val t1: T1,
     val t2: T2,
     val t3: T3,
@@ -76,7 +76,7 @@ data class Tuple10<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T
     val t10: T10
 )
 
-data class Tuple11<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8, out T9, out T10, out T11>(
+internal data class Tuple11<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8, out T9, out T10, out T11>(
     val t1: T1,
     val t2: T2,
     val t3: T3,
@@ -90,7 +90,7 @@ data class Tuple11<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T
     val t11: T11
 )
 
-data class Tuple12<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8, out T9, out T10, out T11, out T12>(
+internal data class Tuple12<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8, out T9, out T10, out T11, out T12>(
     val t1: T1,
     val t2: T2,
     val t3: T3,
@@ -105,7 +105,7 @@ data class Tuple12<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T
     val t12: T12
 )
 
-data class Tuple13<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8, out T9, out T10, out T11, out T12, out T13>(
+internal data class Tuple13<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8, out T9, out T10, out T11, out T12, out T13>(
     val t1: T1,
     val t2: T2,
     val t3: T3,
@@ -121,7 +121,7 @@ data class Tuple13<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T
     val t13: T13
 )
 
-data class Tuple14<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8, out T9, out T10, out T11, out T12, out T13, out T14>(
+internal data class Tuple14<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8, out T9, out T10, out T11, out T12, out T13, out T14>(
     val t1: T1,
     val t2: T2,
     val t3: T3,
@@ -138,7 +138,7 @@ data class Tuple14<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T
     val t14: T14
 )
 
-data class Tuple15<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8, out T9, out T10, out T11, out T12, out T13, out T14, out T15>(
+internal data class Tuple15<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T8, out T9, out T10, out T11, out T12, out T13, out T14, out T15>(
     val t1: T1,
     val t2: T2,
     val t3: T3,
@@ -156,14 +156,14 @@ data class Tuple15<out T1, out T2, out T3, out T4, out T5, out T6, out T7, out T
     val t15: T15
 )
 
-fun <T1, T2> combineTuple(f1: Flow<T1>, f2: Flow<T2>): Flow<Pair<T1, T2>> =
+internal fun <T1, T2> combineTuple(f1: Flow<T1>, f2: Flow<T2>): Flow<Pair<T1, T2>> =
     combine(f1, f2) { t1, t2 -> Pair(t1, t2) }
 
-fun <T1, T2, T3> combineTuple(f1: Flow<T1>, f2: Flow<T2>, f3: Flow<T3>): Flow<Triple<T1, T2, T3>> =
+internal fun <T1, T2, T3> combineTuple(f1: Flow<T1>, f2: Flow<T2>, f3: Flow<T3>): Flow<Triple<T1, T2, T3>> =
     combine(f1, f2, f3) { t1, t2, t3 -> Triple(t1, t2, t3) }
 
 @Suppress("UNCHECKED_CAST")
-fun <T1, T2, T3, T4> combineTuple(
+internal fun <T1, T2, T3, T4> combineTuple(
     f1: Flow<T1>,
     f2: Flow<T2>,
     f3: Flow<T3>,
@@ -178,7 +178,7 @@ fun <T1, T2, T3, T4> combineTuple(
 }
 
 @Suppress("UNCHECKED_CAST")
-fun <T1, T2, T3, T4, T5> combineTuple(
+internal fun <T1, T2, T3, T4, T5> combineTuple(
     f1: Flow<T1>,
     f2: Flow<T2>,
     f3: Flow<T3>,
@@ -195,7 +195,7 @@ fun <T1, T2, T3, T4, T5> combineTuple(
 }
 
 @Suppress("UNCHECKED_CAST")
-fun <T1, T2, T3, T4, T5, T6> combineTuple(
+internal fun <T1, T2, T3, T4, T5, T6> combineTuple(
     f1: Flow<T1>,
     f2: Flow<T2>,
     f3: Flow<T3>,
@@ -214,7 +214,7 @@ fun <T1, T2, T3, T4, T5, T6> combineTuple(
 }
 
 @Suppress("UNCHECKED_CAST")
-fun <T1, T2, T3, T4, T5, T6, T7> combineTuple(
+internal fun <T1, T2, T3, T4, T5, T6, T7> combineTuple(
     f1: Flow<T1>,
     f2: Flow<T2>,
     f3: Flow<T3>,
@@ -235,7 +235,7 @@ fun <T1, T2, T3, T4, T5, T6, T7> combineTuple(
 }
 
 @Suppress("UNCHECKED_CAST")
-fun <T1, T2, T3, T4, T5, T6, T7, T8> combineTuple(
+internal fun <T1, T2, T3, T4, T5, T6, T7, T8> combineTuple(
     f1: Flow<T1>,
     f2: Flow<T2>,
     f3: Flow<T3>,
@@ -258,7 +258,7 @@ fun <T1, T2, T3, T4, T5, T6, T7, T8> combineTuple(
 }
 
 @Suppress("UNCHECKED_CAST")
-fun <T1, T2, T3, T4, T5, T6, T7, T8, T9> combineTuple(
+internal fun <T1, T2, T3, T4, T5, T6, T7, T8, T9> combineTuple(
     f1: Flow<T1>,
     f2: Flow<T2>,
     f3: Flow<T3>,
@@ -283,7 +283,7 @@ fun <T1, T2, T3, T4, T5, T6, T7, T8, T9> combineTuple(
 }
 
 @Suppress("UNCHECKED_CAST")
-fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> combineTuple(
+internal fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> combineTuple(
     f1: Flow<T1>,
     f2: Flow<T2>,
     f3: Flow<T3>,
@@ -310,7 +310,7 @@ fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10> combineTuple(
 }
 
 @Suppress("UNCHECKED_CAST")
-fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> combineTuple(
+internal fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> combineTuple(
     f1: Flow<T1>,
     f2: Flow<T2>,
     f3: Flow<T3>,
@@ -339,7 +339,7 @@ fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> combineTuple(
 }
 
 @Suppress("UNCHECKED_CAST")
-fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> combineTuple(
+internal fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> combineTuple(
     f1: Flow<T1>,
     f2: Flow<T2>,
     f3: Flow<T3>,
@@ -370,7 +370,7 @@ fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12> combineTuple(
 }
 
 @Suppress("UNCHECKED_CAST")
-fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> combineTuple(
+internal fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> combineTuple(
     f1: Flow<T1>,
     f2: Flow<T2>,
     f3: Flow<T3>,
@@ -403,7 +403,7 @@ fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13> combineTuple(
 }
 
 @Suppress("UNCHECKED_CAST")
-fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> combineTuple(
+internal fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> combineTuple(
     f1: Flow<T1>,
     f2: Flow<T2>,
     f3: Flow<T3>,
@@ -438,7 +438,7 @@ fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14> combineTuple(
 }
 
 @Suppress("UNCHECKED_CAST")
-fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> combineTuple(
+internal fun <T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> combineTuple(
     f1: Flow<T1>,
     f2: Flow<T2>,
     f3: Flow<T3>,

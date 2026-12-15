@@ -52,7 +52,7 @@ import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun CreateFloatingActionMenu(
+internal fun CreateFloatingActionMenu(
     onOptionClick: (CreateOption) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -183,7 +183,7 @@ fun CreateFloatingActionMenu(
     }
 }
 
-enum class CreateOption(
+internal enum class CreateOption(
     val labelRes: StringResource,
     val iconRes: DrawableResource,
     val default: Boolean,

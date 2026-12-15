@@ -17,7 +17,7 @@ data class SchedulePageKey(
     override fun toValues(): List<Any> = listOf(bucket, nextPaymentTimestamp, id)
 }
 
-fun ScheduleEntity.toPageKey(dateNow: LocalDate): SchedulePageKey = SchedulePageKey(
+internal fun ScheduleEntity.toPageKey(dateNow: LocalDate): SchedulePageKey = SchedulePageKey(
     bucket = SchedulePagedQueryBuilder.bucketFor(nextPaymentTimestamp, dateNow),
     nextPaymentTimestamp = nextPaymentTimestamp?.toSqliteUtcDateTimeString()
         ?: SchedulePagedQueryBuilder.NULL_TIMESTAMP_SENTINEL,

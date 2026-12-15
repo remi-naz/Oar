@@ -78,15 +78,15 @@ interface BudgetCycleRepository {
     fun getCompletedCycleDetails(): Flow<PagingData<CycleHistoryEntry>>
 }
 
-class NoActiveCycleThrowable : IllegalStateException()
+internal class NoActiveCycleThrowable : IllegalStateException()
 
-class CycleEntryCreationFailedThrowable(entity: BudgetCycleEntry) :
+internal class CycleEntryCreationFailedThrowable(entity: BudgetCycleEntry) :
     IllegalStateException("Failed to create cycle entity $entity")
 
-class CycleNotFoundThrowable(val id: Long) :
+internal class CycleNotFoundThrowable(val id: Long) :
     IllegalStateException("Cycle not found for ID = $id")
 
-class CycleNotActiveThrowable(val id: Long) :
+internal class CycleNotActiveThrowable(val id: Long) :
     IllegalStateException("Cycle with ID = $id is not ACTIVE")
 
-class IllegalCycleThrowable : IllegalStateException("Illegal cycle")
+internal class IllegalCycleThrowable : IllegalStateException("Illegal cycle")

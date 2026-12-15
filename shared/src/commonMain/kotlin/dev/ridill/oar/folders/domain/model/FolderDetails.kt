@@ -2,7 +2,7 @@ package dev.ridill.oar.folders.domain.model
 
 import kotlinx.datetime.LocalDateTime
 
-data class FolderDetails(
+internal data class FolderDetails(
     val id: Long,
     val name: String,
     val createdTimestamp: LocalDateTime,

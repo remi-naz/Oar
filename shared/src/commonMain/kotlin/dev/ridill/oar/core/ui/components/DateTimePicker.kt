@@ -40,7 +40,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-fun OarDatePickerDialog(
+internal fun OarDatePickerDialog(
     onDismiss: () -> Unit,
     onConfirm: (Long) -> Unit,
     onPickTimeClick: () -> Unit,
@@ -111,7 +111,7 @@ private val DatePickerHeadlinePadding =
     PaddingValues(start = 24.dp, end = 12.dp, bottom = 12.dp)
 
 @Composable
-fun OarTimePickerDialog(
+internal fun OarTimePickerDialog(
     onDismiss: () -> Unit,
     onConfirm: (hour: Int, minute: Int) -> Unit,
     onPickDateClick: () -> Unit,

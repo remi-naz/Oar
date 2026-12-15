@@ -17,7 +17,7 @@ import kotlinx.coroutines.withContext
 
 /** Plays the animation once. */
 @Composable
-fun LottieAnim(
+internal fun LottieAnim(
     file: LottieFile,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Fit,
@@ -37,7 +37,7 @@ fun LottieAnim(
 
 /** Shows the frame at [progress], from 0 to 1, so the caller drives the animation. */
 @Composable
-fun ManualLottieAnim(
+internal fun ManualLottieAnim(
     file: LottieFile,
     progress: () -> Float,
     modifier: Modifier = Modifier,
@@ -59,7 +59,7 @@ fun ManualLottieAnim(
 
 /** Loops the animation for as long as it is shown. */
 @Composable
-fun InfiniteLottieAnim(
+internal fun InfiniteLottieAnim(
     file: LottieFile,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Fit,
@@ -79,7 +79,7 @@ fun InfiniteLottieAnim(
 }
 
 /** Lottie animations bundled in Compose Resources (`composeResources/files`). */
-enum class LottieFile(val path: String) {
+internal enum class LottieFile(val path: String) {
     EMPTY_LIST_GHOST("files/lottie_empty_list_ghost.json"),
     FINGERPRINT_SUCCESS("files/lottie_fingerprint_success.json"),
     WALLET("files/lottie_wallet.json")

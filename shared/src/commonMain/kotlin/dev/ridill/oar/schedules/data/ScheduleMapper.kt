@@ -6,7 +6,7 @@ import dev.ridill.oar.schedules.domain.model.ActiveSchedule
 import dev.ridill.oar.schedules.domain.model.Schedule
 import dev.ridill.oar.schedules.domain.model.ScheduleListItemUiModel
 
-fun ScheduleEntity.toSchedule(): Schedule = Schedule(
+internal fun ScheduleEntity.toSchedule(): Schedule = Schedule(
     id = id,
     repetition = repetition,
     nextPaymentTimestamp = nextPaymentTimestamp,
@@ -20,7 +20,7 @@ fun ScheduleEntity.toSchedule(): Schedule = Schedule(
     currencyCode = currencyCode
 )
 
-fun Schedule.toEntity(): ScheduleEntity = ScheduleEntity(
+internal fun Schedule.toEntity(): ScheduleEntity = ScheduleEntity(
     id = id,
     amount = amount,
     note = note,
@@ -34,7 +34,7 @@ fun Schedule.toEntity(): ScheduleEntity = ScheduleEntity(
     currencyCode = currency.currencyCode
 )
 
-fun ScheduleEntity.toActiveSchedule(): ActiveSchedule = ActiveSchedule(
+internal fun ScheduleEntity.toActiveSchedule(): ActiveSchedule = ActiveSchedule(
     id = id,
     note = note,
     amount = amount,
@@ -43,7 +43,7 @@ fun ScheduleEntity.toActiveSchedule(): ActiveSchedule = ActiveSchedule(
     nextPaymentDateTime = nextPaymentTimestamp!!
 )
 
-fun ScheduleEntity.toScheduleItem(canMarkPaid: Boolean): ScheduleListItemUiModel.ScheduleItem =
+internal fun ScheduleEntity.toScheduleItem(canMarkPaid: Boolean): ScheduleListItemUiModel.ScheduleItem =
     ScheduleListItemUiModel.ScheduleItem(
         id = id,
         amount = amount,

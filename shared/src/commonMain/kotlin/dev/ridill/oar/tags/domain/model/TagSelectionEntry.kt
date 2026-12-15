@@ -2,7 +2,7 @@ package dev.ridill.oar.tags.domain.model
 
 import kotlinx.datetime.LocalDateTime
 
-sealed class TagSelectionEntry {
+internal sealed class TagSelectionEntry {
     data class Tag(
         val id: Long,
         val name: String,

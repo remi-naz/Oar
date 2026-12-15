@@ -31,7 +31,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.nullable
 
-class PileSweepOutViewModel(
+class PileSweepOutViewModel internal constructor(
     val route: PileSweepOutConfirmationSheetRoute,
     private val savedStateHandle: SavedStateHandle,
     private val repo: PileSweepOutRepository,

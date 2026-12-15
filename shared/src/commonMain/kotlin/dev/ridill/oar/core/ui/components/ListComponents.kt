@@ -37,7 +37,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import kotlin.math.roundToInt
 
 @Composable
-fun ListSeparator(
+internal fun ListSeparator(
     label: String,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.surface,
@@ -64,7 +64,7 @@ fun ListSeparator(
 }
 
 @Composable
-fun ListItemLeadingContentContainer(
+internal fun ListItemLeadingContentContainer(
     modifier: Modifier = Modifier,
     shape: Shape = MaterialTheme.shapes.small,
     containerColor: Color = MaterialTheme.colorScheme.surface,
@@ -94,7 +94,7 @@ fun ListItemLeadingContentContainer(
 private val ContainerMinWidth: Dp = 56.dp
 
 @Composable
-fun ListItemLeadingContentWithColorIndicator(
+internal fun ListItemLeadingContentWithColorIndicator(
     color: Color?,
     modifier: Modifier = Modifier,
     dividerColor: Color = DividerDefaults.color,
@@ -225,7 +225,7 @@ private const val DIV_HEIGHT_FRACTION = 0.64f
 private const val COLOR_INDICATOR_HEIGHT_FRACTION = 0.40f
 
 @Composable
-fun ListItemLeadingTwoLineTextWithColorIndicator(
+internal fun ListItemLeadingTwoLineTextWithColorIndicator(
     line1: String,
     line2: String,
     color: Color?,

@@ -11,7 +11,7 @@ import dev.ridill.oar.statistics.domain.model.StatisticsCard
 import dev.ridill.oar.statistics.domain.model.StatisticsCardConfig
 import dev.ridill.oar.statistics.domain.model.TagSpend
 
-fun TagSpendRelation.toTagSpend(totalSpend: Double): TagSpend {
+internal fun TagSpendRelation.toTagSpend(totalSpend: Double): TagSpend {
     val fraction = if (totalSpend > 0) (amount / totalSpend).toFloat() else 0f
     return if (tagId == null
         || tagName.isNullOrEmpty()
@@ -31,7 +31,7 @@ fun TagSpendRelation.toTagSpend(totalSpend: Double): TagSpend {
     )
 }
 
-fun LargestSpendRelation.toLargestSpend(currency: Currency): LargestSpend = LargestSpend(
+internal fun LargestSpendRelation.toLargestSpend(currency: Currency): LargestSpend = LargestSpend(
     amount = amount,
     note = note,
     tagName = tagName,
@@ -40,7 +40,7 @@ fun LargestSpendRelation.toLargestSpend(currency: Currency): LargestSpend = Larg
     currency = currency
 )
 
-fun BusiestTagRelation.toBusiestTag(): BusiestTag = BusiestTag(
+internal fun BusiestTagRelation.toBusiestTag(): BusiestTag = BusiestTag(
     name = tagName,
     transactionCount = transactionCount
 )

@@ -6,7 +6,7 @@ import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.budgetCycles.domain.model.CycleHistoryEntry
 import dev.ridill.oar.core.domain.model.Currency
 
-fun BudgetCycleDetailsView.toEntry(): BudgetCycleEntry = BudgetCycleEntry(
+internal fun BudgetCycleDetailsView.toEntry(): BudgetCycleEntry = BudgetCycleEntry(
     id = id,
     startDate = startDate,
     endDate = endDate,
@@ -15,7 +15,7 @@ fun BudgetCycleDetailsView.toEntry(): BudgetCycleEntry = BudgetCycleEntry(
     active = active
 )
 
-fun BudgetCycleEntity.toEntry(active: Boolean): BudgetCycleEntry = BudgetCycleEntry(
+internal fun BudgetCycleEntity.toEntry(active: Boolean): BudgetCycleEntry = BudgetCycleEntry(
     id = id,
     startDate = startDate,
     endDate = endDate,
@@ -24,7 +24,7 @@ fun BudgetCycleEntity.toEntry(active: Boolean): BudgetCycleEntry = BudgetCycleEn
     active = active
 )
 
-fun BudgetCycleEntry.toEntity(): BudgetCycleEntity = BudgetCycleEntity(
+internal fun BudgetCycleEntry.toEntity(): BudgetCycleEntity = BudgetCycleEntity(
     id = id,
     startDate = startDate,
     endDate = endDate,
@@ -32,7 +32,7 @@ fun BudgetCycleEntry.toEntity(): BudgetCycleEntity = BudgetCycleEntity(
     currencyCode = currency.currencyCode,
 )
 
-fun BudgetCycleDetailsView.toHistoryEntry(): CycleHistoryEntry = CycleHistoryEntry(
+internal fun BudgetCycleDetailsView.toHistoryEntry(): CycleHistoryEntry = CycleHistoryEntry(
     id = id,
     startDate = startDate,
     endDate = endDate,

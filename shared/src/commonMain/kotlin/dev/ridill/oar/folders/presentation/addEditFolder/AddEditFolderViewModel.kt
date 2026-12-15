@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.nullable
 
-class AddEditFolderViewModel(
+class AddEditFolderViewModel internal constructor(
     val route: AddEditFolderSheetRoute,
     private val savedStateHandle: SavedStateHandle,
     private val repo: AddEditFolderRepository,

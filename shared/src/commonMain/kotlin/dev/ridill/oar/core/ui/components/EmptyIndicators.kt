@@ -21,7 +21,7 @@ import dev.ridill.oar.core.ui.theme.ContentAlpha
 import dev.ridill.oar.core.ui.theme.spacing
 
 @Composable
-fun EmptyListIndicator(
+internal fun EmptyListIndicator(
     animFile: LottieFile,
     modifier: Modifier = Modifier,
     messageRes: StringResource? = null,
@@ -60,7 +60,7 @@ fun EmptyListIndicator(
 
 private val DefaultSize = 80.dp
 
-fun LazyListScope.listEmptyIndicator(
+internal fun LazyListScope.listEmptyIndicator(
     isListEmpty: Boolean,
     modifier: Modifier = Modifier,
     key: String = DEFAULT_KEY,
@@ -94,7 +94,7 @@ private const val DEFAULT_KEY = "ListEmptyIndicator"
 private const val DEFAULT_CONTENT_TYPE = "ListEmptyIndicator"
 
 @Composable
-fun LazyItemScope.ListEmptyIndicatorItem(
+internal fun LazyItemScope.ListEmptyIndicatorItem(
     modifier: Modifier = Modifier,
     animFile: LottieFile = LottieFile.EMPTY_LIST_GHOST,
     messageRes: StringResource? = null,

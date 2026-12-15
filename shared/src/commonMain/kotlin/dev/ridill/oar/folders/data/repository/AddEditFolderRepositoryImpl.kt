@@ -10,7 +10,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 
-class AddEditFolderRepositoryImpl(
+internal class AddEditFolderRepositoryImpl(
     private val dao: FolderDao
 ) : AddEditFolderRepository {
     override suspend fun getFolderDetails(id: Long): Folder? = withContext(Dispatchers.IO) {

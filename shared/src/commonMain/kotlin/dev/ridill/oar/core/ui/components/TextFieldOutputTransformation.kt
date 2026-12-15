@@ -7,7 +7,7 @@ import androidx.compose.runtime.remember
 import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.ui.util.LocalNumberFormatter
 
-class AmountOutputTransformation(
+internal class AmountOutputTransformation(
     private val numberFormatter: NumberFormatter
 ) : OutputTransformation {
     override fun TextFieldBuffer.transformOutput() {
@@ -41,7 +41,7 @@ class AmountOutputTransformation(
 }
 
 @Composable
-fun rememberAmountOutputTransformation(
+internal fun rememberAmountOutputTransformation(
     numberFormatter: NumberFormatter = LocalNumberFormatter.current
 ): AmountOutputTransformation = remember(numberFormatter) {
     AmountOutputTransformation(numberFormatter = numberFormatter)

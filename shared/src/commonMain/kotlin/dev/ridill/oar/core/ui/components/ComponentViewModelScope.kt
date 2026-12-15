@@ -30,7 +30,7 @@ import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
  * ```
  */
 @Composable
-fun ComponentViewModelScope(
+internal fun ComponentViewModelScope(
     key: Any,
     saveableStateHolder: SaveableStateHolder = rememberSaveableStateHolder(),
     content: @Composable () -> Unit,

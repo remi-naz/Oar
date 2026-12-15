@@ -42,7 +42,7 @@ import dev.ridill.oar.shared.resources.cd_clear
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-fun SearchField(
+internal fun SearchField(
     state: TextFieldState,
     modifier: Modifier = Modifier,
     placeholder: String? = null,
@@ -82,7 +82,7 @@ fun SearchField(
 }
 
 @Composable
-fun OarTextField(
+internal fun OarTextField(
     state: TextFieldState,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -142,7 +142,7 @@ fun OarTextField(
 )
 
 @Composable
-fun OarOutlinedTextField(
+internal fun OarOutlinedTextField(
     state: TextFieldState,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,

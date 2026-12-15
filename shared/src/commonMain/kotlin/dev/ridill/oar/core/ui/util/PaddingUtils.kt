@@ -8,10 +8,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import dev.ridill.oar.core.domain.util.orZero
 
-enum class PaddingSide { TOP, BOTTOM, START, END }
+internal enum class PaddingSide { TOP, BOTTOM, START, END }
 
 @Composable
-fun PaddingValues.only(
+internal fun PaddingValues.only(
     vararg sides: PaddingSide,
     layoutDirection: LayoutDirection = LocalLayoutDirection.current
 ): PaddingValues = PaddingValues(
@@ -24,7 +24,7 @@ fun PaddingValues.only(
 )
 
 @Composable
-fun PaddingValues.exclude(
+internal fun PaddingValues.exclude(
     vararg sides: PaddingSide,
     layoutDirection: LayoutDirection = LocalLayoutDirection.current
 ): PaddingValues = PaddingValues(
@@ -37,12 +37,12 @@ fun PaddingValues.exclude(
 )
 
 @Composable
-fun PaddingValues.onlyTop(
+internal fun PaddingValues.onlyTop(
     layoutDirection: LayoutDirection = LocalLayoutDirection.current
 ): PaddingValues = this.only(PaddingSide.TOP, layoutDirection = layoutDirection)
 
 @Composable
-fun PaddingValues.excludeTop(
+internal fun PaddingValues.excludeTop(
     layoutDirection: LayoutDirection = LocalLayoutDirection.current
 ): PaddingValues = this.exclude(PaddingSide.TOP, layoutDirection = layoutDirection)
 

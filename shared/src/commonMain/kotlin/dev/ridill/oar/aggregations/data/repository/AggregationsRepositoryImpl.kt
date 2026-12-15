@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 import kotlin.math.absoluteValue
 
-class AggregationsRepositoryImpl(
+internal class AggregationsRepositoryImpl(
     private val dao: AggregationsDao
 ) : AggregationsRepository {
     override fun getAmountAggregateForTransactions(

@@ -11,7 +11,7 @@ import androidx.room.FtsOptions
     tokenizerArgs = ["remove_diacritics=2"]
 )
 @Entity(tableName = "tag_fts")
-data class TagFtsEntity(
+internal data class TagFtsEntity(
     @ColumnInfo(name = "name")
     val name: String
 )

@@ -25,7 +25,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 @Composable
-fun OarSnackbarHost(
+internal fun OarSnackbarHost(
     hostState: SnackbarHostState,
     modifier: Modifier = Modifier,
     snackbar: @Composable (SnackbarData) -> Unit = { snackbarData ->
@@ -45,7 +45,7 @@ fun OarSnackbarHost(
 )
 
 @Composable
-fun OarSnackbar(
+internal fun OarSnackbar(
     snackbarData: SnackbarData,
     onSwipeDismiss: (SwipeToDismissBoxValue) -> Unit,
     modifier: Modifier = Modifier,
@@ -84,7 +84,7 @@ fun OarSnackbar(
 
 }
 
-class OarSnackbarVisuals(
+internal class OarSnackbarVisuals(
     val isError: Boolean,
     override val actionLabel: String?,
     override val duration: SnackbarDuration,

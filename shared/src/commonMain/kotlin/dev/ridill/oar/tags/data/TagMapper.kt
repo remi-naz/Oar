@@ -5,7 +5,7 @@ import dev.ridill.oar.tags.domain.model.Tag
 import dev.ridill.oar.tags.domain.model.TagInfo
 import dev.ridill.oar.transactions.data.local.relation.TagAndAggregateRelation
 
-fun TagEntity.toTag(): Tag = Tag(
+internal fun TagEntity.toTag(): Tag = Tag(
     id = id,
     name = name,
     colorCode = colorCode,
@@ -13,7 +13,7 @@ fun TagEntity.toTag(): Tag = Tag(
     excluded = isExcluded
 )
 
-fun TagAndAggregateRelation.toTagInfo(): TagInfo = TagInfo(
+internal fun TagAndAggregateRelation.toTagInfo(): TagInfo = TagInfo(
     id = id,
     name = name,
     colorCode = colorCode,

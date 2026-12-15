@@ -94,23 +94,23 @@ abstract class OarDatabase : RoomDatabase() {
     }
 
     // Dao Methods
-    abstract fun aggregationDao(): AggregationsDao
+    internal abstract fun aggregationDao(): AggregationsDao
     abstract fun budgetCycleDao(): BudgetCycleDao
     abstract fun transactionDao(): TransactionDao
     abstract fun tagsDao(): TagsDao
-    abstract fun folderDao(): FolderDao
+    internal abstract fun folderDao(): FolderDao
     abstract fun schedulesDao(): SchedulesDao
-    abstract fun currencyListDao(): CurrencyListDao
+    internal abstract fun currencyListDao(): CurrencyListDao
     abstract fun configDao(): ConfigDao
     abstract fun moneyPileDao(): MoneyPileDao
     abstract fun moneyPileTransactionsDao(): MoneyPileTransactionDao
     abstract fun tagTrigramDao(): TagTrigramDao
-    abstract fun statisticsCardDao(): StatisticsCardDao
+    internal abstract fun statisticsCardDao(): StatisticsCardDao
 }
 
 // Room generates the actual object for each target
 @Suppress("KotlinNoActualForExpect")
-expect object OarDatabaseConstructor : RoomDatabaseConstructor<OarDatabase> {
+internal expect object OarDatabaseConstructor : RoomDatabaseConstructor<OarDatabase> {
     override fun initialize(): OarDatabase
 }
 

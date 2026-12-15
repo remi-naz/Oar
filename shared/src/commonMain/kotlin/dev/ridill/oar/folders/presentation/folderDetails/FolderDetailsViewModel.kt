@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 
-class FolderDetailsViewModel(
+class FolderDetailsViewModel internal constructor(
     val route: FolderDetailsRoute,
     private val savedStateHandle: SavedStateHandle,
     private val repo: FolderDetailsRepository,

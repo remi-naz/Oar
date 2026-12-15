@@ -21,14 +21,14 @@ val AggregateType.labelRes: StringResource
         AggregateType.AGG_CREDIT -> Res.string.aggregate_type_credit
     }
 
-val AggregateType.iconRes: DrawableResource
+internal val AggregateType.iconRes: DrawableResource
     get() = when (this) {
         AggregateType.BALANCED -> Res.drawable.ic_rounded_arrow_up_down
         AggregateType.AGG_DEBIT -> Res.drawable.ic_rounded_arrow_up_right
         AggregateType.AGG_CREDIT -> Res.drawable.ic_rounded_arrow_down_left
     }
 
-val AggregateType.color: Color
+internal val AggregateType.color: Color
     get() = when (this) {
         AggregateType.BALANCED -> Color.Unspecified
         AggregateType.AGG_DEBIT -> NegativeRed

@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 
-class AllSchedulesViewModel(
+class AllSchedulesViewModel internal constructor(
     private val savedStateHandle: SavedStateHandle,
     private val repo: AllSchedulesRepository,
     private val eventBus: EventBus<AllSchedulesEvent>

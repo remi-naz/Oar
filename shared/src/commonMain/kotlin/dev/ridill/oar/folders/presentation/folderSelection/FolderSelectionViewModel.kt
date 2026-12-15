@@ -14,7 +14,7 @@ import dev.ridill.oar.folders.domain.repository.FolderListRepository
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 
-class FolderSelectionViewModel(
+class FolderSelectionViewModel internal constructor(
     val route: FolderSelectionSheetRoute,
     private val savedStateHandle: SavedStateHandle,
     private val repo: FolderListRepository

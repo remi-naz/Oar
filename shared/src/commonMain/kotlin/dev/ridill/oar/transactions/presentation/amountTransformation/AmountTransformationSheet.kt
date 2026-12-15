@@ -28,7 +28,7 @@ import dev.ridill.oar.core.ui.components.TextFieldSheetContent
 import dev.ridill.oar.core.ui.theme.spacing
 
 @Composable
-fun AmountTransformationSheet(
+internal fun AmountTransformationSheet(
     selectedTransformation: AmountTransformation,
     onTransformationSelect: (AmountTransformation) -> Unit,
     factorInput: TextFieldState,

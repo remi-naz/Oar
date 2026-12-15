@@ -24,7 +24,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun HorizontalColorSelectionList(
+internal fun HorizontalColorSelectionList(
     onColorSelect: (Color) -> Unit,
     modifier: Modifier = Modifier,
     colorsList: List<Color> = remember { SelectableColorsList },
