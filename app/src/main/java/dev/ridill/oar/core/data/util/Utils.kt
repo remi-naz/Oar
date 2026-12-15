@@ -16,7 +16,7 @@ import okio.IOException
 import io.ktor.client.plugins.ResponseException
 import java.net.SocketTimeoutException
 
-suspend inline fun <T, E : DataError> tryNetworkCall(
+internal suspend inline fun <T, E : DataError> tryNetworkCall(
     crossinline call: suspend () -> Result<T, E>
 ): Result<T, DataError> = withContext(Dispatchers.IO) {
     try {

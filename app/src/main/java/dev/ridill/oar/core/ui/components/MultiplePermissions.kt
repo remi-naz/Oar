@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import dev.ridill.oar.core.ui.util.isPermissionGranted
 import dev.ridill.oar.core.ui.util.shouldShowPermissionRationale
 
-data class MultiplePermissionsState(
+internal data class MultiplePermissionsState(
     val permissions: List<String>,
     private val context: Context,
     private val activity: Activity
@@ -50,7 +50,7 @@ data class MultiplePermissionsState(
     }
 }
 
-sealed interface MultiplePermissionStatus {
+internal sealed interface MultiplePermissionStatus {
     object AllGranted : MultiplePermissionStatus
     data class Denied(
         val shouldShowRationaleMap: Map<String, Boolean>
@@ -58,7 +58,7 @@ sealed interface MultiplePermissionStatus {
 }
 
 @Composable
-fun rememberMultiplePermissionsState(
+internal fun rememberMultiplePermissionsState(
     permissions: List<String>,
     context: Context = LocalContext.current,
     activity: Activity = LocalActivity.current ?: error("Unable to get Activity"),

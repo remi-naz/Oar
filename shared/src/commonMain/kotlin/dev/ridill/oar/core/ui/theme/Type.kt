@@ -41,7 +41,7 @@ private fun TextStyle.clashGrotesk(fontFamily: FontFamily) = copy(fontFamily = f
 private val DefaultTypography = Typography()
 
 @Composable
-fun oarTypography(): Typography {
+internal fun oarTypography(): Typography {
     val fontFamily = clashGroteskFontFamily()
     return remember(fontFamily) { oarTypography(fontFamily) }
 }

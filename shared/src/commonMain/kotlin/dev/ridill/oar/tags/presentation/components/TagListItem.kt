@@ -127,7 +127,7 @@ internal fun TagListItem(
 }
 
 @Composable
-fun TagListItem(
+internal fun TagListItem(
     onClick: () -> Unit,
     name: String,
     color: Color,

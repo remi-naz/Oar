@@ -30,7 +30,7 @@ import org.koin.core.parameter.parametersOf
 
 // region Tags
 
-fun EntryProviderScope<NavKey>.tagEntries(navigator: OarNavigator) {
+internal fun EntryProviderScope<NavKey>.tagEntries(navigator: OarNavigator) {
     entry<AllTagsRoute> {
         val viewModel: AllTagsViewModel = koinViewModel()
         val searchQueryState = viewModel.searchQueryState

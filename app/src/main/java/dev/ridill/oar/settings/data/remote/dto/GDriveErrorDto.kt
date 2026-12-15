@@ -6,13 +6,13 @@ import kotlinx.serialization.Serializable
 
 @Keep
 @Serializable
-data class GDriveErrorDto(
+internal data class GDriveErrorDto(
     @SerialName("error")
     val data: ErrorData
 )
 
 @Serializable
-data class ErrorData(
+internal data class ErrorData(
     @SerialName("errors")
     val reasons: List<ErrorReason>,
     @SerialName("code")
@@ -22,7 +22,7 @@ data class ErrorData(
 )
 
 @Serializable
-data class ErrorReason(
+internal data class ErrorReason(
     @SerialName("domain")
     val domain: String,
     @SerialName("reason")

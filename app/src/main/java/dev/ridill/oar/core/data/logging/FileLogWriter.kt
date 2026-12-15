@@ -14,7 +14,7 @@ import kotlin.time.Clock
  * [LogWriter] that persists INFO and above to rotating log files via [LogFileManager].
  * DEBUG and VERBOSE stay logcat-only so detailed debugging output never reaches disk.
  */
-class FileLogWriter(
+internal class FileLogWriter(
     private val logFileManager: LogFileManager,
     private val logRedactor: LogRedactor
 ) : LogWriter() {

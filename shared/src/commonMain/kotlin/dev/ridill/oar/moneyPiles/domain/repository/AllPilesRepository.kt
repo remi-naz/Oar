@@ -5,7 +5,7 @@ import dev.ridill.oar.core.domain.util.Empty
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileEntryUiModel
 import kotlinx.coroutines.flow.Flow
 
-interface AllPilesRepository {
+internal interface AllPilesRepository {
     fun getAllPilesPagedGroupedByCompleted(
         query: String = String.Empty,
         includeCompleted: Boolean = true,

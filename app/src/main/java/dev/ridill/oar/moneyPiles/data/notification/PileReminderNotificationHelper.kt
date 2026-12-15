@@ -18,7 +18,7 @@ import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import dev.ridill.oar.moneyPiles.domain.model.PileReminderBehavior
 
 @SuppressLint("MissingPermission")
-class PileReminderNotificationHelper(
+internal class PileReminderNotificationHelper(
     private val context: Context,
     private val numberFormatter: NumberFormatter
 ) : NotificationHelper<MoneyPileDetails> {

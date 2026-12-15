@@ -12,7 +12,7 @@ import dev.ridill.oar.application.OarDeepLink
 import dev.ridill.oar.core.data.notification.NotificationHelper
 import dev.ridill.oar.core.data.util.DefaultPendingIntentFlags
 
-class BackupNotificationHelper(
+internal class BackupNotificationHelper(
     private val context: Context
 ) : NotificationHelper<String> {
     private val notificationManager = NotificationManagerCompat.from(context)

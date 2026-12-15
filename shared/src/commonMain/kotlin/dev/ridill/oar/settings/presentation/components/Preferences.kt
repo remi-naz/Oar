@@ -37,7 +37,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import org.jetbrains.compose.resources.StringResource
 
 @Composable
-fun SimpleSettingsPreference(
+internal fun SimpleSettingsPreference(
     titleRes: StringResource,
     modifier: Modifier = Modifier,
     summary: String? = null,
@@ -58,7 +58,7 @@ fun SimpleSettingsPreference(
 )
 
 @Composable
-fun SimpleSettingsPreference(
+internal fun SimpleSettingsPreference(
     title: String,
     modifier: Modifier = Modifier,
     summary: String? = null,
@@ -90,7 +90,7 @@ fun SimpleSettingsPreference(
 )
 
 @Composable
-fun SimplePreference(
+internal fun SimplePreference(
     titleRes: StringResource,
     modifier: Modifier = Modifier,
     summary: String? = null,
@@ -116,7 +116,7 @@ fun SimplePreference(
 )
 
 @Composable
-fun SimplePreference(
+internal fun SimplePreference(
     title: String,
     modifier: Modifier = Modifier,
     summary: String? = null,
@@ -142,7 +142,7 @@ fun SimplePreference(
 )
 
 @Composable
-fun SwitchPreference(
+internal fun SwitchPreference(
     titleRes: StringResource,
     value: Boolean,
     onValueChange: (Boolean) -> Unit,
@@ -176,7 +176,7 @@ fun SwitchPreference(
 )
 
 @Composable
-fun BasicPreference(
+internal fun BasicPreference(
     titleContent: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     shape: CornerBasedShape = MaterialTheme.shapes.extraSmall,
@@ -222,7 +222,7 @@ fun BasicPreference(
 }
 
 @Composable
-fun PreferenceIcon(
+internal fun PreferenceIcon(
     imageVector: ImageVector,
     modifier: Modifier = Modifier,
     tint: Color = LocalContentColor.current
@@ -236,10 +236,10 @@ fun PreferenceIcon(
 )
 
 @Composable
-fun EmptyPreferenceIconSpacer() = HorizontalSpacer(spacing = PreferenceIconSize)
+internal fun EmptyPreferenceIconSpacer() = HorizontalSpacer(spacing = PreferenceIconSize)
 
-val PreferenceIconSize = 24.dp
-val PreferenceContentPadding
+internal val PreferenceIconSize = 24.dp
+internal val PreferenceContentPadding
     @Composable
     @ReadOnlyComposable
     get() = PaddingValues(

@@ -37,7 +37,7 @@ import dev.ridill.oar.shared.resources.cd_show_password
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-fun OutlinedPasswordField(
+internal fun OutlinedPasswordField(
     state: TextFieldState,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -114,7 +114,7 @@ fun OutlinedPasswordField(
 }
 
 @Composable
-fun PasswordField(
+internal fun PasswordField(
     state: TextFieldState,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,

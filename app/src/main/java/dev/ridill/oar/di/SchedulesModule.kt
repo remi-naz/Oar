@@ -9,7 +9,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-val schedulesModule = module {
+internal val schedulesModule = module {
     factory<ScheduleReminder> { AlarmManagerScheduleReminder(androidContext(), get()) }
     factory<NotificationHelper<Schedule>>(OarQualifier.ScheduleReminderNotifications) {
         ScheduleReminderNotificationHelper(androidContext())

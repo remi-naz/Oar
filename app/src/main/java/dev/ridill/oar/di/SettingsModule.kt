@@ -33,7 +33,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-val settingsModule = module {
+internal val settingsModule = module {
     single(OarQualifier.GoogleApis) {
         buildGoogleApisHttpClient(authorizationService = get(), json = get())
     }

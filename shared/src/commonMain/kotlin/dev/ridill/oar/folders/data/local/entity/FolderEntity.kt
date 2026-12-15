@@ -7,7 +7,7 @@ import dev.ridill.oar.core.domain.model.EntityIds
 import kotlinx.datetime.LocalDateTime
 
 @Entity(tableName = "folder_table")
-data class FolderEntity(
+internal data class FolderEntity(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "id")
     val id: Long = EntityIds.DEFAULT_ID_LONG,

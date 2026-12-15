@@ -31,7 +31,7 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import org.jetbrains.compose.resources.getString
 
-class GDriveDataBackupWorker(
+class GDriveDataBackupWorker internal constructor(
     private val appContext: Context,
     params: WorkerParameters,
     private val repo: BackupRepository,

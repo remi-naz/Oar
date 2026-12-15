@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 import okio.IOException
 
-class AnimPreferencesManagerImpl(
+internal class AnimPreferencesManagerImpl(
     private val dataStore: DataStore<Preferences>
 ) : AnimPreferencesManager {
 

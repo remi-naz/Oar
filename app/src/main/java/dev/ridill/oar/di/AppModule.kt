@@ -55,7 +55,7 @@ import org.koin.dsl.module
 
 private const val DB_TAG = "OarDatabase"
 
-val appModule = module {
+internal val appModule = module {
     single { buildOarDatabase(androidContext(), TagTrigramBackfillSpec(get())) }
 
     single(OarQualifier.AppPreferences) {

@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 
 @Keep
 @Serializable
-data class GDriveFilesListResponse(
+internal data class GDriveFilesListResponse(
     @SerialName("files")
     val files: List<GDriveFileDto>,
 )

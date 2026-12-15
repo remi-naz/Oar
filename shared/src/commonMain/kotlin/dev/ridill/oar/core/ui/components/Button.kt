@@ -30,7 +30,7 @@ import dev.ridill.oar.core.ui.theme.OarTheme
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-fun BackArrowButton(
+internal fun BackArrowButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -47,7 +47,7 @@ fun BackArrowButton(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ButtonWithLoadingIndicator(
+internal fun ButtonWithLoadingIndicator(
     textRes: StringResource,
     loading: Boolean,
     onClick: () -> Unit,
@@ -65,7 +65,7 @@ fun ButtonWithLoadingIndicator(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ButtonWithLoadingIndicator(
+internal fun ButtonWithLoadingIndicator(
     text: String,
     loading: Boolean,
     onClick: () -> Unit,
@@ -116,7 +116,7 @@ private fun PreviewButtonWithLoadingIndicator() {
 }
 
 @Composable
-fun CancelButton(
+internal fun CancelButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentDescription: String? = stringResource(Res.string.action_cancel)

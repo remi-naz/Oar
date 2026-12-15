@@ -23,7 +23,7 @@ val ScheduleRepetition.labelRes: StringResource
         ScheduleRepetition.YEARLY -> Res.string.schedule_repetition_yearly
     }
 
-val ScheduleSeparator.labelRes: StringResource
+internal val ScheduleSeparator.labelRes: StringResource
     get() = when (this) {
         ScheduleSeparator.THIS_MONTH -> Res.string.this_month
         ScheduleSeparator.PAST_DUE -> Res.string.past_due

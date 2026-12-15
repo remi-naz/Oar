@@ -33,7 +33,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 
-class MovePileFundViewModel(
+class MovePileFundViewModel internal constructor(
     val route: MoneyPileFundMovementRoute,
     private val savedStateHandle: SavedStateHandle,
     private val repo: PileFundMovementRepository,

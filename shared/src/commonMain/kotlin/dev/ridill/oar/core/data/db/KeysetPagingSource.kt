@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
  * logic; [resolveLoadSize]/[onLoaded] are open solely to support bounded-list subclasses that cap
  * total rows returned across pages.
  */
-abstract class KeysetPagingSource<Key : Any, Value : Any>(
+internal abstract class KeysetPagingSource<Key : Any, Value : Any>(
     private val db: OarDatabase,
     applicationScope: CoroutineScope,
     invalidationTables: Set<String>

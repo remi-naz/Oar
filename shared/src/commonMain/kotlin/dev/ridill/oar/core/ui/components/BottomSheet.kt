@@ -63,7 +63,7 @@ import dev.ridill.oar.core.ui.util.asString
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-fun OarModalBottomSheet(
+internal fun OarModalBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberBottomSheetState(
@@ -97,7 +97,7 @@ fun OarModalBottomSheet(
 )
 
 @Composable
-fun OutlinedTextFieldSheet(
+internal fun OutlinedTextFieldSheet(
     titleRes: StringResource,
     inputState: TextFieldState,
     onDismiss: () -> Unit,
@@ -162,7 +162,7 @@ fun OutlinedTextFieldSheet(
 )
 
 @Composable
-fun OutlinedTextFieldSheet(
+internal fun OutlinedTextFieldSheet(
     title: @Composable () -> Unit,
     inputState: TextFieldState,
     onDismiss: () -> Unit,
@@ -206,7 +206,7 @@ fun OutlinedTextFieldSheet(
 }
 
 @Composable
-fun OutlinedTextFieldSheetContent(
+internal fun OutlinedTextFieldSheetContent(
     title: @Composable () -> Unit,
     inputState: TextFieldState,
     actionButton: @Composable () -> Unit,
@@ -275,7 +275,7 @@ fun OutlinedTextFieldSheetContent(
 }
 
 @Composable
-fun OutlinedTextFieldSheetContent(
+internal fun OutlinedTextFieldSheetContent(
     titleRes: StringResource,
     inputState: TextFieldState,
     onConfirm: () -> Unit,
@@ -461,7 +461,7 @@ fun OutlinedPasswordFieldSheet(
 }
 
 @Composable
-fun TextFieldSheet(
+internal fun TextFieldSheet(
     title: @Composable () -> Unit,
     inputState: TextFieldState,
     onDismiss: () -> Unit,
@@ -505,7 +505,7 @@ fun TextFieldSheet(
 }
 
 @Composable
-fun TextFieldSheetContent(
+internal fun TextFieldSheetContent(
     title: @Composable () -> Unit,
     inputState: TextFieldState,
     actionButton: @Composable () -> Unit,
@@ -575,7 +575,7 @@ fun TextFieldSheetContent(
 }
 
 @Composable
-fun ListSearchSheet(
+internal fun ListSearchSheet(
     inputState: TextFieldState,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
@@ -616,7 +616,7 @@ fun ListSearchSheet(
 }
 
 @Composable
-fun ListSearchSheetContent(
+internal fun ListSearchSheetContent(
     inputState: TextFieldState,
     modifier: Modifier = Modifier,
     title: String? = null,
@@ -673,7 +673,7 @@ fun ListSearchSheetContent(
 }
 
 @Composable
-fun <T> ItemListSheet(
+internal fun <T> ItemListSheet(
     onDismiss: () -> Unit,
     items: List<T>,
     modifier: Modifier = Modifier,

@@ -5,7 +5,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import dev.ridill.oar.core.ui.util.Zero
 
-class ArrangementTopWithFooter(override val spacing: Dp = Dp.Zero) : Arrangement.Vertical {
+internal class ArrangementTopWithFooter(override val spacing: Dp = Dp.Zero) : Arrangement.Vertical {
     override fun Density.arrange(totalSize: Int, sizes: IntArray, outPositions: IntArray) {
         val spacingPx = spacing.roundToPx()
         var y = 0

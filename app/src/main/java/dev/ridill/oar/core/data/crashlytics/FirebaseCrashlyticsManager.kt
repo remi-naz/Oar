@@ -4,7 +4,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import dev.ridill.oar.core.domain.crashlytics.CrashlyticsManager
 
-class FirebaseCrashlyticsManager : CrashlyticsManager {
+internal class FirebaseCrashlyticsManager : CrashlyticsManager {
     private val crashlytics = Firebase.crashlytics
 
     override fun recordError(t: Throwable) {

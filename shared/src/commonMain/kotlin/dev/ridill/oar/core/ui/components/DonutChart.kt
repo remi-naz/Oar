@@ -33,7 +33,7 @@ import kotlin.math.sin
  * @param sliceGap Gap between neighboring slices, measured at the outer rim.
  */
 @Composable
-fun DonutChart(
+internal fun DonutChart(
     slices: List<ChartSlice>,
     modifier: Modifier = Modifier,
     fallbackColor: Color = MaterialTheme.colorScheme.outline,
@@ -108,7 +108,7 @@ fun DonutChart(
 /**
  * Resolves the color of this slice, falling back to [fallback] when it has none of its own.
  */
-fun ChartSlice.color(fallback: Color): Color = colorCode?.let(::Color) ?: fallback
+internal fun ChartSlice.color(fallback: Color): Color = colorCode?.let(::Color) ?: fallback
 
 /**
  * Builds the outline of a pie slice with its two outer corners rounded.

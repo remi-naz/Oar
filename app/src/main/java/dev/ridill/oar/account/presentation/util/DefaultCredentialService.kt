@@ -22,7 +22,7 @@ import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class DefaultCredentialService(
+internal class DefaultCredentialService(
     private val context: Context
 ) : CredentialService {
 
@@ -122,4 +122,4 @@ class DefaultCredentialService(
     }
 }
 
-class UnexpectedCredentialTypeThrowable : Throwable()
+internal class UnexpectedCredentialTypeThrowable : Throwable()

@@ -5,7 +5,7 @@ import dev.ridill.oar.core.domain.util.Empty
 import dev.ridill.oar.folders.domain.model.Folder
 import kotlinx.coroutines.flow.Flow
 
-interface FolderListRepository {
+internal interface FolderListRepository {
     fun getFoldersListPaged(
         searchQuery: String = String.Empty,
         includeArchived: Boolean = false

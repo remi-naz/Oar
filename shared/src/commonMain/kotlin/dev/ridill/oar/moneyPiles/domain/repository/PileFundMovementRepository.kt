@@ -8,7 +8,7 @@ import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 
-interface PileFundMovementRepository {
+internal interface PileFundMovementRepository {
     fun getPileById(id: Long): Flow<MoneyPileDetails?>
     suspend fun movePileFund(
         pileId: Long,
@@ -19,8 +19,8 @@ interface PileFundMovementRepository {
     ): Result<Unit, RootError>
 }
 
-enum class PileFundMovementError : RootError {
+internal enum class PileFundMovementError : RootError {
     PileNotFound
 }
 
-class PileFundMovementThrowable(val error: PileFundMovementError) : Throwable()
+internal class PileFundMovementThrowable(val error: PileFundMovementError) : Throwable()

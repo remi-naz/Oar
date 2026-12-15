@@ -3,7 +3,7 @@ package dev.ridill.oar.schedules.domain.repository
 import dev.ridill.oar.schedules.domain.model.Schedule
 import kotlinx.coroutines.flow.Flow
 
-interface AddEditScheduleRepository {
+internal interface AddEditScheduleRepository {
     fun refreshCurrentDateTime()
     suspend fun getScheduleById(id: Long): Schedule?
     fun getAmountRecommendations(): Flow<List<Long>>

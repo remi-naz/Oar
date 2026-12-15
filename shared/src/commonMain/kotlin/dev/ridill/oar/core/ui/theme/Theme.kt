@@ -241,14 +241,14 @@ private val highContrastDarkColorScheme = darkColorScheme(
 )
 
 @Immutable
-data class ColorFamily(
+internal data class ColorFamily(
     val color: Color,
     val onColor: Color,
     val colorContainer: Color,
     val onColorContainer: Color
 )
 
-val unspecified_scheme = ColorFamily(
+internal val unspecified_scheme = ColorFamily(
     color = Color.Unspecified,
     onColor = Color.Unspecified,
     colorContainer = Color.Unspecified,
@@ -289,7 +289,7 @@ val MaterialTheme.spacing: Spacing
     @ReadOnlyComposable
     get() = LocalSpacing.current
 
-val MaterialTheme.elevation: Elevation
+internal val MaterialTheme.elevation: Elevation
     @Composable
     @ReadOnlyComposable
     get() = LocalElevation.current

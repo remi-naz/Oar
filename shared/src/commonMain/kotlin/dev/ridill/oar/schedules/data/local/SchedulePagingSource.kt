@@ -12,7 +12,7 @@ import kotlinx.datetime.LocalDate
  * TransactionPagingSource so cost shrinks with the remaining unseen rows instead of staying
  * constant on every page load.
  */
-class SchedulePagingSource(
+internal class SchedulePagingSource(
     private val dao: SchedulesDao,
     db: OarDatabase,
     applicationScope: CoroutineScope,

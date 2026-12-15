@@ -12,7 +12,7 @@ import dev.ridill.oar.folders.domain.repository.FolderListRepository
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
-class AllFoldersViewModel(
+class AllFoldersViewModel internal constructor(
     private val savedStateHandle: SavedStateHandle,
     repo: FolderListRepository,
 ) : ViewModel() {

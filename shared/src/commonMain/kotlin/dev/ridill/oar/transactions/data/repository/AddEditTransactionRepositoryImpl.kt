@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToLong
 
-class AddEditTransactionRepositoryImpl(
+internal class AddEditTransactionRepositoryImpl(
     private val dao: TransactionDao,
     private val repo: TransactionRepository,
     private val folderRepo: FolderDetailsRepository,

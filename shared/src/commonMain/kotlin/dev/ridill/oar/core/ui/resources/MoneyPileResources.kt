@@ -68,7 +68,7 @@ import dev.ridill.oar.moneyPiles.domain.model.PileReminderCadence
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 
-val PileIcon.iconRes: DrawableResource
+internal val PileIcon.iconRes: DrawableResource
     get() = when (this) {
         PileIcon.General -> Res.drawable.ic_pile_icon_general
         PileIcon.BabyFamily -> Res.drawable.ic_pile_icon_baby_family
@@ -141,13 +141,13 @@ val PileContributionMode.labelRes: StringResource
         PileContributionMode.TRACK_ONLY -> Res.string.pile_contribution_mode_track_only
     }
 
-val PileContributionMode.helpTextRes: StringResource
+internal val PileContributionMode.helpTextRes: StringResource
     get() = when (this) {
         PileContributionMode.FROM_BALANCE -> Res.string.pile_contribution_mode_from_balance_help
         PileContributionMode.TRACK_ONLY -> Res.string.pile_contribution_mode_track_only_help
     }
 
-val ContributionSource.labelRes: StringResource
+internal val ContributionSource.labelRes: StringResource
     get() = when (this) {
         ContributionSource.STARTER -> Res.string.pile_history_entry_type_starter
         ContributionSource.AUTO -> Res.string.pile_history_entry_type_auto_contribution

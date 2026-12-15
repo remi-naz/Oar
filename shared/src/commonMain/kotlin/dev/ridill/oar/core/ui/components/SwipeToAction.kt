@@ -52,7 +52,7 @@ import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun SwipeToAction(
+internal fun SwipeToAction(
     state: SwipeToActionState,
     modifier: Modifier = Modifier,
     thumb: @Composable BoxScope.() -> Unit = {
@@ -225,7 +225,7 @@ private fun PreviewSwipeToAction() {
     }
 }
 
-data class SwipeToActionState(
+internal data class SwipeToActionState(
     private val coroutineScope: CoroutineScope,
     private val onSwiped: () -> Unit,
     private val settleAnimationSpec: FiniteAnimationSpec<Float>
@@ -289,7 +289,7 @@ data class SwipeToActionState(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun rememberSwipeToActionState(
+internal fun rememberSwipeToActionState(
     onSwiped: () -> Unit,
     coroutineScope: CoroutineScope = rememberCoroutineScope(),
     settleAnimationSpec: FiniteAnimationSpec<Float> = MaterialTheme.motionScheme.defaultSpatialSpec()

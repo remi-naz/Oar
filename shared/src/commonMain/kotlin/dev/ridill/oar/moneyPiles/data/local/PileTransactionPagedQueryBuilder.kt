@@ -6,7 +6,7 @@ import dev.ridill.oar.core.data.db.KeysetPagedQuery
 import dev.ridill.oar.core.data.db.PageLoadDirection
 import dev.ridill.oar.core.data.db.SortDirection
 
-object PileTransactionPagedQueryBuilder {
+internal object PileTransactionPagedQueryBuilder {
 
     private val COLUMNS = listOf(
         KeysetColumn("DATETIME(created_timestamp)", SortDirection.DESC),

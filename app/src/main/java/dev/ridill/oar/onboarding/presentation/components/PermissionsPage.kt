@@ -44,7 +44,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-fun PermissionsPage(
+internal fun PermissionsPage(
     permissionsState: MultiplePermissionsState,
     onGivePermissionClick: () -> Unit,
     onSkipClick: () -> Unit,

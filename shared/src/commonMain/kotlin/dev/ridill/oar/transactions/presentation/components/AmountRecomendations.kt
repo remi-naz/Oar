@@ -14,7 +14,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import dev.ridill.oar.core.ui.util.formatCurrency
 
 @Composable
-fun AmountRecommendationsRow(
+internal fun AmountRecommendationsRow(
     recommendations: List<Long>,
     onRecommendationClick: (Long) -> Unit,
     modifier: Modifier = Modifier,

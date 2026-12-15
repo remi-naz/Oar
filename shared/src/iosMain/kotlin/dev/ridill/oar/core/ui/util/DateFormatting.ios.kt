@@ -7,7 +7,7 @@ import platform.Foundation.currentLocale
 
 // The locale's hour pattern ("j") has an AM/PM marker ("a") only in 12-hour format
 @Composable
-actual fun is24HourFormat(): Boolean = NSDateFormatter.dateFormatFromTemplate(
+internal actual fun is24HourFormat(): Boolean = NSDateFormatter.dateFormatFromTemplate(
     tmplate = "j",
     options = 0u,
     locale = NSLocale.currentLocale

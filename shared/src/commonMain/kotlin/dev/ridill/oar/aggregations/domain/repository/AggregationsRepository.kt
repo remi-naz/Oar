@@ -5,7 +5,7 @@ import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.transactions.domain.model.AggregateAmountItem
 import kotlinx.coroutines.flow.Flow
 
-interface AggregationsRepository {
+internal interface AggregationsRepository {
     fun getAmountAggregateForTransactions(
         selectedTxIds: Set<Long>,
         addExcluded: Boolean = false

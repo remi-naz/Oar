@@ -33,7 +33,7 @@ import dev.ridill.oar.transactions.domain.model.AggregateAmountItem
 import kotlin.math.absoluteValue
 
 @Composable
-fun AmountAggregatesList(
+internal fun AmountAggregatesList(
     aggregatesList: List<AggregateAmountItem>,
     modifier: Modifier = Modifier,
     insets: WindowInsets = BottomAppBarDefaults.windowInsets

@@ -49,7 +49,7 @@ import org.koin.core.parameter.parametersOf
 // region Folders
 
 @Suppress("LongMethod")
-fun EntryProviderScope<NavKey>.folderEntries(navigator: OarNavigator) {
+internal fun EntryProviderScope<NavKey>.folderEntries(navigator: OarNavigator) {
     entry<AllFoldersRoute> {
         val viewModel: AllFoldersViewModel = koinViewModel()
         val foldersPagingItems = viewModel.folderListPagingData.collectAsLazyPagingItems()

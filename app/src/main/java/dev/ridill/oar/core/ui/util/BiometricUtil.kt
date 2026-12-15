@@ -10,7 +10,7 @@ import androidx.fragment.app.FragmentActivity
 import dev.ridill.oar.R
 import dev.ridill.oar.core.ui.util.findActivity
 
-object BiometricUtil {
+internal object BiometricUtil {
     val DefaultBiometricAuthenticators: Int
         get() = BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL
 

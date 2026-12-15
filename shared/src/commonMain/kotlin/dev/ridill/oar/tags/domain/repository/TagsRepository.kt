@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
-interface TagsRepository {
+internal interface TagsRepository {
     fun getAllTagsPagingData(
         searchQuery: String = String.Empty,
         limit: Int = EntityIds.INVALID_LIMIT,

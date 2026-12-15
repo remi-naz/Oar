@@ -12,7 +12,7 @@ import dev.ridill.oar.transactions.data.local.relation.AmountAndCurrencyRelation
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface AggregationsDao {
+internal interface AggregationsDao {
     @Query(
         """
         SELECT currencyCode, IFNULL(SUM(

@@ -15,7 +15,7 @@ import dev.ridill.oar.transactions.domain.model.TagIndicator
 import dev.ridill.oar.transactions.domain.model.Transaction
 import dev.ridill.oar.transactions.domain.model.TransactionEntryUiModel
 
-fun TransactionEntity.toTransaction(numberFormatter: NumberFormatter): Transaction = Transaction(
+internal fun TransactionEntity.toTransaction(numberFormatter: NumberFormatter): Transaction = Transaction(
     id = id,
     amount = numberFormatter.number(
         value = amount,
@@ -33,7 +33,7 @@ fun TransactionEntity.toTransaction(numberFormatter: NumberFormatter): Transacti
     cycleId = cycleId
 )
 
-fun Transaction.toEntity(numberFormatter: NumberFormatter): TransactionEntity = TransactionEntity(
+internal fun Transaction.toEntity(numberFormatter: NumberFormatter): TransactionEntity = TransactionEntity(
     id = id,
     note = note,
     amount = numberFormatter.parseNumber(amount).orZero(),
@@ -47,12 +47,12 @@ fun Transaction.toEntity(numberFormatter: NumberFormatter): TransactionEntity = 
     cycleId = cycleId
 )
 
-fun AmountAndCurrencyRelation.toAggregateAmountItem(): AggregateAmountItem = AggregateAmountItem(
+internal fun AmountAndCurrencyRelation.toAggregateAmountItem(): AggregateAmountItem = AggregateAmountItem(
     currency = Currency(currencyCode),
     amount = amount
 )
 
-fun TransactionDetailsView.toTransactionEntryUiModel(dateFormatter: DateFormatter): TransactionEntryUiModel {
+internal fun TransactionDetailsView.toTransactionEntryUiModel(dateFormatter: DateFormatter): TransactionEntryUiModel {
     val cycle = CycleIndicator(
         id = cycleId,
         description = dateFormatter.dateRange(cycleStartDate, cycleEndDate),
@@ -108,7 +108,7 @@ fun TransactionDetailsView.toTransactionEntryUiModel(dateFormatter: DateFormatte
     )
 }
 
-fun TransactionDetailsView.toDateSeparatedTransactionEntryUiModel(dateFormatter: DateFormatter): DateSeparatedTransactionEntryUiModel {
+internal fun TransactionDetailsView.toDateSeparatedTransactionEntryUiModel(dateFormatter: DateFormatter): DateSeparatedTransactionEntryUiModel {
     val cycle = CycleIndicator(
         id = cycleId,
         description = dateFormatter.dateRange(cycleStartDate, cycleEndDate),

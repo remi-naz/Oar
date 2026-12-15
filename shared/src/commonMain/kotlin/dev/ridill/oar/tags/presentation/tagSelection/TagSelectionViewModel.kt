@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 
-class TagSelectionViewModel(
+internal class TagSelectionViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val repo: TagsRepository,
     private val eventBus: EventBus<TagSelectionEvent>,

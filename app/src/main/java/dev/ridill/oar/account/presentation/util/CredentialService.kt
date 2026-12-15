@@ -7,9 +7,9 @@ import androidx.compose.ui.platform.LocalContext
 import dev.ridill.oar.account.domain.model.CredentialError
 import dev.ridill.oar.core.domain.model.Result
 
-typealias IdToken = String
+internal typealias IdToken = String
 
-interface CredentialService {
+internal interface CredentialService {
 
     suspend fun startGetCredentialFlow(
         filterByAuthorizedUsers: Boolean,
@@ -24,7 +24,7 @@ interface CredentialService {
 }
 
 @Composable
-fun rememberCredentialService(
+internal fun rememberCredentialService(
     context: Context = LocalContext.current
 ): CredentialService = remember(context) {
     DefaultCredentialService(context)

@@ -11,7 +11,7 @@ import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.core.data.notification.NotificationHelper
 
 @SuppressLint("MissingPermission")
-class CycleNotificationHelper(
+internal class CycleNotificationHelper(
     private val context: Context
 ) : NotificationHelper<BudgetCycleEntry> {
 

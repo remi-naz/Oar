@@ -22,7 +22,7 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 
-class BackupService(
+internal class BackupService(
     private val context: Context,
     private val database: OarDatabase,
     private val argon2CryptoManager: PasswordBasedCryptoManager,
@@ -291,5 +291,5 @@ private const val SQLITE_WAL_FILE_SUFFIX = "-wal"
 private const val SQLITE_SHM_FILE_SUFFIX = "-shm"
 private const val RESTORE_CACHE_FILE = "RestoreCache.backup"
 
-class BackupCachingFailedThrowable : Throwable("Failed to create backup cache")
-class RestoreFailedThrowable : Throwable("Failed to restore data")
+internal class BackupCachingFailedThrowable : Throwable("Failed to create backup cache")
+internal class RestoreFailedThrowable : Throwable("Failed to restore data")

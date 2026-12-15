@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 
 @Dao
-interface FolderDao : BaseDao<FolderEntity> {
+internal interface FolderDao : BaseDao<FolderEntity> {
     @RawQuery
     suspend fun getFoldersPagedRaw(query: RoomRawQuery): List<FolderEntity>
 

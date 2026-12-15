@@ -8,7 +8,7 @@ import dev.ridill.oar.transactions.domain.model.TransactionEntryUiModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 
-interface AllTransactionsRepository {
+internal interface AllTransactionsRepository {
     fun getAllTransactionsPaged(
         cycleIds: Set<Long>? = null,
         fundMovement: FundMovement? = null,

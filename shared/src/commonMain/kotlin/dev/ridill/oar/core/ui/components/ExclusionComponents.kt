@@ -27,7 +27,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-fun ExcludedIcon(
+internal fun ExcludedIcon(
     modifier: Modifier = Modifier,
     tint: Color = DefaultTint,
 ) {
@@ -44,7 +44,7 @@ fun ExcludedIcon(
 }
 
 @Composable
-fun ExcludedIconSmall(
+internal fun ExcludedIconSmall(
     modifier: Modifier = Modifier,
     tint: Color = DefaultTint,
 ) = ExcludedIcon(
@@ -59,7 +59,7 @@ private val DefaultTint: Color
     @Composable get() = MaterialTheme.colorScheme.error
 
 @Composable
-fun MarkExcludedSwitch(
+internal fun MarkExcludedSwitch(
     excluded: Boolean,
     onToggle: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,

@@ -21,7 +21,7 @@ import dev.ridill.oar.core.domain.util.Zero
 import kotlin.math.abs
 
 @Composable
-fun OarProgressBar(
+internal fun OarProgressBar(
     progress: () -> Float,
     modifier: Modifier = Modifier,
     startColor: Color = ProgressIndicatorDefaults.linearColor,

@@ -16,7 +16,7 @@ val LocalNumberFormatter = staticCompositionLocalOf<NumberFormatter> {
 /** [NumberFormatter.currency], defaulting to the app's currency preference */
 @Composable
 @ReadOnlyComposable
-fun formatCurrency(
+internal fun formatCurrency(
     amount: Number,
     currency: Currency = LocalCurrencyPreference.current,
     maxFractionDigits: Int? = null,
@@ -44,7 +44,7 @@ fun formatNumber(
 
 @Composable
 @ReadOnlyComposable
-fun formatPercent(
+internal fun formatPercent(
     value: Number,
     maxFractionDigits: Int = NumberFormatter.DEFAULT_MAX_FRACTION_DIGITS,
     minFractionDigits: Int = NumberFormatter.DEFAULT_MIN_FRACTION_DIGITS,

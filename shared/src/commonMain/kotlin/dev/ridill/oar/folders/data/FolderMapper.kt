@@ -4,7 +4,7 @@ import dev.ridill.oar.folders.data.local.entity.FolderEntity
 import dev.ridill.oar.folders.domain.model.Folder
 import dev.ridill.oar.folders.domain.model.FolderDetails
 
-fun FolderEntity.toFolder(): Folder = Folder(
+internal fun FolderEntity.toFolder(): Folder = Folder(
     id = id,
     name = name,
     createdTimestamp = createdTimestamp,
@@ -12,7 +12,7 @@ fun FolderEntity.toFolder(): Folder = Folder(
     archivedTimestamp = archivedTimestamp
 )
 
-fun FolderEntity.toFolderDetails(): FolderDetails = FolderDetails(
+internal fun FolderEntity.toFolderDetails(): FolderDetails = FolderDetails(
     id = id,
     name = name,
     createdTimestamp = createdTimestamp,

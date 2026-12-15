@@ -37,7 +37,7 @@ import dev.ridill.oar.core.ui.util.plus
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun CurrencySelectionButton(
+internal fun CurrencySelectionButton(
     currency: Currency,
     onCurrencySelect: (Currency) -> Unit,
     modifier: Modifier = Modifier,

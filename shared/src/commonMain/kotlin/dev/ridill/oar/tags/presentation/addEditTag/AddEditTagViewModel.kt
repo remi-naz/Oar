@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.nullable
 
-class AddEditTagViewModel(
+class AddEditTagViewModel internal constructor(
     val route: AddEditTagSheetRoute,
     private val savedStateHandle: SavedStateHandle,
     private val repo: TagsRepository,

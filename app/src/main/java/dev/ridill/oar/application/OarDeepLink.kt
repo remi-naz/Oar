@@ -15,7 +15,7 @@ import dev.ridill.oar.core.ui.navigation.MoneyPileDetailsRoute
  * Internal-only: there is no URI scheme or manifest intent-filter, since nothing external
  * launches these intents.
  */
-object OarDeepLink {
+internal object OarDeepLink {
     private const val EXTRA_TARGET = "dev.ridill.oar.EXTRA_DEEPLINK_TARGET"
     private const val EXTRA_TRANSACTION_ID = "dev.ridill.oar.EXTRA_DEEPLINK_TX_ID"
 

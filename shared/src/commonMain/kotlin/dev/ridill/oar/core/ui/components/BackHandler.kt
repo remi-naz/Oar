@@ -10,7 +10,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
  * same navigation events) but available in common code.
  */
 @Composable
-fun BackHandler(
+internal fun BackHandler(
     enabled: Boolean = true,
     onBack: () -> Unit
 ) {

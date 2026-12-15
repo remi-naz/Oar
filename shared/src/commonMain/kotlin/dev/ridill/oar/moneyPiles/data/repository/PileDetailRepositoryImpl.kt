@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 
-class PileDetailRepositoryImpl(
+internal class PileDetailRepositoryImpl(
     private val db: OarDatabase,
     private val applicationScope: CoroutineScope,
     private val dao: MoneyPileTransactionDao,

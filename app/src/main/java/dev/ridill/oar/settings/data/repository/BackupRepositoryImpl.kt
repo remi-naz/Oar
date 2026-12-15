@@ -42,7 +42,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.Json
 import java.io.IOException
 
-class BackupRepositoryImpl(
+internal class BackupRepositoryImpl(
     private val context: Context,
     private val backupService: BackupService,
     private val gDriveApi: GDriveApi,
@@ -241,11 +241,11 @@ class BackupRepositoryImpl(
 
 }
 
-const val BACKUP_MIME_TYPE = "application/octet-stream"
-const val APP_DATA_SPACE = "appDataFolder"
-const val G_DRIVE_FOLDER_MIME_TYPE = "application/vnd.google-apps.folder"
+internal const val BACKUP_MIME_TYPE = "application/octet-stream"
+internal const val APP_DATA_SPACE = "appDataFolder"
+internal const val G_DRIVE_FOLDER_MIME_TYPE = "application/vnd.google-apps.folder"
 //const val G_DRIVE_SHORTCUT_MIME_TYPE = "application/vnd.google-apps.shortcut"
 
-class NoBackupFoundThrowable : Throwable("No Backups Found")
-class BackupDownloadFailedThrowable : Throwable("Failed to download backup data")
-class InvalidEncryptionPasswordThrowable : Throwable("")
+internal class NoBackupFoundThrowable : Throwable("No Backups Found")
+internal class BackupDownloadFailedThrowable : Throwable("Failed to download backup data")
+internal class InvalidEncryptionPasswordThrowable : Throwable("")

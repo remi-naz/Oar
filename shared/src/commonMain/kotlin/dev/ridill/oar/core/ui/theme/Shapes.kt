@@ -4,13 +4,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
-val CornerRadiusExtraSmall = 4.dp
-val CornerRadiusSmall = 8.dp
-val CornerRadiusMedium = 12.dp
-val CornerRadiusLarge = 16.dp
-val CornerRadiusExtraLarge = 24.dp
+internal val CornerRadiusExtraSmall = 4.dp
+internal val CornerRadiusSmall = 8.dp
+internal val CornerRadiusMedium = 12.dp
+internal val CornerRadiusLarge = 16.dp
+internal val CornerRadiusExtraLarge = 24.dp
 
-val Shapes = Shapes(
+internal val Shapes = Shapes(
     extraSmall = RoundedCornerShape(CornerRadiusExtraSmall),
     small = RoundedCornerShape(CornerRadiusSmall),
     medium = RoundedCornerShape(CornerRadiusMedium),

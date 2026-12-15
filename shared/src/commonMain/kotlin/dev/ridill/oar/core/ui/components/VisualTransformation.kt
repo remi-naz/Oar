@@ -7,7 +7,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.orZero
 
-class AmountVisualTransformation(
+internal class AmountVisualTransformation(
     private val numberFormatter: NumberFormatter
 ) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {

@@ -41,7 +41,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.nullable
 
-class AddEditPileViewModel(
+class AddEditPileViewModel internal constructor(
     val route: AddEditMoneyPileRoute,
     private val savedStateHandle: SavedStateHandle,
     private val repo: AddEditPileRepository,

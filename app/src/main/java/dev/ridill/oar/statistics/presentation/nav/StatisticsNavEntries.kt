@@ -16,7 +16,7 @@ import dev.ridill.oar.statistics.presentation.StatisticsScreen
 import dev.ridill.oar.statistics.presentation.StatisticsViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
-fun EntryProviderScope<NavKey>.statisticsEntries(
+internal fun EntryProviderScope<NavKey>.statisticsEntries(
     navigator: OarNavigator
 ) {
     entry<StatisticsRoute> {

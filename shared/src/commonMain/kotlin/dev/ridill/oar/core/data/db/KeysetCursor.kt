@@ -2,7 +2,7 @@ package dev.ridill.oar.core.data.db
 
 import androidx.sqlite.SQLiteStatement
 
-enum class SortDirection { ASC, DESC }
+internal enum class SortDirection { ASC, DESC }
 
 enum class PageLoadDirection {
     /** Fetch rows continuing in the query's display order (Refresh/Append). */
@@ -13,7 +13,7 @@ enum class PageLoadDirection {
 }
 
 /** One column of a keyset ORDER BY, expressed in the query's forward (display) direction. */
-data class KeysetColumn(
+internal data class KeysetColumn(
     val expr: String,
     val direction: SortDirection
 )
@@ -29,7 +29,7 @@ data class KeysetColumn(
  * COALESCE) to never evaluate to SQL NULL - NULL never equals itself, which would silently break
  * the equality checks later columns in the chain depend on.
  */
-object KeysetCursor {
+internal object KeysetCursor {
 
     fun orderBySql(columns: List<KeysetColumn>, loadDirection: PageLoadDirection): String =
         columns.joinToString(", ") { "${it.expr} ${effectiveDirection(it.direction, loadDirection)}" }

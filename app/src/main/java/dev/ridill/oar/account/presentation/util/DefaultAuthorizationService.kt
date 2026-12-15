@@ -16,7 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
-class DefaultAuthorizationService(
+internal class DefaultAuthorizationService(
     context: Context,
     private val authService: AuthService
 ) : AuthorizationService {

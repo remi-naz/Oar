@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class OarViewModel(
+internal class OarViewModel(
     private val preferencesManager: PreferencesManager,
     private val receiverService: ReceiverService,
     private val appLockScheduler: AppLockScheduler,

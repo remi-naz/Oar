@@ -6,7 +6,7 @@ import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.schedules.domain.model.ScheduleListItemUiModel
 import kotlinx.coroutines.flow.Flow
 
-interface AllSchedulesRepository {
+internal interface AllSchedulesRepository {
     fun refreshCurrentDate()
     fun getSchedulesPagingData(): Flow<PagingData<ScheduleListItemUiModel>>
     suspend fun markScheduleAsPaid(id: Long): Result<Unit, ScheduleError>
@@ -15,7 +15,7 @@ interface AllSchedulesRepository {
     suspend fun disableActionPreview()
 }
 
-enum class ScheduleError : Error {
+internal enum class ScheduleError : Error {
     SCHEDULE_NOT_FOUND,
     UNKNOWN
 }

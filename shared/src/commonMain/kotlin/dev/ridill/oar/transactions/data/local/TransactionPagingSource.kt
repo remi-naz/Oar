@@ -12,7 +12,7 @@ import kotlinx.coroutines.CoroutineScope
  * starts from the last-seen row's [TransactionPageKey] instead of a numeric offset, so cost
  * shrinks with the remaining unseen rows instead of staying constant on every page load.
  */
-class TransactionPagingSource(
+internal class TransactionPagingSource(
     private val dao: TransactionDao,
     private val queryBuilder: TransactionPagedQueryBuilder,
     db: OarDatabase,

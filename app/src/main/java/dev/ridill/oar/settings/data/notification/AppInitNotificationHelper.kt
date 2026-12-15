@@ -8,7 +8,7 @@ import androidx.core.app.NotificationManagerCompat
 import dev.ridill.oar.R
 import dev.ridill.oar.core.data.notification.NotificationHelper
 
-class AppInitNotificationHelper(
+internal class AppInitNotificationHelper(
     private val context: Context
 ) : NotificationHelper<Unit> {
     private val notificationManager = NotificationManagerCompat.from(context)

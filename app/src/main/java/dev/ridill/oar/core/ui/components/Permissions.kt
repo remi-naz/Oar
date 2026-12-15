@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import dev.ridill.oar.core.ui.util.isPermissionGranted
 import dev.ridill.oar.core.ui.util.shouldShowPermissionRationale
 
-data class PermissionState(
+internal data class PermissionState(
     val permission: String,
     private val context: Context,
     private val activity: Activity
@@ -49,7 +49,7 @@ data class PermissionState(
     }
 }
 
-sealed interface PermissionStatus {
+internal sealed interface PermissionStatus {
     object Granted : PermissionStatus
     data class Denied(
         val shouldShowRationale: Boolean
@@ -66,7 +66,7 @@ private val PermissionStatus.shouldShowRationale: Boolean
     }
 
 @Composable
-fun rememberPermissionState(
+internal fun rememberPermissionState(
     permission: String,
     context: Context = LocalContext.current,
     activity: Activity = LocalActivity.current ?: error("Unable to get Activity"),

@@ -5,4 +5,4 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
-actual fun is24HourFormat(): Boolean = DateFormat.is24HourFormat(LocalContext.current)
+internal actual fun is24HourFormat(): Boolean = DateFormat.is24HourFormat(LocalContext.current)

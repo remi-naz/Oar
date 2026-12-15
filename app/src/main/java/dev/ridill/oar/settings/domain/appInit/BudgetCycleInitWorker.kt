@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
 
 private const val TAG = "BudgetCycleInitWorker"
 
-class BudgetCycleInitWorker(
+class BudgetCycleInitWorker internal constructor(
     private val appContext: Context,
     workerParams: WorkerParameters,
     private val repo: BudgetCycleRepository,

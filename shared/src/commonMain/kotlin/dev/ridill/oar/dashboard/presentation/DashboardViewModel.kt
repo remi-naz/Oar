@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 
-class DashboardViewModel(
+class DashboardViewModel internal constructor(
     repo: DashboardRepository,
     private val eventBus: EventBus<DashboardEvent>
 ) : ViewModel() {

@@ -16,7 +16,7 @@ import dev.ridill.oar.settings.domain.repositoty.CurrencyRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class CurrencyInitWorker(
+class CurrencyInitWorker internal constructor(
     private val appContext: Context,
     params: WorkerParameters,
     private val notificationHelper: NotificationHelper<Unit>,

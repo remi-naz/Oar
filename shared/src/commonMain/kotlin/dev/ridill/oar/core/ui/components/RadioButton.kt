@@ -18,7 +18,7 @@ import dev.ridill.oar.core.ui.theme.spacing
 import org.jetbrains.compose.resources.StringResource
 
 @Composable
-fun LabelledRadioButton(
+internal fun LabelledRadioButton(
     labelRes: StringResource,
     selected: Boolean,
     onClick: () -> Unit,
@@ -33,7 +33,7 @@ fun LabelledRadioButton(
 )
 
 @Composable
-fun LabelledRadioButton(
+internal fun LabelledRadioButton(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,

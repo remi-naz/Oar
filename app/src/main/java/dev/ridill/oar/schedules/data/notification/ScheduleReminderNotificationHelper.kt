@@ -18,7 +18,7 @@ import dev.ridill.oar.schedules.domain.scheduleReminder.MarkScheduleAsPaidAction
 import dev.ridill.oar.schedules.domain.scheduleReminder.ScheduleReminder
 
 @SuppressLint("MissingPermission")
-class ScheduleReminderNotificationHelper(
+internal class ScheduleReminderNotificationHelper(
     private val context: Context
 ) : NotificationHelper<Schedule> {
     private val notificationManager = NotificationManagerCompat.from(context)

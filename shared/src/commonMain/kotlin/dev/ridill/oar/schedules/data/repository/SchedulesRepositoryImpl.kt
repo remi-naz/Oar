@@ -22,7 +22,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 
-class SchedulesRepositoryImpl(
+internal class SchedulesRepositoryImpl(
     private val db: OarDatabase,
     private val schedulesDao: SchedulesDao,
     private val transactionDao: TransactionDao,

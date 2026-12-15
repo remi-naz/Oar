@@ -7,7 +7,7 @@ import com.google.android.gms.common.SignInButton
 
 /** The Play Services sign-in button, so it stays Android-only. */
 @Composable
-fun GoogleSignInButton(
+internal fun GoogleSignInButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {

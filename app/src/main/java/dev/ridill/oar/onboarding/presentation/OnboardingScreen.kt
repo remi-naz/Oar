@@ -44,7 +44,7 @@ import dev.ridill.oar.onboarding.presentation.components.SignInAndDataRestore
 import dev.ridill.oar.onboarding.presentation.components.WelcomeMessagePage
 
 @Composable
-fun OnboardingScreen(
+internal fun OnboardingScreen(
     snackbarController: SnackbarController,
     pagerState: PagerState,
     permissionsState: MultiplePermissionsState,

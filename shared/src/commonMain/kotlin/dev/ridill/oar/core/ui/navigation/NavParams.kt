@@ -18,7 +18,7 @@ data class ScheduleInputs(
     val tagId: Long?,
 )
 
-fun Transaction.toScheduleInputs(): ScheduleInputs = ScheduleInputs(
+internal fun Transaction.toScheduleInputs(): ScheduleInputs = ScheduleInputs(
     amount = amount.toDoubleOrNull().orZero(),
     note = note,
     type = type,
@@ -27,7 +27,7 @@ fun Transaction.toScheduleInputs(): ScheduleInputs = ScheduleInputs(
     tagId = tagId
 )
 
-fun ScheduleInputs.toSchedule(): Schedule = Schedule(
+internal fun ScheduleInputs.toSchedule(): Schedule = Schedule(
     id = EntityIds.DEFAULT_ID_LONG,
     amount = amount,
     note = note,

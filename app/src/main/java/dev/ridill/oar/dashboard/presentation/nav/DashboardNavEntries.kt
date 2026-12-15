@@ -32,7 +32,7 @@ import dev.ridill.oar.dashboard.presentation.DashboardViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
 // region Dashboard
-fun EntryProviderScope<NavKey>.dashboardEntries(navigator: OarNavigator) {
+internal fun EntryProviderScope<NavKey>.dashboardEntries(navigator: OarNavigator) {
     entry<DashboardRoute> {
         val viewModel: DashboardViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()

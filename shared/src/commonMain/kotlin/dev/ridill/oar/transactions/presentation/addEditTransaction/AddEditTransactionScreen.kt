@@ -365,7 +365,7 @@ fun AddEditTransactionScreen(
 }
 
 @Composable
-fun NoteInput(
+internal fun NoteInput(
     isDuplicateMode: Boolean,
     inputState: TextFieldState,
     modifier: Modifier = Modifier

@@ -52,7 +52,7 @@ import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun AmountInput(
+internal fun AmountInput(
     inputState: TextFieldState,
     currency: Currency,
     modifier: Modifier = Modifier,

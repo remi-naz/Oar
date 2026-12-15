@@ -18,7 +18,7 @@ data class TransactionPageKey(
         listOf(cycleStartDate, cycleEndDate, transactionTimestamp, transactionId)
 }
 
-fun TransactionDetailsView.toPageKey(): TransactionPageKey = TransactionPageKey(
+internal fun TransactionDetailsView.toPageKey(): TransactionPageKey = TransactionPageKey(
     cycleStartDate = cycleStartDate.toString(),
     cycleEndDate = cycleEndDate.toString(),
     transactionTimestamp = transactionTimestamp.toSqliteUtcDateTimeString(),

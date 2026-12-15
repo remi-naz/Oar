@@ -7,7 +7,7 @@ import dev.ridill.oar.core.data.db.BaseDao
 import dev.ridill.oar.settings.data.local.entity.CurrencyListEntity
 
 @Dao
-interface CurrencyListDao : BaseDao<CurrencyListEntity> {
+internal interface CurrencyListDao : BaseDao<CurrencyListEntity> {
     @Query(
         """
         SELECT currency_code

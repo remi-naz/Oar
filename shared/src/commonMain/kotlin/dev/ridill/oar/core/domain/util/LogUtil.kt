@@ -2,7 +2,8 @@ package dev.ridill.oar.core.domain.util
 
 import co.touchlab.kermit.Logger
 
-const val DEFAULT_LOG_TAG = "AppDebug"
+@PublishedApi
+internal const val DEFAULT_LOG_TAG = "AppDebug"
 
 inline fun logI(tag: String? = null, crossinline message: () -> String) {
     Logger.i(tag = tag ?: DEFAULT_LOG_TAG) { message() }

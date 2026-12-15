@@ -2,7 +2,7 @@ package dev.ridill.oar.moneyPiles.domain.repository
 
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 
-interface AddEditPileRepository {
+internal interface AddEditPileRepository {
     suspend fun getPileById(id: Long): MoneyPileDetails?
     suspend fun savePile(
         pile: MoneyPileDetails,

@@ -36,12 +36,12 @@ fun LocalDateTime.format(pattern: DatePattern): String =
 /** [DateFormatter.dateRange] in composition */
 @Composable
 @ReadOnlyComposable
-fun formatDateRange(start: LocalDate, end: LocalDate): String =
+internal fun formatDateRange(start: LocalDate, end: LocalDate): String =
     LocalDateFormatter.current.dateRange(start, end)
 
 /** Whether the device shows time in 24-hour format. */
 @Composable
-expect fun is24HourFormat(): Boolean
+internal expect fun is24HourFormat(): Boolean
 
 /**
  * Eg. Today / 2 days ago / June 30, 2026. Empty for future dates.

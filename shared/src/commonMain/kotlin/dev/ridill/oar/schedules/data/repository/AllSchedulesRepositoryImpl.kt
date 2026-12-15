@@ -41,7 +41,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 
-class AllSchedulesRepositoryImpl(
+internal class AllSchedulesRepositoryImpl(
     private val dao: SchedulesDao,
     private val repo: SchedulesRepository,
     private val animPreferencesManager: AnimPreferencesManager,
@@ -148,4 +148,4 @@ class AllSchedulesRepositoryImpl(
         animPreferencesManager.disableScheduleItemActionPreview()
 }
 
-class ScheduleNotFoundThrowable : Throwable("Schedule not found")
+internal class ScheduleNotFoundThrowable : Throwable("Schedule not found")

@@ -12,7 +12,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import kotlin.system.exitProcess
 
-fun Context.findActivity(): Activity {
+internal fun Context.findActivity(): Activity {
     var context = this
     while (context is ContextWrapper) {
         if (context is Activity) return context
@@ -21,16 +21,16 @@ fun Context.findActivity(): Activity {
     throw IllegalStateException("no activity")
 }
 
-fun Context.isPermissionGranted(
+internal fun Context.isPermissionGranted(
     permissionString: String
 ): Boolean = ContextCompat.checkSelfPermission(this, permissionString) ==
         PackageManager.PERMISSION_GRANTED
 
-fun Activity.shouldShowPermissionRationale(
+internal fun Activity.shouldShowPermissionRationale(
     permission: String
 ): Boolean = ActivityCompat.shouldShowRequestPermissionRationale(this, permission)
 
-fun Context.launchAppNotificationSettings() {
+internal fun Context.launchAppNotificationSettings() {
     val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
         putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
     }
@@ -41,7 +41,7 @@ fun Context.launchAppNotificationSettings() {
  * Opens the system screen to allow exact alarms for this app. No-op below Android 12,
  * where the permission is granted implicitly.
  */
-fun Context.launchExactAlarmPermissionSettings() {
+internal fun Context.launchExactAlarmPermissionSettings() {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
     val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
         data = Uri.fromParts("package", packageName, null)
@@ -49,7 +49,7 @@ fun Context.launchExactAlarmPermissionSettings() {
     startActivity(intent)
 }
 
-fun Context.launchShareFile(
+internal fun Context.launchShareFile(
     uri: Uri,
     mimeType: String,
     chooserTitle: String
@@ -62,14 +62,14 @@ fun Context.launchShareFile(
     startActivity(Intent.createChooser(intent, chooserTitle))
 }
 
-fun Context.launchAppSettings() {
+internal fun Context.launchAppSettings() {
     val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
         data = Uri.fromParts("package", packageName, null)
     }
     startActivity(intent)
 }
 
-fun Context.restartApplication(
+internal fun Context.restartApplication(
     editIntent: Intent.() -> Unit = {}
 ) {
     val intent = packageManager.getLaunchIntentForPackage(packageName)?.apply {

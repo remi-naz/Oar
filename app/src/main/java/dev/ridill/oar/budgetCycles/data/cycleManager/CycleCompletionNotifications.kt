@@ -12,7 +12,7 @@ import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.ui.resources.labelRes
 import org.jetbrains.compose.resources.getString
 
-suspend fun NotificationHelper<BudgetCycleEntry>.postCycleCompleted(
+internal suspend fun NotificationHelper<BudgetCycleEntry>.postCycleCompleted(
     context: Context,
     cycleId: Long,
     summary: BudgetCycleSummary,
@@ -35,7 +35,7 @@ suspend fun NotificationHelper<BudgetCycleEntry>.postCycleCompleted(
     }
 }
 
-suspend fun NotificationHelper<BudgetCycleEntry>.postCycleStartFailed(
+internal suspend fun NotificationHelper<BudgetCycleEntry>.postCycleStartFailed(
     context: Context,
     cycleId: Long
 ) {

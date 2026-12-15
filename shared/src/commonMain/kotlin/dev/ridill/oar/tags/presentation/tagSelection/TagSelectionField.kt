@@ -78,7 +78,7 @@ import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun TagSelectionField(
+internal fun TagSelectionField(
     selectedIds: Set<Long>,
     onSelectedIdsChange: (Set<Long>) -> Unit,
     modifier: Modifier = Modifier,
@@ -124,7 +124,7 @@ fun TagSelectionField(
  * Overload of [TagSelectionField] for single tag selection.
  */
 @Composable
-fun TagSelectionField(
+internal fun TagSelectionField(
     selectedId: Long?,
     onSelectedIdChange: (Long?) -> Unit,
     modifier: Modifier = Modifier,

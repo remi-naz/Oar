@@ -17,7 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapLatest
 
-class FolderListRepositoryImpl(
+internal class FolderListRepositoryImpl(
     private val folderDao: FolderDao,
     private val queryBuilder: FolderPagedQueryBuilder,
     private val db: OarDatabase,

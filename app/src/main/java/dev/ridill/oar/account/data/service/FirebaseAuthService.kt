@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
-class FirebaseAuthService : AuthService {
+internal class FirebaseAuthService : AuthService {
     private val auth = Firebase.auth
 
     override fun getSignedInAccount(): UserAccount? = auth.currentUser
@@ -57,4 +57,4 @@ class FirebaseAuthService : AuthService {
     }
 }
 
-class CurrentUserUnavailableThrowable : Throwable()
+internal class CurrentUserUnavailableThrowable : Throwable()

@@ -258,7 +258,7 @@ internal fun ScheduleListItem(
 }
 
 @Composable
-fun ActiveScheduleItem(
+internal fun ActiveScheduleItem(
     note: String?,
     amount: String,
     movement: FundMovement,

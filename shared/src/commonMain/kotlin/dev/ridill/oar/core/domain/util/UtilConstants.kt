@@ -3,7 +3,7 @@ package dev.ridill.oar.core.domain.util
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-object UtilConstants {
+internal object UtilConstants {
     const val DB_MONTH_AND_YEAR_FORMAT = "%m-%Y"
 
     val DebounceTimeoutDuration: Duration

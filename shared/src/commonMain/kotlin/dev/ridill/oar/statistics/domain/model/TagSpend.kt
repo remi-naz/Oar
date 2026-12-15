@@ -6,7 +6,7 @@ package dev.ridill.oar.statistics.domain.model
  * Spends that have no usable tag are grouped together with [tagId], [name] and [colorCode]
  * all `null`.
  */
-data class TagSpend(
+internal data class TagSpend(
     val tagId: Long?,
     val name: String?,
     val colorCode: Int?,

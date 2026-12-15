@@ -19,7 +19,7 @@ private const val TAG = "CycleCatchUpWorker"
  * Safety net for a lost cycle-completion alarm (force stop, OEM battery management, etc).
  * Completes the active cycle if it is overdue, otherwise re-schedules its alarm.
  */
-class CycleCatchUpWorker(
+class CycleCatchUpWorker internal constructor(
     private val appContext: Context,
     workerParams: WorkerParameters,
     private val repo: BudgetCycleRepository,

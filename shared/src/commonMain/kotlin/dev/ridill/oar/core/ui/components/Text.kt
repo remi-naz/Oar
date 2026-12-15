@@ -68,7 +68,7 @@ fun DisplayMediumText(
 )
 
 @Composable
-fun DisplaySmallText(
+internal fun DisplaySmallText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
@@ -106,7 +106,7 @@ fun DisplaySmallText(
 )
 
 @Composable
-fun LabelLargeText(
+internal fun LabelLargeText(
     text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
@@ -144,7 +144,7 @@ fun LabelLargeText(
 )
 
 @Composable
-fun LabelLargeText(
+internal fun LabelLargeText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
@@ -256,7 +256,7 @@ fun TitleLargeText(
 )
 
 @Composable
-fun TitleMediumText(
+internal fun TitleMediumText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
@@ -294,7 +294,7 @@ fun TitleMediumText(
 )
 
 @Composable
-fun TitleMediumText(
+internal fun TitleMediumText(
     text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
@@ -332,7 +332,7 @@ fun TitleMediumText(
 )
 
 @Composable
-fun BodyMediumText(
+internal fun BodyMediumText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
@@ -370,7 +370,7 @@ fun BodyMediumText(
 )
 
 @Composable
-fun BodySmallText(
+internal fun BodySmallText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
@@ -408,7 +408,7 @@ fun BodySmallText(
 )
 
 @Composable
-fun ListLabel(
+internal fun ListLabel(
     text: String,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.labelLarge,
@@ -427,7 +427,7 @@ fun ListLabel(
 )
 
 @Composable
-fun AmountWithMovementIndicator(
+internal fun AmountWithMovementIndicator(
     value: String,
     movement: FundMovement?,
     modifier: Modifier = Modifier,
@@ -456,7 +456,7 @@ fun AmountWithMovementIndicator(
 }
 
 @Composable
-fun TwoLineDateText(
+internal fun TwoLineDateText(
     dateLine1: String,
     dateLine2: String,
     modifier: Modifier = Modifier,

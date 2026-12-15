@@ -12,7 +12,7 @@ import dev.ridill.oar.core.ui.resources.iconRes
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-fun MovementIndicatorIcon(
+internal fun MovementIndicatorIcon(
     movement: FundMovement,
     modifier: Modifier = Modifier
 ) {

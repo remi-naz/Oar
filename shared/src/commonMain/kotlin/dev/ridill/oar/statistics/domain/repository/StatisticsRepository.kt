@@ -8,7 +8,7 @@ import dev.ridill.oar.statistics.domain.model.StatisticsCardConfig
 import dev.ridill.oar.statistics.domain.model.TagSpend
 import kotlinx.coroutines.flow.Flow
 
-interface StatisticsRepository {
+internal interface StatisticsRepository {
     fun getCycleTotals(
         cycleId: Long,
         currency: Currency,

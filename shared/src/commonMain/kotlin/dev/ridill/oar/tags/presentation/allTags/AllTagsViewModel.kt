@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 
-class AllTagsViewModel(
+class AllTagsViewModel internal constructor(
     private val savedStateHandle: SavedStateHandle,
     private val repo: TagsRepository
 ) : ViewModel(), AllTagsActions {

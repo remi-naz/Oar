@@ -8,7 +8,7 @@ import dev.ridill.oar.application.TimeOrTimezoneChangeReceiver
 import dev.ridill.oar.core.domain.service.ReceiverService
 import dev.ridill.oar.schedules.domain.scheduleReminder.MarkScheduleAsPaidActionReceiver
 
-class AndroidReceiverService(
+internal class AndroidReceiverService(
     private val context: Context
 ) : ReceiverService {
     override fun toggleNotificationActionReceivers(enable: Boolean) {

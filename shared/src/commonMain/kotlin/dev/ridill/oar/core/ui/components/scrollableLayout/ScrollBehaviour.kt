@@ -23,7 +23,7 @@ import kotlin.math.abs
 import kotlin.math.absoluteValue
 
 @Stable
-interface ScrollableLayoutBehaviour {
+internal interface ScrollableLayoutBehaviour {
 
     val state: ScrollableLayoutState
 
@@ -54,7 +54,7 @@ interface ScrollableLayoutBehaviour {
     val nestedScrollConnection: NestedScrollConnection
 }
 
-object ScrollableLayoutDefaults {
+internal object ScrollableLayoutDefaults {
 
     @Composable
     fun exitUntilCollapsedScrollBehavior(
@@ -174,7 +174,7 @@ private suspend fun settleHeader(
     return Velocity(0f, remainingVelocity)
 }
 
-data class ScrollableLayoutState(
+internal data class ScrollableLayoutState(
     val parallaxFactor: Float,
 ) {
     companion object {
@@ -227,7 +227,7 @@ data class ScrollableLayoutState(
 }
 
 @Composable
-fun rememberCollapsibleHeaderState(
+internal fun rememberCollapsibleHeaderState(
     parallaxFactor: Float = Float.One,
 ): ScrollableLayoutState = rememberSaveable(
     parallaxFactor,
