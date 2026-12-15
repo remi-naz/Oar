@@ -28,7 +28,7 @@ import dev.ridill.oar.settings.domain.backup.workers.GDriveDataRestoreWorker
 import dev.ridill.oar.settings.domain.modal.BackupDetails
 import dev.ridill.oar.settings.domain.modal.BackupInterval
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import java.util.concurrent.TimeUnit
 
 internal class BackupWorkManagerImpl(
@@ -80,7 +80,7 @@ internal class BackupWorkManagerImpl(
 
     override fun getPeriodicBackupWorkInfoFlow(): Flow<BackupWorkStatus?> = workManager
         .getWorkInfoByIdFlow(periodicBackupWorkName.toUUID())
-        .map { it?.toBackupWorkStatus() }
+        .mapLatest { it?.toBackupWorkStatus() }
 
     override fun cancelPeriodicBackupWork() {
         workManager.cancelWorkById(periodicBackupWorkName.toUUID())
@@ -116,7 +116,7 @@ internal class BackupWorkManagerImpl(
 
     override fun getImmediateBackupWorkInfoFlow(): Flow<BackupWorkStatus?> = workManager
         .getWorkInfoByIdFlow(oneTimeBackupWorkName.toUUID())
-        .map { it?.toBackupWorkStatus() }
+        .mapLatest { it?.toBackupWorkStatus() }
 
     override fun runImmediateRestoreWork(backupDetails: BackupDetails, password: String) {
         val dataDownloadWorkRequest = OneTimeWorkRequestBuilder<GDriveDataDownloadWorker>()
@@ -160,11 +160,11 @@ internal class BackupWorkManagerImpl(
 
     override fun getRestoreDataDownloadWorkInfoFlow(): Flow<BackupWorkStatus?> = workManager
         .getWorkInfoByIdFlow(oneTimeDataDownloadWorkName.toUUID())
-        .map { it?.toBackupWorkStatus() }
+        .mapLatest { it?.toBackupWorkStatus() }
 
     override fun getImmediateDataRestoreWorkInfoFlow(): Flow<BackupWorkStatus?> = workManager
         .getWorkInfoByIdFlow(oneTimeDataRestoreWorkName.toUUID())
-        .map { it?.toBackupWorkStatus() }
+        .mapLatest { it?.toBackupWorkStatus() }
 
     private fun WorkInfo.toBackupWorkStatus(): BackupWorkStatus = BackupWorkStatus(
         state = when (state) {
