@@ -691,8 +691,17 @@ What stays in `app`, and why:
 | `CredentialService`, `DefaultCredentialService`, `DefaultAuthorizationService`, `AndroidAuthorization`, `GoogleSignInButton` | Credential Manager and Play Services |
 | `*NavEntries`, `OarNavEntries` | Hold `Context`, launchers, permissions and sign-in flows |
 | `OnboardingScreen`, `PermissionsPage`, `SignInAndDataRestorePage`, `Permissions`, `MultiplePermissions`, `BiometricUtil`, `ContextExts` | Need common permission, sign-in and biometric abstractions first |
-| `LogFileManager`, `FileLogWriter`, `AndroidConnectivityObserver`, `ConnectivityObserver`, `BuildUtil`, `JvmExts` | Files, `ConnectivityManager`, `BuildConfig`, JVM APIs |
-| DB and DataStore builders | Need `Context` and the Android SQLite driver |
+| `LogFileManager`, `FileLogWriter`, `AndroidConnectivityObserver`, `BuildUtil`, `JvmExts` | Files, `ConnectivityManager`, `BuildConfig`, JVM APIs |
+| DB and DataStore builders | Need `Context` and the Android SQLite driver (the builder config is shared: `configureOarDatabase()`) |
+
+The iOS side of each platform service is in `shared/src/iosMain`, in the same `data` package as its
+Android counterpart, and is bound in `sharedIosModule` (`di/SharedIosModule.kt`); `oarIosModules`
+lists every module for iOS, as `oarModules` does for Android. Services that are not built for iOS yet
+(Firebase, Google sign-in, Drive backup, password crypto, log export) have stand-ins there that are
+signed out, find nothing or throw `NotSupportedOnIosException`. Work Android does in receivers and
+workers runs on iOS when the app starts or comes to the foreground (`IosReminderCatchUp`,
+`IosAppInitWorkManager`). The Swift host app reaches `shared` only through `initOarKoin()` and
+`onOarAppForeground()`. Phase 14 in `KMP_MIGRATION_PLAN.md` has the details.
 
 **ARCH-100** New code goes in `shared/commonMain` by default. It goes in `app` only when it needs
 the Android framework, Play Services, Firebase, WorkManager, `AlarmManager`, notifications, an
@@ -714,7 +723,7 @@ composable or platform functions (`isDynamicColorSupported`, `dynamicColorScheme
 `OarDatabaseConstructor`. Every `expect` has an `actual` in both `androidMain` and `iosMain`, in
 files named `<Name>.android.kt` and `<Name>.ios.kt`. An iOS `actual` gives a safe fallback (the
 flat fill instead of the wave shader, no dynamic colour); one that throws is allowed only where
-the plan records it as pending (the formatting preview defaults).
+the plan records it as pending.
 
 **ARCH-103** A JVM-only library is never added to `commonMain`. When shared code needs one,
 replace it with a common API or a small port of our own (as `combineTuple` replaced
@@ -787,11 +796,13 @@ approval. When one is fixed, remove it here in the same branch (`DEV-74`).
 8. **No CI runs the tests or the build.** On pull requests, `.github/workflows/kmp-guardrails.yml`
    only runs `check_kmp_imports.sh`. Unit tests, `:shared:allTests`, the iOS compile and the debug
    build run only when someone runs them (`DEV-69`).
-9. **iOS is compile-only.** There is no iOS app. `NumberFormatter`, `DateFormatter` and
-   `CurrencyInfoProvider` have no iOS implementation, and the iOS preview defaults throw
-   (`PreviewDefaults.ios.kt`). The iOS simulator tests run only `KeysetCursorTest`.
+9. **iOS has no app yet.** Every platform service has an iOS implementation and the iOS graph
+   resolves (`IosKoinGraphTest`), but nothing runs on a device. The Keychain, notifications and
+   biometrics are tested only through seams, since simulator test binaries have no Keychain or
+   notification permission. Firebase, sign-in and Drive backup are stand-ins on iOS.
 10. **Most tests of shared code run only on Android.** Tests of `shared` classes live in
-    `app/src/test` under Robolectric (`DEV-62`); `shared/src/commonTest` holds one test.
+    `app/src/test` under Robolectric (`DEV-62`). `shared/src/commonTest` holds the formatting
+    contract tests and a few others; `shared/src/iosTest` covers the iOS implementations.
 11. **Previews of the moved composables are not checked.** Android Studio previews of composables
     in `shared` have not been tried since Phase 13; `shared` may need `ui-tooling` as a debug
     dependency.
