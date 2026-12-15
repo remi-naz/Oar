@@ -175,10 +175,11 @@ say whether you did (`DEV-71`).
 
 **AGENT-17** Review your own diff against the documents before handing over. At minimum check:
 module, source set, layer and package (`ARCH-03` to `ARCH-08`, `ARCH-100` to `ARCH-105`), naming
-(`DEV-20` to `DEV-22`), screen pattern (`ARCH-18` to `ARCH-26`), Koin bindings (`ARCH-30` to `ARCH-36`),
-strings and formatting (`DEV-35` to `DEV-39`, `DEV-77`), stored data (`DEV-40` to `DEV-49`,
-`DEV-82`), tests (`DEV-62` to `DEV-68`, `DEV-76`), the import baseline (`DEV-80`), logging and
-privacy (`DEV-52`, `DEV-59`), and no attribution (`DEV-01`).
+(`DEV-20` to `DEV-22`), visibility and Flow operators (`DEV-88`, `DEV-89`), screen pattern
+(`ARCH-18` to `ARCH-26`), Koin bindings (`ARCH-30` to `ARCH-36`), strings and formatting (`DEV-35`
+to `DEV-39`, `DEV-77`), stored data (`DEV-40` to `DEV-49`, `DEV-82`), tests (`DEV-62` to `DEV-68`,
+`DEV-76`), the import baseline (`DEV-80`), logging and privacy (`DEV-52`, `DEV-59`), and no
+attribution (`DEV-01`).
 
 **AGENT-18** Never delete, skip or weaken a test to make the build pass (`DEV-67`). Fix the cause,
 or stop and report.

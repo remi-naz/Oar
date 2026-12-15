@@ -108,6 +108,13 @@ related types such as a model and its enum may share a file). Files with `actual
 or `GlobalScope`. Launch from `viewModelScope` in ViewModels and from the injected application
 scope (`OarQualifier.ApplicationScope`) for work that must outlive a screen.
 
+**DEV-88** In repository implementations and the data sources they read, transform a `Flow`
+with `mapLatest`, not `map`, so a new upstream value cancels work on a stale one. Keep plain
+`map` only on an event stream, where every value must arrive in order, and add a comment saying
+why. Add `@OptIn(ExperimentalCoroutinesApi::class)` where the code does not opt in already
+(`shared` and `app` opt in for the whole module in their build files). This rule is about
+`Flow` only: `List.map`, `PagingData.map` and other collection maps stay as they are.
+
 **DEV-14** Do not hard-code dispatchers inside classes. Room and DataStore already switch
 threads; for CPU-heavy work inject the default dispatcher (`OarQualifier.DefaultDispatcher`).
 
@@ -117,6 +124,18 @@ or pure functions, and say why in a comment. Existing objects such as `DateUtil`
 `BiometricUtil` and `OarDeepLink` stay as they are, but do not add new objects like them: a new
 service is an interface and a class bound in Koin (as `CurrencyInfoProvider`, `NumberFormatter`
 and `DateFormatter` replaced the old `LocaleUtil` and `TextFormat` objects).
+
+**DEV-89** Every class, object, interface, top-level function and top-level property is
+`internal` (or `private`) by default. That includes repository implementations, data sources,
+providers, mappers, navigation helpers, screens and ViewModels. Keep a declaration public only
+when another module uses it (for `shared`, the `app` module and its tests; later, Swift code in
+the iOS app), or when the Android manifest or WorkManager names it (`OarApplication`,
+`OarActivity`, the broadcast receivers, `OarFirebaseMessagingService`, the workers). Tests in the
+same module are not a reason. When a public function or property would expose an internal type,
+make it internal too; when only Koin in the same module creates a public class, give it an
+`internal constructor`. A public `inline` function that reads an internal declaration needs
+`@PublishedApi` on that declaration. Internal is public in bytecode, so visibility never changes
+a class name that is stored or named elsewhere (`DEV-43`).
 
 **DEV-16** Use the existing helpers instead of writing new ones: `String.Empty`, `Double.Zero`,
 `orZero()`, `orFalse()`, `orTrue()`, `addOrRemove()`, `isAnyOf()`, `tryOrNull`, `trySuspend`,
