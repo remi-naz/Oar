@@ -30,4 +30,4 @@ to common code and the iOS app are deferred.
 
 ## Related rules
 
-`DEV_03`, `DEV_06`, `DEV_80`, `ARCH_107`, `AGENT_22`.
+`DEV-03`, `DEV-06`, `DEV-80`, `ARCH-107`, `AGENT-22`.

@@ -24,4 +24,4 @@ KMP.
 
 ## Related rules
 
-`ARCH_64`, `DEV_20`.
+`ARCH-64`, `DEV-20`.

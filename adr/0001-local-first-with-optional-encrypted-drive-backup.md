@@ -31,4 +31,4 @@ encrypted on the device with a password the user chooses. Android's own backup i
 
 ## Related rules
 
-`DEV_50`, `DEV_51`, `DEV_52`, `DEV_47`, `DEV_85`, `ARCH_90`, `ARCH_71`.
+`DEV-50`, `DEV-51`, `DEV-52`, `DEV-47`, `DEV-85`, `ARCH-90`, `ARCH-71`.

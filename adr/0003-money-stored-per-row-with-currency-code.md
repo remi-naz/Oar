@@ -22,8 +22,8 @@ Why `Double` and why no conversion: not recorded.
 - Totals are only meaningful per currency; screens that sum amounts must group or filter by
   currency.
 - `Double` can carry rounding error for some decimal amounts; nothing in the code works around it.
-- Changing the type or adding conversion would be a schema and behaviour change (`DEV_40`).
+- Changing the type or adding conversion would be a schema and behaviour change (`DEV-40`).
 
 ## Related rules
 
-`ARCH_63`, `DEV_40`, `DEV_39`.
+`ARCH-63`, `DEV-40`, `DEV-39`.

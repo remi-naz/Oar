@@ -25,4 +25,4 @@ Why Compose and a single Activity were chosen: not recorded.
 
 ## Related rules
 
-`ARCH_18`-`ARCH_26`, `ARCH_50`, `DEV_28`-`DEV_34`, `DEV_54`.
+`ARCH-18` to `ARCH-26`, `ARCH-50`, `DEV-28` to `DEV-34`, `DEV-54`.

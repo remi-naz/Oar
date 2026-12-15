@@ -28,4 +28,4 @@ prompt) stay in `app/src/main/res`.
 
 ## Related rules
 
-`DEV_35`-`DEV_38`, `DEV_49`, `DEV_77`, `ARCH_52`.
+`DEV-35` to `DEV-38`, `DEV-49`, `DEV-77`, `ARCH-52`.

@@ -25,4 +25,4 @@ Routes are `@Serializable` `NavKey`s in `OarNavKeys.kt`. `OarNavigator` owns the
 
 ## Related rules
 
-`ARCH_40`-`ARCH_45`, `DEV_48`, `DEV_49`.
+`ARCH-40` to `ARCH-45`, `DEV-48`, `DEV-49`.

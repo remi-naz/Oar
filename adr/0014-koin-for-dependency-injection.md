@@ -26,4 +26,4 @@ workers.
 
 ## Related rules
 
-`ARCH_30`-`ARCH_36`, `DEV_25`-`DEV_27`.
+`ARCH-30` to `ARCH-36`, `DEV-25` to `DEV-27`.

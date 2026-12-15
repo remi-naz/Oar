@@ -23,4 +23,4 @@ idle-safe alarm otherwise.
 
 ## Related rules
 
-`ARCH_80`, `ARCH_81`, `DEV_43`, `DEV_53`.
+`ARCH-80`, `ARCH-81`, `DEV-43`, `DEV-53`.

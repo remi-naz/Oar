@@ -26,4 +26,4 @@ Room layer and the schemas moved to `shared`, and `clearAllTables()` (Android-on
 
 ## Related rules
 
-`ARCH_15`, `ARCH_60`-`ARCH_66`, `DEV_40`, `DEV_41`.
+`ARCH-15`, `ARCH-60` to `ARCH-66`, `DEV-40`, `DEV-41`.

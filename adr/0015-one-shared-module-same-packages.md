@@ -25,4 +25,4 @@ with packages unchanged. Android entry points stored by name stay in `app`.
 
 ## Related rules
 
-`ARCH_01`, `ARCH_02`, `ARCH_08`, `ARCH_09`, `ARCH_100`-`ARCH_106`, `DEV_79`.
+`ARCH-01`, `ARCH-02`, `ARCH-08`, `ARCH-09`, `ARCH-100` to `ARCH-106`, `DEV-79`.

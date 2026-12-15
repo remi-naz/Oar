@@ -141,10 +141,10 @@ git clone https://github.com/remi-naz/Oar.git
 
 | Document | What it covers |
 |---|---|
-| [CLAUDE.md](CLAUDE.md) | Instructions for AI coding agents (`AGENT_` rules); start here if you are one |
+| [CLAUDE.md](CLAUDE.md) | Instructions for AI coding agents (`AGENT-` rules); start here if you are one |
 | [AGENTS.md](AGENTS.md) | Pointer to `CLAUDE.md` for other agent tools |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Modules, layers, DI, navigation, database, background work, multiplatform rules, known gaps (`ARCH_` rules) |
-| [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Git, style, naming, UI, strings, stored data, security, tests, verification, recipes (`DEV_` rules) |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Modules, layers, DI, navigation, database, background work, multiplatform rules, known gaps (`ARCH-` rules) |
+| [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Git, style, naming, UI, strings, stored data, security, tests, verification, recipes (`DEV-` rules) |
 | [TESTING.md](TESTING.md) | Test libraries, where tests live, commands and templates |
 | [PRODUCT.md](PRODUCT.md) | Features, screens and data model as built today |
 | [RELEASE.md](RELEASE.md) | Versioning, tags, signing, build types and Play Store deployment |
@@ -165,7 +165,7 @@ Contributions are welcome! To propose a change:
 5. Open a **Pull Request**
 
 Every change follows [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) and
-[ARCHITECTURE.md](ARCHITECTURE.md), and must pass the checks in `DEV_69` (see
+[ARCHITECTURE.md](ARCHITECTURE.md), and must pass the checks in `DEV-69` (see
 [TESTING.md](TESTING.md)). Work for the multiplatform migration targets
 `323-multiplatform-migration`, not `main`.
 

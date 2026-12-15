@@ -30,7 +30,7 @@ What was decided, in a few plain sentences.
 What follows, good and bad, including risks and what it rules out.
 
 ## Related rules
-The rule IDs that carry this decision (`ARCH_`, `DEV_`, `AGENT_`).
+The rule IDs that carry this decision (`ARCH-`, `DEV-`, `AGENT-`).
 ```
 
 Rules for records:
@@ -40,7 +40,7 @@ Rules for records:
   record, set the old one's status to "Superseded by NNNN", and leave the rest of it alone.
   Fixing a typo or a broken link is fine.
 - A new decision gets its record in the same branch and the same `docs:` commit as the rule
-  changes it brings, with the developer's approval (`DEV_86`, `AGENT_25`, `AGENT_13`).
+  changes it brings, with the developer's approval (`DEV-86`, `AGENT-25`, `AGENT-13`).
 
 ## Index
 

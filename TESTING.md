@@ -2,8 +2,8 @@
 
 How Oar is tested on the `323-multiplatform-migration` branch: the libraries, where each kind of
 test lives, the commands, and templates copied from real tests in this repo. The rules are in
-[DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) section 12 (`DEV_62`-`DEV_68`, `DEV_76`) and
-section 13 (`DEV_69`-`DEV_72`). This guide explains how to follow them; where it repeats a rule it
+[DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) section 12 (`DEV-62` to `DEV-68`, `DEV-76`) and
+section 13 (`DEV-69` to `DEV-72`). This guide explains how to follow them; where it repeats a rule it
 cites the ID, and the rule wins if the two ever differ.
 
 ## 1. Libraries
@@ -22,9 +22,9 @@ cites the ID, and the rule wins if the two ever differ.
 | SQLite bundled driver (`sqlite-bundled`, `sqlite-bundled-jvm` for host tests) | `shared` `commonTest` | Real in-memory SQLite on Android host and iOS |
 | Espresso, Compose `ui-test-junit4` | `app` instrumented tests | Declared; no Compose UI test exists yet |
 
-There is no mocking library, on purpose: tests use fakes (`DEV_64`). Adding one, or any other
+There is no mocking library, on purpose: tests use fakes (`DEV-64`). Adding one, or any other
 test library (for example Turbine for flows, or Roborazzi for screenshot tests), needs the
-developer's approval first (`DEV_56`, `AGENT_07`). None of the templates below needs a library
+developer's approval first (`DEV-56`, `AGENT-07`). None of the templates below needs a library
 that is not already in the project.
 
 ## 2. Where tests live
@@ -40,13 +40,13 @@ that is not already in the project.
 
 Test classes are named `<ClassUnderTest>Test`, or `<ClassUnderTest><Topic>Test` when one class has
 several focused files (`SettingsViewModelLogoutTest`, `ScheduleDateCalculatorBoundaryTest`)
-(`DEV_62`). Tests of `shared` classes live in `app/src/test` until the test migration phase of
+(`DEV-62`). Tests of `shared` classes live in `app/src/test` until the test migration phase of
 `KMP_MIGRATION_PLAN.md` moves them; see `ARCHITECTURE.md` section 13, item 10.
 
 ## 3. Commands
 
 ```bash
-# Everything DEV_69 needs
+# Everything DEV-69 needs
 ./gradlew testInternalDebugUnitTest
 ./gradlew :shared:allTests
 ./gradlew :shared:compileKotlinIosArm64 :shared:compileKotlinIosSimulatorArm64
@@ -111,7 +111,7 @@ class EditDistanceTest {
 }
 ```
 
-Date and cycle logic also needs month-end, leap-day and time-zone cases (`DEV_66`); see
+Date and cycle logic also needs month-end, leap-day and time-zone cases (`DEV-66`); see
 `CycleDateCalculatorTest`, `ScheduleDateCalculatorBoundaryTest` and `DefaultTimeZoneRule`.
 
 ### 4.2 ViewModels
@@ -188,7 +188,7 @@ class FakeDataResetRepository(
 ```
 
 Put a new fake in the matching file under `fakes/` (`FakeRepositories.kt`, `FakePreferences.kt`,
-`FakeWorkManagers.kt`, `FakeReminders.kt`, `FakeRemoteConfigService.kt`) (`DEV_64`).
+`FakeWorkManagers.kt`, `FakeReminders.kt`, `FakeRemoteConfigService.kt`) (`DEV-64`).
 
 ### 4.4 Repositories against the real database
 
@@ -274,7 +274,7 @@ class PreferencesManagerResetTest {
 ```
 
 A change to a stored key or value format also needs a test that reads data written the old way
-(`DEV_45`, `DEV_46`).
+(`DEV-45`, `DEV-46`).
 
 ### 4.6 Database migrations
 
@@ -311,7 +311,7 @@ class FolderArchiveMigrationTest {
 ```
 
 Insert rows at the old version, migrate, and check the rows survived with the right values, not
-only that the schema validates. Every schema change needs one (`DEV_40`, `DEV_41`, `DEV_65`).
+only that the schema validates. Every schema change needs one (`DEV-40`, `DEV-41`, `DEV-65`).
 `OarDatabaseOpenTest` builds and opens a fresh database through the app's real builder in the
 Koin graph, which catches a provided auto-migration spec missing from the builder.
 
@@ -319,7 +319,7 @@ Koin graph, which catches a provided auto-migration spec missing from the builde
 
 From `app/src/test/java/dev/ridill/oar/core/ui/util/SavedStateSerializationTest.kt`. Every type
 kept in saved state, including route keys and `UiText`, must survive the encode and decode the
-system runs on process death (`ARCH_22`, `DEV_49`).
+system runs on process death (`ARCH-22`, `DEV-49`).
 
 ```kotlin
 @RunWith(RobolectricTestRunner::class)
@@ -362,7 +362,7 @@ private val routes: Map<KClass<*>, NavKey> = mapOf(
 ```
 
 When you add a binding that needs the real Android platform (Firebase, the Keystore, a native
-library), add a fake for it in `platformFakes` (`DEV_64`, `ARCH_36`).
+library), add a fake for it in `platformFakes` (`DEV-64`, `ARCH-36`).
 
 ### 4.9 Common tests on every target
 
@@ -399,7 +399,7 @@ Run it with `./gradlew :shared:allTests`.
 
 `app/src/test/java/dev/ridill/oar/settings/data/remote/GDriveApiTest.kt` builds `GDriveApi` on a
 Ktor `HttpClient(MockEngine { request -> respond(...) })` and checks the requests it sends. Tests
-never make real network calls (`DEV_68`).
+never make real network calls (`DEV-68`).
 
 ## 5. What is not covered by tests today
 
@@ -409,5 +409,5 @@ never make real network calls (`DEV_68`).
 - Workers, receivers and notifications have no behaviour tests; `KoinGraphTest` only checks they
   can be built.
 - Backup and restore (`BackupService`, `BackupRepositoryImpl`) have no end-to-end test; check them
-  on a device (`DEV_71`).
+  on a device (`DEV-71`).
 - The crypto managers are tested only as instrumented tests on a device.
