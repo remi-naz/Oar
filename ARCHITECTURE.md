@@ -6,7 +6,8 @@ follow. Rules have IDs (`ARCH_01`, `ARCH_02`, ...) so that reviews, commits and 
 cite them. Coding, workflow and stored-data rules are in
 [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) (`DEV_` IDs). How agents work is in
 [CLAUDE.md](CLAUDE.md) (`AGENT_` IDs). The phase-by-phase history and what is still to come are in
-[KMP_MIGRATION_PLAN.md](KMP_MIGRATION_PLAN.md).
+[KMP_MIGRATION_PLAN.md](KMP_MIGRATION_PLAN.md). The reasons behind the main
+decisions are in [adr/](adr/README.md); what the app does is in [PRODUCT.md](PRODUCT.md).
 
 How to read this file:
 
@@ -740,3 +741,73 @@ ViewModels, `androidx.sqlite.db`, Coil 2 or Lottie, JVM crypto in `domain`, `jav
 `shared/src/commonMain`. It scans `app/src/main` (and `shared/src/commonMain` for the last
 count) and fails when any count is higher than `.github/kmp-import-baseline.txt`. Every count
 there is now 0. Counts may only go down (`DEV_80`).
+
+---
+
+## 13. Known gaps
+
+Risks found in the code when these documents were written (2026-12-15). They describe what the
+code does today; none of them is a rule. Fixing one is its own change, with the developer's
+approval. When one is fixed, remove it here in the same branch (`DEV_74`).
+
+1. **A missing migration deletes the user's data.** `buildOarDatabase` calls
+   `fallbackToDestructiveMigration(dropAllTables = false)`, so a gap in the migration path wipes
+   the database instead of crashing. Covered by `DEV_40` and `DEV_41`.
+2. **Restore does not check the backup's database version.** `BackupService.restoreBackupFromCache`
+   writes the decrypted database, WAL and SHM files over the live ones. Nothing compares the
+   backup's schema version with the app's. A backup made by a newer app version would reach Room's
+   missing-migration path when the database next opens, which with this builder may delete the
+   data. This was read from the code and not tried on a device.
+3. **The restore copy loops trust every read.** In `restoreBackupFromCache`, each loop writes the
+   whole buffer (`it.write(data)`) whatever `inputStream.read(data)` returned, and does not stop
+   when `read` returns `-1`. A short read or a truncated file could write extra bytes into the
+   restored database or keep looping. Changes here fall under `ARCH_90` and `DEV_47`.
+4. **Enums read by name can crash.** Room stores enum columns by name (`FundMovement`,
+   `ScheduleRepetition`, `PileIcon`, `PileContributionMode`, `ContributionSource`,
+   `PileReminderCadence`, `PileReminderBehavior`) and throws on an unknown name. Some `valueOf`
+   calls have no fallback: `AppTheme.valueOf` in `PreferencesManagerImpl` (this breaks the whole
+   preferences flow), and `BackupInterval.valueOf` in `BackupSettingsRepositoryImpl`,
+   `BackupRepositoryImpl` and `BackupWorkManagerImpl`. `CycleStartDayType`, `CycleDurationUnit` and
+   `FatalBackupError` are read through `tryOrNull`. Covered by `DEV_46`.
+5. **A force unwrap on stored data.** `ScheduleEntity.toActiveSchedule()` in `ScheduleMapper.kt` uses
+   `nextPaymentTimestamp!!`, but `next_payment_timestamp` is nullable (a finished schedule has
+   none). Its only caller today, the dashboard's upcoming-schedules query, matches rows by the
+   month of `next_payment_timestamp`, which leaves out nulls. Any new caller without that filter
+   would crash. It is the only `!!` in the code (`DEV_17`).
+6. **A corrupt preferences file is silently replaced.** All three DataStores use
+   `ReplaceFileCorruptionHandler { emptyPreferences() }`. For `backup_encryption_preferences` that
+   loses the stored backup password hash without telling the user.
+7. **The launcher shortcut may not open Add Transaction.** `res/xml/shortcuts.xml` sends
+   `android:data="dev.ridill.oar://app/add_edit_transaction"` with `targetPackage="dev.ridill.oar"`,
+   but `OarDeepLink.resolve` only reads the `EXTRA_DEEPLINK_TARGET` extra, not the data URI. From the
+   code, the shortcut opens the app at its start screen, and the fixed target package does not match
+   the `.debug` and `.internal` application IDs. Not checked on a device. Shortcut IDs and URIs are
+   protected by `DEV_48`.
+8. **No CI runs the tests or the build.** On pull requests, `.github/workflows/kmp-guardrails.yml`
+   only runs `check_kmp_imports.sh`. Unit tests, `:shared:allTests`, the iOS compile and the debug
+   build run only when someone runs them (`DEV_69`).
+9. **iOS is compile-only.** There is no iOS app. `NumberFormatter`, `DateFormatter` and
+   `CurrencyInfoProvider` have no iOS implementation, and the iOS preview defaults throw
+   (`PreviewDefaults.ios.kt`). The iOS simulator tests run only `KeysetCursorTest`.
+10. **Most tests of shared code run only on Android.** Tests of `shared` classes live in
+    `app/src/test` under Robolectric (`DEV_62`); `shared/src/commonTest` holds one test.
+11. **Previews of the moved composables are not checked.** Android Studio previews of composables
+    in `shared` have not been tried since Phase 13; `shared` may need `ui-tooling` as a debug
+    dependency.
+12. **Two Coil versions.** `shared` declares Coil 3.6.3 because Coil 3.7.0's iOS klibs need Kotlin
+    2.5; Android resolves 3.7.0 through `app` (`DEV_56`).
+13. **Unused strings.** 87 strings in Compose Resources have no code reference. They were moved as
+    they were in Phase 12.
+14. **Blocking calls.** `OarFirebaseMessagingService` refreshes Remote Config inside
+    `runBlocking`, and `LogFileManager.flushBlocking()` uses `runBlocking` from the uncaught
+    exception handler. Both run off the main thread today.
+15. **Saved `UiText` throws on a missing key.** `UiText` saves a string by its resource key and
+    throws `SerializationException` if the key no longer exists when state is restored
+    (`DEV_49`).
+16. **The privacy policy mentions an SMS feature the code does not have.** `docs/privacy-policy.html`
+    (effective 8 July 2026) describes SMS auto-detection and Remote Config patterns for SMS
+    parsing. No SMS code exists on this branch. The policy is published from `main`.
+17. **Firebase Analytics is linked but its automatic collection is not turned off.** `app` depends on
+    `firebase-analytics`; no code logs events, and the manifest sets no flag to disable the SDK's
+    automatic collection. The privacy policy says there are no behavioral analytics. Whether these
+    match needs checking against what the SDK sends (`DEV_50`).

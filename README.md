@@ -40,6 +40,7 @@
 - [Features](#features)
 - [Built With](#built-with)
 - [Getting Started](#getting-started)
+- [Documentation](#documentation)
 - [Contributing](#contributing)
 - [Authors](#authors)
 
@@ -56,6 +57,11 @@ all in a clean, distraction-free interface.
 The guiding principle is **local-first**: everything lives on your device unless *you* choose to
 turn
 on backup. No accounts required to get started, no data leaving your phone by default.
+
+> [!NOTE]
+> This branch, `323-multiplatform-migration`, is moving Oar to Kotlin Multiplatform. The app is
+> still Android-only; the shared code also compiles for iOS, but there is no iOS app yet. The
+> stable app is on `main`. See [KMP_MIGRATION_PLAN.md](KMP_MIGRATION_PLAN.md).
 
 ## Screenshots
 
@@ -76,6 +82,8 @@ on backup. No accounts required to get started, no data leaving your phone by de
 | **Tags**                   | Categorize spending and filter your history by tag.                                        |
 | **Budget Cycles**          | Set a monthly budget and track your balance against it across cycles.                      |
 | **Schedules**              | Set up recurring transactions with reminder notifications so nothing slips.                |
+| **Money Piles**            | Save towards goals in separate pots, with optional reminders or automatic contributions.   |
+| **Statistics**             | See spending per cycle as a summary, a breakdown by tag and stat tiles you can rearrange.  |
 | **Aggregations**           | See spending broken down and summarized over time.                                         |
 | **Encrypted Drive Backup** | Optionally sign in and back up/restore to your own Google Drive — encrypted before upload. |
 | **Biometric App Lock**     | Lock the app behind device biometrics for extra privacy.                                   |
@@ -83,14 +91,18 @@ on backup. No accounts required to get started, no data leaving your phone by de
 
 ## Built With
 
-- **Kotlin** & **Jetpack Compose** for the UI, with **Navigation 3** for app navigation
-- **Room** (SQLite) for local persistence, with **Paging 3** for the transaction lists
+- **Kotlin Multiplatform**: a `shared` module (Android and iOS targets) holds the domain, data,
+  ViewModels and UI; the `app` module is the Android app
+- **Compose Multiplatform** & **Jetpack Compose** for the UI, with **Compose Resources** for
+  strings, icons, the font and animations, and **Navigation 3** for app navigation
+- **Room** (SQLite, KMP) for local persistence, with **Paging 3** for the transaction lists
+- **kotlinx-datetime** and **kotlinx-serialization**
 - **Koin** for dependency injection
 - **WorkManager** for scheduled/background work (reminders, backups)
 - **DataStore Preferences** for app settings
 - **AndroidX Biometric** for app lock
 - **Argon2 (argon2kt)** and **jBCrypt** for password hashing and key derivation in the encrypted
-  backup flow
+  backup flow, and **Tink** to encrypt the stored backup password hash
 - **Firebase** (Auth, Crashlytics, Analytics, Remote Config) & the **Google Drive API** for optional
   sign-in and cloud backup
 - **Ktor** for networking with the Google APIs
@@ -120,8 +132,27 @@ git clone https://github.com/remi-naz/Oar.git
 ```
 
 > [!NOTE]
-> Google sign-in and Drive backup require your own `google-services.json` under `app/`, since
-> Firebase / Google credentials aren't checked into the repo. Everything else runs without it.
+> The build needs a `google-services.json` under `app/`, since Firebase / Google credentials
+> aren't checked into the repo; without it the Google services Gradle plugin stops the build
+> ("File google-services.json is missing"). Google sign-in and Drive backup also need it to point
+> at a Firebase project set up for them.
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [CLAUDE.md](CLAUDE.md) | Instructions for AI coding agents (`AGENT_` rules); start here if you are one |
+| [AGENTS.md](AGENTS.md) | Pointer to `CLAUDE.md` for other agent tools |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Modules, layers, DI, navigation, database, background work, multiplatform rules, known gaps (`ARCH_` rules) |
+| [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Git, style, naming, UI, strings, stored data, security, tests, verification, recipes (`DEV_` rules) |
+| [TESTING.md](TESTING.md) | Test libraries, where tests live, commands and templates |
+| [PRODUCT.md](PRODUCT.md) | Features, screens and data model as built today |
+| [RELEASE.md](RELEASE.md) | Versioning, tags, signing, build types and Play Store deployment |
+| [adr/](adr/README.md) | Architecture decision records |
+| [KMP_MIGRATION_PLAN.md](KMP_MIGRATION_PLAN.md) | The Kotlin Multiplatform migration, phase by phase |
+
+The `docs/` folder is the public GitHub Pages site (privacy policy and data deletion pages), not
+developer documentation.
 
 ## Contributing
 
@@ -132,6 +163,11 @@ Contributions are welcome! To propose a change:
 3. Commit your changes — `git commit -m 'Add some AmazingFeature'`
 4. Push to the branch — `git push origin feature/AmazingFeature`
 5. Open a **Pull Request**
+
+Every change follows [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) and
+[ARCHITECTURE.md](ARCHITECTURE.md), and must pass the checks in `DEV_69` (see
+[TESTING.md](TESTING.md)). Work for the multiplatform migration targets
+`323-multiplatform-migration`, not `main`.
 
 Found a bug or have an idea? [Open an issue](https://github.com/remi-naz/Oar/issues).
 

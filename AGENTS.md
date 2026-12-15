@@ -3,7 +3,9 @@
 Instructions for AI coding agents working on Oar live in [CLAUDE.md](CLAUDE.md) (`AGENT_` rules).
 Read it first, then [ARCHITECTURE.md](ARCHITECTURE.md) (`ARCH_` rules) and
 [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) (`DEV_` rules). The same rules apply to
-every agent and tool, and every code change must follow them.
+every agent and tool, and every code change must follow them. [TESTING.md](TESTING.md),
+[RELEASE.md](RELEASE.md), [PRODUCT.md](PRODUCT.md) and the decision records in [adr/](adr/README.md)
+explain the how and the why.
 
 The three that are never negotiable:
 
