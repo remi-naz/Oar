@@ -120,6 +120,7 @@
     <string name="error_clear_local_data_failed">Failed to clear local data</string>
     <string name="error_export_logs_failed">Failed to export logs</string>
     <string name="error_unknown">An Unknown error occurred</string>
+    <string name="error_feature_not_supported_on_device">This feature isn\'t available on this device yet</string>
     <string name="error_authorization_required">Authorization required</string>
     <string name="error_authorization_failed">An Unknown error occurred</string>
     <string name="error_unknown_credential_type">Unknown credential type</string>
