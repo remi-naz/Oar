@@ -9,17 +9,14 @@ import androidx.datastore.preferences.core.PreferencesFileSerializer
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
-import androidx.room.RoomDatabase
-import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import dev.ridill.oar.application.OarViewModel
 import dev.ridill.oar.core.data.crypto.Argon2CryptoManager
 import dev.ridill.oar.core.data.crypto.DefaultCryptoManager
 import dev.ridill.oar.core.data.crypto.DefaultKeystoreCryptoManager
-import dev.ridill.oar.core.data.db.MIGRATION_5_6
-import dev.ridill.oar.core.data.db.MIGRATION_6_7
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.data.db.TagTrigramBackfillSpec
+import dev.ridill.oar.core.data.db.configureOarDatabase
 import dev.ridill.oar.core.data.logging.LogFileManager
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.data.preferences.animPreferences.AnimPreferencesManager
@@ -39,8 +36,6 @@ import dev.ridill.oar.core.domain.logging.LogExporter
 import dev.ridill.oar.core.domain.remoteConfig.RemoteConfigService
 import dev.ridill.oar.core.domain.service.ReceiverService
 import dev.ridill.oar.core.domain.util.logE
-import dev.ridill.oar.core.domain.util.logI
-import dev.ridill.oar.core.domain.util.logW
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -52,8 +47,6 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind
 import org.koin.dsl.module
-
-private const val DB_TAG = "OarDatabase"
 
 internal val appModule = module {
     single { buildOarDatabase(androidContext(), TagTrigramBackfillSpec(get())) }
@@ -128,19 +121,7 @@ private fun buildOarDatabase(
     )
     // Platform SQLite through the KMP driver API: same SQLite build and FTS support as before
     .setDriver(AndroidSQLiteDriver())
-    .addMigrations(MIGRATION_5_6, MIGRATION_6_7)
-    .addAutoMigrationSpec(tagTrigramBackfillSpec)
-    .fallbackToDestructiveMigration(dropAllTables = false)
-    .addCallback(object : RoomDatabase.Callback() {
-        // SQLiteConnection overrides: with a driver, Room never calls the SupportSQLiteDatabase ones
-        override fun onOpen(connection: SQLiteConnection) {
-            logI(DB_TAG) { "Database opened, version = ${connection.userVersion()}" }
-        }
-
-        override fun onDestructiveMigration(connection: SQLiteConnection) {
-            logW(DB_TAG) { "Destructive migration performed, version = ${connection.userVersion()}" }
-        }
-    })
+    .configureOarDatabase(tagTrigramBackfillSpec)
     .build()
 
 private fun Context.buildBackupEncryptionDataStore(
@@ -178,6 +159,3 @@ private fun Context.buildPreferencesDataStore(
 ).setCorruptionHandler(
     ReplaceFileCorruptionHandler { emptyPreferences() }
 ).build()
-
-private fun SQLiteConnection.userVersion(): Int =
-    prepare("PRAGMA user_version").use { if (it.step()) it.getInt(0) else 0 }
