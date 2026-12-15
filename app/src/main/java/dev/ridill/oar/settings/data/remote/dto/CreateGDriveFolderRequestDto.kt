@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
 
 @Keep
 @Serializable
-data class CreateGDriveFolderRequestDto(
+internal data class CreateGDriveFolderRequestDto(
     @SerialName("name")
     val name: String,
     @SerialName("parents")

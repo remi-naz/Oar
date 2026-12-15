@@ -36,7 +36,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 // region Onboarding
 @Suppress("LongMethod")
-fun EntryProviderScope<NavKey>.onboardingEntries(navigator: OarNavigator) {
+internal fun EntryProviderScope<NavKey>.onboardingEntries(navigator: OarNavigator) {
     entry<OnboardingRoute> {
         val viewModel: OnboardingViewModel = koinViewModel()
         val pagerState = androidx.compose.foundation.pager.rememberPagerState(

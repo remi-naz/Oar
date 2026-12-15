@@ -19,7 +19,7 @@ import dev.ridill.oar.settings.domain.backup.BackupWorkManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class RestoreScheduleRemindersWorker(
+class RestoreScheduleRemindersWorker internal constructor(
     private val appContext: Context,
     params: WorkerParameters,
     private val repo: SchedulesRepository,

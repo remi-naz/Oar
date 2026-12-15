@@ -30,7 +30,7 @@ import java.util.zip.ZipOutputStream
  * Files live in [Context.getNoBackupFilesDir] (excluded from Auto Backup) and rotate once they reach
  * [MAX_FILE_SIZE_BYTES], keeping at most [MAX_FILE_COUNT] files.
  */
-class LogFileManager(
+internal class LogFileManager(
     private val context: Context,
     applicationScope: CoroutineScope
 ) : LogExporter {

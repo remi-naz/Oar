@@ -78,7 +78,7 @@ import org.koin.core.parameter.parametersOf
 // region Settings
 
 @Suppress("LongMethod")
-fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
+internal fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
     entry<SettingsRoute> {
         val viewModel: SettingsViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()

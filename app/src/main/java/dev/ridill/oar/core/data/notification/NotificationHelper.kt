@@ -4,7 +4,7 @@ import android.app.Notification
 import android.content.Context
 import androidx.core.app.NotificationCompat
 
-interface NotificationHelper<T> {
+internal interface NotificationHelper<T> {
     val channelId: String
     fun registerChannelGroup()
     fun registerChannel()

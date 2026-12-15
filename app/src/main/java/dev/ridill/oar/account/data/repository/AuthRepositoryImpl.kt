@@ -22,7 +22,7 @@ import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
 import kotlinx.coroutines.flow.Flow
 
-class AuthRepositoryImpl(
+internal class AuthRepositoryImpl(
     private val credentialService: CredentialService,
     private val authService: AuthService,
     private val authorizationService: AuthorizationService

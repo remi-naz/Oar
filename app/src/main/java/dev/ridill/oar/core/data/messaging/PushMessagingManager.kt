@@ -11,7 +11,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.tasks.await
 
-class PushMessagingManager {
+internal class PushMessagingManager {
 
     /** Subscribes to all [PushTopic]s in parallel. Re-subscribing is a no-op and subscriptions persist across restarts. */
     suspend fun subscribeToTopics() = coroutineScope {

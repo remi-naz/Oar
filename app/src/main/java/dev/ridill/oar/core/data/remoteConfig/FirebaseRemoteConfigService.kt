@@ -14,7 +14,7 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val TAG = "FirebaseRemoteConfigService"
 
-class FirebaseRemoteConfigService : RemoteConfigService {
+internal class FirebaseRemoteConfigService : RemoteConfigService {
 
     private val remoteConfig = Firebase.remoteConfig
 

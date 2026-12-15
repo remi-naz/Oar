@@ -18,7 +18,7 @@ import org.koin.dsl.module
  * Workers are created by [org.koin.androidx.workmanager.factory.KoinWorkerFactory], which looks
  * them up by class name and passes the [WorkerParameters] as a parameter.
  */
-val workerModule = module {
+internal val workerModule = module {
     worker { (params: WorkerParameters) ->
         BudgetCycleInitWorker(
             appContext = androidContext(),

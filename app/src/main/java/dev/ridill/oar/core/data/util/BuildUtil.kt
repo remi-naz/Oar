@@ -3,7 +3,7 @@ package dev.ridill.oar.core.data.util
 import android.os.Build
 import dev.ridill.oar.BuildConfig
 
-object BuildUtil {
+internal object BuildUtil {
     val versionName: String get() = BuildConfig.VERSION_NAME
 
     val versionCode: Int get() = BuildConfig.VERSION_CODE

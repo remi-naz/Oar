@@ -18,7 +18,7 @@ import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logE
 import kotlinx.datetime.LocalDateTime
 
-class CycleAlarmManager(
+internal class CycleAlarmManager(
     private val context: Context,
     private val receiverService: ReceiverService
 ) : CycleManager {

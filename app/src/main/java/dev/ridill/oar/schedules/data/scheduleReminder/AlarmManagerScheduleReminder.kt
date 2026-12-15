@@ -12,7 +12,7 @@ import dev.ridill.oar.schedules.domain.model.Schedule
 import dev.ridill.oar.schedules.domain.scheduleReminder.ScheduleReminder
 import dev.ridill.oar.schedules.domain.scheduleReminder.ScheduledPaymentReminderReceiver
 
-class AlarmManagerScheduleReminder(
+internal class AlarmManagerScheduleReminder(
     private val context: Context,
     private val receiverService: ReceiverService,
 ) : ScheduleReminder {

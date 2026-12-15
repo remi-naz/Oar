@@ -12,7 +12,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-class DefaultKeystoreCryptoManager : KeystoreCryptoManager {
+internal class DefaultKeystoreCryptoManager : KeystoreCryptoManager {
 
     companion object {
         const val ANDROID_KEYSTORE = "AndroidKeyStore"

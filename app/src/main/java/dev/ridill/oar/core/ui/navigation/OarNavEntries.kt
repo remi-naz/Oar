@@ -13,7 +13,7 @@ import dev.ridill.oar.statistics.presentation.nav.statisticsEntries
 import dev.ridill.oar.tags.presentation.nav.tagEntries
 import dev.ridill.oar.transactions.presentation.nav.transactionEntries
 
-fun buildOarEntryProvider(
+internal fun buildOarEntryProvider(
     navigator: OarNavigator,
     motionScheme: MotionScheme,
 ) = entryProvider<NavKey> {

@@ -22,7 +22,7 @@ import dev.ridill.oar.settings.domain.appLock.AppLockScheduler
  * Uses an exact alarm when the exact alarm permission is available so short intervals are
  * honoured, and falls back to an inexact (but still idle-safe) alarm otherwise.
  */
-class AlarmManagerAppLockScheduler(
+internal class AlarmManagerAppLockScheduler(
     private val context: Context
 ) : AppLockScheduler {
     private val alarmManager = context.getSystemService(AlarmManager::class.java)

@@ -9,7 +9,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-val budgetCycleModule = module {
+internal val budgetCycleModule = module {
     factory<CycleManager> { CycleAlarmManager(androidContext(), get()) }
     factory<NotificationHelper<BudgetCycleEntry>>(OarQualifier.BudgetCycleNotifications) {
         CycleNotificationHelper(androidContext())

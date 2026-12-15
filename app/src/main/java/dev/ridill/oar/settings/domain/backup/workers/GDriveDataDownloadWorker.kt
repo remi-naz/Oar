@@ -25,7 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 
-class GDriveDataDownloadWorker(
+class GDriveDataDownloadWorker internal constructor(
     private val appContext: Context,
     params: WorkerParameters,
     private val repo: BackupRepository,

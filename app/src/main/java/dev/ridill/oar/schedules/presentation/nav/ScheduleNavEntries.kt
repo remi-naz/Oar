@@ -46,7 +46,7 @@ import org.koin.core.parameter.parametersOf
 
 // region Schedules
 
-fun EntryProviderScope<NavKey>.scheduleEntries(
+internal fun EntryProviderScope<NavKey>.scheduleEntries(
     navigator: OarNavigator,
     motionScheme: MotionScheme,
 ) {

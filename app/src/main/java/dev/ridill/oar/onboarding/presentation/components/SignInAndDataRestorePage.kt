@@ -73,7 +73,7 @@ import kotlin.time.Duration
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-fun SignInAndDataRestore(
+internal fun SignInAndDataRestore(
     state: SignInAndDataRestoreState,
     authState: AuthState,
     onSignInClick: () -> Unit,

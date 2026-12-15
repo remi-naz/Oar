@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 
 @Keep
 @Serializable
-data class GDriveFileDto(
+internal data class GDriveFileDto(
     @SerialName("id")
     val id: String,
     @SerialName("name")

@@ -25,7 +25,7 @@ import java.util.UUID
  * Google Drive REST calls used for backups.
  * Any non-2xx response throws a Ktor `ResponseException` (the client is configured with `expectSuccess`).
  */
-class GDriveApi(
+internal class GDriveApi(
     private val client: HttpClient
 ) {
 

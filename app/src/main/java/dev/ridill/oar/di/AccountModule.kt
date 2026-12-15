@@ -13,7 +13,7 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
-val accountModule = module {
+internal val accountModule = module {
     factory<CredentialService> { DefaultCredentialService(androidContext()) }
     factory<AuthService> { FirebaseAuthService() }
     factory<AuthorizationService> { DefaultAuthorizationService(androidContext(), get()) }

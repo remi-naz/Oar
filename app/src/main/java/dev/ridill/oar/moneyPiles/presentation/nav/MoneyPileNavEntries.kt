@@ -51,7 +51,7 @@ import dev.ridill.oar.moneyPiles.presentation.sweepout.PileSweepOutViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-fun EntryProviderScope<NavKey>.moneyPileEntries(
+internal fun EntryProviderScope<NavKey>.moneyPileEntries(
     navigator: OarNavigator,
     motionScheme: MotionScheme,
 ) {

@@ -275,7 +275,7 @@ class OarActivity : AppCompatActivity() {
     }
 }
 
-const val RUN_CONFIG_RESTORE_EXTRA = "RUN_CONFIG_RESTORE_EXTRA"
+internal const val RUN_CONFIG_RESTORE_EXTRA = "RUN_CONFIG_RESTORE_EXTRA"
 
 @Composable
 private fun ScreenContent(

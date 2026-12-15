@@ -9,7 +9,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-val moneyPileModule = module {
+internal val moneyPileModule = module {
     factory<PileReminder> { AlarmManagerPileReminder(androidContext(), get()) }
     factory<NotificationHelper<MoneyPileDetails>>(OarQualifier.PileReminderNotifications) {
         PileReminderNotificationHelper(androidContext(), get())

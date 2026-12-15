@@ -59,7 +59,7 @@ import org.koin.core.parameter.parametersOf
 
 // region Transactions
 @Suppress("LongMethod")
-fun EntryProviderScope<NavKey>.transactionEntries(
+internal fun EntryProviderScope<NavKey>.transactionEntries(
     navigator: OarNavigator,
     motionScheme: MotionScheme,
 ) {

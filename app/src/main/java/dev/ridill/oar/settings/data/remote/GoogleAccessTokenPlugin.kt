@@ -8,7 +8,7 @@ import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
 import java.io.IOException
 
-class GoogleAccessTokenPluginConfig {
+internal class GoogleAccessTokenPluginConfig {
     lateinit var authorizationService: AuthorizationService
 }
 
@@ -16,7 +16,7 @@ class GoogleAccessTokenPluginConfig {
  * Attaches a fresh Google access token to every request.
  * Fails with [GoogleAuthorizationRequiredException] when a token cannot be obtained.
  */
-val GoogleAccessTokenPlugin = createClientPlugin("GoogleAccessToken", ::GoogleAccessTokenPluginConfig) {
+internal val GoogleAccessTokenPlugin = createClientPlugin("GoogleAccessToken", ::GoogleAccessTokenPluginConfig) {
     val authorizationService = pluginConfig.authorizationService
     onRequest { request, _ ->
         val token = try {
@@ -34,4 +34,4 @@ val GoogleAccessTokenPlugin = createClientPlugin("GoogleAccessToken", ::GoogleAc
  * Thrown when a Google access token cannot be obtained silently,
  * e.g. the user revoked access and needs to authorize the app again.
  */
-class GoogleAuthorizationRequiredException(cause: Throwable) : IOException(cause)
+internal class GoogleAuthorizationRequiredException(cause: Throwable) : IOException(cause)
