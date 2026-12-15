@@ -12,6 +12,10 @@ Related documents:
 - [CLAUDE.md](CLAUDE.md): how AI agents work in this repo (`AGENT_` IDs).
 - [KMP_MIGRATION_PLAN.md](KMP_MIGRATION_PLAN.md): the migration phases, what each one moved and
   what is still to come.
+- [TESTING.md](TESTING.md): test libraries, commands and templates for section 12.
+- [RELEASE.md](RELEASE.md): versioning, signing and deployment, behind `DEV_10` and `DEV_70`.
+- [PRODUCT.md](PRODUCT.md): what the app does today.
+- [adr/](adr/README.md): the decisions behind these rules, and why they were made.
 
 How to read this file:
 
@@ -47,7 +51,16 @@ the developer asks (by rebase or merge, `DEV_05`).
 
 **DEV_04** Pull requests are opened, merged and closed by the developer only. AI agents never
 open, merge, close, approve or comment on pull requests; they hand finished work over as set out
-in `AGENT_20`.
+in `AGENT_20`. Agents cannot open pull requests: that would need a `gh` login on the developer's
+machine, and the developer raises them. An agent's work ends with a pushed branch and its link
+(`DEV_87`).
+
+**DEV_87** When the work is ready, an AI agent asks the developer before pushing it. After a yes,
+it pushes the work branch with `git push -u origin <branch>` and gives the developer the GitHub
+link to create the pull request, `https://github.com/remi-naz/Oar/compare/<base>...<branch>?expand=1`, so the
+code can be found on GitHub. Never push without asking. Never push `main`, force-push or rewrite
+pushed history unless the developer asks (`DEV_05`). Pushing does not change `DEV_04`: agents
+still never open, merge, close or comment on pull requests.
 
 **DEV_05** Never push to `main` directly, never force-push a branch someone else is working on,
 and never rewrite history that has been pushed unless the developer asks. When the developer
@@ -341,6 +354,28 @@ is `pile_tx_linked_tx_note` (saved as a transaction note), pinned by `PileLinked
 `PileFundMovementRepositoryImplTest`. Any new localized string written to the database or
 DataStore needs the same kind of test.
 
+**DEV_83** Never change the names that unlock stored secrets: the Tink keyset name
+(`oar_backup_encryption_keyset`), its preferences file (`oar_backup_encryption_keyset_prefs`), the
+master key URI (`android-keystore://oar_backup_encryption_master_key`) and the associated data in
+`BackupEncryptionSerializer.kt`, and the legacy Keystore alias (`oar_backup_encryption_key`) and
+legacy store file (`security_preferences`) that `LegacyBackupEncryptionPreferencesMigration`
+still reads. A changed name makes the existing encrypted store unreadable, and the corruption
+handler then replaces it with an empty one (`ARCHITECTURE.md` section 13).
+
+**DEV_84** Never rename or reuse the keys and values stored as text in Room: the `ConfigKey`
+constants in `config_table` (`BACKUP_INTERVAL`, `CYCLE_BUDGET_AMOUNT`, `CYCLE_CURRENCY_CODE`,
+`CYCLE_START_DAY_TYPE`, `CYCLE_START_DAY_OF_MONTH`, `CYCLE_DURATION`, `CYCLE_DURATION_UNIT`,
+`ACTIVE_CYCLE_ID`), the enum names stored as their values (`BackupInterval`,
+`CycleStartDayType`, `CycleDurationUnit`), and the `StatisticsCard` names stored in
+`statistics_card_table.card_id`. Rules of `DEV_46` apply to all of them.
+
+**DEV_85** Keep the Drive backup metadata stable: backups live in the Drive `appDataFolder`
+space; restoring a backup made by an older version reads the file's `appProperties` keys
+(`hashSalt`, `backupTimestamp`, `encryptionScheme`, in `GDriveApi`) and the `EncryptionScheme`
+constant name stored under `encryptionScheme` (`DEV_47`). The associated data of the Tink store
+is the `backup_encryption_preferences` file name, so that name is covered by `DEV_45` and
+`DEV_83` both.
+
 ---
 
 ## 9. Privacy and security
@@ -505,6 +540,12 @@ A migration phase also updates its section of `KMP_MIGRATION_PLAN.md`.
 **DEV_75** Keep the documents in plain, simple English, describe what is true on the branch they
 live on (on `323-multiplatform-migration`, the KMP code; on `main`, the stable release), and keep
 `CLAUDE.md` short: details belong here or in `ARCHITECTURE.md`.
+
+**DEV_86** A new architecture decision (stack, modules, DI, navigation, storage, the time or
+money model, release and signing, privacy) is recorded in `adr/` as a new numbered record in the
+format of `adr/README.md`, in the same branch as the change. A record is never rewritten: a
+changed decision gets a new record, and the old one is marked superseded. `TESTING.md`,
+`RELEASE.md` and `PRODUCT.md` are kept true in the same way as the rule documents (`DEV_74`).
 
 ---
 

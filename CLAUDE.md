@@ -14,15 +14,29 @@ Navigation 3, kotlinx-datetime, Compose Resources, DataStore and WorkManager. Pa
 | File | What it covers | Rule IDs |
 |---|---|---|
 | `CLAUDE.md` (this file) | How agents work: before, during and after a change | `AGENT_` |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Where code lives, layers, data flow, navigation, DI, database, background work | `ARCH_` |
-| [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Git, style, naming, UI, strings, stored data, security, tests, verification, recipes | `DEV_` |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Modules, source sets, where code lives, layers, data flow, DI, navigation, UI, database, settings, background work, backup, multiplatform rules, known gaps | `ARCH_` |
+| [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Git, style, naming, DI, UI, strings, stored data, security, build, tests, verification, recipes | `DEV_` |
+| [AGENTS.md](AGENTS.md) | Pointer to this file for other agent tools | none |
+| [TESTING.md](TESTING.md) | Test libraries, where tests live, commands, templates from real tests | none (cites `DEV_`) |
+| [PRODUCT.md](PRODUCT.md) | What the app does today: features, screens, data model | none |
+| [RELEASE.md](RELEASE.md) | Versioning, tags, signing, secrets, build types, R8, Play Store deployment | none (cites `DEV_`) |
+| [adr/](adr/README.md) | Architecture decision records: what was decided, when and why | numbered records |
+| [KMP_MIGRATION_PLAN.md](KMP_MIGRATION_PLAN.md) | The migration phases, what each moved and what is left | none |
+| [README.md](README.md) | What Oar is, and links to all of the above | none |
 
-`AGENTS.md` points other agent tools here. All three documents are binding for every code
-change. Rule IDs are never renumbered or reused; cite them in commits and reports.
+`AGENTS.md` points other agent tools here. The three rule documents (`CLAUDE.md`,
+`ARCHITECTURE.md`, `DEVELOPMENT_STANDARDS.md`) are binding for every code change; the others
+describe and explain, and where they repeat a rule they cite its ID. Rule IDs are never
+renumbered or reused; cite them in commits and reports.
+
+How to read the rules: each rule starts on its own line with its bold ID. "Must" and "never" are
+hard rules. "Prefer" means follow it unless there is a clear reason not to, and state the reason.
+A rule that no longer applies is marked *(retired)* and kept; new rules take the next free ID
+(`AGENT_15`).
 
 Order of authority: the developer's direct instruction for the current task, then this file,
 then `DEVELOPMENT_STANDARDS.md` and `ARCHITECTURE.md`. A direct instruction overrides a rule only
-for that task; it does not change the rule (`AGENT_14`).
+for that task; a one-off instruction does not change the rule (`AGENT_14`).
 
 ## Commands
 
@@ -30,27 +44,40 @@ for that task; it does not change the rule (`AGENT_14`).
 ./gradlew assembleInternalDebug        # build the debug app
 ./gradlew installInternalDebug         # install on a connected device or emulator
 ./gradlew testInternalDebugUnitTest    # app unit tests, Room migration tests, KoinGraphTest
+./gradlew testInternalDebugUnitTest --tests "dev.ridill.oar.tags.domain.util.EditDistanceTest"   # one test class
 ./gradlew :shared:allTests             # shared host tests and iOS simulator tests
 ./gradlew :shared:compileKotlinIosArm64 :shared:compileKotlinIosSimulatorArm64   # iOS compile
 .github/scripts/check_kmp_imports.sh   # platform-import ratchet (counts may only go down)
-./gradlew assembleProductionRelease    # release build with R8 (needs keystore.properties)
+./gradlew assembleProductionRelease    # release build with R8 (needs signing, see RELEASE.md)
 ```
 
-`app/google-services.json` and `keystore.properties` are not in the repo. Never commit them.
+More test commands are in [TESTING.md](TESTING.md).
+
+## Local files that are not in the repo
+
+| File | What it is | Needed for |
+|---|---|---|
+| `local.properties` | Android SDK path | Every build (Android Studio writes it) |
+| `app/google-services.json` | Firebase configuration | Building `app` (the Google services plugin reads it), sign-in, backup, Crashlytics |
+| `keystore.properties` and the `*.jks` it names | Release signing (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) | `assembleProductionRelease`; CI uses `SIGNING_*` environment variables instead |
+| `fastlane/play-service-account.json` | Play Console service account | Play Store upload; CI writes it from a secret |
+
+All four are listed in `.gitignore`. Never commit them or print their contents (`DEV_51`).
 
 ## The rules most often broken
 
 Read the full documents, but never miss these:
 
 1. No AI attribution anywhere: commits, PRs, issues, comments, code (`DEV_01`).
-2. Never open, merge or comment on pull requests; hand the branch to the developer (`AGENT_20`).
+2. Never open, merge or comment on pull requests; push the work branch only after asking, then
+   give the developer the link to create the pull request (`AGENT_20`, `AGENT_26`, `DEV_87`).
 3. A schema change needs a version bump, a migration, the schema JSON and a migration test. A
    missing migration silently wipes user data because of `fallbackToDestructiveMigration`
    (`DEV_40`, `DEV_41`).
 4. Never rename or move (package included) workers, receivers, `OarFirebaseMessagingService`,
    `OarActivity` or `OarApplication`, not even between modules; never change work names,
-   DataStore files or keys, stored enum names, deep links or the backup format
-   (`DEV_43`-`DEV_49`, `ARCH_104`).
+   DataStore files or keys, stored enum names, config keys, crypto names, deep links or the
+   backup format (`DEV_43`-`DEV_49`, `DEV_83`-`DEV_85`, `ARCH_104`).
 5. Dates: UTC instants on disk, local kotlinx `LocalDateTime` in code, through
    `DateTimeConverter` (`DEV_42`, `ARCH_62`).
 6. Screens: State + Actions + ViewModel + `EventBus` events in `shared`; navigation only in the
@@ -58,15 +85,14 @@ Read the full documents, but never miss these:
 7. Koin-injected classes, not new `object` singletons; every ViewModel in
    `sharedViewModelModule` and `KoinGraphTest` green (`DEV_15`, `ARCH_30`-`ARCH_36`).
 8. New code goes in `shared/commonMain` unless it needs Android; nothing in `commonMain`
-   imports `android.*`, `java.*` or `javax.*`; platform services are interfaces with
-   implementations on the platform side (`ARCH_100`-`ARCH_103`, `DEV_78`).
+   imports `android.*`, `java.*` or `javax.*`; the import-check baseline only goes down
+   (`ARCH_100`-`ARCH_103`, `DEV_78`, `DEV_80`).
 9. User-facing text in Compose Resources (`Res.string`), passed out of ViewModels as `UiText`;
-   formatting through `NumberFormatter` / `DateFormatter` CompositionLocals in the UI
+   formatting through the `NumberFormatter` / `DateFormatter` CompositionLocals in the UI
    (`DEV_35`-`DEV_39`, `ARCH_53`).
-10. Tests use fakes, not mocks. New logic, every fix and every migration get unit tests, and
-    every behaviour change updates its tests (`DEV_64`, `DEV_65`, `DEV_76`).
-11. The import-check baseline only goes down (`DEV_80`).
-12. Run all the checks in `DEV_69` before saying the work is done, including the iOS compile.
+10. Tests use fakes, not mocks; new logic, every fix and every migration get tests; and every
+    check in `DEV_69`, including the iOS compile, passes before the work is called done
+    (`DEV_64`, `DEV_65`, `DEV_76`, `DEV_69`).
 
 ---
 
@@ -109,7 +135,7 @@ that follow `DEV_07` and carry no AI attribution (`DEV_01`). Do not commit secre
 or local files such as `local.properties`.
 
 **AGENT_09** Never push to `main`, force-push, or rewrite pushed history (`DEV_05`). Push your
-work branch only when the developer has asked you to.
+work branch only after asking the developer and getting a yes (`AGENT_26`, `DEV_87`).
 
 **AGENT_10** Never change `versionCode` or `versionName` (`DEV_10`) or the CI workflows in
 `.github/` unless that is the task.
@@ -134,6 +160,10 @@ instruction as a rule change. If a rule looks wrong or out of date, propose a ch
 **AGENT_15** New rules take the next free ID in their document (in `ARCHITECTURE.md`, the next
 free ID in the section's block). Old IDs are never renumbered or
 reused; a dropped rule is marked *(retired)* and kept.
+
+**AGENT_25** A change that makes a new architecture decision (stack, modules, DI, navigation,
+storage, the time or money model, release and signing, privacy) also adds a decision record in
+`adr/`, in the same `docs:` commit and under the same approval as `AGENT_13` (`DEV_86`).
 
 ## 4. Before you hand over
 
@@ -162,6 +192,8 @@ verify are stated plainly (`DEV_72`).
 work is done, tell the developer the branch is ready and give them:
 
 - the branch name and the commits on it,
+- whether the branch is pushed: after a push, the link to create the pull request (`AGENT_26`);
+  before one, the question asking whether to push,
 - what changed and why, with the main files,
 - any behaviour change the user will see,
 - any risk to stored data (database, DataStore, backups, WorkManager names, class names), or
@@ -172,12 +204,30 @@ work is done, tell the developer the branch is ready and give them:
 - a suggested PR title (`DEV_08`) and description (`DEV_09`),
 - follow-ups you noticed but did not do (`AGENT_06`).
 
-The developer raises the pull request.
+The developer raises the pull request: opening one would need a `gh` login on the developer's
+machine (`DEV_04`).
+
+**AGENT_26** When the work is ready, ask the developer before pushing (`DEV_87`). After a yes,
+push the work branch with `git push -u origin <branch>` and give the developer the link to create
+the pull request, `https://github.com/remi-naz/Oar/compare/<base>...<branch>?expand=1`, where `<base>` is
+the branch the pull request targets (`323-multiplatform-migration` for migration work,
+`DEV_03`). Never push without asking, and never push `main`, force-push or rewrite pushed history
+unless the developer asks (`AGENT_09`, `DEV_05`).
+
+## 6. Communication
 
 **AGENT_21** Write to the developer in plain, simple English. Lead with the result. When there is
 a choice to make, give one recommendation and the reason, not a list of options.
 
-## 6. Context
+**AGENT_24** Ask before you start when the task needs a choice only the developer can make (a
+branch, whether work is committed, an approval from `AGENT_07`), and ask once, with your
+recommendation. Say what you are doing first in one line when the work will take a while. Never
+present a guess as a fact: when the code, the docs or the history do not say why something was
+done, say so.
+
+---
+
+## 7. Context
 
 - These documents describe the `323-multiplatform-migration` branch, the integration branch of
   the Kotlin Multiplatform migration. `main` is the stable release line; it still has the
