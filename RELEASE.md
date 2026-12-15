@@ -2,12 +2,12 @@
 
 How Oar is versioned, built, signed and shipped to Google Play. Everything here is read from
 `app/build.gradle.kts`, `.github/workflows/`, `.github/scripts/bump_version.py` and `fastlane/`.
-The rules that apply are `DEV_10` (never change the version by hand), `DEV_51` (secrets),
-`DEV_58` (R8 rules) and `DEV_70` (release build checks). Why the pipeline looks like this is in
+The rules that apply are `DEV-10` (never change the version by hand), `DEV-51` (secrets),
+`DEV-58` (R8 rules) and `DEV-70` (release build checks). Why the pipeline looks like this is in
 [adr/0008](adr/0008-release-pipeline.md).
 
-Agents never run a release, never trigger these workflows and never push tags (`AGENT_09`,
-`AGENT_10`). Releases are run by the developer.
+Agents never run a release, never trigger these workflows and never push tags (`AGENT-09`,
+`AGENT-10`). Releases are run by the developer.
 
 ## 1. Variants
 
@@ -22,7 +22,7 @@ Two flavours (dimension `env`) times two build types:
 - `localeFilters` keeps English resources only.
 - `BuildConfig.GOOGLE_APIS_BASE_URL` is `https://www.googleapis.com/` in every variant.
 - Kermit logs to Logcat in debug and internal builds only; the file logger runs in every build
-  (`ARCH_95`).
+  (`ARCH-95`).
 
 ## 2. Versioning
 
@@ -30,7 +30,7 @@ Two flavours (dimension `env`) times two build types:
   `internal` flavour stays at `0.1.0` (code 1).
 - `versionName` is semantic versioning, `MAJOR.MINOR.PATCH`, with an optional prerelease suffix
   `-<prefix>.<n>`, for example `1.13.0-beta.5`. `versionCode` goes up by one on every bump.
-- Nobody edits them by hand (`DEV_10`). `.github/scripts/bump_version.py` changes them:
+- Nobody edits them by hand (`DEV-10`). `.github/scripts/bump_version.py` changes them:
   - `major`, `minor`, `patch` raise that part of the version; `build` keeps the version core and
     only raises `versionCode` (the next beta, or finalising a beta as a stable release).
   - With a prerelease prefix (for example `beta`), the new name is `<core>-beta.<n>`, where `n` is
@@ -70,7 +70,7 @@ Where secrets live:
 | Play Console service account | `fastlane/play-service-account.json` (ignored) | `PLAY_SERVICE_ACCOUNT_JSON` |
 | Bot GitHub App (opens and merges the bump PR, creates releases) | none | `PR_COMBI_BOT_CLIENT_ID`, `PR_COMBI_BOT_PRIVATE_KEY` |
 
-Never commit, print or paste any of these (`DEV_51`). Whether the key is enrolled in Play App
+Never commit, print or paste any of these (`DEV-51`). Whether the key is enrolled in Play App
 Signing is not recorded in the repo.
 
 ## 5. Shrinking and obfuscation
@@ -82,7 +82,7 @@ Signing is not recorded in the repo.
   the R8 mapping file so Crashlytics can deobfuscate stack traces. The build file does not change
   those defaults.
 - Classes kept by name (serialization, Koin reflection, workers, receivers) need keep rules when
-  they change; build the release variant to check (`DEV_58`, `DEV_70`).
+  they change; build the release variant to check (`DEV-58`, `DEV-70`).
 
 ## 6. Building a release locally
 
@@ -129,7 +129,7 @@ otherwise re-run Build Release for its tag first.
 ## 8. What is not automated
 
 - No workflow runs the unit tests, `:shared:allTests` or the iOS compile before a release
-  (`ARCHITECTURE.md` section 13, item 8). Run the `DEV_69` checks before bumping.
+  (`ARCHITECTURE.md` section 13, item 8). Run the `DEV-69` checks before bumping.
 - There is no staged rollout; uploads go out as `completed` on the chosen track.
 - Store listing text and screenshots are not managed in the repo.
 - A release from any branch other than `main`, such as `323-multiplatform-migration`, must be a

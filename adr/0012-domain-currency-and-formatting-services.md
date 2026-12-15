@@ -26,4 +26,4 @@ Composables read them through CompositionLocals provided by `OarActivity`; other
 
 ## Related rules
 
-`ARCH_53`, `ARCH_101`, `DEV_15`, `DEV_39`.
+`ARCH-53`, `ARCH-101`, `DEV-15`, `DEV-39`.

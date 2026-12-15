@@ -166,7 +166,7 @@ Amounts are `Double` with their own currency code; there is no currency conversi
 
 Views: `transaction_details_view`, `budget_cycle_details_view`, `money_pile_aggregate_view`.
 
-Enums are stored by their constant names (`DEV_46`). The exact schema of every version is in
+Enums are stored by their constant names (`DEV-46`). The exact schema of every version is in
 `shared/schemas/dev.ridill.oar.core.data.db.OarDatabase/<version>.json`.
 
 ### Other stored data
@@ -184,4 +184,4 @@ Drive access tokens are not stored: they are fetched from Play Services when nee
 `OarApplication` deletes the old `access_token_preferences` store left by earlier versions.
 
 The DataStore file names and keys and the work names are listed in `ARCHITECTURE.md` sections 8
-and 9 and must never change (`DEV_43`-`DEV_45`).
+and 9 and must never change (`DEV-43` to `DEV-45`).

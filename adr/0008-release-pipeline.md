@@ -33,4 +33,4 @@ track. Details are in [RELEASE.md](../RELEASE.md).
 
 ## Related rules
 
-`DEV_10`, `DEV_51`, `DEV_58`, `DEV_70`.
+`DEV-10`, `DEV-51`, `DEV-58`, `DEV-70`.

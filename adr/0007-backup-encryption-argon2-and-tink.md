@@ -29,4 +29,4 @@ plaintext `security_preferences` store.
 
 ## Related rules
 
-`ARCH_71`, `ARCH_90`, `DEV_47`, `DEV_53`, `DEV_83`, `DEV_85`.
+`ARCH-71`, `ARCH-90`, `DEV-47`, `DEV-53`, `DEV-83`, `DEV-85`.

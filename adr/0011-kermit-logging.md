@@ -22,4 +22,4 @@ build, so users can export redacted logs from Help.
 
 ## Related rules
 
-`DEV_52`, `DEV_59`, `ARCH_95`.
+`DEV-52`, `DEV-59`, `ARCH-95`.

@@ -30,4 +30,4 @@ work with local `LocalDateTime`.
 
 ## Related rules
 
-`ARCH_62`, `DEV_42`, `DEV_66`.
+`ARCH-62`, `DEV-42`, `DEV-66`.
