@@ -51,7 +51,16 @@ the developer asks (by rebase or merge, `DEV_05`).
 
 **DEV_04** Pull requests are opened, merged and closed by the developer only. AI agents never
 open, merge, close, approve or comment on pull requests; they hand finished work over as set out
-in `AGENT_20`.
+in `AGENT_20`. Agents cannot open pull requests: that would need a `gh` login on the developer's
+machine, and the developer raises them. An agent's work ends with a pushed branch and its link
+(`DEV_87`).
+
+**DEV_87** When the work is ready, an AI agent asks the developer before pushing it. After a yes,
+it pushes the work branch with `git push -u origin <branch>` and gives the developer the GitHub
+link to create the pull request, `https://github.com/remi-naz/Oar/compare/<base>...<branch>?expand=1`, so the
+code can be found on GitHub. Never push without asking. Never push `main`, force-push or rewrite
+pushed history unless the developer asks (`DEV_05`). Pushing does not change `DEV_04`: agents
+still never open, merge, close or comment on pull requests.
 
 **DEV_05** Never push to `main` directly, never force-push a branch someone else is working on,
 and never rewrite history that has been pushed unless the developer asks. When the developer
