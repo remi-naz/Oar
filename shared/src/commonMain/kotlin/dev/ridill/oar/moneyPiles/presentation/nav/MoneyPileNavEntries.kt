@@ -16,7 +16,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.metadata
 import androidx.navigation3.ui.NavDisplay
 import androidx.paging.compose.collectAsLazyPagingItems
-import dev.ridill.oar.application.NAV_ANIM_SCALE
+import dev.ridill.oar.core.ui.navigation.NAV_ANIM_SCALE
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.ui.components.CollectFlowEffect
 import dev.ridill.oar.core.ui.components.OnLifecycleStartEffect

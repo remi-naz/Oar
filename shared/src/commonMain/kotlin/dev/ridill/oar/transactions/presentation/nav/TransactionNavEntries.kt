@@ -10,7 +10,6 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.platform.LocalContext
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -24,7 +23,7 @@ import dev.ridill.oar.shared.resources.action_view
 import dev.ridill.oar.shared.resources.pile_deleted
 import dev.ridill.oar.shared.resources.schedule_saved
 import dev.ridill.oar.shared.resources.transaction_folder_created
-import dev.ridill.oar.application.NAV_ANIM_SCALE
+import dev.ridill.oar.core.ui.navigation.NAV_ANIM_SCALE
 import dev.ridill.oar.core.ui.components.CollectFlowEffect
 import dev.ridill.oar.core.ui.components.rememberSnackbarController
 import dev.ridill.oar.core.ui.components.slideInVerticallyWithFadeIn
@@ -69,8 +68,6 @@ internal fun EntryProviderScope<NavKey>.transactionEntries(
         val transactionsLazyPagingItems =
             viewModel.transactionsPagingData.collectAsLazyPagingItems()
         val searchResults = viewModel.searchResults.collectAsLazyPagingItems()
-
-        val context = LocalContext.current
         val snackbarController = rememberSnackbarController()
 
         ResultEffect<FolderSelectedResult> { result ->
@@ -101,7 +98,7 @@ internal fun EntryProviderScope<NavKey>.transactionEntries(
 
         val scheduleSavedMessage = stringResource(Res.string.schedule_saved)
         val viewActionLabel = stringResource(Res.string.action_view)
-        CollectFlowEffect(viewModel.events, context, snackbarController) { event ->
+        CollectFlowEffect(viewModel.events, snackbarController) { event ->
             when (event) {
                 is AllTransactionsViewModel.AllTransactionsEvent.ShowUiMessage -> {
                     snackbarController.showSnackbar(
@@ -210,7 +207,6 @@ internal fun EntryProviderScope<NavKey>.transactionEntries(
         val isDuplicateMode = key.isDuplicateMode
 
         val snackbarController = rememberSnackbarController()
-        val context = LocalContext.current
 
         val resultBus = LocalResultBus.current
 
@@ -221,7 +217,7 @@ internal fun EntryProviderScope<NavKey>.transactionEntries(
             viewModel.onCycleSelect(result.id)
         }
 
-        CollectFlowEffect(viewModel.events, snackbarController, context) { event ->
+        CollectFlowEffect(viewModel.events, snackbarController) { event ->
             when (event) {
                 is AddEditTransactionViewModel.AddEditTransactionEvent.ShowUiMessage -> {
                     snackbarController.showSnackbar(

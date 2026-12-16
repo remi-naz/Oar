@@ -66,6 +66,7 @@ import dev.ridill.oar.core.ui.components.slideInHorizontallyWithFadeIn
 import dev.ridill.oar.core.ui.components.slideOutHorizontallyWithFadeOut
 import dev.ridill.oar.core.ui.navigation.BottomSheetSceneStrategy
 import dev.ridill.oar.core.ui.navigation.DashboardRoute
+import dev.ridill.oar.core.ui.navigation.NAV_ANIM_SCALE
 import dev.ridill.oar.core.ui.navigation.OarNavigator
 import dev.ridill.oar.core.ui.navigation.OnboardingRoute
 import dev.ridill.oar.core.ui.navigation.buildOarEntryProvider
@@ -414,4 +415,3 @@ private fun ScreenContent(
 
 private const val UNLOCK_ICON_ANIM_DURATION = 800
 private const val APP_SCREEN_VISIBILITY_ANIM_DURATION = 500
-internal const val NAV_ANIM_SCALE = 0.95f

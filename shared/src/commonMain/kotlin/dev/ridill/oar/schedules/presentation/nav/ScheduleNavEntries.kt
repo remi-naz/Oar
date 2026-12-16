@@ -1,6 +1,5 @@
 package dev.ridill.oar.schedules.presentation.nav
 
-import android.Manifest
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -10,91 +9,36 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.metadata
 import androidx.navigation3.ui.NavDisplay
-import androidx.paging.compose.collectAsLazyPagingItems
-import dev.ridill.oar.application.NAV_ANIM_SCALE
-import dev.ridill.oar.core.data.util.BuildUtil
 import dev.ridill.oar.core.ui.components.CollectFlowEffect
 import dev.ridill.oar.core.ui.components.OnLifecycleStartEffect
-import dev.ridill.oar.core.ui.components.rememberPermissionState
 import dev.ridill.oar.core.ui.components.rememberSnackbarController
 import dev.ridill.oar.core.ui.components.slideInVerticallyWithFadeIn
 import dev.ridill.oar.core.ui.components.slideOutVerticallyWithFadeOut
 import dev.ridill.oar.core.ui.navigation.AddEditScheduleResult
 import dev.ridill.oar.core.ui.navigation.AddEditScheduleRoute
-import dev.ridill.oar.core.ui.navigation.AllSchedulesRoute
 import dev.ridill.oar.core.ui.navigation.FolderSelectedResult
 import dev.ridill.oar.core.ui.navigation.FolderSelectionSheetRoute
 import dev.ridill.oar.core.ui.navigation.INVALID_ID_LONG
 import dev.ridill.oar.core.ui.navigation.LocalResultBus
+import dev.ridill.oar.core.ui.navigation.NAV_ANIM_SCALE
 import dev.ridill.oar.core.ui.navigation.OarNavigator
 import dev.ridill.oar.core.ui.navigation.ResultEffect
 import dev.ridill.oar.core.ui.util.getString
-import dev.ridill.oar.core.ui.util.launchAppNotificationSettings
 import dev.ridill.oar.schedules.presentation.addEditSchedule.AddEditScheduleScreen
 import dev.ridill.oar.schedules.presentation.addEditSchedule.AddEditScheduleViewModel
-import dev.ridill.oar.schedules.presentation.allSchedules.AllSchedulesScreen
-import dev.ridill.oar.schedules.presentation.allSchedules.AllSchedulesViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-
-// region Schedules
 
 internal fun EntryProviderScope<NavKey>.scheduleEntries(
     navigator: OarNavigator,
     motionScheme: MotionScheme,
 ) {
-    entry<AllSchedulesRoute> {
-        val viewModel: AllSchedulesViewModel = koinViewModel()
-        val allSchedulesPagingItems = viewModel.schedulesPagingData.collectAsLazyPagingItems()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-
-        val snackbarController = rememberSnackbarController()
-        val context = LocalContext.current
-
-        val notificationPermissionState = if (BuildUtil.isNotificationRuntimePermissionNeeded())
-            rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS)
-        else null
-
-        ResultEffect<AddEditScheduleResult> { result ->
-            viewModel.onAddEditScheduleNavResult(result)
-        }
-
-        CollectFlowEffect(flow = viewModel.events, snackbarController, context) { event ->
-            when (event) {
-                is AllSchedulesViewModel.AllSchedulesEvent.ShowUiMessage -> {
-                    snackbarController.showSnackbar(event.uiText.getString())
-                }
-
-                AllSchedulesViewModel.AllSchedulesEvent.RequestNotificationPermission -> {
-                    context.launchAppNotificationSettings()
-                }
-            }
-        }
-
-        OnLifecycleStartEffect(viewModel, block = viewModel::refreshCurrentDate)
-
-        AllSchedulesScreen(
-            snackbarController = snackbarController,
-            isNotificationPermissionGranted = notificationPermissionState?.isGranted != false,
-            allSchedulesPagingItems = allSchedulesPagingItems,
-            state = state,
-            actions = viewModel,
-            navigateUp = navigator::goBack,
-            navigateToAddEditSchedule = {
-                navigator.navigate(
-                    AddEditScheduleRoute(scheduleId = it ?: INVALID_ID_LONG)
-                )
-            }
-        )
-    }
-
     entry<AddEditScheduleRoute>(
         metadata = metadata {
             val slideAnimationSpec: FiniteAnimationSpec<IntOffset> = motionScheme.slowSpatialSpec()
@@ -145,7 +89,6 @@ internal fun EntryProviderScope<NavKey>.scheduleEntries(
         val isEditMode = key.scheduleId != INVALID_ID_LONG
 
         val snackbarController = rememberSnackbarController()
-        val context = LocalContext.current
 
         val resultBus = LocalResultBus.current
 
@@ -153,7 +96,7 @@ internal fun EntryProviderScope<NavKey>.scheduleEntries(
             viewModel.onFolderSelectionResult(result.id)
         }
 
-        CollectFlowEffect(viewModel.events, snackbarController, context) { event ->
+        CollectFlowEffect(viewModel.events, snackbarController) { event ->
             when (event) {
                 is AddEditScheduleViewModel.AddEditScheduleEvent.ShowUiMessage -> {
                     snackbarController.showSnackbar(
@@ -188,5 +131,3 @@ internal fun EntryProviderScope<NavKey>.scheduleEntries(
         )
     }
 }
-
-// endregion

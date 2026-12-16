@@ -2,7 +2,6 @@ package dev.ridill.oar.dashboard.presentation.nav
 
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.platform.LocalContext
 import org.jetbrains.compose.resources.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
@@ -40,7 +39,6 @@ internal fun EntryProviderScope<NavKey>.dashboardEntries(navigator: OarNavigator
             viewModel.recentSpendsPagingData.collectAsLazyPagingItems()
 
         val snackbarController = rememberSnackbarController()
-        val context = LocalContext.current
 
         ResultEffect<AddEditTxResult> { result ->
             viewModel.onNavResult(result)
@@ -57,7 +55,7 @@ internal fun EntryProviderScope<NavKey>.dashboardEntries(navigator: OarNavigator
 
         val scheduleSavedMessage = stringResource(Res.string.schedule_saved)
         val viewActionLabel = stringResource(Res.string.action_view)
-        CollectFlowEffect(flow = viewModel.events, snackbarController, context) { event ->
+        CollectFlowEffect(flow = viewModel.events, snackbarController) { event ->
             when (event) {
                 DashboardViewModel.DashboardEvent.ScheduleSaved -> {
                     snackbarController.showSnackbar(

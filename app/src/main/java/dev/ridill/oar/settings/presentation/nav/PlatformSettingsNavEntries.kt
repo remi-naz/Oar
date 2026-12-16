@@ -11,41 +11,21 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import org.jetbrains.compose.resources.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import androidx.paging.compose.collectAsLazyPagingItems
-import dev.ridill.oar.shared.resources.Res
-import dev.ridill.oar.shared.resources.budget_updated
-import dev.ridill.oar.shared.resources.error_biometric_hw_unavailable
-import dev.ridill.oar.shared.resources.export_logs_chooser_title
 import dev.ridill.oar.account.presentation.util.IntentAuthorizationResponse
 import dev.ridill.oar.account.presentation.util.rememberCredentialService
 import dev.ridill.oar.account.presentation.util.toIntentSenderRequest
-import dev.ridill.oar.budgetCycles.presentation.budgetUpdate.UpdateBudgetSheet
-import dev.ridill.oar.budgetCycles.presentation.budgetUpdate.UpdateBudgetViewModel
-import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelectionSheet
-import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelectionViewModel
-import dev.ridill.oar.budgetCycles.presentation.cycleHistory.BudgetCyclesScreenContent
-import dev.ridill.oar.budgetCycles.presentation.cycleHistory.BudgetCyclesViewModel
-import dev.ridill.oar.budgetCycles.presentation.cycleSelection.CycleSelectionSheet
-import dev.ridill.oar.budgetCycles.presentation.cycleSelection.CycleSelectionViewModel
 import dev.ridill.oar.core.data.util.BuildUtil
-import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.ui.components.CollectFlowEffect
 import dev.ridill.oar.core.ui.components.OnLifecycleStartEffect
 import dev.ridill.oar.core.ui.components.rememberSnackbarController
 import dev.ridill.oar.core.ui.navigation.AllTagsRoute
 import dev.ridill.oar.core.ui.navigation.BackupEncryptionRoute
 import dev.ridill.oar.core.ui.navigation.BackupSettingsRoute
-import dev.ridill.oar.core.ui.navigation.BottomSheetSceneStrategy
 import dev.ridill.oar.core.ui.navigation.BudgetCyclesRoute
-import dev.ridill.oar.core.ui.navigation.BudgetUpdatedResult
-import dev.ridill.oar.core.ui.navigation.CurrencySelectionSheetRoute
-import dev.ridill.oar.core.ui.navigation.CycleSelectedResult
-import dev.ridill.oar.core.ui.navigation.CycleSelectionSheetRoute
 import dev.ridill.oar.core.ui.navigation.EncryptionPasswordUpdatedResult
 import dev.ridill.oar.core.ui.navigation.HelpRoute
 import dev.ridill.oar.core.ui.navigation.LocalResultBus
@@ -53,11 +33,8 @@ import dev.ridill.oar.core.ui.navigation.OarNavigator
 import dev.ridill.oar.core.ui.navigation.ResultEffect
 import dev.ridill.oar.core.ui.navigation.SecuritySettingsRoute
 import dev.ridill.oar.core.ui.navigation.SettingsRoute
-import dev.ridill.oar.core.ui.navigation.UpdateBudgetSheetRoute
 import dev.ridill.oar.core.ui.util.BiometricUtil
-import dev.ridill.oar.core.ui.util.LocalCurrencyPreference
 import dev.ridill.oar.core.ui.util.getString
-import dev.ridill.oar.core.ui.util.formatNumber
 import dev.ridill.oar.core.ui.util.launchAppNotificationSettings
 import dev.ridill.oar.core.ui.util.launchExactAlarmPermissionSettings
 import dev.ridill.oar.core.ui.util.launchShareFile
@@ -72,13 +49,14 @@ import dev.ridill.oar.settings.presentation.securitySettings.SecuritySettingsScr
 import dev.ridill.oar.settings.presentation.securitySettings.SecuritySettingsViewModel
 import dev.ridill.oar.settings.presentation.settings.SettingsScreen
 import dev.ridill.oar.settings.presentation.settings.SettingsViewModel
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.error_biometric_hw_unavailable
+import dev.ridill.oar.shared.resources.export_logs_chooser_title
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 
-// region Settings
-
-@Suppress("LongMethod")
-internal fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) {
+/** Settings entries that need sign-in, Drive backup, biometrics, sharing or system settings. The rest are in `shared`. */
+internal fun EntryProviderScope<NavKey>.platformSettingsEntries(navigator: OarNavigator) {
     entry<SettingsRoute> {
         val viewModel: SettingsViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
@@ -162,31 +140,6 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator)
                 context.startActivity(Intent(Intent.ACTION_VIEW, it.toUri()))
             },
             appVersionName = BuildUtil.versionName
-        )
-    }
-
-    entry<UpdateBudgetSheetRoute>(metadata = BottomSheetSceneStrategy.bottomSheet()) {
-        val viewModel: UpdateBudgetViewModel = koinViewModel()
-        val currentBudget by viewModel.currentBudget.collectAsStateWithLifecycle(0L)
-        val inputState = viewModel.budgetInputState
-        val inputError by viewModel.budgetInputError.collectAsStateWithLifecycle()
-
-        val resultBus = LocalResultBus.current
-
-        CollectFlowEffect(viewModel.events) { event ->
-            when (event) {
-                UpdateBudgetViewModel.UpdateBudgetEvent.BudgetUpdated -> {
-                    resultBus.sendResult<BudgetUpdatedResult>(BudgetUpdatedResult)
-                    navigator.goBack()
-                }
-            }
-        }
-
-        UpdateBudgetSheet(
-            placeholder = formatNumber(currentBudget),
-            inputState = inputState,
-            onConfirm = viewModel::onConfirm,
-            errorMessage = inputError
         )
     }
 
@@ -363,75 +316,4 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator)
             navigateUp = navigator::goBack
         )
     }
-
-    entry<BudgetCyclesRoute> {
-        val viewModel: BudgetCyclesViewModel = koinViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val cycleHistory = viewModel.history.collectAsLazyPagingItems()
-        val currencyPreference = LocalCurrencyPreference.current
-
-        val snackbarController = rememberSnackbarController()
-
-        OnLifecycleStartEffect { viewModel.refreshCurrentDate() }
-
-        ResultEffect<Currency> { currency ->
-            viewModel.onCurrencySelected(currency)
-        }
-        val budgetUpdatedMessage = stringResource(Res.string.budget_updated)
-        ResultEffect<BudgetUpdatedResult> { _ ->
-            snackbarController.showSnackbar(budgetUpdatedMessage)
-        }
-
-        BudgetCyclesScreenContent(
-            snackbarController = snackbarController,
-            state = state,
-            history = cycleHistory,
-            actions = viewModel,
-            navigateUp = navigator::goBack,
-            navigateToUpdateBudget = { navigator.navigate(UpdateBudgetSheetRoute) },
-            navigateToCurrencySelection = {
-                navigator.navigate(CurrencySelectionSheetRoute(preSelectedCurrCode = currencyPreference.currencyCode))
-            }
-        )
-    }
-
-    entry<CurrencySelectionSheetRoute>(metadata = BottomSheetSceneStrategy.bottomSheet()) { key ->
-        val viewModel: CurrencySelectionViewModel = koinViewModel()
-        val searchQueryState = viewModel.searchQueryState
-        val currenciesLazyPagingItems = viewModel.currencyPagingData.collectAsLazyPagingItems()
-
-        val resultBus = LocalResultBus.current
-
-        CurrencySelectionSheet(
-            searchQueryState = searchQueryState,
-            selectedCode = key.preSelectedCurrCode,
-            currenciesPagingData = currenciesLazyPagingItems,
-            onConfirm = { currency ->
-                resultBus.sendResult<Currency>(currency)
-                navigator.goBack()
-            }
-        )
-    }
-
-    entry<CycleSelectionSheetRoute>(metadata = BottomSheetSceneStrategy.bottomSheet()) { key ->
-        val viewModel = koinViewModel<CycleSelectionViewModel> { parametersOf(key) }
-        val queryState = viewModel.query
-        val cyclesLazyPagingItems = viewModel.cyclesPagingData.collectAsLazyPagingItems()
-        val selectedId by viewModel.selectedId.collectAsStateWithLifecycle()
-
-        val resultBus = LocalResultBus.current
-
-        CycleSelectionSheet(
-            queryState = queryState,
-            cyclesLazyPagingItems = cyclesLazyPagingItems,
-            selectedId = selectedId,
-            onCycleSelect = viewModel::onCycleSelect,
-            onConfirm = {
-                resultBus.sendResult<CycleSelectedResult>(CycleSelectedResult(selectedId))
-                navigator.goBack()
-            }
-        )
-    }
 }
-
-// endregion

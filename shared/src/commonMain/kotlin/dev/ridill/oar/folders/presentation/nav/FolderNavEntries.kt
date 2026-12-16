@@ -2,7 +2,6 @@ package dev.ridill.oar.folders.presentation.nav
 
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.platform.LocalContext
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -86,8 +85,6 @@ internal fun EntryProviderScope<NavKey>.folderEntries(navigator: OarNavigator) {
         val viewModel = koinViewModel<FolderDetailsViewModel> { parametersOf(key) }
         val state by viewModel.state.collectAsStateWithLifecycle()
         val transactionPagingItems = viewModel.transactionPagingData.collectAsLazyPagingItems()
-
-        val context = LocalContext.current
         val snackbarController = rememberSnackbarController()
 
         val resultBus = LocalResultBus.current
@@ -108,7 +105,7 @@ internal fun EntryProviderScope<NavKey>.folderEntries(navigator: OarNavigator) {
             Res.plurals.transaction_removed_from_this_folder, 1
         )
         val undoActionLabel = stringResource(Res.string.action_undo)
-        CollectFlowEffect(viewModel.events, context, snackbarController) { event ->
+        CollectFlowEffect(viewModel.events, snackbarController) { event ->
             when (event) {
                 is FolderDetailsViewModel.FolderDetailsEvent.ShowUiMessage -> {
                     snackbarController.showSnackbar(
