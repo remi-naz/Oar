@@ -1,14 +1,15 @@
 package dev.ridill.oar.core.domain.util
 
-import com.google.common.truth.Truth.assertThat
-import dev.ridill.oar.util.DefaultTimeZoneRule
+import dev.ridill.oar.util.TestTimeZone
+import dev.ridill.oar.util.assertThat
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import org.junit.Rule
-import org.junit.Test
-import kotlin.time.Instant
 
 /**
  * Characterization of [DateUtil] (Asia/Kolkata) so the java.time to kotlinx-datetime migration
@@ -16,8 +17,15 @@ import kotlin.time.Instant
  */
 class DateUtilTest {
 
-    @get:Rule
-    val timeZoneRule = DefaultTimeZoneRule("Asia/Kolkata")
+    @BeforeTest
+    fun setUp() {
+        TestTimeZone.set("Asia/Kolkata")
+    }
+
+    @AfterTest
+    fun tearDown() {
+        TestTimeZone.reset()
+    }
 
     private val date = LocalDate(2026, 6, 30)
     private val dateTime = LocalDateTime(2026, 6, 30, 10, 30)

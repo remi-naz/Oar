@@ -1,12 +1,12 @@
 package dev.ridill.oar.core.data.db
 
-import com.google.common.truth.Truth.assertThat
-import dev.ridill.oar.util.DefaultTimeZoneRule
+import dev.ridill.oar.util.TestTimeZone
+import dev.ridill.oar.util.assertThat
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import org.junit.Rule
-import org.junit.Test
-import java.util.TimeZone
 
 /**
  * Characterization of what Room stores. The persisted strings must stay byte-identical across
@@ -14,8 +14,15 @@ import java.util.TimeZone
  */
 class DateTimeConverterTest {
 
-    @get:Rule
-    val timeZoneRule = DefaultTimeZoneRule("Asia/Kolkata")
+    @BeforeTest
+    fun setUp() {
+        TestTimeZone.set("Asia/Kolkata")
+    }
+
+    @AfterTest
+    fun tearDown() {
+        TestTimeZone.reset()
+    }
 
     private val converter = DateTimeConverter()
 
@@ -72,7 +79,7 @@ class DateTimeConverterTest {
 
     @Test
     fun differentZone_shiftsStoredInstant() {
-        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+        TestTimeZone.set("America/New_York")
         assertThat(converter.toDateTimeString(LocalDateTime(2026, 6, 30, 10, 30)))
             .isEqualTo("2026-06-30T14:30:00Z")
         assertThat(converter.fromDateTimeString("2026-06-30T14:30:00Z"))
@@ -81,7 +88,7 @@ class DateTimeConverterTest {
 
     @Test
     fun dstGap_localTimeShiftsForward() {
-        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+        TestTimeZone.set("America/New_York")
         // 02:30 does not exist on 2026-03-08 in New York; resolves to 03:30 EDT
         assertThat(converter.toDateTimeString(LocalDateTime(2026, 3, 8, 2, 30)))
             .isEqualTo("2026-03-08T07:30:00Z")
@@ -89,7 +96,7 @@ class DateTimeConverterTest {
 
     @Test
     fun dstOverlap_usesEarlierOffset() {
-        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+        TestTimeZone.set("America/New_York")
         // 01:30 happens twice on 2026-11-01 in New York; the earlier one is EDT (UTC-4)
         assertThat(converter.toDateTimeString(LocalDateTime(2026, 11, 1, 1, 30)))
             .isEqualTo("2026-11-01T05:30:00Z")

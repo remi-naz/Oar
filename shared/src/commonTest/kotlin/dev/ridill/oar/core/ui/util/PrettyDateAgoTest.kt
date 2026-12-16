@@ -1,34 +1,33 @@
 package dev.ridill.oar.core.ui.util
 
-import com.google.common.truth.Truth.assertThat
-import dev.ridill.oar.shared.resources.Res
-import dev.ridill.oar.shared.resources.days_past
-import dev.ridill.oar.shared.resources.today
-import dev.ridill.oar.core.data.service.JdkDateFormatter
+import dev.ridill.oar.core.data.service.PlatformFormatting
 import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.DatePattern
 import dev.ridill.oar.core.domain.util.DateUtil
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.days_past
+import dev.ridill.oar.shared.resources.today
+import dev.ridill.oar.util.assertThat
+import kotlin.test.Test
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import org.junit.Test
-import java.util.Locale
 
 class PrettyDateAgoTest {
 
-    private val formatter = JdkDateFormatter { Locale.US }
+    private val formatter = PlatformFormatting.dateFormatter("en-US")
 
     @Test
     fun prettyDateAgo_today() {
         val result = formatter.prettyDateAgo(DateUtil.dateNow())
-        assertThat(result).isInstanceOf(UiText.StringResource::class.java)
+        assertThat(result).isInstanceOf(UiText.StringResource::class)
         assertThat((result as UiText.StringResource).resource).isEqualTo(Res.string.today)
     }
 
     @Test
     fun prettyDateAgo_withinThreeDays_isPlural() {
         val result = formatter.prettyDateAgo(DateUtil.dateNow().minus(2, DateTimeUnit.DAY))
-        assertThat(result).isInstanceOf(UiText.PluralResource::class.java)
+        assertThat(result).isInstanceOf(UiText.PluralResource::class)
         result as UiText.PluralResource
         assertThat(result.resource).isEqualTo(Res.plurals.days_past)
         assertThat(result.count).isEqualTo(2)

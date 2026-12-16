@@ -1,15 +1,23 @@
 package dev.ridill.oar.core.data.db
 
-import com.google.common.truth.Truth.assertThat
-import dev.ridill.oar.util.DefaultTimeZoneRule
+import dev.ridill.oar.util.TestTimeZone
+import dev.ridill.oar.util.assertThat
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlinx.datetime.LocalDateTime
-import org.junit.Rule
-import org.junit.Test
 
 class SqliteDateTimeTest {
 
-    @get:Rule
-    val timeZoneRule = DefaultTimeZoneRule("Asia/Kolkata")
+    @BeforeTest
+    fun setUp() {
+        TestTimeZone.set("Asia/Kolkata")
+    }
+
+    @AfterTest
+    fun tearDown() {
+        TestTimeZone.reset()
+    }
 
     @Test
     fun matchesSqliteDatetimeOutput_utcWholeSeconds() {
