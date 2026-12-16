@@ -31,4 +31,13 @@ class TrigramGeneratorTest {
     fun forName_isAccentInsensitive() {
         assertThat(trigramGenerator.forName("café")).isEqualTo(trigramGenerator.forName("cafe"))
     }
+
+    @Test
+    fun forName_matchesStoredTrigramsForAccentedNames() {
+        // Trigrams are stored in the database, so accented names must keep producing the
+        // same set on every platform (#361).
+        assertThat(trigramGenerator.forName("Crème Brûlée"))
+            .isEqualTo(trigramGenerator.forName("creme brulee"))
+        assertThat(trigramGenerator.forName("cafe\u0301")).isEqualTo(trigramGenerator.forName("caf\u00e9"))
+    }
 }
