@@ -1,17 +1,11 @@
 package dev.ridill.oar.moneyPiles.data.repository
 
-import androidx.room.Room
-import androidx.sqlite.driver.AndroidSQLiteDriver
-import androidx.test.core.app.ApplicationProvider
-import com.google.common.truth.Truth.assertThat
 import dev.ridill.oar.budgetCycles.data.local.entity.BudgetCycleEntity
 import dev.ridill.oar.core.data.db.FtsQueryFormatter
 import dev.ridill.oar.core.data.db.OarDatabase
-import dev.ridill.oar.core.data.db.addProvidedAutoMigrationSpecs
+import dev.ridill.oar.core.data.db.inMemoryOarDatabase
 import dev.ridill.oar.core.data.db.queryAllBlocking
-import dev.ridill.oar.core.data.service.JdkCurrencyInfoProvider
-import dev.ridill.oar.core.data.service.JdkDateFormatter
-import dev.ridill.oar.core.data.service.JdkNumberFormatter
+import dev.ridill.oar.core.data.service.PlatformFormatting
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.moneyPiles.data.local.entity.MoneyPileEntity
@@ -21,37 +15,30 @@ import dev.ridill.oar.moneyPiles.domain.model.PileReminderBehavior
 import dev.ridill.oar.moneyPiles.domain.model.PileReminderCadence
 import dev.ridill.oar.transactions.data.local.TransactionPagedQueryBuilder
 import dev.ridill.oar.transactions.data.repository.TransactionRepositoryImpl
+import dev.ridill.oar.util.PlatformTest
+import dev.ridill.oar.util.assertThat
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import org.junit.After
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 /**
  * Moving funds into a pile that contributes from the balance saves a linked transaction whose
  * note is the localized `pile_tx_linked_tx_note`. Its text must match the notes already stored.
  */
-@RunWith(RobolectricTestRunner::class)
-class PileFundMovementRepositoryImplTest {
+class PileFundMovementRepositoryImplTest : PlatformTest() {
 
     private lateinit var db: OarDatabase
     private lateinit var repo: PileFundMovementRepositoryImpl
 
-    @Before
+    @BeforeTest
     fun setUp() {
-        db = Room.inMemoryDatabaseBuilder(
-            ApplicationProvider.getApplicationContext(),
-            OarDatabase::class.java
-        ).setDriver(AndroidSQLiteDriver())
-            .addProvidedAutoMigrationSpecs()
-            .allowMainThreadQueries()
-            .build()
+        db = inMemoryOarDatabase()
 
-        val currencyInfo = JdkCurrencyInfoProvider()
+        val currencyInfo = PlatformFormatting.currencyInfoProvider()
         repo = PileFundMovementRepositoryImpl(
             db = db,
             pileRepo = MoneyPileRepositoryImpl(
@@ -64,13 +51,13 @@ class PileFundMovementRepositoryImplTest {
                 db = db,
                 applicationScope = TestScope(),
                 currencyInfo = currencyInfo,
-                numberFormatter = JdkNumberFormatter(currencyInfo),
-                dateFormatter = JdkDateFormatter()
+                numberFormatter = PlatformFormatting.numberFormatter("en-US"),
+                dateFormatter = PlatformFormatting.dateFormatter("en-US")
             )
         )
     }
 
-    @After
+    @AfterTest
     fun tearDown() {
         db.close()
     }
@@ -95,7 +82,7 @@ class PileFundMovementRepositoryImplTest {
             cycleId = cycleId
         )
 
-        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(result).isInstanceOf(Result.Success::class)
         val notes = db.queryAllBlocking("SELECT note FROM transaction_table") { it.getText(0) }
         assertThat(notes).containsExactly("Contribution to 'Trip to 'Goa''")
     }

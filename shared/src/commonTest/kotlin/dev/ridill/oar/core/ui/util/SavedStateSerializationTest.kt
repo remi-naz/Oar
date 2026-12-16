@@ -2,10 +2,6 @@ package dev.ridill.oar.core.ui.util
 
 import androidx.savedstate.serialization.decodeFromSavedState
 import androidx.savedstate.serialization.encodeToSavedState
-import com.google.common.truth.Truth.assertThat
-import dev.ridill.oar.shared.resources.Res
-import dev.ridill.oar.shared.resources.app_name
-import dev.ridill.oar.shared.resources.days_past
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.core.domain.model.UiText
@@ -18,22 +14,24 @@ import dev.ridill.oar.moneyPiles.domain.model.PileReminderCadence
 import dev.ridill.oar.schedules.domain.model.Schedule
 import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
 import dev.ridill.oar.settings.domain.modal.BackupDetails
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.app_name
+import dev.ridill.oar.shared.resources.days_past
 import dev.ridill.oar.tags.domain.model.Tag
 import dev.ridill.oar.transactions.domain.model.Transaction
+import dev.ridill.oar.util.PlatformTest
+import dev.ridill.oar.util.assertThat
+import kotlin.test.Test
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.nullable
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 /**
  * ViewModels keep these types in saved state through kotlinx-serialization, so they must survive
  * the same encode/decode the system runs on process death.
  */
-@RunWith(RobolectricTestRunner::class)
-class SavedStateSerializationTest {
+class SavedStateSerializationTest : PlatformTest() {
 
     private val timestamp = LocalDateTime(2026, 3, 31, 21, 45, 10)
 

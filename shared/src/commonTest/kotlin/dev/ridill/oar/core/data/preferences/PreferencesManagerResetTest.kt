@@ -1,11 +1,12 @@
 package dev.ridill.oar.core.data.preferences
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.core.FileStorage
-import androidx.datastore.preferences.core.PreferencesFileSerializer
-import com.google.common.truth.Truth.assertThat
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import dev.ridill.oar.settings.domain.modal.AppTheme
 import dev.ridill.oar.settings.domain.repositoty.FatalBackupError
+import dev.ridill.oar.util.assertThat
+import kotlin.random.Random
+import kotlin.test.AfterTest
+import kotlin.test.Test
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,32 +14,27 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
-import org.junit.After
-import org.junit.Rule
-import org.junit.Test
-import org.junit.rules.TemporaryFolder
-import java.io.File
+import okio.FileSystem
+import okio.Path
 
 class PreferencesManagerResetTest {
 
-    @get:Rule
-    val tmp = TemporaryFolder()
+    private val directory: Path =
+        FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "oar-prefs-test-${Random.nextLong().toULong()}"
 
-    private val dataStoreScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val dataStoreScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
-    @After
+    @AfterTest
     fun tearDown() {
         dataStoreScope.cancel()
+        FileSystem.SYSTEM.deleteRecursively(directory)
     }
 
     private fun manager() = PreferencesManagerImpl(
-        DataStore.Builder(
-            storage = FileStorage(
-                serializer = PreferencesFileSerializer,
-                produceFile = { File(tmp.root, "prefs.preferences_pb") }
-            ),
-            context = dataStoreScope.coroutineContext
-        ).build()
+        PreferenceDataStoreFactory.createWithPath(
+            scope = dataStoreScope,
+            produceFile = { directory / "prefs.preferences_pb" }
+        )
     )
 
     @Test

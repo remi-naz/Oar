@@ -1,14 +1,10 @@
 package dev.ridill.oar.tags.data.repository
 
-import androidx.room.Room
-import androidx.test.core.app.ApplicationProvider
-import androidx.sqlite.driver.AndroidSQLiteDriver
-import dev.ridill.oar.core.data.db.addProvidedAutoMigrationSpecs
-import dev.ridill.oar.core.data.db.queryAllBlocking
-import com.google.common.truth.Truth.assertThat
 import dev.ridill.oar.core.data.db.FtsQueryFormatter
 import dev.ridill.oar.core.data.db.OarDatabase
-import dev.ridill.oar.core.data.service.JdkUnicodeNormalizer
+import dev.ridill.oar.core.data.db.inMemoryOarDatabase
+import dev.ridill.oar.core.data.db.queryAllBlocking
+import dev.ridill.oar.core.data.service.PlatformFormatting
 import dev.ridill.oar.core.domain.model.EntityIds
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.tags.data.local.TagPagedQueryBuilder
@@ -18,33 +14,26 @@ import dev.ridill.oar.tags.domain.util.EditDistance
 import dev.ridill.oar.tags.domain.util.FuzzyTagScorer
 import dev.ridill.oar.tags.domain.util.TextNormalizer
 import dev.ridill.oar.tags.domain.util.TrigramGenerator
+import dev.ridill.oar.util.PlatformTest
+import dev.ridill.oar.util.assertThat
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.junit.After
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
-@RunWith(RobolectricTestRunner::class)
-class TagsRepositoryFuzzySearchTest {
+class TagsRepositoryFuzzySearchTest : PlatformTest() {
 
     private lateinit var db: OarDatabase
     private lateinit var repository: TagsRepositoryImpl
 
-    @Before
+    @BeforeTest
     fun setUp() {
-        db = Room.inMemoryDatabaseBuilder(
-            ApplicationProvider.getApplicationContext(),
-            OarDatabase::class.java
-        ).setDriver(AndroidSQLiteDriver())
-            .addProvidedAutoMigrationSpecs()
-            .allowMainThreadQueries()
-            .build()
+        db = inMemoryOarDatabase()
 
-        val textNormalizer = TextNormalizer(JdkUnicodeNormalizer())
+        val textNormalizer = TextNormalizer(PlatformFormatting.unicodeNormalizer())
         repository = TagsRepositoryImpl(
             dao = db.tagsDao(),
             trigramDao = db.tagTrigramDao(),
@@ -57,7 +46,7 @@ class TagsRepositoryFuzzySearchTest {
         )
     }
 
-    @After
+    @AfterTest
     fun tearDown() {
         db.close()
     }
