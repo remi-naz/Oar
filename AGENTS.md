@@ -13,9 +13,9 @@ The four that are never negotiable:
   "Generated with" lines in commits, pull requests, issues, comments or code (`DEV-01`).
 - Never open, merge, close or comment on pull requests; that would need a `gh` login on the
   developer's machine, and the developer raises them (`AGENT-20`, `DEV-04`).
-- Push the work branch only after asking the developer. After a yes, push it with
-  `git push -u origin <branch>` and give the developer the link to create the pull request.
-  Never push `main`, force-push or rewrite pushed history unless the developer asks (`AGENT-26`,
-  `DEV-87`).
+- After committing, always push the work branch with `git push -u origin <branch>` and give the
+  developer the link to create the pull request. Do not ask in chat and wait for an answer first:
+  the tool permission prompt is the only approval needed. Never push `main`, force-push or rewrite
+  pushed history unless the developer asks (`AGENT-26`, `DEV-87`).
 - Changes to these documents need the developer's approval before they are committed
   (`AGENT-13`).

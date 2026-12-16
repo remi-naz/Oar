@@ -56,12 +56,13 @@ in `AGENT-20`. Agents cannot open pull requests: that would need a `gh` login on
 machine, and the developer raises them. An agent's work ends with a pushed branch and its link
 (`DEV-87`).
 
-**DEV-87** When the work is ready, an AI agent asks the developer before pushing it. After a yes,
-it pushes the work branch with `git push -u origin <branch>` and gives the developer the GitHub
-link to create the pull request, `https://github.com/remi-naz/Oar/compare/<base>...<branch>?expand=1`, so the
-code can be found on GitHub. Never push without asking. Never push `main`, force-push or rewrite
-pushed history unless the developer asks (`DEV-05`). Pushing does not change `DEV-04`: agents
-still never open, merge, close or comment on pull requests.
+**DEV-87** After committing, an AI agent always pushes the work branch with
+`git push -u origin <branch>`. It does not ask in chat and wait for an answer first: the tool
+permission prompt is the only approval needed. It then gives the developer the GitHub link to
+create the pull request, `https://github.com/remi-naz/Oar/compare/<base>...<branch>?expand=1`, so the
+code can be found on GitHub. Never push `main`, force-push or rewrite pushed history unless the
+developer asks (`DEV-05`). Pushing does not change `DEV-04`: agents still never open, merge,
+close or comment on pull requests.
 
 **DEV-05** Never push to `main` directly, never force-push a branch someone else is working on,
 and never rewrite history that has been pushed unless the developer asks. When the developer

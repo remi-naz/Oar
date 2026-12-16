@@ -69,8 +69,9 @@ All four are listed in `.gitignore`. Never commit them or print their contents (
 Read the full documents, but never miss these:
 
 1. No AI attribution anywhere: commits, PRs, issues, comments, code (`DEV-01`).
-2. Never open, merge or comment on pull requests; push the work branch only after asking, then
-   give the developer the link to create the pull request (`AGENT-20`, `AGENT-26`, `DEV-87`).
+2. Never open, merge or comment on pull requests; the developer raises them. After committing,
+   always push the work branch without asking in chat first, then give the developer the link to
+   create the pull request (`AGENT-20`, `AGENT-26`, `DEV-87`).
 3. A schema change needs a version bump, a migration, the schema JSON and a migration test. A
    missing migration silently wipes user data because of `fallbackToDestructiveMigration`
    (`DEV-40`, `DEV-41`).
@@ -134,8 +135,8 @@ Fragment (`ARCH-01`, `ARCH-50`); move something that stays in `app` into `shared
 that follow `DEV-07` and carry no AI attribution (`DEV-01`). Do not commit secrets, build output
 or local files such as `local.properties`.
 
-**AGENT-09** Never push to `main`, force-push, or rewrite pushed history (`DEV-05`). Push your
-work branch only after asking the developer and getting a yes (`AGENT-26`, `DEV-87`).
+**AGENT-09** Never push to `main`, force-push, or rewrite pushed history (`DEV-05`). After
+committing, always push your work branch (`AGENT-26`, `DEV-87`).
 
 **AGENT-10** Never change `versionCode` or `versionName` (`DEV-10`) or the CI workflows in
 `.github/` unless that is the task.
@@ -193,8 +194,7 @@ verify are stated plainly (`DEV-72`).
 work is done, tell the developer the branch is ready and give them:
 
 - the branch name and the commits on it,
-- whether the branch is pushed: after a push, the link to create the pull request (`AGENT-26`);
-  before one, the question asking whether to push,
+- the link to create the pull request for the pushed branch (`AGENT-26`),
 - what changed and why, with the main files,
 - any behaviour change the user will see,
 - any risk to stored data (database, DataStore, backups, WorkManager names, class names), or
@@ -208,12 +208,13 @@ work is done, tell the developer the branch is ready and give them:
 The developer raises the pull request: opening one would need a `gh` login on the developer's
 machine (`DEV-04`).
 
-**AGENT-26** When the work is ready, ask the developer before pushing (`DEV-87`). After a yes,
-push the work branch with `git push -u origin <branch>` and give the developer the link to create
-the pull request, `https://github.com/remi-naz/Oar/compare/<base>...<branch>?expand=1`, where `<base>` is
+**AGENT-26** After committing, always push the work branch with `git push -u origin <branch>`
+(`DEV-87`). Do not ask in chat and wait for an answer first: the tool permission prompt is the
+only approval needed. Then give the developer the link to create the pull request,
+`https://github.com/remi-naz/Oar/compare/<base>...<branch>?expand=1`, where `<base>` is
 the branch the pull request targets (`323-multiplatform-migration` for migration work,
-`DEV-03`). Never push without asking, and never push `main`, force-push or rewrite pushed history
-unless the developer asks (`AGENT-09`, `DEV-05`).
+`DEV-03`). Never open the pull request yourself (`AGENT-20`), and never push `main`, force-push or
+rewrite pushed history unless the developer asks (`AGENT-09`, `DEV-05`).
 
 ## 6. Communication
 
