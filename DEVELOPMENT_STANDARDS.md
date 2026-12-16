@@ -485,23 +485,28 @@ through `CrashlyticsManager`. Never swallow an exception silently.
 
 ## 12. Tests
 
-**DEV-62** Unit tests live in `app/src/test/java/dev/ridill/oar`, in the same package as the code
-under test, named `<ClassUnderTest>Test`. That includes tests for classes in `shared`: they run
-against `shared` through `app`'s dependency until the test migration phase moves them. A test
-that only needs `kotlin.test` and common APIs and must prove behaviour on every target (such as
-SQL on bundled SQLite, `KeysetCursorTest`) goes in `shared/src/commonTest/kotlin`. Instrumented
-tests that need a real device (the crypto managers) live in `app/src/androidTest`.
+**DEV-62** Unit tests live in the same package as the code under test, named
+`<ClassUnderTest>Test`. Tests of classes in `shared` go in `shared/src/commonTest/kotlin`, so they
+run on the Android host and the iOS simulator. A test of a platform-only class goes in
+`shared/src/androidHostTest/kotlin` or `shared/src/iosTest/kotlin` (such as
+`JdkCurrencyInfoProviderTest`). Tests of `app` code, `KoinGraphTest`, `OarDatabaseOpenTest` and the
+Room migration tests live in `app/src/test/java/dev/ridill/oar`. Instrumented tests that need a
+real device (the crypto managers) live in `app/src/androidTest`.
 
-**DEV-63** In `app/src/test`, use JUnit 4, Truth (`assertThat`), kotlinx-coroutines-test
-(`runTest`) and Robolectric (`@RunWith(RobolectricTestRunner::class)`) when Android classes or
-resource lookups are needed. Use `MainDispatcherRule` for anything that uses `viewModelScope`,
-and `DefaultTimeZoneRule` when a test depends on the time zone. In `shared/src/commonTest`, use
-`kotlin.test` only, with `BundledSQLiteDriver` for in-memory databases.
+**DEV-63** In `shared/src/commonTest`, use `kotlin.test` (`@Test`, `@BeforeTest`, `@AfterTest`)
+with the helpers in `dev.ridill.oar.util`: `assertThat` from `Assertions.kt` (a subset of Truth's
+API), `TestMainDispatcher` for anything that uses `viewModelScope`, `TestTimeZone` when a test
+depends on the time zone, and the `PlatformTest` base class when a test needs a `Context` on
+Android (Room's builder, Compose Resources lookups). Use `inMemoryOarDatabase()` from
+`DbTestSupport.kt`, on `BundledSQLiteDriver`, for databases, and `PlatformFormatting` for the
+formatting services. In `app/src/test`, use JUnit 4, Truth, kotlinx-coroutines-test and
+Robolectric (`@RunWith(RobolectricTestRunner::class)`) when Android classes are needed.
 
 **DEV-64** No mocking library. Use or extend the fakes in
-`app/src/test/java/dev/ridill/oar/fakes` (`FakeRepositories.kt`, `FakePreferences.kt`,
-`FakeWorkManagers.kt`, `FakeReminders.kt`, `FakeRemoteConfigService.kt`). New interfaces get a
-fake there when tests need one. Platform bindings that cannot run under Robolectric get a fake in
+`shared/src/commonTest/kotlin/dev/ridill/oar/fakes` (`FakeRepositories.kt`, `FakePreferences.kt`,
+`FakeWorkManagers.kt`, `FakeReminders.kt`). New interfaces get a fake there when tests need one.
+`FakeRemoteConfigService.kt` stays in `app/src/test/java/dev/ridill/oar/fakes` for
+`KoinGraphTest`. Platform bindings that cannot run under Robolectric get a fake in
 `KoinGraphTest`'s `platformFakes`.
 
 **DEV-65** Add tests with the change: unit tests for new logic in `domain/util`, repositories and

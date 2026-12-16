@@ -44,7 +44,7 @@ How to read this file:
 | Logging | Kermit, wrapped by `logI` / `logD` / `logW` / `logE` in `core/domain/util/LogUtil.kt` | `shared` API, writers in `app` |
 | Images and animation | Coil 3 (`coil-compose`, Ktor network fetcher in `app`), Compottie (Lottie JSON) | both |
 | Other | Keval (amount expressions), jBCrypt and argon2kt (backup crypto, `app`), biometric (`app`) | |
-| Tests | JUnit 4, Robolectric, Truth, kotlinx-coroutines-test, Room testing, Work testing, Ktor mock (`app`); `kotlin.test` with bundled SQLite (`shared/commonTest`) | |
+| Tests | `kotlin.test`, kotlinx-coroutines-test and bundled SQLite (`shared/commonTest`), Robolectric on the Android host (`shared/androidHostTest`); JUnit 4, Robolectric, Truth, Room testing, Work testing, Ktor mock (`app`) | |
 
 Toolchain: AGP 9 with built-in Kotlin, Kotlin 2.4, KSP 2.3, Gradle 9. Versions live in
 `gradle/libs.versions.toml`.
@@ -68,7 +68,9 @@ Source sets in `shared/src`:
 | `commonMain/composeResources` | `values/strings.xml` (strings and plurals), `drawable*/` (vector drawables, `ic_google` bitmaps), `font/` (Clash Grotesk), `files/` (Lottie JSON) |
 | `androidMain/kotlin` | JVM or Android implementations of shared interfaces (`Jdk*` services, `AndroidDatabaseCleaner`), Android `actual`s, `sharedAndroidModule` |
 | `iosMain/kotlin` | iOS `actual`s |
-| `commonTest/kotlin` | Tests that run on every target (`KeysetCursorTest`) |
+| `commonTest/kotlin` | Tests of shared code, run on the Android host and the iOS simulator; fakes and test helpers |
+| `androidHostTest/kotlin` | Android `actual`s of the test helpers (Robolectric base class) and JVM-only tests |
+| `iosTest/kotlin` | iOS `actual`s of the test helpers and tests of the iOS implementations |
 
 - Min SDK 29, target SDK 37, compile SDK 37.1, JVM 17 in both modules.
 - Flavours of `app` (dimension `env`): `internal` (application ID suffix `.internal`) and
@@ -253,8 +255,8 @@ exception: it is a domain type that holds a `StringResource`, because results an
 user-facing text (`ARCH-13`).
 
 **ARCH-17** Pure logic (date calculation, scoring, parsing) lives in `<feature>/domain/util` in
-`shared/commonMain` as classes with no platform dependencies, so it can be unit tested without
-Robolectric. Examples: `CycleDateCalculator`, `ScheduleDateCalculator`, `FuzzyTagScorer`,
+`shared/commonMain` as classes with no platform dependencies, so it can be unit tested in
+`commonTest` on every target. Examples: `CycleDateCalculator`, `ScheduleDateCalculator`, `FuzzyTagScorer`,
 `EditDistance`, `TrigramGenerator`, `TextNormalizer`.
 
 ### Presentation layer
@@ -800,9 +802,11 @@ approval. When one is fixed, remove it here in the same branch (`DEV-74`).
    resolves (`IosKoinGraphTest`), but nothing runs on a device. The Keychain, notifications and
    biometrics are tested only through seams, since simulator test binaries have no Keychain or
    notification permission. Firebase, sign-in and Drive backup are stand-ins on iOS.
-10. **Most tests of shared code run only on Android.** Tests of `shared` classes live in
-    `app/src/test` under Robolectric (`DEV-62`). `shared/src/commonTest` holds the formatting
-    contract tests and a few others; `shared/src/iosTest` covers the iOS implementations.
+10. **Migration tests run only on Android.** Tests of `shared` classes run on both platforms from
+    `shared/src/commonTest` (`DEV-62`), but the Room migration tests stay in `app/src/test`:
+    Room's Android test helper reads the schemas from instrumentation assets, which a library's
+    host tests lack, and on iOS `room-testing` 2.8.5 needs a newer
+    `kotlinx-serialization-json-okio`. See the Phase 15 section of `KMP_MIGRATION_PLAN.md`.
 11. **Previews of the moved composables are not checked.** Android Studio previews of composables
     in `shared` have not been tried since Phase 13; `shared` may need `ui-tooling` as a debug
     dependency.

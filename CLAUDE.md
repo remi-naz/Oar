@@ -245,11 +245,13 @@ done, say so.
   single-module Android app (Hilt, Android resources, no `shared` module) and its own version
   of these documents. Do not apply the patterns here to branches based on `main`, or `main`'s
   patterns here.
-- The migration runs in phases described in `KMP_MIGRATION_PLAN.md`. Phases 0-13 are done: the
+- The migration runs in phases described in `KMP_MIGRATION_PLAN.md`. Phases 0-15 are done: the
   domain, data, ViewModels and UI are in `shared/commonMain`, strings, drawables, the font and
-  Lottie files are in Compose Resources, and DI is Koin. Still to come: common abstractions for
-  permissions, Google sign-in, biometrics and notifications, moving the remaining `app` code,
-  iOS implementations of the platform services, moving tests to `commonTest`, and an iOS app.
+  Lottie files are in Compose Resources, DI is Koin, every platform service has an iOS
+  implementation, and the tests of shared code run on both platforms from `shared/commonTest`.
+  Still to come: common abstractions for permissions, Google sign-in, biometrics and
+  notifications, moving the remaining `app` code, the migration tests on both platforms, and an
+  iOS app.
   What stays in `app` and why is in `ARCHITECTURE.md` section 12.
 
 **AGENT-22** Migration work follows `KMP_MIGRATION_PLAN.md`: one branch and one pull request per
