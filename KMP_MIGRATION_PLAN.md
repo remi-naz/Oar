@@ -142,8 +142,9 @@ convention is preserved.
   - Done: Coil 3.7.0 with `coil-network-ktor3`, Compottie 2.4.0. Animation JSON is still read from
     `res/raw`. `GoogleSignInButton` keeps the Play Services `SignInButton` as Android-only UI for now;
     replace it with a Compose button when the onboarding sign-in page moves to shared code.
-- Material icons (`material-icons-extended`) still works in CMP but is deprecated for new versions;
-  decide later whether to vendor the icons.
+- Material icons (`material-icons-extended`) still works in CMP but is deprecated for new versions.
+  - Decided: vendor the icons. #366 replaced them with vector drawables and removed the
+    dependency; the icons now live in Compose Resources (`DEV-38`).
 
 ### Phase 10: Module split, scaffold `shared` and move the domain layer (staged commits, 1 PR)
 
@@ -591,4 +592,5 @@ Phase 6 (Room) and Phase 3 (dates) touch the same DB files, so do not run them c
 ## Open questions
 1. Phase 6: `RoomRawQuery` vs fixed `@Query` for keyset pagination. Needs a spike.
 2. Is a one-way DB format/backup compatibility guarantee needed between Android versions? (Assumed yes.)
-3. Keep `material-icons-extended` or vendor icons?
+3. Keep `material-icons-extended` or vendor icons? Decided: vendored as drawables in #366, the
+   dependency is removed (`DEV-38`).
