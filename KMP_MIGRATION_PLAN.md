@@ -99,6 +99,10 @@ convention is preserved.
   paged-query builders (`KeysetPagedQuery`, `*PagedQueryBuilder`, `*Dao`) need a design: KMP Room
   supports `@RawQuery` only with `RoomRawQuery`, so either migrate to that or move to
   fixed `@Query` variants. Investigate before committing to one.
+  - Decided: `RoomRawQuery`. Every keyset `*PagedQueryBuilder` builds one through
+    `KeysetPagedQuery` for an `@RawQuery` DAO method, FTS matching included, and Paging 3 loads
+    through `KeysetPagingSource`. `KeysetCursorTest` checks the seek logic on every target
+    (adr/0006, `ARCH-64`).
 - Switch Android to the **SQLite Driver API** (`BundledSQLiteDriver`) and `SQLiteConnection`-based
   migrations (`Migration` using `SQLiteConnection`, not `SupportSQLiteDatabase`). Verify the 4 FTS
   entities and the trigram/archive migrations (`TagTrigramMigrationTest`, `FolderArchiveMigrationTest`)
@@ -590,7 +594,8 @@ actual Gradle conversion (`androidApp` + `shared` modules, iOS host app).
 Phase 6 (Room) and Phase 3 (dates) touch the same DB files, so do not run them concurrently.
 
 ## Open questions
-1. Phase 6: `RoomRawQuery` vs fixed `@Query` for keyset pagination. Needs a spike.
+1. Phase 6: `RoomRawQuery` vs fixed `@Query` for keyset pagination? Decided: `RoomRawQuery`
+   (Phase 6, adr/0006, `ARCH-64`).
 2. Is a one-way DB format/backup compatibility guarantee needed between Android versions? (Assumed yes.)
 3. Keep `material-icons-extended` or vendor icons? Decided: vendored as drawables in #366, the
    dependency is removed (`DEV-38`).
