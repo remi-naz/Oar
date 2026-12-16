@@ -129,7 +129,6 @@
     <string name="error_invalid_folder_name">Please enter a valid name</string>
     <string name="error_biometric_hw_unavailable">Biometric features are currently unavailable</string>
     <string name="error_biometric_auth_failed">Authentication failed</string>
-    <string name="biometric_or_screen_lock_prompt_message">Use your biometric or screen lock to continue</string>
     <string name="error_passwords_do_not_match">Passwords do not match</string>
     <string name="error_incorrect_existing_encryption_password">Current password Incorrect</string>
     <string name="error_schedule_not_found">Schedule not found</string>
@@ -682,11 +681,14 @@
     <string name="cd_view_statistics">View Statistics</string>
     <string name="cd_toggle_excluded">Toggle excluded transactions</string>
 
-    <!-- iOS reminder notifications. Same text as Android's copies in app/src/main/res, which the
-         Android notification helpers still read -->
+    <!-- iOS notifications and the unlock prompt. Same text as Android's copies in
+         app/src/main/res, which the Android notification helpers and biometric prompt still read -->
     <string name="schedule_reminder">Schedule Reminder</string>
     <string name="you_have_a_payment_of_amount_due_today">You have a payment of %1$s due today</string>
     <string name="pile_reminder_notification_title">Pile Reminder</string>
     <string name="pile_reminder_time_to_add_amount_to_pile">Time to add %1$s to "%2$s"</string>
     <string name="pile_reminder_amount_auto_added_to_pile">%1$s was auto-added to "%2$s"</string>
+    <string name="cycle_completed">Cycle Completed</string>
+    <string name="cycle_summary">Your cycle was completed with an aggregate %1$s of %2$s</string>
+    <string name="biometric_or_screen_lock_prompt_message">Use your biometric or screen lock to continue</string>
 </resources>

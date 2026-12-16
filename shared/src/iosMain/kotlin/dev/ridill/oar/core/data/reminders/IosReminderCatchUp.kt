@@ -1,16 +1,25 @@
 package dev.ridill.oar.core.data.reminders
 
+import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleSummary
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
+import dev.ridill.oar.core.data.notification.LocalNotificationScheduler
+import dev.ridill.oar.core.data.notification.NotificationText
 import dev.ridill.oar.core.domain.model.Result
+import dev.ridill.oar.core.domain.service.NumberFormatter
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.logW
+import dev.ridill.oar.core.ui.resources.labelRes
 import dev.ridill.oar.moneyPiles.data.local.MoneyPileDao
 import dev.ridill.oar.moneyPiles.data.toMoneyPileDetails
 import dev.ridill.oar.moneyPiles.domain.model.MoneyPileDetails
 import dev.ridill.oar.moneyPiles.domain.repository.PileReminderRepository
 import dev.ridill.oar.schedules.domain.repository.SchedulesRepository
+import dev.ridill.oar.shared.resources.Res
+import dev.ridill.oar.shared.resources.cycle_completed
+import dev.ridill.oar.shared.resources.cycle_summary
 import kotlinx.datetime.LocalDateTime
+import org.jetbrains.compose.resources.getString
 
 /**
  * What Android's receivers and workers do in the background, done on iOS when the app starts or
@@ -21,13 +30,26 @@ internal class IosReminderCatchUp(
     private val cycleRepo: BudgetCycleRepository,
     private val schedulesRepo: SchedulesRepository,
     private val pileReminderRepo: PileReminderRepository,
-    private val pileDao: MoneyPileDao
+    private val pileDao: MoneyPileDao,
+    private val notifications: LocalNotificationScheduler,
+    private val numberFormatter: NumberFormatter
 ) {
 
-    /** Completes the active cycle if its end date has passed, as `CycleCatchUpWorker` does. */
+    /**
+     * Completes the active cycle if its end date has passed and notifies with its summary, as
+     * `CycleCatchUpWorker` does.
+     */
     suspend fun completeOverdueCycle() {
         when (val result = cycleRepo.completeOverdueCycleIfAny()) {
-            is Result.Success -> logI(TAG) { "Overdue cycle completed = ${result.data != null}" }
+            is Result.Success -> {
+                logI(TAG) { "Overdue cycle completed = ${result.data != null}" }
+                result.data?.let { summary ->
+                    notifications.showNow(CYCLE_COMPLETED_NOTIFICATION_ID) {
+                        cycleCompletedNotificationText(summary, numberFormatter)
+                    }
+                }
+            }
+
             is Result.Error -> logW(TAG) { "Cycle catch-up failed: ${result.error}" }
         }
     }
@@ -55,6 +77,22 @@ internal class IosReminderCatchUp(
         const val TAG = "IosReminderCatchUp"
     }
 }
+
+/** One identifier for every cycle, so a newer summary replaces an older one that was not read. */
+internal const val CYCLE_COMPLETED_NOTIFICATION_ID = "cycle_completed"
+
+/** The text Android's `postCycleCompleted` shows for a completed cycle. */
+internal suspend fun cycleCompletedNotificationText(
+    summary: BudgetCycleSummary,
+    numberFormatter: NumberFormatter
+): NotificationText = NotificationText(
+    title = getString(Res.string.cycle_completed),
+    body = getString(
+        Res.string.cycle_summary,
+        getString(summary.aggregateType.labelRes),
+        numberFormatter.currency(summary.aggregateAmount, summary.currency)
+    )
+)
 
 /** The open piles whose reminder is due at [now], each with its next reminder counted from [now]. */
 internal fun duePileReminders(

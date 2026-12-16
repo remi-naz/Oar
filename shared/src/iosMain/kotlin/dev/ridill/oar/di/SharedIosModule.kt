@@ -114,7 +114,7 @@ internal val sharedIosModule = module {
     factory<ScheduleReminder> { IosScheduleReminder(get()) }
     factory<PileReminder> { IosPileReminder(get(), get()) }
     factory<CycleManager> { IosCycleManager() }
-    factory { IosReminderCatchUp(get(), get(), get(), get()) }
+    factory { IosReminderCatchUp(get(), get(), get(), get(), get(), get()) }
     single<AppInitWorkManager> {
         IosAppInitWorkManager(
             currencyRepo = get(),
