@@ -514,6 +514,71 @@ foreground, and asks for notification permission), Firebase on iOS, Google sign-
 with Argon2, the cycle completion notification, hiding the backup UI on iOS, log files on iOS, and
 checking the Keychain, notifications and biometrics on a device.
 
+### Phase 15: Common tests (staged commits, 1 PR)
+
+Branch `360-kmp-phase-15-common-tests` (issue #360, the tests half; the iOS host app and CI are
+still to come). Moves the unit tests of `shared` classes from `app/src/test` into `shared`, so they
+run on the Android host JVM and the iOS simulator through `./gradlew :shared:allTests`.
+
+**Decisions.**
+
+| Area | Choice | Why |
+|---|---|---|
+| Assertions | `util/Assertions.kt`: the subset of Truth's `assertThat` the tests use, built on `kotlin.test` | Truth is JVM only; the moved tests keep their assertions word for word |
+| Time zone | `TestTimeZone.set/reset` replaces `DefaultTimeZoneRule`. JVM: default `TimeZone` and `Locale`; iOS: `TZ` and `NSTimeZone.resetSystemTimeZone()` | kotlinx-datetime reads those on each platform |
+| Main dispatcher | `TestMainDispatcher.set/reset` replaces `MainDispatcherRule` | No JUnit rules in common code |
+| Android `Context` | `PlatformTest` base class: Robolectric on the host (`@RunWith` is inherited), nothing on iOS. `androidHostTest` gains Robolectric and AndroidX Test, both already used by `app`, and includes Android resources | Room's Android builder and Compose Resources need a `Context` |
+| Database | `inMemoryOarDatabase()` on the bundled driver with the provided specs; `platformDatabaseCleaner()` is `AndroidDatabaseCleaner` or `SqliteDatabaseCleaner` | `DEV-63`; the data reset test now also covers the iOS cleaner |
+| Formatters | `PlatformFormatting` in `en-US` where tests used the `Jdk*` classes | The same tests check the iOS formatters |
+| DataStore | `PreferenceDataStoreFactory.createWithPath` on an okio temp directory | Same as iOS; no JVM `File` |
+| Fakes | `commonTest/fakes`; `FakeRemoteConfigService` stays in `app` for `KoinGraphTest` | |
+
+**Moved to `commonTest`.** `CycleDateCalculatorTest`, `ScheduleDateCalculatorTest`,
+`ScheduleDateCalculatorBoundaryTest`, `LogRedactorTest`, `CurrencyTest`, `EditDistanceTest`,
+`FuzzyTagScorerTest`, `TextNormalizerTest`, `TrigramGeneratorTest`, `SchedulePagedQueryBuilderTest`,
+`StatisticsCardMapperTest`, `AppAutoLockIntervalTest`, `DateTimeConverterTest`, `SqliteDateTimeTest`,
+`DateUtilTest`, `PrettyDateAgoTest`, `SettingsViewModelLogoutTest`, `AddEditTransactionViewModelTest`,
+`DataResetRepositoryImplTest`, `PileLinkedNoteTextTest`, `SavedStateSerializationTest`,
+`PreferencesManagerResetTest`, `TagsRepositoryFuzzySearchTest`, `PileFundMovementRepositoryImplTest`.
+`JdkCurrencyInfoProviderTest` moved to `androidHostTest`.
+
+**Still in `app`.** `KoinGraphTest` and `OarDatabaseOpenTest` (the app's Koin graph and database
+builder), `FileLogWriterTest`, `GDriveApiTest`, `AppLockDeadlineTest` and `ImageLoaderTest` (they test
+`app` code), the crypto instrumented tests, and the three migration tests (`LegacyMigrationsTest`,
+`FolderArchiveMigrationTest`, `TagTrigramMigrationTest`) with `DbTestSupport.kt`. The migration tests
+could not move yet:
+- Android host: Room's Android `MigrationTestHelper` reads the schema JSON from instrumentation
+  assets, and `shared` is a library with no debug variant to add `shared/schemas` as test assets
+  (adding them to `androidMain` would ship them in the app). The JVM `room-testing-jvm` helper reads
+  from a path but fails against `room-runtime-android` (`NoSuchMethodError` on a
+  `DatabaseConfiguration` constructor).
+- iOS: `room-testing` 2.8.5 works with a schema path, but its `room-migration` needs
+  `kotlinx-serialization-json-okio` 1.8.1, which does not link against our serialization 1.13.0
+  (`IrLinkageError`); aligning it means adding that library at 1.13.0.
+
+In `app` they keep running on the production `AndroidSQLiteDriver`.
+
+**Persisted data.** None changed: no schema, migration, DataStore file or key, backup format, work
+name or class name. Test code only, plus test dependencies in `shared`.
+
+**Behaviour changes.** None. Two tests changed how they set up, not what they check:
+the repository tests run on the bundled driver instead of `AndroidSQLiteDriver` on the Android host,
+and `PreferencesManagerResetTest` uses an okio-backed DataStore instead of a JVM `FileStorage`.
+
+**Commit order.**
+1. Pure logic tests and the assertion shim.
+2. `TestTimeZone` and the date and converter tests.
+3. `PlatformTest`, `TestMainDispatcher`, the database helpers, the fakes, the ViewModel tests and
+   `DataResetRepositoryImplTest`.
+4. The resource, saved state, DataStore and remaining repository tests.
+5. This section.
+
+**What changed from the plan.** The migration tests stay in `app` (see above).
+
+**Left for later.** The migration tests on both platforms (needs either a way to give the library's
+host tests the schema assets, or an aligned `kotlinx-serialization-json-okio` for iOS plus a host
+helper that links), the iOS host app, and CI that runs `:shared:allTests`.
+
 ### Deferred (decide after base is ready)
 Firebase (Auth, Crashlytics, Remote Config, Messaging), Google sign-in/Credentials, biometrics,
 notifications/alarms/boot receivers on iOS, test migration (Robolectric to common tests), and the
