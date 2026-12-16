@@ -33,9 +33,13 @@ kotlin {
         }
     }
 
-    // Compile-only for now: building for iOS proves commonMain uses no JVM-only API
-    iosArm64()
-    iosSimulatorArm64()
+    // A static framework for the iOS host app; linking it proves every iOS actual and binding exists
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "Shared"
+            isStatic = true
+        }
+    }
 
     compilerOptions {
         // Same opt-ins as app, for the moved ViewModels and UI
@@ -92,6 +96,10 @@ kotlin {
             implementation(libs.androidx.room.paging)
             implementation(libs.androidx.sqlite.core)
             implementation(libs.androidx.datastore.preferences.core)
+        }
+        iosMain.dependencies {
+            // Room's driver on iOS: the same SQLite build and FTS4 support on every iOS version
+            implementation(libs.androidx.sqlite.bundled)
         }
         androidMain.dependencies {
             // WindowCompat for the status bar appearance

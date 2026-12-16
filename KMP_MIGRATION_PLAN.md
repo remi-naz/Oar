@@ -436,7 +436,83 @@ and the pile wave need a device spot-check.
 **Left for later.** `OnboardingScreen` and the permission and sign-in composables need common
 abstractions (permissions, Google sign-in) before they can move. The `*NavEntries` files need the same
 for launchers and `Context`. Android Studio previews of the moved composables are not checked yet;
-the Android target may need `ui-tooling` as a debug dependency. The iOS `actual`s for the formatting services are still to come.
+the Android target may need `ui-tooling` as a debug dependency. The iOS `actual`s for the formatting services came in Phase 14.
+
+### Phase 14: iOS platform implementations (staged commits, 1 PR)
+
+Branch `359-kmp-phase-14-ios-platform-implementations` (issue #359). Gives every platform service
+that `app` binds on Android an iOS implementation in `shared/iosMain`, so the whole shared graph,
+ViewModels included, resolves on iOS. There is still no iOS app: the framework links and the iOS
+simulator tests run, nothing more.
+
+**Decisions.**
+
+| Area | iOS implementation | Why |
+|---|---|---|
+| Formatting (`CurrencyInfoProvider`, `NumberFormatter`, `DateFormatter`, `UnicodeNormalizer`) | Foundation formatters (ICU), Gregorian calendar, UTC on both ends | Android devices format through ICU too, so iOS matches devices |
+| Database | `buildIosOarDatabase()`, `BundledSQLiteDriver`, `Application Support/Oar.db`; builder config shared through `configureOarDatabase()` | One place for migrations, specs and fallback |
+| Clearing the database | `SqliteDatabaseCleaner` in `commonMain` | Room has no `clearAllTables()` outside Android |
+| DataStore | `PreferenceDataStoreFactory.createWithPath`, `Application Support/datastore/<name>.preferences_pb` | Same file and key names as Android |
+| Backup encryption store | Same format as Android, key in the Keychain | See crypto |
+| `KeystoreCryptoManager` | Keychain P-256 key (`WhenUnlockedThisDeviceOnly`), ECIES with AES-GCM; the returned IV is empty | iOS has no symmetric key in the Secure Enclave; ECIES carries its own IV |
+| Biometrics and app lock | `IosBiometricAuthenticator` (`LAContext`), `IosAppLockScheduler` (monotonic clock in `NSUserDefaults`) | The UI that calls them is still in `app` |
+| Connectivity | `IosConnectivityObserver` (`NWPathMonitor`); `ConnectivityObserver` moved to `commonMain` | |
+| Schedule and pile reminders | Local notifications with calendar triggers, applied in order by `LocalNotificationScheduler` | No alarms on iOS; the trigger keeps the local wall time |
+| Cycle completion, missed reminders | `IosReminderCatchUp`, run by `IosAppInitWorkManager` when the app starts or comes to the foreground | iOS runs no app code when a notification fires or the device boots |
+| `AppInitWorkManager` | Runs each job inline on the application scope, one at a time | No WorkManager; the work is short |
+| Crashlytics | Logs through Kermit | Firebase on iOS needs the host app |
+| Remote Config | Firebase's unfetched values (empty URLs, deletion off) | Same reason |
+| Auth, Drive backup, password crypto, log export | Signed out; backup finds nothing; password crypto and log export throw `NotSupportedOnIosException` | Need Google Sign-In from Swift and Argon2 with the same ciphertext; their own phase |
+| Koin | `sharedIosModule` and `oarIosModules`; public `initOarKoin()` and `onOarAppForeground()` for Swift | Everything else `internal` (`DEV-89`) |
+
+**ICU differences.** The formatting contract tests in `commonTest` run on the JVM and on iOS. Where
+the desktop JDK and ICU disagree, the test states both:
+
+| Case | JDK (host tests) | ICU (iOS, Android devices) |
+|---|---|---|
+| INR in `en-IN` | `₹1,234,567.89` | `₹12,34,567.89` |
+| KWD in `en-US` | `KWD1.5` | `KWD 1.5` (no-break space) |
+| Medium date, short time | `Jun 30, 2026, 10:30` | `Jun 30, 2026 at 10:30` |
+
+Currency fraction digits come from ICU on iOS, as on Android devices, not from the JDK table.
+
+**Persisted data.** Android: no Room schema, migration, DataStore file or key, backup format,
+WorkManager name or class name changed. `buildOarDatabase` now calls `configureOarDatabase()`, which
+holds the same migrations, auto-migration spec, callback and destructive fallback as before; the
+migration tests, `OarDatabaseOpenTest` and `KoinGraphTest` pass. iOS uses the Android file and key
+names; Keychain items use the service tag `dev.ridill.oar.keystore.<alias>`; app lock uses the
+`NSUserDefaults` key `app_lock_timer.deadline_monotonic_nanos`; notifications use the identifiers
+`schedule_reminder_<id>` and `pile_reminder_<id>`.
+
+**Behaviour changes.** None on Android. Compose Resources gain the five reminder notification
+strings (Android still reads its `app/res` copies) and `error_feature_not_supported_on_device`.
+
+**Commit order.**
+1. Link `shared` as a static iOS framework.
+2. iOS formatting services and the common contract tests.
+3. Shared database builder config, iOS database, `SqliteDatabaseCleaner`.
+4. iOS DataStore and connectivity.
+5. Keychain crypto, biometrics and app lock.
+6. Reminders and the launch catch-up.
+7. Stand-ins for the services not built yet.
+8. `sharedIosModule`, the Swift entry points and `IosKoinGraphTest`.
+9. This section and `ARCHITECTURE.md`.
+
+**What changed from the plan.**
+- Fraction digits come from ICU rather than the JDK table, to match Android devices.
+- `KeystoreCryptoManager` uses ECIES, so its IV is empty, and has a `PrivateKeyStore` seam: test
+  binaries have no Keychain (`errSecNotAvailable`), so the tests use an in-memory key store. Keychain
+  storage itself is not verified until there is a host app.
+- `BiometricAuthenticator` is a new interface used only on iOS for now.
+- `SqliteDatabaseCleaner` lives in `commonMain`, not `iosMain`; Android keeps `AndroidDatabaseCleaner`.
+- iOS has no cycle completion notification yet: the cycle is completed on launch without one.
+- The backup UI is not hidden on iOS yet; sign-in and backup fail with the "not available" message.
+- New code follows `DEV-89`: everything is `internal` except the two Swift entry points.
+
+**Left for later.** The iOS host app (it calls `initOarKoin()` once and `onOarAppForeground()` on each
+foreground, and asks for notification permission), Firebase on iOS, Google sign-in and Drive backup
+with Argon2, the cycle completion notification, hiding the backup UI on iOS, log files on iOS, and
+checking the Keychain, notifications and biometrics on a device.
 
 ### Deferred (decide after base is ready)
 Firebase (Auth, Crashlytics, Remote Config, Messaging), Google sign-in/Credentials, biometrics,

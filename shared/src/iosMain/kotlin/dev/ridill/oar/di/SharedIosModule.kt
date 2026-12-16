@@ -1,0 +1,145 @@
+package dev.ridill.oar.di
+
+import dev.ridill.oar.account.data.repository.SignedOutAuthRepository
+import dev.ridill.oar.account.domain.repository.AuthRepository
+import dev.ridill.oar.budgetCycles.data.cycleManager.IosCycleManager
+import dev.ridill.oar.budgetCycles.domain.cycleManager.CycleManager
+import dev.ridill.oar.core.data.crashlytics.LoggingCrashlyticsManager
+import dev.ridill.oar.core.data.crypto.IosKeystoreCryptoManager
+import dev.ridill.oar.core.data.crypto.UnsupportedPasswordBasedCryptoManager
+import dev.ridill.oar.core.data.db.DatabaseCleaner
+import dev.ridill.oar.core.data.db.SqliteDatabaseCleaner
+import dev.ridill.oar.core.data.db.TagTrigramBackfillSpec
+import dev.ridill.oar.core.data.db.buildIosOarDatabase
+import dev.ridill.oar.core.data.logging.UnsupportedLogExporter
+import dev.ridill.oar.core.data.notification.LocalNotificationCenter
+import dev.ridill.oar.core.data.notification.LocalNotificationScheduler
+import dev.ridill.oar.core.data.notification.UserNotificationCenter
+import dev.ridill.oar.core.data.preferences.PreferencesManager
+import dev.ridill.oar.core.data.preferences.animPreferences.AnimPreferencesManager
+import dev.ridill.oar.core.data.preferences.backupEncryption.buildIosBackupEncryptionDataStore
+import dev.ridill.oar.core.data.preferences.buildIosPreferencesDataStore
+import dev.ridill.oar.core.data.reminders.IosReminderCatchUp
+import dev.ridill.oar.core.data.remoteConfig.DefaultRemoteConfigService
+import dev.ridill.oar.core.data.service.IosBiometricAuthenticator
+import dev.ridill.oar.core.data.service.IosCurrencyInfoProvider
+import dev.ridill.oar.core.data.service.IosDateFormatter
+import dev.ridill.oar.core.data.service.IosNumberFormatter
+import dev.ridill.oar.core.data.service.IosUnicodeNormalizer
+import dev.ridill.oar.core.data.service.NoOpReceiverService
+import dev.ridill.oar.core.data.util.ConnectivityObserver
+import dev.ridill.oar.core.data.util.IosConnectivityObserver
+import dev.ridill.oar.core.domain.crashlytics.CrashlyticsManager
+import dev.ridill.oar.core.domain.crypto.KeystoreCryptoManager
+import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
+import dev.ridill.oar.core.domain.logging.LogExporter
+import dev.ridill.oar.core.domain.remoteConfig.RemoteConfigService
+import dev.ridill.oar.core.domain.service.BiometricAuthenticator
+import dev.ridill.oar.core.domain.service.CurrencyInfoProvider
+import dev.ridill.oar.core.domain.service.DateFormatter
+import dev.ridill.oar.core.domain.service.NumberFormatter
+import dev.ridill.oar.core.domain.service.ReceiverService
+import dev.ridill.oar.core.domain.service.UnicodeNormalizer
+import dev.ridill.oar.core.domain.util.logE
+import dev.ridill.oar.moneyPiles.data.pileReminder.IosPileReminder
+import dev.ridill.oar.moneyPiles.domain.pileReminder.PileReminder
+import dev.ridill.oar.schedules.data.scheduleReminder.IosScheduleReminder
+import dev.ridill.oar.schedules.domain.scheduleReminder.ScheduleReminder
+import dev.ridill.oar.settings.data.appInit.IosAppInitWorkManager
+import dev.ridill.oar.settings.data.appLock.IosAppLockScheduler
+import dev.ridill.oar.settings.data.backup.UnsupportedBackupRepository
+import dev.ridill.oar.settings.data.backup.UnsupportedBackupWorkManager
+import dev.ridill.oar.settings.domain.appInit.AppInitWorkManager
+import dev.ridill.oar.settings.domain.appLock.AppLockScheduler
+import dev.ridill.oar.settings.domain.backup.BackupWorkManager
+import dev.ridill.oar.settings.domain.repositoty.BackupRepository
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.serialization.json.Json
+import org.koin.dsl.module
+
+/**
+ * iOS implementations of what `app` binds on Android, so the shared modules resolve on iOS. The
+ * same qualifiers and scopes as Android: one database, one DataStore per file, one application
+ * scope.
+ */
+internal val sharedIosModule = module {
+    single { buildIosOarDatabase(TagTrigramBackfillSpec(get())) }
+
+    single(OarQualifier.AppPreferences) { buildIosPreferencesDataStore(PreferencesManager.NAME) }
+    single(OarQualifier.AnimPreferences) { buildIosPreferencesDataStore(AnimPreferencesManager.NAME) }
+    single(OarQualifier.BackupEncryptionPreferences) {
+        buildIosBackupEncryptionDataStore(keystoreCryptoManager = get())
+    }
+
+    factory<CoroutineDispatcher>(OarQualifier.DefaultDispatcher) { Dispatchers.Default }
+
+    // Single so every injection site shares one process-wide scope. Never cancelled.
+    single(OarQualifier.ApplicationScope) {
+        val crashlyticsManager: CrashlyticsManager = get()
+        CoroutineScope(
+            SupervisorJob() + get<CoroutineDispatcher>(OarQualifier.DefaultDispatcher) +
+                CoroutineExceptionHandler { _, throwable ->
+                    logE(throwable) { "Uncaught exception in application scope" }
+                    crashlyticsManager.recordError(throwable)
+                }
+        )
+    }
+
+    single {
+        Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+        }
+    }
+
+    // Lambdas, not singleOf: the formatters' locale parameters have defaults Koin can't supply
+    single<CurrencyInfoProvider> { IosCurrencyInfoProvider() }
+    single<NumberFormatter> { IosNumberFormatter(get()) }
+    single<DateFormatter> { IosDateFormatter() }
+    factory<UnicodeNormalizer> { IosUnicodeNormalizer() }
+    factory<DatabaseCleaner> { SqliteDatabaseCleaner(get()) }
+
+    factory<ConnectivityObserver> { IosConnectivityObserver() }
+    factory<KeystoreCryptoManager> { IosKeystoreCryptoManager() }
+    factory<BiometricAuthenticator> { IosBiometricAuthenticator() }
+    factory<AppLockScheduler> { IosAppLockScheduler() }
+
+    factory<LocalNotificationCenter> { UserNotificationCenter() }
+    // Single so every reminder change goes through one ordered queue
+    single { LocalNotificationScheduler(get(), get(OarQualifier.ApplicationScope)) }
+    factory<ScheduleReminder> { IosScheduleReminder(get()) }
+    factory<PileReminder> { IosPileReminder(get(), get()) }
+    factory<CycleManager> { IosCycleManager() }
+    factory { IosReminderCatchUp(get(), get(), get(), get()) }
+    single<AppInitWorkManager> {
+        IosAppInitWorkManager(
+            currencyRepo = get(),
+            cycleRepo = get(),
+            catchUp = get(),
+            applicationScope = get(OarQualifier.ApplicationScope)
+        )
+    }
+
+    // Not built for iOS yet: see each class
+    factory<CrashlyticsManager> { LoggingCrashlyticsManager() }
+    factory<RemoteConfigService> { DefaultRemoteConfigService() }
+    factory<AuthRepository> { SignedOutAuthRepository() }
+    factory<BackupRepository> { UnsupportedBackupRepository() }
+    factory<BackupWorkManager> { UnsupportedBackupWorkManager() }
+    factory<PasswordBasedCryptoManager> { UnsupportedPasswordBasedCryptoManager() }
+    factory<PasswordBasedCryptoManager>(OarQualifier.Argon2CryptoManager) { UnsupportedPasswordBasedCryptoManager() }
+    factory<LogExporter> { UnsupportedLogExporter() }
+    factory<ReceiverService> { NoOpReceiverService() }
+}
+
+/** Every Koin module on iOS, for [initOarKoin] and the graph test. */
+internal val oarIosModules = listOf(
+    sharedModule,
+    sharedDataModule,
+    sharedViewModelModule,
+    sharedIosModule,
+)

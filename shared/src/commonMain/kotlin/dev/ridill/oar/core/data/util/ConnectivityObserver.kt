@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
 
-internal interface ConnectivityObserver {
+interface ConnectivityObserver {
 
     fun getConnectivityStatus(): Flow<ConnectivityStatus>
 
@@ -14,7 +14,7 @@ internal interface ConnectivityObserver {
             .distinctUntilChanged()
 }
 
-internal enum class ConnectivityStatus {
+enum class ConnectivityStatus {
     CONNECTED,
     LOSING,
     LOST,
