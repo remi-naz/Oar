@@ -1,7 +1,6 @@
 package dev.ridill.oar.settings.presentation.settings
 
 import androidx.lifecycle.SavedStateHandle
-import com.google.common.truth.Truth.assertThat
 import dev.ridill.oar.core.domain.model.DataError
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.model.UiText
@@ -10,18 +9,29 @@ import dev.ridill.oar.fakes.FakeAuthRepository
 import dev.ridill.oar.fakes.FakeBackupSettingsRepository
 import dev.ridill.oar.fakes.FakeDataResetRepository
 import dev.ridill.oar.fakes.FakeSettingsRepository
-import dev.ridill.oar.util.MainDispatcherRule
+import dev.ridill.oar.util.TestMainDispatcher
+import dev.ridill.oar.util.assertThat
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
-import org.junit.Rule
-import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelLogoutTest {
 
-    @get:Rule
-    val mainDispatcherRule = MainDispatcherRule()
+    private val mainDispatcher = TestMainDispatcher()
+
+    @BeforeTest
+    fun setUp() {
+        mainDispatcher.set()
+    }
+
+    @AfterTest
+    fun tearDown() {
+        mainDispatcher.reset()
+    }
 
     private val authRepo = FakeAuthRepository()
     private var signOutsBeforeClear: Int? = null
@@ -46,7 +56,7 @@ class SettingsViewModelLogoutTest {
     )
 
     @Test
-    fun logoutClick_opensChoiceDialog_withoutSigningOut() = runTest(mainDispatcherRule.testDispatcher) {
+    fun logoutClick_opensChoiceDialog_withoutSigningOut() = runTest(mainDispatcher.testDispatcher) {
         val vm = viewModel()
         backgroundScope.launch { vm.state.collect {} }
 
@@ -57,7 +67,7 @@ class SettingsViewModelLogoutTest {
     }
 
     @Test
-    fun dismiss_closesDialog() = runTest(mainDispatcherRule.testDispatcher) {
+    fun dismiss_closesDialog() = runTest(mainDispatcher.testDispatcher) {
         val vm = viewModel()
         backgroundScope.launch { vm.state.collect {} }
 
@@ -69,7 +79,7 @@ class SettingsViewModelLogoutTest {
     }
 
     @Test
-    fun keepData_signsOutAndDoesNotClear() = runTest(mainDispatcherRule.testDispatcher) {
+    fun keepData_signsOutAndDoesNotClear() = runTest(mainDispatcher.testDispatcher) {
         val vm = viewModel()
         backgroundScope.launch { vm.state.collect {} }
         val events = mutableListOf<SettingsViewModel.SettingsEvent>()
@@ -85,7 +95,7 @@ class SettingsViewModelLogoutTest {
     }
 
     @Test
-    fun clearDataClick_opensConfirmation_withoutClearing() = runTest(mainDispatcherRule.testDispatcher) {
+    fun clearDataClick_opensConfirmation_withoutClearing() = runTest(mainDispatcher.testDispatcher) {
         val vm = viewModel()
         backgroundScope.launch { vm.state.collect {} }
 
@@ -97,7 +107,7 @@ class SettingsViewModelLogoutTest {
     }
 
     @Test
-    fun confirmClear_signsOutThenClears() = runTest(mainDispatcherRule.testDispatcher) {
+    fun confirmClear_signsOutThenClears() = runTest(mainDispatcher.testDispatcher) {
         val vm = viewModel()
         backgroundScope.launch { vm.state.collect {} }
         val events = mutableListOf<SettingsViewModel.SettingsEvent>()
@@ -113,7 +123,7 @@ class SettingsViewModelLogoutTest {
     }
 
     @Test
-    fun confirmClear_signOutFails_keepsData() = runTest(mainDispatcherRule.testDispatcher) {
+    fun confirmClear_signOutFails_keepsData() = runTest(mainDispatcher.testDispatcher) {
         authRepo.signOutResult = signOutError()
         val vm = viewModel()
         backgroundScope.launch { vm.state.collect {} }
@@ -124,12 +134,12 @@ class SettingsViewModelLogoutTest {
 
         assertThat(dataResetRepo.clearCount).isEqualTo(0)
         assertThat(events).hasSize(1)
-        assertThat(events.single()).isInstanceOf(SettingsViewModel.SettingsEvent.ShowUiMessage::class.java)
+        assertThat(events.single()).isInstanceOf(SettingsViewModel.SettingsEvent.ShowUiMessage::class)
         assertThat(vm.state.value.isClearingLocalData).isFalse()
     }
 
     @Test
-    fun confirmClear_clearThrows_reportsErrorAndResetsProgress() = runTest(mainDispatcherRule.testDispatcher) {
+    fun confirmClear_clearThrows_reportsErrorAndResetsProgress() = runTest(mainDispatcher.testDispatcher) {
         dataResetRepo.failure = IllegalStateException("boom")
         val vm = viewModel()
         backgroundScope.launch { vm.state.collect {} }
@@ -139,7 +149,7 @@ class SettingsViewModelLogoutTest {
         vm.onLogoutClearDataConfirm()
 
         assertThat(events).hasSize(1)
-        assertThat(events.single()).isInstanceOf(SettingsViewModel.SettingsEvent.ShowUiMessage::class.java)
+        assertThat(events.single()).isInstanceOf(SettingsViewModel.SettingsEvent.ShowUiMessage::class)
         assertThat(vm.state.value.isClearingLocalData).isFalse()
     }
 }

@@ -25,7 +25,10 @@ kotlin {
             jvmTarget.set(JvmTarget.JVM_17)
         }
 
-        withHostTest {}
+        // Android resources for Robolectric: Compose Resources strings are Android assets
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
 
         // Packages the Compose Resources (strings) as Android assets
         androidResources {
@@ -113,6 +116,9 @@ kotlin {
         // Host tests run on the desktop JVM, which needs the JVM artifact's desktop native library
         getByName("androidHostTest").dependencies {
             implementation(libs.androidx.sqlite.bundled.jvm)
+            // PlatformTest: Robolectric gives common tests a Context on the host JVM
+            implementation(libs.robolectric)
+            implementation(libs.androidx.junit)
         }
     }
 }

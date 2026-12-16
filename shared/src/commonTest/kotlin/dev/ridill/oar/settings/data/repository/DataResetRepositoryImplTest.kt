@@ -1,14 +1,10 @@
 package dev.ridill.oar.settings.data.repository
 
-import androidx.room.Room
-import androidx.test.core.app.ApplicationProvider
-import androidx.sqlite.driver.AndroidSQLiteDriver
-import dev.ridill.oar.core.data.db.AndroidDatabaseCleaner
-import dev.ridill.oar.core.data.db.addProvidedAutoMigrationSpecs
-import dev.ridill.oar.core.data.db.queryAllBlocking
-import com.google.common.truth.Truth.assertThat
 import dev.ridill.oar.budgetCycles.data.local.entity.BudgetCycleEntity
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.data.db.inMemoryOarDatabase
+import dev.ridill.oar.core.data.db.platformDatabaseCleaner
+import dev.ridill.oar.core.data.db.queryAllBlocking
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.model.FundMovement
 import dev.ridill.oar.fakes.FakeAppInitWorkManager
@@ -26,17 +22,16 @@ import dev.ridill.oar.moneyPiles.domain.model.PileReminderBehavior
 import dev.ridill.oar.moneyPiles.domain.model.PileReminderCadence
 import dev.ridill.oar.schedules.data.local.entity.ScheduleEntity
 import dev.ridill.oar.schedules.domain.model.ScheduleRepetition
+import dev.ridill.oar.util.PlatformTest
+import dev.ridill.oar.util.assertThat
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import org.junit.After
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
-@RunWith(RobolectricTestRunner::class)
-class DataResetRepositoryImplTest {
+class DataResetRepositoryImplTest : PlatformTest() {
 
     private lateinit var db: OarDatabase
 
@@ -57,19 +52,13 @@ class DataResetRepositoryImplTest {
 
     private lateinit var repo: DataResetRepositoryImpl
 
-    @Before
+    @BeforeTest
     fun setUp() {
-        db = Room.inMemoryDatabaseBuilder(
-            ApplicationProvider.getApplicationContext(),
-            OarDatabase::class.java
-        ).setDriver(AndroidSQLiteDriver())
-            .addProvidedAutoMigrationSpecs()
-            .allowMainThreadQueries()
-            .build()
+        db = inMemoryOarDatabase()
 
         repo = DataResetRepositoryImpl(
             database = db,
-            databaseCleaner = AndroidDatabaseCleaner(db),
+            databaseCleaner = platformDatabaseCleaner(db),
             preferencesManager = preferencesManager,
             backupEncryptionPreferencesManager = backupEncryptionPreferences,
             backupRepository = backupRepository,
@@ -81,7 +70,7 @@ class DataResetRepositoryImplTest {
         )
     }
 
-    @After
+    @AfterTest
     fun tearDown() {
         db.close()
     }
@@ -214,7 +203,7 @@ class DataResetRepositoryImplTest {
 
         val result = runCatching { repo.clearAllLocalData() }
 
-        assertThat(result.exceptionOrNull()).isInstanceOf(IllegalStateException::class.java)
+        assertThat(result.exceptionOrNull()).isInstanceOf(IllegalStateException::class)
         assertThat(appInitWorkManager.calls).isEmpty()
         assertThat(preferencesManager.resetCount).isEqualTo(0)
     }

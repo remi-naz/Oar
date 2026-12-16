@@ -2,7 +2,6 @@ package dev.ridill.oar.transactions.presentation.addEditTransaction
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
-import com.google.common.truth.Truth.assertThat
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleConfig
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleEntry
 import dev.ridill.oar.budgetCycles.domain.model.BudgetCycleError
@@ -12,9 +11,7 @@ import dev.ridill.oar.budgetCycles.domain.model.CycleHistoryEntry
 import dev.ridill.oar.budgetCycles.domain.model.CycleSelector
 import dev.ridill.oar.budgetCycles.domain.model.CycleStartDay
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
-import dev.ridill.oar.core.data.service.JdkCurrencyInfoProvider
-import dev.ridill.oar.core.data.service.JdkDateFormatter
-import dev.ridill.oar.core.data.service.JdkNumberFormatter
+import dev.ridill.oar.core.data.service.PlatformFormatting
 import dev.ridill.oar.core.domain.model.Currency
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.service.ExpEvalService
@@ -22,27 +19,36 @@ import dev.ridill.oar.core.domain.util.EventBus
 import dev.ridill.oar.core.ui.navigation.AddEditTransactionRoute
 import dev.ridill.oar.transactions.domain.model.Transaction
 import dev.ridill.oar.transactions.domain.repository.AddEditTransactionRepository
-import dev.ridill.oar.util.MainDispatcherRule
+import dev.ridill.oar.util.PlatformTest
+import dev.ridill.oar.util.TestMainDispatcher
+import dev.ridill.oar.util.assertThat
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.YearMonth
-import org.junit.Rule
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class)
-class AddEditTransactionViewModelTest {
+class AddEditTransactionViewModelTest : PlatformTest() {
 
-    @get:Rule
-    val mainDispatcherRule = MainDispatcherRule()
+    private val mainDispatcher = TestMainDispatcher()
+
+    @BeforeTest
+    fun setUp() {
+        mainDispatcher.set()
+    }
+
+    @AfterTest
+    fun tearDown() {
+        mainDispatcher.reset()
+    }
 
     private val transactionRepo = FakeAddEditTransactionRepository()
-    private val numberFormatter = JdkNumberFormatter(JdkCurrencyInfoProvider())
+    private val numberFormatter = PlatformFormatting.numberFormatter("en-US")
 
     private fun viewModel() = AddEditTransactionViewModel(
         route = AddEditTransactionRoute(),
@@ -51,13 +57,13 @@ class AddEditTransactionViewModelTest {
         transactionRepo = transactionRepo,
         evalService = ExpEvalService(),
         eventBus = EventBus(),
-        currencyInfo = JdkCurrencyInfoProvider(),
+        currencyInfo = PlatformFormatting.currencyInfoProvider(),
         numberFormatter = numberFormatter,
-        dateFormatter = JdkDateFormatter()
+        dateFormatter = PlatformFormatting.dateFormatter("en-US")
     )
 
     @Test
-    fun recommendedAmountClick_fillsAmountField() = runTest(mainDispatcherRule.testDispatcher) {
+    fun recommendedAmountClick_fillsAmountField() = runTest(mainDispatcher.testDispatcher) {
         val vm = viewModel()
         backgroundScope.launch { vm.state.collect {} }
 
@@ -68,7 +74,7 @@ class AddEditTransactionViewModelTest {
     }
 
     @Test
-    fun recommendedAmountClick_replacesTypedAmount() = runTest(mainDispatcherRule.testDispatcher) {
+    fun recommendedAmountClick_replacesTypedAmount() = runTest(mainDispatcher.testDispatcher) {
         val vm = viewModel()
         backgroundScope.launch { vm.state.collect {} }
 
@@ -80,7 +86,7 @@ class AddEditTransactionViewModelTest {
     }
 
     @Test
-    fun recommendedAmountClick_thenSave_persistsAmount() = runTest(mainDispatcherRule.testDispatcher) {
+    fun recommendedAmountClick_thenSave_persistsAmount() = runTest(mainDispatcher.testDispatcher) {
         val vm = viewModel()
         backgroundScope.launch { vm.state.collect {} }
         backgroundScope.launch { vm.events.collect {} }
