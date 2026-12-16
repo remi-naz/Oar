@@ -23,7 +23,11 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-internal class OarViewModel(
+/**
+ * App-wide state for the root screen: theme, onboarding, app lock and the currency in use.
+ * Public for the Android activity and the iOS entry point.
+ */
+class OarViewModel internal constructor(
     private val preferencesManager: PreferencesManager,
     private val receiverService: ReceiverService,
     private val appLockScheduler: AppLockScheduler,
