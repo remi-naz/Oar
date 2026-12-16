@@ -11,10 +11,10 @@ cites the ID, and the rule wins if the two ever differ.
 | Library | Where | Used for |
 |---|---|---|
 | JUnit 4 (`junit` 4.13.2) | `app` unit tests | Test runner, `@Test`, `@Before`, `@Rule`, `TemporaryFolder` |
-| Truth (`com.google.truth` 1.4.5) | `app` unit and instrumented tests | `assertThat(...)` |
-| Robolectric 4.18.1 | `app` unit tests | Android classes on the JVM (`Context`, Room's Android driver, `SavedState`, Compose Resources lookups) |
+| Truth (`com.google.truth` 1.4.5) | `app` unit and instrumented tests | `assertThat(...)`; `shared` tests use the same API from `util/Assertions.kt` |
+| Robolectric 4.18.1 | `app` unit tests, `shared` `androidHostTest` | Android classes on the JVM (`Context`, Room's Android builder, Compose Resources lookups) |
 | kotlinx-coroutines-test | `app` unit tests, `shared` `commonTest` | `runTest`, `TestDispatcher`, `Dispatchers.setMain` |
-| AndroidX Test (`androidx.test.ext:junit`) | `app` unit and instrumented tests | `ApplicationProvider.getApplicationContext()` |
+| AndroidX Test (`androidx.test.ext:junit`) | `app` unit and instrumented tests, `shared` `androidHostTest` | `ApplicationProvider.getApplicationContext()` |
 | Room testing (`room-testing`) | `app` unit tests | `MigrationTestHelper` for migration tests |
 | WorkManager testing (`work-testing`) | `app` unit tests | `KoinGraphTest` builds every worker through `KoinWorkerFactory` |
 | Ktor client mock (`ktor-client-mock`) | `app` unit tests | `MockEngine` for `GDriveApiTest` |
@@ -31,17 +31,17 @@ that is not already in the project.
 
 | Kind of test | Location | Runner |
 |---|---|---|
-| Unit tests of `app` and `shared` code (logic, ViewModels, repositories, DataStore, DI, saved state, migrations) | `app/src/test/java/dev/ridill/oar/<same package as the code>` | JUnit 4, Robolectric when Android is needed |
-| Shared fakes | `app/src/test/java/dev/ridill/oar/fakes/` | |
-| Test rules | `app/src/test/java/dev/ridill/oar/util/` (`MainDispatcherRule`, `DefaultTimeZoneRule`) | |
-| Database test helpers | `app/src/test/java/dev/ridill/oar/core/data/db/DbTestSupport.kt` | |
-| Common tests that must pass on every target | `shared/src/commonTest/kotlin/dev/ridill/oar/...` (today only `KeysetCursorTest`) | `kotlin.test`, Android host JVM and iOS simulator |
+| Unit tests of `shared` code (logic, ViewModels, repositories, DataStore, saved state, resources) | `shared/src/commonTest/kotlin/dev/ridill/oar/<same package as the code>` | `kotlin.test`, Android host JVM (Robolectric through `PlatformTest`) and iOS simulator |
+| Tests of one platform's implementation | `shared/src/androidHostTest/kotlin/...`, `shared/src/iosTest/kotlin/...` | |
+| Shared fakes | `shared/src/commonTest/kotlin/dev/ridill/oar/fakes/` | |
+| Test helpers | `shared/src/commonTest/kotlin/dev/ridill/oar/util/` (`Assertions.kt`, `TestMainDispatcher`, `TestTimeZone`, `PlatformTest`) and `core/data/db/DbTestSupport.kt` | |
+| Unit tests of `app` code, `KoinGraphTest`, `OarDatabaseOpenTest`, the Room migration tests | `app/src/test/java/dev/ridill/oar/<same package as the code>` | JUnit 4, Truth, Robolectric when Android is needed |
+| Migration test helpers | `app/src/test/java/dev/ridill/oar/core/data/db/DbTestSupport.kt` | |
 | Instrumented tests (Android Keystore, argon2 native library) | `app/src/androidTest/java/dev/ridill/oar/core/data/crypto/` | AndroidJUnitRunner on a device |
 
 Test classes are named `<ClassUnderTest>Test`, or `<ClassUnderTest><Topic>Test` when one class has
 several focused files (`SettingsViewModelLogoutTest`, `ScheduleDateCalculatorBoundaryTest`)
-(`DEV-62`). Tests of `shared` classes live in `app/src/test` until the test migration phase of
-`KMP_MIGRATION_PLAN.md` moves them; see `ARCHITECTURE.md` section 13, item 10.
+(`DEV-62`). The migration tests stay in `app` for now; see `ARCHITECTURE.md` section 13, item 10.
 
 ## 3. Commands
 
@@ -80,21 +80,21 @@ Each template is taken from a real test. Copy the real file next to it when you 
 
 ### 4.1 Pure business logic
 
-From `app/src/test/java/dev/ridill/oar/tags/domain/util/EditDistanceTest.kt`. No runner, no
-Android, one behaviour per test, named `subject_condition_result` style.
+From `shared/src/commonTest/kotlin/dev/ridill/oar/tags/domain/util/EditDistanceTest.kt`. No
+runner, no Android, one behaviour per test, named `subject_condition_result` style.
 
 ```kotlin
 package dev.ridill.oar.tags.domain.util
 
-import com.google.common.truth.Truth.assertThat
-import org.junit.Before
-import org.junit.Test
+import dev.ridill.oar.util.assertThat
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 
 class EditDistanceTest {
 
     private lateinit var editDistance: EditDistance
 
-    @Before
+    @BeforeTest
     fun setUp() {
         editDistance = EditDistance()
     }
@@ -112,21 +112,31 @@ class EditDistanceTest {
 ```
 
 Date and cycle logic also needs month-end, leap-day and time-zone cases (`DEV-66`); see
-`CycleDateCalculatorTest`, `ScheduleDateCalculatorBoundaryTest` and `DefaultTimeZoneRule`.
+`CycleDateCalculatorTest`, `ScheduleDateCalculatorBoundaryTest`, and `DateTimeConverterTest` for
+`TestTimeZone.set(...)` in `@BeforeTest` and `TestTimeZone.reset()` in `@AfterTest`.
 
 ### 4.2 ViewModels
 
-From `app/src/test/java/dev/ridill/oar/settings/presentation/settings/SettingsViewModelLogoutTest.kt`.
+From `shared/src/commonTest/kotlin/dev/ridill/oar/settings/presentation/settings/SettingsViewModelLogoutTest.kt`.
 Build the ViewModel directly with fakes, a real `EventBus` and `SavedStateHandle()`; replace
-`Dispatchers.Main` with `MainDispatcherRule`; keep `state` hot by collecting it in
+`Dispatchers.Main` with `TestMainDispatcher`; keep `state` hot by collecting it in
 `backgroundScope`; collect `events` into a list.
 
 ```kotlin
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelLogoutTest {
 
-    @get:Rule
-    val mainDispatcherRule = MainDispatcherRule()
+    private val mainDispatcher = TestMainDispatcher()
+
+    @BeforeTest
+    fun setUp() {
+        mainDispatcher.set()
+    }
+
+    @AfterTest
+    fun tearDown() {
+        mainDispatcher.reset()
+    }
 
     private val authRepo = FakeAuthRepository()
     private val dataResetRepo = FakeDataResetRepository()
@@ -142,7 +152,7 @@ class SettingsViewModelLogoutTest {
     )
 
     @Test
-    fun confirmClear_clearThrows_reportsErrorAndResetsProgress() = runTest(mainDispatcherRule.testDispatcher) {
+    fun confirmClear_clearThrows_reportsErrorAndResetsProgress() = runTest(mainDispatcher.testDispatcher) {
         dataResetRepo.failure = IllegalStateException("boom")
         val vm = viewModel()
         backgroundScope.launch { vm.state.collect {} }
@@ -158,14 +168,14 @@ class SettingsViewModelLogoutTest {
 ```
 
 A ViewModel that formats amounts or dates, or reads Compose Resources, also needs
-`@RunWith(RobolectricTestRunner::class)` and the real `JdkCurrencyInfoProvider`,
-`JdkNumberFormatter` and `JdkDateFormatter`; see `AddEditTransactionViewModelTest`. A ViewModel
+to extend `PlatformTest` and the platform's formatters from `PlatformFormatting`
+(`PlatformFormatting.numberFormatter("en-US")`); see `AddEditTransactionViewModelTest`. A ViewModel
 with a route takes the route as a constructor parameter; pass a route value in the test as
 `KoinGraphTest` does.
 
 ### 4.3 Fakes
 
-From `app/src/test/java/dev/ridill/oar/fakes/FakeRepositories.kt`. A fake implements the
+From `shared/src/commonTest/kotlin/dev/ridill/oar/fakes/FakeRepositories.kt`. A fake implements the
 interface, counts calls, lets the test inject a failure, and can call back so a test can check
 the order of side effects.
 
@@ -187,41 +197,36 @@ class FakeDataResetRepository(
 }
 ```
 
-Put a new fake in the matching file under `fakes/` (`FakeRepositories.kt`, `FakePreferences.kt`,
-`FakeWorkManagers.kt`, `FakeReminders.kt`, `FakeRemoteConfigService.kt`) (`DEV-64`).
+Put a new fake in the matching file under `shared/src/commonTest/.../fakes/` (`FakeRepositories.kt`,
+`FakePreferences.kt`, `FakeWorkManagers.kt`, `FakeReminders.kt`). `FakeRemoteConfigService.kt`
+stays in `app` for `KoinGraphTest` (`DEV-64`).
 
 ### 4.4 Repositories against the real database
 
-From `app/src/test/java/dev/ridill/oar/settings/data/repository/DataResetRepositoryImplTest.kt`.
-Use an in-memory `OarDatabase` on the same driver as the app, with the provided auto-migration
-specs, and fakes for everything that is not the database.
+From `shared/src/commonTest/kotlin/dev/ridill/oar/settings/data/repository/DataResetRepositoryImplTest.kt`.
+Extend `PlatformTest` (Room's Android builder needs a `Context`), use `inMemoryOarDatabase()` from
+`DbTestSupport.kt` (bundled SQLite with the provided auto-migration specs), and fakes for
+everything that is not the database.
 
 ```kotlin
-@RunWith(RobolectricTestRunner::class)
-class DataResetRepositoryImplTest {
+class DataResetRepositoryImplTest : PlatformTest() {
 
     private lateinit var db: OarDatabase
     private lateinit var repo: DataResetRepositoryImpl
 
-    @Before
+    @BeforeTest
     fun setUp() {
-        db = Room.inMemoryDatabaseBuilder(
-            ApplicationProvider.getApplicationContext(),
-            OarDatabase::class.java
-        ).setDriver(AndroidSQLiteDriver())
-            .addProvidedAutoMigrationSpecs()
-            .allowMainThreadQueries()
-            .build()
+        db = inMemoryOarDatabase()
 
         repo = DataResetRepositoryImpl(
             database = db,
-            databaseCleaner = AndroidDatabaseCleaner(db),
+            databaseCleaner = platformDatabaseCleaner(db),
             preferencesManager = FakePreferencesManager(),
             // ... other fakes
         )
     }
 
-    @After
+    @AfterTest
     fun tearDown() {
         db.close()
     }
@@ -234,31 +239,29 @@ with a driver.
 
 ### 4.5 Settings storage (DataStore)
 
-From `app/src/test/java/dev/ridill/oar/core/data/preferences/PreferencesManagerResetTest.kt`.
-Build a real `DataStore` on a file in a `TemporaryFolder`, wrap it in the real manager, and cancel
-its scope after the test.
+From `shared/src/commonTest/kotlin/dev/ridill/oar/core/data/preferences/PreferencesManagerResetTest.kt`.
+Build a real `DataStore` on a file in an okio temporary directory, wrap it in the real manager,
+and cancel its scope and delete the directory after the test.
 
 ```kotlin
 class PreferencesManagerResetTest {
 
-    @get:Rule
-    val tmp = TemporaryFolder()
+    private val directory: Path =
+        FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "oar-prefs-test-${Random.nextLong().toULong()}"
 
-    private val dataStoreScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val dataStoreScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
-    @After
+    @AfterTest
     fun tearDown() {
         dataStoreScope.cancel()
+        FileSystem.SYSTEM.deleteRecursively(directory)
     }
 
     private fun manager() = PreferencesManagerImpl(
-        DataStore.Builder(
-            storage = FileStorage(
-                serializer = PreferencesFileSerializer,
-                produceFile = { File(tmp.root, "prefs.preferences_pb") }
-            ),
-            context = dataStoreScope.coroutineContext
-        ).build()
+        PreferenceDataStoreFactory.createWithPath(
+            scope = dataStoreScope,
+            produceFile = { directory / "prefs.preferences_pb" }
+        )
     )
 
     @Test
@@ -317,13 +320,12 @@ Koin graph, which catches a provided auto-migration spec missing from the builde
 
 ### 4.7 Navigation keys and saved state
 
-From `app/src/test/java/dev/ridill/oar/core/ui/util/SavedStateSerializationTest.kt`. Every type
+From `shared/src/commonTest/kotlin/dev/ridill/oar/core/ui/util/SavedStateSerializationTest.kt`. Every type
 kept in saved state, including route keys and `UiText`, must survive the encode and decode the
 system runs on process death (`ARCH-22`, `DEV-49`).
 
 ```kotlin
-@RunWith(RobolectricTestRunner::class)
-class SavedStateSerializationTest {
+class SavedStateSerializationTest : PlatformTest() {
 
     @Test
     fun uiText_roundTrips() {
@@ -411,3 +413,4 @@ never make real network calls (`DEV-68`).
 - Backup and restore (`BackupService`, `BackupRepositoryImpl`) have no end-to-end test; check them
   on a device (`DEV-71`).
 - The crypto managers are tested only as instrumented tests on a device.
+- The Room migration tests run only on Android, in `app` (`ARCHITECTURE.md` section 13, item 10).
