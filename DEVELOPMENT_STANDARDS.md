@@ -40,7 +40,8 @@ messages, pull request titles or descriptions, issues, review comments, code com
 ## 2. Branches, commits and pull requests
 
 **DEV-02** The developer owns branches. Create, switch, rename, rebase or delete a branch only
-when the developer asks. Branch names are `<issue number>-<short-slug>` (for example
+when the developer asks; the rebase of an agent's own work branch in `DEV-87` is allowed without
+asking. Branch names are `<issue number>-<short-slug>` (for example
 `173-statistics`, or `358-kmp-phase-13-move-viewmodels-and-ui-to-shared` for a migration phase)
 or `<type>/<short-slug>` when there is no issue (for example `refactor/tags-fuzzy-search`).
 
@@ -58,17 +59,25 @@ machine, and the developer raises them. An agent's work ends with a pushed branc
 
 **DEV-87** After committing, an AI agent always pushes the work branch with
 `git push -u origin <branch>`. It does not ask in chat and wait for an answer first: the tool
-permission prompt is the only approval needed. It then gives the developer the GitHub link to
-create the pull request, `https://github.com/remi-naz/Oar/compare/<base>...<branch>?expand=1`, so the
-code can be found on GitHub. Never push `main`, force-push or rewrite pushed history unless the
-developer asks (`DEV-05`). Pushing does not change `DEV-04`: agents still never open, merge,
+permission prompt is the only approval needed. Before giving the link, it runs `git fetch origin`
+and rebases the work branch onto `origin/<base>`, the branch the pull request targets (`main`
+unless the developer names another; `323-multiplatform-migration` for migration work, `DEV-03`).
+It resolves conflicts only when the right result is clear, then rebuilds and re-runs the checks
+in `DEV-69`; otherwise it runs `git rebase --abort` and reports the conflicting files instead of
+the link. If the branch was already pushed, it pushes the rebased branch with
+`git push --force-with-lease`. It then gives the developer the GitHub link to create the pull
+request, `https://github.com/remi-naz/Oar/compare/<base>...<branch>?expand=1`, so the code can
+be found on GitHub. That is the only force-push allowed: only on the agent's own work branch,
+only after this rebase, only with `--force-with-lease`. Never use plain `--force`, and never push
+`main` (`DEV-05`). Pushing does not change `DEV-04`: agents still never open, merge,
 close or comment on pull requests.
 
 **DEV-05** Never push to `main` directly, never force-push a branch someone else is working on,
 and never rewrite history that has been pushed unless the developer asks. When the developer
 asks for a rewrite of a shared branch (for example rebasing `323-multiplatform-migration` onto
 `main`), keep a backup branch of the old tip, push with `--force-with-lease`, and confirm with the
-developer right before the push.
+developer right before the push. The one exception is `DEV-87`: an agent may push its own work
+branch with `--force-with-lease` after rebasing it onto the target; never plain `--force`.
 
 **DEV-06** Make staged commits: each commit is one logical step, builds on its own and passes the
 unit tests and the import check (`DEV-69`), so it can be reviewed and reverted alone. Do not mix

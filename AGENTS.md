@@ -15,7 +15,10 @@ The four that are never negotiable:
   developer's machine, and the developer raises them (`AGENT-20`, `DEV-04`).
 - After committing, always push the work branch with `git push -u origin <branch>` and give the
   developer the link to create the pull request. Do not ask in chat and wait for an answer first:
-  the tool permission prompt is the only approval needed. Never push `main`, force-push or rewrite
-  pushed history unless the developer asks (`AGENT-26`, `DEV-87`).
+  the tool permission prompt is the only approval needed. Before giving the link, run
+  `git fetch origin` and rebase onto `origin/<base>`; if the conflicts are not clear-cut, run
+  `git rebase --abort` and report the conflicting files instead. The only force-push allowed is
+  `git push --force-with-lease` of your own rebased work branch; never plain `--force`, never push
+  `main` (`AGENT-26`, `DEV-87`).
 - Changes to these documents need the developer's approval before they are committed
   (`AGENT-13`).

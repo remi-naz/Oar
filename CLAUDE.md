@@ -70,8 +70,9 @@ Read the full documents, but never miss these:
 
 1. No AI attribution anywhere: commits, PRs, issues, comments, code (`DEV-01`).
 2. Never open, merge or comment on pull requests; the developer raises them. After committing,
-   always push the work branch without asking in chat first, then give the developer the link to
-   create the pull request (`AGENT-20`, `AGENT-26`, `DEV-87`).
+   always push the work branch without asking in chat first, rebase it onto the target, then give
+   the developer the link to create the pull request; `--force-with-lease` on your own branch
+   after that rebase is the only force-push (`AGENT-20`, `AGENT-26`, `DEV-87`).
 3. A schema change needs a version bump, a migration, the schema JSON and a migration test. A
    missing migration silently wipes user data because of `fallbackToDestructiveMigration`
    (`DEV-40`, `DEV-41`).
@@ -135,8 +136,9 @@ Fragment (`ARCH-01`, `ARCH-50`); move something that stays in `app` into `shared
 that follow `DEV-07` and carry no AI attribution (`DEV-01`). Do not commit secrets, build output
 or local files such as `local.properties`.
 
-**AGENT-09** Never push to `main`, force-push, or rewrite pushed history (`DEV-05`). After
-committing, always push your work branch (`AGENT-26`, `DEV-87`).
+**AGENT-09** Never push to `main`, never force-push except with `--force-with-lease` on your own
+work branch after the rebase in `AGENT-26`, and never rewrite pushed history otherwise
+(`DEV-05`). After committing, always push your work branch (`AGENT-26`, `DEV-87`).
 
 **AGENT-10** Never change `versionCode` or `versionName` (`DEV-10`) or the CI workflows in
 `.github/` unless that is the task.
@@ -194,7 +196,8 @@ verify are stated plainly (`DEV-72`).
 work is done, tell the developer the branch is ready and give them:
 
 - the branch name and the commits on it,
-- the link to create the pull request for the pushed branch (`AGENT-26`),
+- the link to create the pull request for the pushed, rebased branch, or the conflicting files if
+  the rebase was aborted (`AGENT-26`),
 - what changed and why, with the main files,
 - any behaviour change the user will see,
 - any risk to stored data (database, DataStore, backups, WorkManager names, class names), or
@@ -210,11 +213,17 @@ machine (`DEV-04`).
 
 **AGENT-26** After committing, always push the work branch with `git push -u origin <branch>`
 (`DEV-87`). Do not ask in chat and wait for an answer first: the tool permission prompt is the
-only approval needed. Then give the developer the link to create the pull request,
-`https://github.com/remi-naz/Oar/compare/<base>...<branch>?expand=1`, where `<base>` is
-the branch the pull request targets (`323-multiplatform-migration` for migration work,
-`DEV-03`). Never open the pull request yourself (`AGENT-20`), and never push `main`, force-push or
-rewrite pushed history unless the developer asks (`AGENT-09`, `DEV-05`).
+only approval needed. Before you give the link, run `git fetch origin` and rebase the work
+branch onto `origin/<base>`, the branch the pull request targets (`main` unless the developer
+names another; `323-multiplatform-migration` for migration work, `DEV-03`). Resolve conflicts
+only when the right result is clear, then rebuild and re-run the checks in `DEV-69`; otherwise
+run `git rebase --abort` and report the conflicting files instead of the link. If the branch was
+already pushed, push the rebased branch with `git push --force-with-lease`. Then give the
+developer the link to create the pull request,
+`https://github.com/remi-naz/Oar/compare/<base>...<branch>?expand=1`. Never open the pull
+request yourself (`AGENT-20`). That is the only force-push allowed: only on your own work
+branch, only after this rebase, only with `--force-with-lease`. Never use plain `--force`, and
+never push `main` (`AGENT-09`, `DEV-05`).
 
 ## 6. Communication
 
