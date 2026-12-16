@@ -129,6 +129,7 @@
     <string name="error_invalid_folder_name">Please enter a valid name</string>
     <string name="error_biometric_hw_unavailable">Biometric features are currently unavailable</string>
     <string name="error_biometric_auth_failed">Authentication failed</string>
+    <string name="biometric_or_screen_lock_prompt_message">Use your biometric or screen lock to continue</string>
     <string name="error_passwords_do_not_match">Passwords do not match</string>
     <string name="error_incorrect_existing_encryption_password">Current password Incorrect</string>
     <string name="error_schedule_not_found">Schedule not found</string>
