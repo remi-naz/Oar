@@ -6,6 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		0A0000000000000000000011 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0A0000000000000000000021 /* FirebaseCore */; };
+		0A0000000000000000000012 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 0A0000000000000000000022 /* FirebaseCrashlytics */; };
+		0A0000000000000000000013 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 0A0000000000000000000023 /* FirebaseRemoteConfig */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		0A0000000000000000000001 /* Oar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Oar.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +29,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0A0000000000000000000011 /* FirebaseCore in Frameworks */,
+				0A0000000000000000000012 /* FirebaseCrashlytics in Frameworks */,
+				0A0000000000000000000013 /* FirebaseRemoteConfig in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -56,6 +65,7 @@
 				0A0000000000000000000008 /* Sources */,
 				0A0000000000000000000003 /* Frameworks */,
 				0A0000000000000000000009 /* Resources */,
+				0A0000000000000000000014 /* Upload Crashlytics Symbols */,
 			);
 			buildRules = (
 			);
@@ -65,6 +75,11 @@
 				0A0000000000000000000002 /* iosApp */,
 			);
 			name = iosApp;
+			packageProductDependencies = (
+				0A0000000000000000000021 /* FirebaseCore */,
+				0A0000000000000000000022 /* FirebaseCrashlytics */,
+				0A0000000000000000000023 /* FirebaseRemoteConfig */,
+			);
 			productName = iosApp;
 			productReference = 0A0000000000000000000001 /* Oar.app */;
 			productType = "com.apple.product-type.application";
@@ -88,6 +103,9 @@
 			);
 			mainGroup = 0A0000000000000000000004;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				0A0000000000000000000020 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 0A0000000000000000000005 /* Products */;
 			projectDirPath = "";
@@ -127,6 +145,29 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+		};
+		0A0000000000000000000014 /* Upload Crashlytics Symbols */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+			);
+			name = "Upload Crashlytics Symbols";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Uploads dSYMs to Crashlytics for release builds that have the Firebase configuration.\nif [ \"$CONFIGURATION\" != \"Release\" ] || [ ! -f \"$SRCROOT/iosApp/GoogleService-Info.plist\" ]; then\n  echo \"Skipping Crashlytics symbol upload\"\n  exit 0\nfi\n\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -281,6 +322,35 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		0A0000000000000000000020 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		0A0000000000000000000021 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0A0000000000000000000020 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		0A0000000000000000000022 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0A0000000000000000000020 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
+		0A0000000000000000000023 /* FirebaseRemoteConfig */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0A0000000000000000000020 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseRemoteConfig;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 0A000000000000000000000A /* Project object */;
 }

@@ -9,7 +9,7 @@ struct iOSApp: App {
 
     init() {
         // Once, before any shared screen, as OarApplication does on Android
-        OarIosKt.doInitOarKoin()
+        OarIosKt.doInitOarKoin(firebase: OarFirebase.configure())
     }
 
     var body: some Scene {

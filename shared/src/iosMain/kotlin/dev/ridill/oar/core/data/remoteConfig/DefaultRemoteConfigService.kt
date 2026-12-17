@@ -6,9 +6,9 @@ import dev.ridill.oar.core.domain.remoteConfig.RemoteConfig
 import dev.ridill.oar.core.domain.remoteConfig.RemoteConfigService
 
 /**
- * [RemoteConfigService] without Firebase, which on iOS needs the host app. It returns what Firebase
- * returns on Android before the first fetch (empty strings and false), so the help screen hides
- * its links and account deletion stays off.
+ * [RemoteConfigService] used when the host app gives no Firebase, such as in a build without
+ * `GoogleService-Info.plist`. It returns what Firebase returns before the first fetch (empty
+ * strings and false), so the help screen hides its links and account deletion stays off.
  */
 internal class DefaultRemoteConfigService : RemoteConfigService {
     override fun init() = Unit

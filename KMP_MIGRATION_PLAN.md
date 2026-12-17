@@ -602,7 +602,7 @@ that need Android launchers, permissions or sign-in.
 | Bundle ID | `dev.ridill.oar`, iOS 17 and later, no signing team yet | Matches Android's `applicationId` |
 | Sign-in and backup on iOS | Hidden: onboarding skips the account page, settings hide the sign-in, logout and backup rows (`showAccountPreferences`), the backup routes have no iOS entries | Google sign-in and Drive backup do not exist on iOS yet |
 | Cycle completion notification | Shown by `IosReminderCatchUp` when it completes an overdue cycle; one identifier, `cycle_completed`; the app delegate shows notifications in the foreground | iOS runs no code when a cycle ends, and the catch-up runs while the app is open |
-| Firebase | Swift Package Manager; not wired yet (see below) | Firebase stopped publishing to CocoaPods in October 2026 |
+| Firebase | Swift Package Manager (`firebase-ios-sdk` 13, up to the next major, `Package.resolved` committed): Core, Crashlytics, Remote Config. Swift implements `IosFirebase` and passes it to `initOarKoin`; without `GoogleService-Info.plist` (gitignored, so CI and fresh checkouts) Firebase is not configured and the logging and default stand-ins are used. Release builds upload dSYMs when the plist is present | Firebase stopped publishing to CocoaPods in October 2026; Swift cannot implement Kotlin `suspend` functions, so the bridge uses callbacks |
 | Push | None for now | Needs a paid Apple Developer account and an APNs key; the only push type refreshes Remote Config, which the app also does at launch |
 | CI | `KMP iOS` workflow on macOS: `:shared:allTests`, the release device framework, an unsigned simulator build | Repo is public, so macOS minutes are free |
 | Gradle heap | 4 GB | The release device framework runs out of memory at 2 GB |
@@ -628,13 +628,18 @@ security (`FLAG_SECURE` has no iOS equivalent) and the lock screen's back does n
    app at launch without it, and Xcode drops it from `INFOPLIST_KEY_` settings.
 10. `IosForegroundWork`: the foreground work waits until onboarding is done, so a first launch no
     longer starts an empty cycle from the default config beside the one onboarding creates.
+11. A follow-up PR (`381-ios-firebase`): `IosFirebase`, `IosFirebaseCrashlyticsManager` and
+    `IosFirebaseRemoteConfigService` in `iosMain`, with the Android Remote Config keys and fetch
+    timeout and the error mapping of `tryNetworkCall`.
+12. The same PR: the Firebase packages, `OarFirebase.swift` and the Crashlytics symbol upload in the
+    Xcode project.
 
 **What changed from the plan.** Platform actions are not one interface: the entries that need them
-stay per platform, which kept the Android sign-in and backup code untouched. Firebase is not wired:
-it needs the iOS app registered in Firebase and its `GoogleService-Info.plist`.
+stay per platform, which kept the Android sign-in and backup code untouched. Firebase was wired in
+a follow-up PR, once the iOS app was registered in Firebase.
 
-**Left for later.** Firebase Crashlytics and Remote Config on iOS (Swift classes implementing
-`CrashlyticsManager` and `RemoteConfigService`, passed to `initOarKoin`), Firebase Auth, Google
+**Left for later.** Reporting Kotlin crashes (not only recorded errors) to Crashlytics, Firebase
+Auth, Google
 sign-in and Drive backup, push, log files, device checks of the Keychain, notifications and
 biometrics, a signing team, and the migration tests on both platforms. On the security screen,
 the screen lock text names Android, and screen security does nothing on iOS: both need iOS wording

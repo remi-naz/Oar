@@ -8,9 +8,13 @@ import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.budgetCycles.presentation.cycleSelection.CycleSelectionViewModel
+import dev.ridill.oar.core.data.crashlytics.IosFirebaseCrashlyticsManager
+import dev.ridill.oar.core.data.crashlytics.LoggingCrashlyticsManager
 import dev.ridill.oar.core.data.crypto.InMemoryPrivateKeyStore
 import dev.ridill.oar.core.data.crypto.IosKeystoreCryptoManager
 import dev.ridill.oar.core.data.db.OarDatabase
+import dev.ridill.oar.core.data.firebase.FakeIosFirebase
+import dev.ridill.oar.core.data.firebase.IosFirebase
 import dev.ridill.oar.core.data.db.TagTrigramBackfillSpec
 import dev.ridill.oar.core.data.db.configureOarDatabase
 import dev.ridill.oar.core.data.notification.FakeLocalNotificationCenter
@@ -19,8 +23,12 @@ import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.data.preferences.animPreferences.AnimPreferencesManager
 import dev.ridill.oar.core.data.preferences.backupEncryption.buildIosBackupEncryptionDataStore
 import dev.ridill.oar.core.data.preferences.buildIosPreferencesDataStore
+import dev.ridill.oar.core.data.remoteConfig.DefaultRemoteConfigService
+import dev.ridill.oar.core.data.remoteConfig.IosFirebaseRemoteConfigService
+import dev.ridill.oar.core.domain.crashlytics.CrashlyticsManager
 import dev.ridill.oar.core.domain.crypto.KeystoreCryptoManager
 import dev.ridill.oar.core.domain.model.FundMovement
+import dev.ridill.oar.core.domain.remoteConfig.RemoteConfigService
 import dev.ridill.oar.core.ui.navigation.AddEditFolderSheetRoute
 import dev.ridill.oar.core.ui.navigation.AddEditMoneyPileRoute
 import dev.ridill.oar.core.ui.navigation.AddEditScheduleRoute
@@ -61,6 +69,7 @@ import platform.Foundation.NSUUID
 import kotlin.reflect.KClass
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
@@ -116,9 +125,25 @@ class IosKoinGraphTest {
         }
     }
 
-    private fun startTestKoin(): Koin = startKoin {
+    @Test
+    fun firebaseGiven_crashlyticsAndRemoteConfigUseIt() {
+        koin = startTestKoin(firebase = FakeIosFirebase())
+
+        assertIs<IosFirebaseCrashlyticsManager>(koin.get<CrashlyticsManager>())
+        assertIs<IosFirebaseRemoteConfigService>(koin.get<RemoteConfigService>())
+    }
+
+    @Test
+    fun noFirebase_crashlyticsAndRemoteConfigUseTheLocalStandIns() {
+        koin = startTestKoin()
+
+        assertIs<LoggingCrashlyticsManager>(koin.get<CrashlyticsManager>())
+        assertIs<DefaultRemoteConfigService>(koin.get<RemoteConfigService>())
+    }
+
+    private fun startTestKoin(firebase: IosFirebase? = null): Koin = startKoin {
         allowOverride(true)
-        modules(oarIosModules + storageForTests)
+        modules(oarIosModules(firebase) + storageForTests)
     }.koin
 
     private val storageForTests = module {
