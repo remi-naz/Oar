@@ -181,7 +181,7 @@ say whether you did (`DEV-71`).
 **AGENT-17** Review your own diff against the documents before handing over. At minimum check:
 module, source set, layer and package (`ARCH-03` to `ARCH-08`, `ARCH-100` to `ARCH-105`), naming
 (`DEV-20` to `DEV-22`), visibility and Flow operators (`DEV-88`, `DEV-89`), screen pattern
-(`ARCH-18` to `ARCH-26`), UI rules (`UI-01` to `UI-19`), Koin bindings (`ARCH-30` to `ARCH-36`), strings and formatting (`DEV-35`
+(`ARCH-18` to `ARCH-26`), UI rules (`UI-01` to `UI-20`), Koin bindings (`ARCH-30` to `ARCH-36`), strings and formatting (`DEV-35`
 to `DEV-39`, `DEV-77`), stored data (`DEV-40` to `DEV-49`, `DEV-82`), tests (`DEV-62` to `DEV-68`,
 `DEV-76`), the import baseline (`DEV-80`), logging and privacy (`DEV-52`, `DEV-59`), and no
 attribution (`DEV-01`).

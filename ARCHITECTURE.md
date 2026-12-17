@@ -431,7 +431,7 @@ name and opens URLs as strings). Back handling in shared code uses the `BackHand
 
 - Theme: `OarTheme` in `shared/.../core/ui/theme/Theme.kt` (light, dark, dynamic colour where
   the platform has it), spacing through `MaterialTheme.spacing` (`Spacing.kt`, a 4 dp scale with
-  aliases, `UI-01`) and elevation through `MaterialTheme.elevation` (`Dimens.kt`), typography built in composition by `oarTypography()`
+  aliases, `UI-01`; gaps between siblings, `UI-20`) and elevation through `MaterialTheme.elevation` (`Dimens.kt`), typography built in composition by `oarTypography()`
   (`Type.kt`, Clash Grotesk from `Res.font`), shapes in `Shapes.kt`. `PlatformTheme.kt` declares
   the `expect`s `isDynamicColorSupported`, `dynamicColorScheme` and `StatusBarAppearance`.
 - Shared components in `shared/.../core/ui/components`: `OarScaffold`, `OarModalBottomSheet`,
