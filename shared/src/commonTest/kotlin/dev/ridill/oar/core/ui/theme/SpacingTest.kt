@@ -43,6 +43,7 @@ class SpacingTest {
     @Test
     fun aliases_matchTheDesign() {
         assertThat(spacing.screenPadding).isEqualTo(spacing.medium)
+        assertThat(spacing.screenVerticalPadding).isEqualTo(spacing.medium)
         assertThat(spacing.sectionGap).isEqualTo(spacing.medium)
         assertThat(spacing.itemGap).isEqualTo(spacing.small)
         assertThat(spacing.cardPadding).isEqualTo(spacing.medium)

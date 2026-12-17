@@ -10,9 +10,14 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Oar's spacing scale: padding, gaps, `Arrangement.spacedBy` and `Spacer` sizes, on a 4 dp grid.
- * Read it through [MaterialTheme.spacing]; never write a dp literal for spacing (`UI-01`).
- * Sizes that are not spacing (widths, heights, strokes, touch targets) are named properties
- * instead (`UI-02`).
+ * The steps run from [extraSmall] (4 dp) to [extraExtraLarge] (48 dp); the aliases
+ * ([screenPadding], [screenVerticalPadding], [sectionGap], [itemGap], [cardPadding]) name a step
+ * by what it is for. Read it through [MaterialTheme.spacing]; never write a dp literal for
+ * spacing (`UI-01`). Sizes that are not spacing (widths, heights, strokes, touch targets) are
+ * named properties instead (`UI-02`).
+ *
+ * Public so that `app` (and later Swift code) can read it; only `OarTheme` creates it, so the
+ * constructor and `LocalSpacing` stay internal.
  */
 @Immutable
 class Spacing internal constructor() {
@@ -52,6 +57,9 @@ class Spacing internal constructor() {
 
     /** Padding inside a card or tile. */
     val cardPadding: Dp get() = medium
+
+    /** Vertical padding above and below a screen's content, inside its scroll container. */
+    val screenVerticalPadding: Dp get() = medium
 }
 
 internal val LocalSpacing = staticCompositionLocalOf { Spacing() }
