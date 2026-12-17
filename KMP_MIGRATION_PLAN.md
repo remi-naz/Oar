@@ -584,6 +584,62 @@ and `PreferencesManagerResetTest` uses an okio-backed DataStore instead of a JVM
 host tests the schema assets, or an aligned `kotlinx-serialization-json-okio` for iOS plus a host
 helper that links), the iOS host app, and CI that runs `:shared:allTests`.
 
+### Phase 16: iOS host app (staged commits, 1 PR)
+
+Branch `381-kmp-phase-16-ios-host-app` (issue #381). Adds the Xcode app in `iosApp/` that embeds the
+static `Shared` framework and runs the same Compose UI as Android. To get there, the navigation
+entries and the root composable move to `shared`, and iOS gives its own versions of the entries
+that need Android launchers, permissions or sign-in.
+
+**Decisions.**
+
+| Area | Choice | Why |
+|---|---|---|
+| Navigation | `commonOarEntries()` and `OarApp` (theme, formatters, `NavDisplay`, app lock overlay) in `shared/commonMain`; `OarViewModel` too. Each platform passes its own entries through `platformEntries`: `androidOarEntries` in `app`, `iosOarEntries` in `iosMain` | One graph for both platforms. The entries that differ really differ (sign-in, backup, permissions, system settings), so they stay per platform instead of behind a large interface |
+| Back stack saved state | `rememberOarBackStack`: Android keeps the reflective `rememberNavBackStack`; iOS uses `oarNavKeySavedStateConfiguration`, which lists every route (`OarNavKeySavedStateTest`) | No reflection on iOS; Android's saved state is unchanged |
+| iOS entry | `MainViewController()` (`ComposeUIViewController`) shown by a SwiftUI `App`; it runs the app lock on lifecycle start and stop and unlocks with `BiometricAuthenticator` | What `OarActivity` does around `OarApp` |
+| Xcode project | Hand-written, synchronized folder group, generated `Info.plist`, a build phase running `:shared:embedAndSignAppleFrameworkForXcode`; simulator builds exclude x86_64 | No CocoaPods, XcodeGen or Tuist |
+| Bundle ID | `dev.ridill.oar`, iOS 17 and later, no signing team yet | Matches Android's `applicationId` |
+| Sign-in and backup on iOS | Hidden: onboarding skips the account page, settings hide the sign-in, logout and backup rows (`showAccountPreferences`), the backup routes have no iOS entries | Google sign-in and Drive backup do not exist on iOS yet |
+| Cycle completion notification | Shown by `IosReminderCatchUp` when it completes an overdue cycle; one identifier, `cycle_completed`; the app delegate shows notifications in the foreground | iOS runs no code when a cycle ends, and the catch-up runs while the app is open |
+| Firebase | Swift Package Manager; not wired yet (see below) | Firebase stopped publishing to CocoaPods in October 2026 |
+| Push | None for now | Needs a paid Apple Developer account and an APNs key; the only push type refreshes Remote Config, which the app also does at launch |
+| CI | `KMP iOS` workflow on macOS: `:shared:allTests`, the release device framework, an unsigned simulator build | Repo is public, so macOS minutes are free |
+| Gradle heap | 4 GB | The release device framework runs out of memory at 2 GB |
+
+**Persisted data.** Android: none changed. Moved classes keep their package and name (`ARCH-105`);
+the back stack still saves through reflection; no schema, DataStore file or key, backup format, work
+name or entry-point class changed. iOS: the notification identifier `cycle_completed` is new.
+
+**Behaviour changes.** None on Android. The moved navigation entries no longer key their event
+collectors on `Context`, which never changed while an entry was shown. On iOS there is no screen
+security (`FLAG_SECURE` has no iOS equivalent) and the lock screen's back does nothing.
+
+**Commit order.**
+1. Move the common navigation entries to `shared`.
+2. Move the root composable and `OarViewModel` to `shared`, with the iOS back stack configuration.
+3. The iOS entry point and the iOS navigation entries.
+4. The Xcode host app.
+5. The cycle completion notification on iOS.
+6. CI.
+7. A 4 GB Gradle heap.
+8. This section.
+9. A partial `iosApp/Info.plist` with `CADisableMinimumFrameDurationOnPhone`: Compose stops the
+   app at launch without it, and Xcode drops it from `INFOPLIST_KEY_` settings.
+10. `IosForegroundWork`: the foreground work waits until onboarding is done, so a first launch no
+    longer starts an empty cycle from the default config beside the one onboarding creates.
+
+**What changed from the plan.** Platform actions are not one interface: the entries that need them
+stay per platform, which kept the Android sign-in and backup code untouched. Firebase is not wired:
+it needs the iOS app registered in Firebase and its `GoogleService-Info.plist`.
+
+**Left for later.** Firebase Crashlytics and Remote Config on iOS (Swift classes implementing
+`CrashlyticsManager` and `RemoteConfigService`, passed to `initOarKoin`), Firebase Auth, Google
+sign-in and Drive backup, push, log files, device checks of the Keychain, notifications and
+biometrics, a signing team, and the migration tests on both platforms. On the security screen,
+the screen lock text names Android, and screen security does nothing on iOS: both need iOS wording
+or hiding.
+
 ### Deferred (decide after base is ready)
 Firebase (Auth, Crashlytics, Remote Config, Messaging), Google sign-in/Credentials, biometrics,
 notifications/alarms/boot receivers on iOS, test migration (Robolectric to common tests), and the

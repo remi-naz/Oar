@@ -1,0 +1,41 @@
+name: KMP iOS
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shared-tests-and-ios-app:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Common tests on the Android host JVM and the iOS simulator
+      - name: Shared tests
+        run: ./gradlew :shared:allTests
+
+      # Links the Shared framework for the device and builds the host app for the simulator,
+      # unsigned, so no Apple account or Firebase config is needed
+      - name: iOS framework for devices
+        run: ./gradlew :shared:linkReleaseFrameworkIosArm64
+
+      - name: iOS app for the simulator
+        working-directory: iosApp
+        run: >
+          xcodebuild
+          -project iosApp.xcodeproj
+          -scheme iosApp
+          -configuration Debug
+          -sdk iphonesimulator
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO
+          build

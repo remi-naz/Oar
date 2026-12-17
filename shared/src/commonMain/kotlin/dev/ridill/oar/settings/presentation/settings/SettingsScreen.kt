@@ -94,7 +94,9 @@ fun SettingsScreen(
     navigateToManageTags: () -> Unit,
     navigateToBackupSettings: () -> Unit,
     navigateToSecuritySettings: () -> Unit,
-    navigateToHelp: () -> Unit
+    navigateToHelp: () -> Unit,
+    // Sign-in, logout and backup; off where Google sign-in and Drive backup do not exist yet
+    showAccountPreferences: Boolean = true
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -163,7 +165,7 @@ fun SettingsScreen(
                 onClick = navigateToManageTags
             )
 
-            AnimatedVisibility(state.authState is AuthState.Authenticated) {
+            AnimatedVisibility(showAccountPreferences && state.authState is AuthState.Authenticated) {
                 SimpleSettingsPreference(
                     titleRes = Res.string.preference_backup,
                     summary = stringResource(Res.string.preference_backup_summary),
@@ -182,23 +184,25 @@ fun SettingsScreen(
                     .padding(vertical = PreferenceDividerVerticalPadding)
             )
 
-            Crossfade(state.authState) { authState ->
-                when (authState) {
-                    is AuthState.Authenticated -> {
-                        SimpleSettingsPreference(
-                            titleRes = Res.string.preference_logout,
-                            leadingIcon = vectorResource(Res.drawable.ic_rounded_logout),
-                            onClick = actions::onLogoutClick,
-                            contentColor = MaterialTheme.colorScheme.error
-                        )
-                    }
+            if (showAccountPreferences) {
+                Crossfade(state.authState) { authState ->
+                    when (authState) {
+                        is AuthState.Authenticated -> {
+                            SimpleSettingsPreference(
+                                titleRes = Res.string.preference_logout,
+                                leadingIcon = vectorResource(Res.drawable.ic_rounded_logout),
+                                onClick = actions::onLogoutClick,
+                                contentColor = MaterialTheme.colorScheme.error
+                            )
+                        }
 
-                    AuthState.UnAuthenticated -> {
-                        SimpleSettingsPreference(
-                            titleRes = Res.string.preference_login,
-                            leadingIcon = vectorResource(Res.drawable.ic_rounded_login),
-                            onClick = actions::onLoginClick,
-                        )
+                        AuthState.UnAuthenticated -> {
+                            SimpleSettingsPreference(
+                                titleRes = Res.string.preference_login,
+                                leadingIcon = vectorResource(Res.drawable.ic_rounded_login),
+                                onClick = actions::onLoginClick,
+                            )
+                        }
                     }
                 }
             }

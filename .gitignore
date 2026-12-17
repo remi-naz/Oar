@@ -63,3 +63,7 @@ app/google-services.json
 
 # Claude Code
 .claude/
+# iOS host app
+iosApp/**/xcuserdata/
+iosApp/**/*.xcworkspace/xcuserdata/
+iosApp/iosApp/GoogleService-Info.plist

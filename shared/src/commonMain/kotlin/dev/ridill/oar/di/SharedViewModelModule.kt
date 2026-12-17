@@ -1,5 +1,6 @@
 package dev.ridill.oar.di
 
+import dev.ridill.oar.application.OarViewModel
 import dev.ridill.oar.budgetCycles.presentation.budgetUpdate.UpdateBudgetViewModel
 import dev.ridill.oar.budgetCycles.presentation.currencyUpdate.CurrencySelectionViewModel
 import dev.ridill.oar.budgetCycles.presentation.cycleHistory.BudgetCyclesViewModel
@@ -29,11 +30,25 @@ import dev.ridill.oar.tags.presentation.tagSelection.TagSelectionViewModel
 import dev.ridill.oar.transactions.presentation.addEditTransaction.AddEditTransactionViewModel
 import dev.ridill.oar.transactions.presentation.allTransactions.AllTransactionsViewModel
 import dev.ridill.oar.transactions.presentation.amountTransformation.AmountTransformationViewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 /** The feature ViewModels, which live in commonMain. Scopes are unchanged from app. */
 val sharedViewModelModule = module {
+    viewModel {
+        OarViewModel(
+            preferencesManager = get(),
+            receiverService = get(),
+            appLockScheduler = get(),
+            applicationScope = get(OarQualifier.ApplicationScope),
+            appInitWorkManager = get(),
+            remoteConfigService = get(),
+            cycleRepo = get(),
+            eventBus = get(),
+            currencyInfo = get()
+        )
+    }
     viewModelOf(::UpdateBudgetViewModel)
     viewModelOf(::CurrencySelectionViewModel)
     viewModelOf(::BudgetCyclesViewModel)

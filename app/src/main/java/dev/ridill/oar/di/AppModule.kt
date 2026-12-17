@@ -10,7 +10,6 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
-import dev.ridill.oar.application.OarViewModel
 import dev.ridill.oar.core.data.crypto.Argon2CryptoManager
 import dev.ridill.oar.core.data.crypto.DefaultCryptoManager
 import dev.ridill.oar.core.data.crypto.DefaultKeystoreCryptoManager
@@ -44,7 +43,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.factoryOf
-import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
@@ -94,20 +92,6 @@ internal val appModule = module {
         )
     } bind LogExporter::class
     factoryOf(::PushMessagingManager)
-
-    viewModel {
-        OarViewModel(
-            preferencesManager = get(),
-            receiverService = get(),
-            appLockScheduler = get(),
-            applicationScope = get(OarQualifier.ApplicationScope),
-            appInitWorkManager = get(),
-            remoteConfigService = get(),
-            cycleRepo = get(),
-            eventBus = get(),
-            currencyInfo = get()
-        )
-    }
 }
 
 private fun buildOarDatabase(

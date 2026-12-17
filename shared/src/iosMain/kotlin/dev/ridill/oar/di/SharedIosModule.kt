@@ -46,6 +46,7 @@ import dev.ridill.oar.moneyPiles.domain.pileReminder.PileReminder
 import dev.ridill.oar.schedules.data.scheduleReminder.IosScheduleReminder
 import dev.ridill.oar.schedules.domain.scheduleReminder.ScheduleReminder
 import dev.ridill.oar.settings.data.appInit.IosAppInitWorkManager
+import dev.ridill.oar.settings.data.appInit.IosForegroundWork
 import dev.ridill.oar.settings.data.appLock.IosAppLockScheduler
 import dev.ridill.oar.settings.data.backup.UnsupportedBackupRepository
 import dev.ridill.oar.settings.data.backup.UnsupportedBackupWorkManager
@@ -114,7 +115,7 @@ internal val sharedIosModule = module {
     factory<ScheduleReminder> { IosScheduleReminder(get()) }
     factory<PileReminder> { IosPileReminder(get(), get()) }
     factory<CycleManager> { IosCycleManager() }
-    factory { IosReminderCatchUp(get(), get(), get(), get()) }
+    factory { IosReminderCatchUp(get(), get(), get(), get(), get(), get()) }
     single<AppInitWorkManager> {
         IosAppInitWorkManager(
             currencyRepo = get(),
@@ -123,6 +124,7 @@ internal val sharedIosModule = module {
             applicationScope = get(OarQualifier.ApplicationScope)
         )
     }
+    factory { IosForegroundWork(get(), get()) }
 
     // Not built for iOS yet: see each class
     factory<CrashlyticsManager> { LoggingCrashlyticsManager() }

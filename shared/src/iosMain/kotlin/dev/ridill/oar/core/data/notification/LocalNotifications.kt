@@ -25,6 +25,9 @@ internal interface LocalNotificationCenter {
     /** Shows the notification at [at] in the device's time zone, replacing one with the same [identifier]. */
     fun add(identifier: String, at: LocalDateTime, text: NotificationText)
 
+    /** Shows the notification right away, replacing one with the same [identifier]. */
+    fun showNow(identifier: String, text: NotificationText)
+
     fun remove(identifier: String)
 }
 
@@ -40,15 +43,27 @@ internal class UserNotificationCenter : LocalNotificationCenter {
         get() = UNUserNotificationCenter.currentNotificationCenter()
 
     override fun add(identifier: String, at: LocalDateTime, text: NotificationText) {
+        val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(
+            dateComponents = at.toDateComponents(),
+            repeats = false
+        )
+        addRequest(identifier, text, trigger)
+    }
+
+    override fun showNow(identifier: String, text: NotificationText) {
+        addRequest(identifier, text, trigger = null)
+    }
+
+    private fun addRequest(
+        identifier: String,
+        text: NotificationText,
+        trigger: UNCalendarNotificationTrigger?
+    ) {
         val content = UNMutableNotificationContent().apply {
             setTitle(text.title)
             setBody(text.body)
             setSound(UNNotificationSound.defaultSound)
         }
-        val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(
-            dateComponents = at.toDateComponents(),
-            repeats = false
-        )
         val request = UNNotificationRequest.requestWithIdentifier(identifier, content, trigger)
         center.addNotificationRequest(request) { error ->
             if (error != null) logW(TAG) { "Failed to add notification $identifier: ${error.localizedDescription}" }
@@ -98,6 +113,13 @@ internal class LocalNotificationScheduler(
         operations.trySend {
             center.add(identifier, at, text())
             logI(TAG) { "Notification $identifier set for $at" }
+        }
+    }
+
+    fun showNow(identifier: String, text: suspend () -> NotificationText) {
+        operations.trySend {
+            center.showNow(identifier, text())
+            logI(TAG) { "Notification $identifier shown" }
         }
     }
 
