@@ -10,20 +10,23 @@ import dev.ridill.oar.settings.domain.modal.AppTheme
 import dev.ridill.oar.settings.domain.repositoty.FatalBackupError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDateTime
 
 /**
  * Only [resetDataPreferences] is observable; the other writers are accepted and ignored.
  * [onReset] runs as the reset happens, so a test can capture what state the system was in then.
+ * [preferences] emits [initial] once when given, and nothing otherwise.
  */
 class FakePreferencesManager(
-    private val onReset: () -> Unit = {}
+    private val onReset: () -> Unit = {},
+    initial: OarPreferences? = null
 ) : PreferencesManager {
 
     var resetCount = 0
         private set
 
-    override val preferences: Flow<OarPreferences> = emptyFlow()
+    override val preferences: Flow<OarPreferences> = initial?.let { flowOf(it) } ?: emptyFlow()
 
     override suspend fun concludeOnboarding() = Unit
     override suspend fun updateAppThem(theme: AppTheme) = Unit
