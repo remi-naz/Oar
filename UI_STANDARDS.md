@@ -51,15 +51,37 @@ The spacing scale is on a 4 dp grid. `Spacing` and `MaterialTheme.spacing` are p
 |---|---|---|
 | `screenPadding` | `medium` | Horizontal padding at a screen's edges, list start and end padding |
 | `screenVerticalPadding` | `medium` | Above and below a screen's content, inside its scroll container |
-| `sectionGap` | `medium` | Between the sections or form fields of a screen, sheet or dialog |
-| `itemGap` | `small` | Between the items of one list, row or group |
+| `sectionGap` | `medium` | Between the sections or form fields of a screen, sheet or dialog (set as `UI-20` says) |
+| `itemGap` | `small` | Between the items of one list, row or group (set as `UI-20` says) |
 | `cardPadding` | `medium` | Inside a card or tile |
 
 **UI-01** Spacing (padding, content padding, gaps, `Arrangement.spacedBy`, `Spacer`) comes from
 `MaterialTheme.spacing`, never from a dp literal or a dp property of your own. Prefer an alias
 (`screenPadding`, `screenVerticalPadding`, `sectionGap`, `itemGap`, `cardPadding`) when its meaning fits, and a step
 otherwise. A value that is not on the scale is not allowed; if a design really needs a new
-step, add it to `Spacing` (with KDoc and a `SpacingTest` case) in its own change. `Spacing` and `MaterialTheme.spacing` are public, so `app` uses the same scale (`DEV-89`); the constructor and `LocalSpacing` stay internal, and only `OarTheme` provides the scale.
+step, add it to `Spacing` (with KDoc and a `SpacingTest` case) in its own change. `Spacing` and `MaterialTheme.spacing` are public, so `app` uses the same scale (`DEV-89`); the constructor and `LocalSpacing` stay internal, and only `OarTheme` provides the scale. How the gap between the children of a `Row` or `Column` is set is `UI-20`.
+
+**UI-20** The space between the children of a `Row`, `Column`, `FlowRow` or `FlowColumn` is
+set by the parent, never by padding on a child:
+
+- If every gap between the children is the same, the parent sets it with
+  `Arrangement.spacedBy(MaterialTheme.spacing.x)`: `verticalArrangement` on a `Column`,
+  `horizontalArrangement` on a `Row`. A parent with two children has one gap, so this applies.
+  Prefer a shared arrangement helper for the step when one exists; there are none yet (see
+  [Known gaps](#7-known-gaps)), so write `Arrangement.spacedBy` for now.
+- If the gaps differ, the parent has no `spacedBy`, and each gap is a spacer with a
+  `MaterialTheme.spacing` value (`UI-01`). Prefer the spacer helpers in
+  `core/ui/components/Spacer.kt`: the named helper for the step (`SpacerSmall()`,
+  `SpacerMedium()`, ...), and `Spacer(MaterialTheme.spacing.x)` for a step that has no named
+  helper. Write `Spacer(Modifier.height(…))` in a `Column` or `Spacer(Modifier.width(…))` in a
+  `Row` only where no helper can be used. Children with no gap between them get no spacer.
+  Never mix `spacedBy` with extra spacers in the same parent.
+- Never put top or bottom padding (start or end padding in a `Row`) on a child to push it away
+  from a sibling. `Modifier.padding` is only for space inside an element, between its edge and
+  its content, or at a container's edge, as the container's own padding.
+
+A weight spacer (`Spacer(weight = 1f)`, or `Spacer(Modifier.weight(1f))`), which fills the
+free space, is not a gap and may be used with either form.
 
 **UI-02** Any other size (widths, heights, icon and avatar sizes, strokes, corner radii, touch
 targets, breakpoints) is a named property, never a literal inside layout code. Use a
@@ -93,7 +115,8 @@ private ones included. *(Moved from `DEV-30`.)*
 
 **UI-06** Apply `modifier` once, to the outermost element the composable emits, at the start of
 its chain: `modifier.fillMaxWidth().padding(…)`, not `Modifier.padding(…).then(modifier)` and not
-on an inner element. Inner elements start from a fresh `Modifier`.
+on an inner element. Inner elements start from a fresh `Modifier`. Padding in the chain is only
+for space inside the element or at its edge, never to push it away from a sibling (`UI-20`).
 
 **UI-07** Naming: a composable that emits UI and returns `Unit` is a PascalCase noun
 (`TransactionListItem`, `CycleSummaryCard`). A composable that returns a remembered object is
@@ -260,3 +283,63 @@ Paths are under `shared/src/commonMain/kotlin/dev/ridill/oar/` unless they start
       `SecuritySettingsScreen.kt` have none. Only `AddEditPileScreen.kt` and
       `BackupEncryptionScreen.kt` use 16 dp at both ends. Whether FAB clearance replaces or adds
       to `screenVerticalPadding` is not decided yet (see item 1, `PaddingScrollEnd`).
+14. **Space between siblings set the wrong way (`UI-20`).** Found by checking the direct
+    children of every `Row`, `Column` and `FlowRow` in `shared` and `app`; lazy lists and custom
+    layouts were not checked.
+    - Every gap is the same but is written as spacers, so the parent should use `spacedBy`:
+      `app/.../onboarding/presentation/components/PermissionsPage.kt` (`PermissionDetails`),
+      `app/.../onboarding/presentation/components/SignInAndDataRestorePage.kt` (`RestoreStatus`),
+      `statistics/presentation/components/CycleSummaryCard.kt` (`CycleSummaryCard`: the net
+      amount `Row` and the budget usage `Column`),
+      `moneyPiles/presentation/addEditPile/AddEditPileScreen.kt` (`AddEditPileScreen`: the
+      contribution mode `Column` and the reminder behaviour `Column`),
+      `moneyPiles/presentation/pileDetails/PileDetailScreen.kt` (`PileDetailScreen`: the
+      history header `Column`; `PileStatCard`; `PileCompletedBanner`),
+      `core/ui/components/Dialog.kt` (`PermissionRationaleDialog`),
+      `core/ui/components/ListItem.kt` (`OptionListItem`),
+      `core/ui/components/RadioButton.kt` (`LabelledRadioButton`),
+      `dashboard/presentation/DashboardScreen.kt` (`BalanceAndUsage`: the amounts `Row`),
+      `folders/presentation/folderDetails/FolderDetailsScreen.kt` (`FolderCreatedDate`) and
+      `aggregations/presentation/AggregatesList.kt` (`AggregateAmount`).
+    - `spacedBy` mixed with extra spacers:
+      `statistics/presentation/components/CycleSummaryCard.kt` (`CycleSummaryCard`: a
+      `SpacerSmall()` before the tiles row),
+      `budgetCycles/presentation/cycleHistory/CycleHistoryScreen.kt` (`ActiveCycleDetails`) and
+      `dashboard/presentation/DashboardScreen.kt` (`DashboardHeader`: a `SpacerSmall()` when there
+      are no active schedules).
+    - Padding on a child that pushes it away from a sibling:
+      `settings/presentation/settings/SettingsScreen.kt` (`SettingsScreen`: vertical padding on
+      the `HorizontalDivider`s),
+      `settings/presentation/backupSettings/BackupSettingsScreen.kt` (`BackupSettingsScreen`:
+      animated vertical padding on `BackupInfoText`, inside a `spacedBy` parent),
+      `moneyPiles/presentation/movePileFund/MovePileFundScreen.kt` (`MovePileFundScreen`: vertical
+      padding on `AmountInput` and bottom padding on the next `Row`, inside a `spacedBy` parent),
+      `moneyPiles/presentation/addEditPile/AddEditPileScreen.kt` (`AddEditPileScreen`: bottom
+      padding on the reminder label above the `FlowRow`),
+      `moneyPiles/presentation/allPiles/AllPilesScreen.kt` (`CompletedSeparator`) and
+      `folders/presentation/allFolders/AllFoldersScreen.kt` (`ArchivedSeparator`): horizontal
+      padding on the label between the two lines,
+      `transactions/presentation/allTransactions/AllTransactionsScreen.kt`
+      (`FilterSectionTitle`: vertical padding on the `HorizontalDivider`),
+      `dashboard/presentation/DashboardScreen.kt` (`DashboardScreen`: vertical padding on
+      `RecentSpendsHeader`, after a leading `SpacerSmall()`),
+      `aggregations/presentation/AggregatesList.kt` (`AmountAggregatesList`: vertical padding on
+      the label above the `LazyRow`), and the onboarding page titles, vertical padding on
+      `DisplayMediumText`, in `app/.../onboarding/presentation/components/PermissionsPage.kt`
+      (`PermissionsPage`), `onboarding/presentation/components/SetupBudgetCyclesPage.kt`
+      (`SetupBudgetCyclesPage`) and `onboarding/presentation/components/WelcomeMessagePage.kt`
+      (`WelcomeMessagePage`).
+    - A spacer with a value that is not from `MaterialTheme.spacing`: the toggle buttons in
+      `schedules/presentation/addEditSchedule/AddEditScheduleScreen.kt` and
+      `transactions/presentation/addEditTransaction/AddEditTransactionScreen.kt` use
+      `Spacer(ToggleButtonDefaults.IconSpacing)` between the icon and the label.
+15. **Spacer and arrangement helpers do not cover the spacing scale (`UI-20`).**
+    - `core/ui/components/Spacer.kt` has named `ColumnScope` and `RowScope` spacers for
+      `extraSmall`, `small`, `medium`, `large` and `extraLarge` only. There is none for
+      `smallIncreased`, `mediumIncreased`, `extraExtraLarge` or the gap aliases (`sectionGap`,
+      `itemGap`).
+    - `SpacerExtraSmall()`, `SpacerLarge()`, `SpacerExtraLarge()`, `VerticalSpacer` and
+      `HorizontalSpacer` are `internal`, so `app` cannot use them.
+    - There are no `Arrangement.spacedBy` helpers for the spacing steps or aliases.
+      (`ArrangementTopWithFooter` in `core/ui/components/VerticalArrangement.kt` is a layout
+      arrangement, not a gap helper.)
