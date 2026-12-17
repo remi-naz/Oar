@@ -1,5 +1,6 @@
 package dev.ridill.oar.di
 
+import dev.ridill.oar.core.data.firebase.IosFirebase
 import dev.ridill.oar.settings.data.appInit.IosForegroundWork
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -8,10 +9,11 @@ import org.koin.mp.KoinPlatform
 
 /**
  * Starts Koin with every iOS module. The iOS host app calls it once, before any shared screen, as
- * `OarApplication` does on Android. Public for Swift.
+ * `OarApplication` does on Android, with its Firebase, or null when Firebase is not configured.
+ * Public for Swift.
  */
-fun initOarKoin() {
-    startKoin { modules(oarIosModules) }
+fun initOarKoin(firebase: IosFirebase?) {
+    startKoin { modules(oarIosModules(firebase)) }
 }
 
 /**

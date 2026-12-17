@@ -4,8 +4,8 @@ import dev.ridill.oar.core.domain.crashlytics.CrashlyticsManager
 import dev.ridill.oar.core.domain.util.logE
 
 /**
- * [CrashlyticsManager] that only logs. Firebase Crashlytics on iOS needs the host app and its
- * Firebase setup, so errors are not reported anywhere yet.
+ * [CrashlyticsManager] that only logs, used when the host app gives no Firebase, such as in a build
+ * without `GoogleService-Info.plist`.
  */
 internal class LoggingCrashlyticsManager : CrashlyticsManager {
     override fun recordError(t: Throwable) = logE(t, TAG) { "Recorded error" }

@@ -4,7 +4,9 @@ import dev.ridill.oar.account.data.repository.SignedOutAuthRepository
 import dev.ridill.oar.account.domain.repository.AuthRepository
 import dev.ridill.oar.budgetCycles.data.cycleManager.IosCycleManager
 import dev.ridill.oar.budgetCycles.domain.cycleManager.CycleManager
+import dev.ridill.oar.core.data.crashlytics.IosFirebaseCrashlyticsManager
 import dev.ridill.oar.core.data.crashlytics.LoggingCrashlyticsManager
+import dev.ridill.oar.core.data.firebase.IosFirebase
 import dev.ridill.oar.core.data.crypto.IosKeystoreCryptoManager
 import dev.ridill.oar.core.data.crypto.UnsupportedPasswordBasedCryptoManager
 import dev.ridill.oar.core.data.db.DatabaseCleaner
@@ -21,6 +23,7 @@ import dev.ridill.oar.core.data.preferences.backupEncryption.buildIosBackupEncry
 import dev.ridill.oar.core.data.preferences.buildIosPreferencesDataStore
 import dev.ridill.oar.core.data.reminders.IosReminderCatchUp
 import dev.ridill.oar.core.data.remoteConfig.DefaultRemoteConfigService
+import dev.ridill.oar.core.data.remoteConfig.IosFirebaseRemoteConfigService
 import dev.ridill.oar.core.data.service.IosBiometricAuthenticator
 import dev.ridill.oar.core.data.service.IosCurrencyInfoProvider
 import dev.ridill.oar.core.data.service.IosDateFormatter
@@ -127,8 +130,6 @@ internal val sharedIosModule = module {
     factory { IosForegroundWork(get(), get()) }
 
     // Not built for iOS yet: see each class
-    factory<CrashlyticsManager> { LoggingCrashlyticsManager() }
-    factory<RemoteConfigService> { DefaultRemoteConfigService() }
     factory<AuthRepository> { SignedOutAuthRepository() }
     factory<BackupRepository> { UnsupportedBackupRepository() }
     factory<BackupWorkManager> { UnsupportedBackupWorkManager() }
@@ -139,9 +140,25 @@ internal val sharedIosModule = module {
 }
 
 /** Every Koin module on iOS, for [initOarKoin] and the graph test. */
-internal val oarIosModules = listOf(
+/**
+ * Crashlytics and Remote Config through [firebase] when the host app gives it, and the local
+ * stand-ins otherwise, such as in a build without `GoogleService-Info.plist`.
+ */
+internal fun firebaseIosModule(firebase: IosFirebase?) = module {
+    if (firebase == null) {
+        factory<CrashlyticsManager> { LoggingCrashlyticsManager() }
+        factory<RemoteConfigService> { DefaultRemoteConfigService() }
+    } else {
+        single { firebase }
+        factory<CrashlyticsManager> { IosFirebaseCrashlyticsManager(get()) }
+        factory<RemoteConfigService> { IosFirebaseRemoteConfigService(get()) }
+    }
+}
+
+internal fun oarIosModules(firebase: IosFirebase?) = listOf(
     sharedModule,
     sharedDataModule,
     sharedViewModelModule,
     sharedIosModule,
+    firebaseIosModule(firebase),
 )
