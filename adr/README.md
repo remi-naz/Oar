@@ -2,7 +2,8 @@
 
 Each file in this folder records one decision about how Oar is built: what was decided, when, why,
 and what follows from it. The rule documents ([ARCHITECTURE.md](../ARCHITECTURE.md),
-[DEVELOPMENT_STANDARDS.md](../DEVELOPMENT_STANDARDS.md), [CLAUDE.md](../CLAUDE.md)) say what to do;
+[DEVELOPMENT_STANDARDS.md](../DEVELOPMENT_STANDARDS.md), [UI_STANDARDS.md](../UI_STANDARDS.md),
+[CLAUDE.md](../CLAUDE.md)) say what to do;
 these records say why.
 
 The records were first written on 2026-12-15 from the code, the existing documents, the
@@ -62,3 +63,4 @@ Rules for records:
 | [0014](0014-koin-for-dependency-injection.md) | Koin instead of Hilt | Accepted | 2026-12-09 |
 | [0015](0015-one-shared-module-same-packages.md) | One `shared` module with unchanged packages | Accepted | 2026-12-13 |
 | [0016](0016-compose-resources.md) | Compose Resources for strings, drawables, font and animations | Accepted | 2026-12-14 |
+| [0017](0017-spacing-scale-and-ui-standards.md) | A 4 dp spacing scale and a UI rules document | Accepted | 2026-12-17 |

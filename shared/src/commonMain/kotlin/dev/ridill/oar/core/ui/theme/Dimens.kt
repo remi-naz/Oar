@@ -5,17 +5,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.ridill.oar.core.ui.util.Zero
 
-data class Spacing(
-    val default: Dp = Dp.Zero,
-    val extraSmall: Dp = 4.dp,
-    val small: Dp = 8.dp,
-    val medium: Dp = 16.dp,
-    val large: Dp = 24.dp,
-    val extraLarge: Dp = 32.dp,
-)
-
-internal val LocalSpacing = compositionLocalOf { Spacing() }
-
 internal val PaddingScrollEnd = 80.dp
 
 val BorderWidthStandard = 1.dp

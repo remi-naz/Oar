@@ -144,7 +144,8 @@ git clone https://github.com/remi-naz/Oar.git
 | [CLAUDE.md](CLAUDE.md) | Instructions for AI coding agents (`AGENT-` rules); start here if you are one |
 | [AGENTS.md](AGENTS.md) | Pointer to `CLAUDE.md` for other agent tools |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Modules, layers, DI, navigation, database, background work, multiplatform rules, known gaps (`ARCH-` rules) |
-| [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Git, style, naming, UI, strings, stored data, security, tests, verification, recipes (`DEV-` rules) |
+| [UI_STANDARDS.md](UI_STANDARDS.md) | Theme and spacing, composable APIs, screens, top app bars, previews, accessibility (`UI-` rules) |
+| [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Git, style, naming, strings, stored data, security, tests, verification, recipes (`DEV-` rules) |
 | [TESTING.md](TESTING.md) | Test libraries, where tests live, commands and templates |
 | [PRODUCT.md](PRODUCT.md) | Features, screens and data model as built today |
 | [RELEASE.md](RELEASE.md) | Versioning, tags, signing, build types and Play Store deployment |

@@ -284,11 +284,6 @@ fun OarTheme(
     }
 }
 
-val MaterialTheme.spacing: Spacing
-    @Composable
-    @ReadOnlyComposable
-    get() = LocalSpacing.current
-
 internal val MaterialTheme.elevation: Elevation
     @Composable
     @ReadOnlyComposable

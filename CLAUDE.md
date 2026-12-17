@@ -15,7 +15,8 @@ Navigation 3, kotlinx-datetime, Compose Resources, DataStore and WorkManager. Pa
 |---|---|---|
 | `CLAUDE.md` (this file) | How agents work: before, during and after a change | `AGENT-` |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Modules, source sets, where code lives, layers, data flow, DI, navigation, UI, database, settings, background work, backup, multiplatform rules, known gaps | `ARCH-` |
-| [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Git, style, naming, DI, UI, strings, stored data, security, build, tests, verification, recipes | `DEV-` |
+| [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) | Git, style, naming, DI, strings, stored data, security, build, tests, verification, recipes | `DEV-` |
+| [UI_STANDARDS.md](UI_STANDARDS.md) | Theme and spacing, composable APIs, screens, top app bars, previews, accessibility, known UI gaps | `UI-` |
 | [AGENTS.md](AGENTS.md) | Pointer to this file for other agent tools | none |
 | [TESTING.md](TESTING.md) | Test libraries, where tests live, commands, templates from real tests | none (cites `DEV-`) |
 | [PRODUCT.md](PRODUCT.md) | What the app does today: features, screens, data model | none |
@@ -24,8 +25,8 @@ Navigation 3, kotlinx-datetime, Compose Resources, DataStore and WorkManager. Pa
 | [KMP_MIGRATION_PLAN.md](KMP_MIGRATION_PLAN.md) | The migration phases, what each moved and what is left | none |
 | [README.md](README.md) | What Oar is, and links to all of the above | none |
 
-`AGENTS.md` points other agent tools here. The three rule documents (`CLAUDE.md`,
-`ARCHITECTURE.md`, `DEVELOPMENT_STANDARDS.md`) are binding for every code change; the others
+`AGENTS.md` points other agent tools here. The four rule documents (`CLAUDE.md`,
+`ARCHITECTURE.md`, `DEVELOPMENT_STANDARDS.md`, `UI_STANDARDS.md`) are binding for every code change; the others
 describe and explain, and where they repeat a rule they cite its ID. Rule IDs are never
 renumbered or reused; cite them in commits and reports.
 
@@ -35,7 +36,7 @@ A rule that no longer applies is marked *(retired)* and kept; new rules take the
 (`AGENT-15`).
 
 Order of authority: the developer's direct instruction for the current task, then this file,
-then `DEVELOPMENT_STANDARDS.md` and `ARCHITECTURE.md`. A direct instruction overrides a rule only
+then `DEVELOPMENT_STANDARDS.md`, `ARCHITECTURE.md` and `UI_STANDARDS.md`. A direct instruction overrides a rule only
 for that task; a one-off instruction does not change the rule (`AGENT-14`).
 
 ## Commands
@@ -101,7 +102,8 @@ Read the full documents, but never miss these:
 ## 1. Before you change anything
 
 **AGENT-01** Read this file in full, and the sections of `ARCHITECTURE.md` and
-`DEVELOPMENT_STANDARDS.md` that cover the area you are changing. For common changes, follow the
+`DEVELOPMENT_STANDARDS.md` that cover the area you are changing, and `UI_STANDARDS.md` for any
+UI change. For common changes, follow the
 recipes at the end of `DEVELOPMENT_STANDARDS.md`.
 
 **AGENT-02** Read the code you will change and its neighbours, and copy the patterns already
@@ -117,7 +119,7 @@ developer gave you. Do not create, switch, rebase or delete branches unless aske
 
 ## 2. While you work
 
-**AGENT-05** Every code change must follow every rule in the three documents (`DEV-73`). If you
+**AGENT-05** Every code change must follow every rule in the four rule documents (`DEV-73`). If you
 cannot follow a rule, stop and ask the developer before going further. Record an approved
 exception, with the rule ID, in the commit body and your report.
 
@@ -148,7 +150,7 @@ work branch after the rebase in `AGENT-26`, and never rewrite pushed history oth
 
 ## 3. Keeping the documents right
 
-**AGENT-12** If your change makes any of the three documents wrong or incomplete (a new pattern,
+**AGENT-12** If your change makes any of the four rule documents wrong or incomplete (a new pattern,
 library, convention, command, stored name or file), the documents must be updated too
 (`DEV-74`).
 
@@ -179,7 +181,7 @@ say whether you did (`DEV-71`).
 **AGENT-17** Review your own diff against the documents before handing over. At minimum check:
 module, source set, layer and package (`ARCH-03` to `ARCH-08`, `ARCH-100` to `ARCH-105`), naming
 (`DEV-20` to `DEV-22`), visibility and Flow operators (`DEV-88`, `DEV-89`), screen pattern
-(`ARCH-18` to `ARCH-26`), Koin bindings (`ARCH-30` to `ARCH-36`), strings and formatting (`DEV-35`
+(`ARCH-18` to `ARCH-26`), UI rules (`UI-01` to `UI-19`), Koin bindings (`ARCH-30` to `ARCH-36`), strings and formatting (`DEV-35`
 to `DEV-39`, `DEV-77`), stored data (`DEV-40` to `DEV-49`, `DEV-82`), tests (`DEV-62` to `DEV-68`,
 `DEV-76`), the import baseline (`DEV-80`), logging and privacy (`DEV-52`, `DEV-59`), and no
 attribution (`DEV-01`).

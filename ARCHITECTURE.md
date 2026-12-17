@@ -5,7 +5,8 @@ This document describes how the code on the Kotlin Multiplatform (KMP) integrati
 follow. Rules have IDs (`ARCH-01`, `ARCH-02`, ...) so that reviews, commits and agent reports can
 cite them. Coding, workflow and stored-data rules are in
 [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) (`DEV-` IDs). How agents work is in
-[CLAUDE.md](CLAUDE.md) (`AGENT-` IDs). The phase-by-phase history and what is still to come are in
+[CLAUDE.md](CLAUDE.md) (`AGENT-` IDs). UI rules are in [UI_STANDARDS.md](UI_STANDARDS.md)
+(`UI-` IDs). The phase-by-phase history and what is still to come are in
 [KMP_MIGRATION_PLAN.md](KMP_MIGRATION_PLAN.md). The reasons behind the main
 decisions are in [adr/](adr/README.md); what the app does is in [PRODUCT.md](PRODUCT.md).
 
@@ -429,8 +430,8 @@ name and opens URLs as strings). Back handling in shared code uses the `BackHand
 ## 6. UI foundation
 
 - Theme: `OarTheme` in `shared/.../core/ui/theme/Theme.kt` (light, dark, dynamic colour where
-  the platform has it), spacing through `MaterialTheme.spacing` and elevation through
-  `MaterialTheme.elevation` (`Dimens.kt`), typography built in composition by `oarTypography()`
+  the platform has it), spacing through `MaterialTheme.spacing` (`Spacing.kt`, a 4 dp scale with
+  aliases, `UI-01`) and elevation through `MaterialTheme.elevation` (`Dimens.kt`), typography built in composition by `oarTypography()`
   (`Type.kt`, Clash Grotesk from `Res.font`), shapes in `Shapes.kt`. `PlatformTheme.kt` declares
   the `expect`s `isDynamicColorSupported`, `dynamicColorScheme` and `StatusBarAppearance`.
 - Shared components in `shared/.../core/ui/components`: `OarScaffold`, `OarModalBottomSheet`,
@@ -457,11 +458,7 @@ name and opens URLs as strings). Back handling in shared code uses the `BackHand
 **ARCH-50** All UI runs inside `OarActivity` and its single `NavDisplay`. Do not add Activities,
 Fragments or Views without the developer's approval.
 
-**ARCH-51** Use `OarTheme` colours and typography, `MaterialTheme.spacing` and the shared
-components before writing new ones. A component used by more than one feature goes in
-`shared/.../core/ui/components`; one used by one feature goes in
-`<feature>/presentation/components`. Only a component that cannot be common (it needs Android
-APIs) goes in `app`.
+**ARCH-51** *(moved)* Now `UI-04`.
 
 **ARCH-52** Enum and model to resource mappings live in `core/ui/resources` (or the feature's
 `presentation` package when only one feature uses them), never on the domain type (`ARCH-16`).
