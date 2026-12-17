@@ -10,6 +10,8 @@ Related documents:
 - [ARCHITECTURE.md](ARCHITECTURE.md): where code lives, which module and source set, and how the
   layers fit (`ARCH-` IDs).
 - [CLAUDE.md](CLAUDE.md): how AI agents work in this repo (`AGENT-` IDs).
+- [UI_STANDARDS.md](UI_STANDARDS.md): theme, spacing, composable APIs, screens, top app bars,
+  previews and accessibility (`UI-` IDs).
 - [KMP_MIGRATION_PLAN.md](KMP_MIGRATION_PLAN.md): the migration phases, what each one moved and
   what is still to come.
 - [TESTING.md](TESTING.md): test libraries, commands and templates for section 12.
@@ -230,34 +232,23 @@ qualifier is a new constant in `OarQualifier`, not a string or a `named(...)` qu
 
 ## 6. UI (Compose Multiplatform)
 
+The UI rules (theme and spacing, composable APIs, screens, top app bars, previews and
+accessibility) are in [UI_STANDARDS.md](UI_STANDARDS.md) (`UI-` IDs).
+
 **DEV-28** Follow the screen structure in `ARCH-18` to `ARCH-26` and the navigation rules in
 `ARCH-40` to `ARCH-45`.
 
-**DEV-29** Screen composables are stateless: they take `state`, `actions`, the `TextFieldState`s
-and `SnackbarController` they need, navigation lambdas, and `modifier: Modifier = Modifier` as
-the last parameter. They never receive a ViewModel, a repository, an `OarNavigator` or a platform
-object (`Context`, `PermissionState`, a launcher).
+**DEV-29** *(moved)* Now `UI-12`.
 
-**DEV-30** Reusable composables take `modifier: Modifier = Modifier` as the first optional
-parameter and apply it to their root. Hoist state; use `remember` only for UI-only state such as
-scroll or animation state.
+**DEV-30** *(moved)* Now `UI-05` and `UI-08`.
 
-**DEV-31** Use `OarTheme` colours (`MaterialTheme.colorScheme`), typography, shapes,
-`MaterialTheme.spacing` and `MaterialTheme.elevation`. Never hard-code colours or dimensions
-that a theme value covers. Use the shared components (`OarScaffold`, `OarModalBottomSheet`,
-`ConfirmationDialog`, the typed text components, `ButtonWithLoadingIndicator`, ...) before
-writing new ones (`ARCH-51`).
+**DEV-31** *(moved)* Now `UI-01` to `UI-04`.
 
-**DEV-32** Every new screen and shared component has a `@PreviewLightDark` preview wrapped in
-`OarTheme`, using the common `androidx.compose.ui.tooling.preview` annotations. Use
-`@PreviewScreenSizes` for screens whose layout changes with width. Previews run without Koin, so
-they rely on the CompositionLocal preview defaults; never call Koin from a preview.
+**DEV-32** *(moved)* Now `UI-18`.
 
-**DEV-33** Show messages through `SnackbarController` (`rememberSnackbarController`) and
-`OarSnackbarHost`. Errors use `UiText` with `isErrorText = true`.
+**DEV-33** *(moved)* Now `UI-14`.
 
-**DEV-34** Accessibility: every icon that carries meaning has a `contentDescription` from a
-`cd_` string; decorative icons pass `null`. Touch targets are at least 48 dp.
+**DEV-34** *(moved)* Now `UI-19`.
 
 ---
 
@@ -562,7 +553,8 @@ was skipped is stated plainly, never hidden.
 
 ## 14. These documents
 
-**DEV-73** Every code change follows `CLAUDE.md`, `ARCHITECTURE.md` and this file. If a change
+**DEV-73** Every code change follows `CLAUDE.md`, `ARCHITECTURE.md`, `UI_STANDARDS.md` and this
+file. If a change
 cannot follow a rule, stop and ask the developer first. An approved exception is noted, with the
 rule ID, in the commit body and the pull request.
 
@@ -594,7 +586,7 @@ that apply.
 1. Add a `@Serializable` route to `shared/.../core/ui/navigation/OarNavKeys.kt` (`ARCH-43`).
 2. Create `shared/src/commonMain/.../<feature>/presentation/<screen>/` with `State`, `Actions`,
    `ViewModel` (constructor injection, the route as a parameter if it has arguments, a nested
-   `sealed interface <Screen>Event`) and `Screen` (`ARCH-18` to `ARCH-25`, `DEV-29`).
+   `sealed interface <Screen>Event`) and `Screen` (`ARCH-18` to `ARCH-25`, `UI-12`).
 3. Register the ViewModel with `viewModelOf(::…)` in `sharedViewModelModule`, and bind any new
    repository in `sharedDataModule` (`ARCH-30`, `DEV-26`). If the ViewModel takes a route, add it
    to the `routes` map in `KoinGraphTest` (`ARCH-36`).
@@ -602,7 +594,7 @@ that apply.
    `koinViewModel()` (`ARCH-40`, `ARCH-41`). Sheets use `BottomSheetSceneStrategy` metadata.
    Turn any launcher, permission or `Context` need into plain values for the screen (`ARCH-45`).
 5. Add strings to Compose Resources (`DEV-35`, `DEV-36`), a `@PreviewLightDark` preview
-   (`DEV-32`) and a ViewModel test in `app/src/test` if it has logic (`DEV-65`).
+   (`UI-18`) and a ViewModel test in `app/src/test` if it has logic (`DEV-65`).
 6. Run the checks in `DEV-69`, including the iOS compile.
 
 ### Add a column or table
