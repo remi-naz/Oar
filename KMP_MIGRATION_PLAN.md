@@ -624,6 +624,10 @@ security (`FLAG_SECURE` has no iOS equivalent) and the lock screen's back does n
 6. CI.
 7. A 4 GB Gradle heap.
 8. This section.
+9. A partial `iosApp/Info.plist` with `CADisableMinimumFrameDurationOnPhone`: Compose stops the
+   app at launch without it, and Xcode drops it from `INFOPLIST_KEY_` settings.
+10. `IosForegroundWork`: the foreground work waits until onboarding is done, so a first launch no
+    longer starts an empty cycle from the default config beside the one onboarding creates.
 
 **What changed from the plan.** Platform actions are not one interface: the entries that need them
 stay per platform, which kept the Android sign-in and backup code untouched. Firebase is not wired:
@@ -632,7 +636,9 @@ it needs the iOS app registered in Firebase and its `GoogleService-Info.plist`.
 **Left for later.** Firebase Crashlytics and Remote Config on iOS (Swift classes implementing
 `CrashlyticsManager` and `RemoteConfigService`, passed to `initOarKoin`), Firebase Auth, Google
 sign-in and Drive backup, push, log files, device checks of the Keychain, notifications and
-biometrics, a signing team, and the migration tests on both platforms.
+biometrics, a signing team, and the migration tests on both platforms. On the security screen,
+the screen lock text names Android, and screen security does nothing on iOS: both need iOS wording
+or hiding.
 
 ### Deferred (decide after base is ready)
 Firebase (Auth, Crashlytics, Remote Config, Messaging), Google sign-in/Credentials, biometrics,
