@@ -1,6 +1,5 @@
 package dev.ridill.oar.settings.data.backup
 
-import android.content.Context
 import androidx.room.useWriterConnection
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.crypto.DecryptionFailedException
@@ -9,47 +8,49 @@ import dev.ridill.oar.core.domain.crypto.Hash
 import dev.ridill.oar.core.domain.crypto.HashSalt
 import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
 import dev.ridill.oar.core.domain.util.logI
+import io.ktor.utils.io.ByteReadChannel
+import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toPath
 import okio.buffer
-import okio.sink
-import okio.source
-import java.io.File
-import java.io.InputStream
+import okio.use
 
-internal class BackupService(
-    private val context: Context,
+/**
+ * Builds the encrypted backup file from the database files, and restores them from a downloaded
+ * backup, on any platform. [fileStore] says where the files are; [fileFormat] holds the layout.
+ */
+class BackupService(
+    private val fileStore: BackupFileStore,
+    private val fileSystem: FileSystem,
     private val database: OarDatabase,
     private val argon2CryptoManager: PasswordBasedCryptoManager,
     private val legacyCryptoManager: PasswordBasedCryptoManager,
     private val fileFormat: BackupFileFormat
 ) {
 
-    @Throws(
-        RestoreFailedThrowable::class,
-        BackupCachingFailedThrowable::class,
-        DecryptionFailedException::class
-    )
+    /** Throws [RestoreFailedThrowable], [BackupCachingFailedThrowable], [DecryptionFailedException]. */
     suspend fun restoreBackupFromCache(
         passwordHash: Hash,
         passwordSalt: HashSalt,
         scheme: EncryptionScheme,
         timestamp: LocalDateTime
     ) = withContext(Dispatchers.IO) {
-        val dbFile = context.getDatabasePath(OarDatabase.NAME)
-        val dbWalFile = File(dbFile.path + SQLITE_WAL_FILE_SUFFIX)
-        val dbShmFile = File(dbFile.path + SQLITE_SHM_FILE_SUFFIX)
-
-        val cachePath = context.externalCacheDir ?: throw BackupCachingFailedThrowable()
+        val dbPath = fileStore.databasePath
+        val cachePath = fileStore.cacheDirectory() ?: throw BackupCachingFailedThrowable()
         logI { "Create decrypted cache" }
-        val decryptedDataCache = File(cachePath, DB_TEMP_CACHE_FILENAME)
-        val encryptedDataCache = File(cachePath, buildRestoreCacheFileName(timestamp))
-        if (!encryptedDataCache.exists()) throw RestoreFailedThrowable()
+        val decryptedDataCache = cachePath / DB_TEMP_CACHE_FILENAME
+        val encryptedDataCache = cachePath / buildRestoreCacheFileName(timestamp)
+        if (!fileSystem.exists(encryptedDataCache)) throw RestoreFailedThrowable()
 
         logI { "Read iv and encrypted data" }
-        val encrypted = encryptedDataCache.source().buffer().use { fileFormat.readEncrypted(it) }
+        val encrypted = fileSystem.source(encryptedDataCache).buffer()
+            .use { fileFormat.readEncrypted(it) }
         ensureActive()
         logI { "Decrypt data" }
         val decryptedBytes = when (scheme) {
@@ -69,62 +70,62 @@ internal class BackupService(
         }
 
         logI { "Write decrypted data to decrypted cache" }
-        decryptedDataCache.sink().buffer().use { it.write(decryptedBytes) }
+        fileSystem.write(decryptedDataCache) { write(decryptedBytes) }
         ensureActive()
 
         logI { "Write decrypted cache to DB files" }
-        val files = decryptedDataCache.source().buffer().use { fileFormat.readPlaintext(it) }
+        val files = fileSystem.source(decryptedDataCache).buffer()
+            .use { fileFormat.readPlaintext(it) }
         // A backup without a WAL or SHM section leaves that file empty, as before
-        dbFile.writeBytes(files.db)
-        dbWalFile.writeBytes(files.wal ?: ByteArray(0))
-        dbShmFile.writeBytes(files.shm ?: ByteArray(0))
+        fileSystem.write(dbPath) { write(files.db) }
+        fileSystem.write(dbPath.withSuffix(SQLITE_WAL_FILE_SUFFIX)) { write(files.wal ?: ByteArray(0)) }
+        fileSystem.write(dbPath.withSuffix(SQLITE_SHM_FILE_SUFFIX)) { write(files.shm ?: ByteArray(0)) }
         // No checkpoint here: the live connections still hold the replaced files open. The app
         // restarts after a restore, and SQLite replays the restored WAL when it reopens the DB.
     }
 
-    @Throws(BackupCachingFailedThrowable::class)
+    /** Throws [BackupCachingFailedThrowable]. */
     suspend fun buildBackupFile(
         password: String,
         passwordSalt: HashSalt,
-    ): File = withContext(Dispatchers.IO) {
-        val dbFile = context.getDatabasePath(OarDatabase.NAME)
-        val dbWalFile = File(dbFile.path + SQLITE_WAL_FILE_SUFFIX)
-        val dbShmFile = File(dbFile.path + SQLITE_SHM_FILE_SUFFIX)
+    ): Path = withContext(Dispatchers.IO) {
+        val dbPath = fileStore.databasePath
+        val walPath = dbPath.withSuffix(SQLITE_WAL_FILE_SUFFIX)
+        val shmPath = dbPath.withSuffix(SQLITE_SHM_FILE_SUFFIX)
 
-        val cachePath = context.externalCacheDir ?: throw BackupCachingFailedThrowable()
+        val cachePath = fileStore.cacheDirectory() ?: throw BackupCachingFailedThrowable()
         logI { "Create temp backup cache file" }
-        val dbCache = File(cachePath, DB_TEMP_CACHE_FILENAME)
-        if (dbCache.exists()) dbCache.delete()
+        val dbCache = cachePath / DB_TEMP_CACHE_FILENAME
+        fileSystem.delete(dbCache)
 
         logI { "Checkpoint DB" }
         checkpointDb()
         logI { "Read DB data into temp backup cache file" }
         val files = BackupDbFiles(
-            db = dbFile.readBytes(),
-            wal = dbWalFile.takeIf { it.exists() }?.readBytes(),
-            shm = dbShmFile.takeIf { it.exists() }?.readBytes()
+            db = fileSystem.read(dbPath) { readByteArray() },
+            wal = walPath.takeIf { fileSystem.exists(it) }?.let { fileSystem.read(it) { readByteArray() } },
+            shm = shmPath.takeIf { fileSystem.exists(it) }?.let { fileSystem.read(it) { readByteArray() } }
         )
-        dbCache.sink().buffer().use { fileFormat.writePlaintext(files, it) }
+        fileSystem.write(dbCache) { fileFormat.writePlaintext(files, this) }
         ensureActive()
 
         logI { "Create DB backup file" }
-        val encryptedBackupFile = File(cachePath, BACKUP_FILE_NAME)
-        if (encryptedBackupFile.exists()) encryptedBackupFile.delete()
+        val encryptedBackupFile = cachePath / BACKUP_FILE_NAME
+        fileSystem.delete(encryptedBackupFile)
         logI { "Encrypt temp backup cache data" }
         val encryptionResult = argon2CryptoManager.encrypt(
-            rawData = dbCache.readBytes(),
+            rawData = fileSystem.read(dbCache) { readByteArray() },
             password = password,
             salt = passwordSalt
         )
         logI { "Write encrypted temp backup cache data to backup file" }
-        encryptedBackupFile.sink().buffer().use { fileFormat.writeEncrypted(encryptionResult, it) }
+        fileSystem.write(encryptedBackupFile) { fileFormat.writeEncrypted(encryptionResult, this) }
 
         encryptedBackupFile
     }
 
     suspend fun clearCache() = withContext(Dispatchers.IO) {
-        val cacheDir = context.externalCacheDir
-        cacheDir?.deleteRecursively()
+        fileStore.cacheDirectory()?.let { fileSystem.deleteRecursively(it) }
         logI { "Cleared local cacheDir" }
     }
 
@@ -136,42 +137,43 @@ internal class BackupService(
     }
 
     fun doesRestoreCacheExist(timestamp: LocalDateTime): Boolean {
-        val cachePath = context.externalCacheDir ?: throw RestoreFailedThrowable()
-        val restoreCacheFile = File(cachePath, buildRestoreCacheFileName(timestamp))
-        return restoreCacheFile.exists()
+        val cachePath = fileStore.cacheDirectory() ?: throw RestoreFailedThrowable()
+        return fileSystem.exists(cachePath / buildRestoreCacheFileName(timestamp))
     }
 
-    @Throws(RestoreFailedThrowable::class)
+    /** Throws [RestoreFailedThrowable]. */
     suspend fun cacheDownloadedRestoreData(
-        dataStream: InputStream,
+        data: ByteReadChannel,
         dateTime: LocalDateTime,
         refreshCache: Boolean = false
     ) = withContext(Dispatchers.IO) {
-        val cachePath = context.externalCacheDir ?: throw RestoreFailedThrowable()
+        val cachePath = fileStore.cacheDirectory() ?: throw RestoreFailedThrowable()
         logI { "Create Restore Data Cache" }
-        val restoreDataCache = File(cachePath, buildRestoreCacheFileName(dateTime))
-        if (restoreDataCache.exists() && !refreshCache) return@withContext
-        dataStream.use { inputStream ->
-            restoreDataCache.outputStream().buffered().use { outputStream ->
-                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                while (true) {
-                    ensureActive()
-                    val bytesRead = inputStream.read(buffer)
-                    if (bytesRead == -1) break
-                    outputStream.write(buffer, 0, bytesRead)
-                }
+        val restoreDataCache = cachePath / buildRestoreCacheFileName(dateTime)
+        if (fileSystem.exists(restoreDataCache) && !refreshCache) return@withContext
+        fileSystem.write(restoreDataCache) {
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (true) {
+                ensureActive()
+                val bytesRead = data.readAvailable(buffer)
+                if (bytesRead == -1) break
+                write(buffer, 0, bytesRead)
             }
         }
     }
 
     private fun buildRestoreCacheFileName(timestamp: LocalDateTime): String =
         "$timestamp-$RESTORE_CACHE_FILE"
+
+    /** The WAL and SHM files: the database path with a suffix, as SQLite names them */
+    private fun Path.withSuffix(suffix: String): Path = "$this$suffix".toPath()
 }
 
+private const val DEFAULT_BUFFER_SIZE = 8 * 1024
 private const val DB_TEMP_CACHE_FILENAME = "DBBackupCache.backup"
 private const val SQLITE_WAL_FILE_SUFFIX = "-wal"
 private const val SQLITE_SHM_FILE_SUFFIX = "-shm"
 private const val RESTORE_CACHE_FILE = "RestoreCache.backup"
 
-internal class BackupCachingFailedThrowable : Throwable("Failed to create backup cache")
-internal class RestoreFailedThrowable : Throwable("Failed to restore data")
+class BackupCachingFailedThrowable : Throwable("Failed to create backup cache")
+class RestoreFailedThrowable : Throwable("Failed to restore data")

@@ -1,5 +1,7 @@
 package dev.ridill.oar.di
 
+import dev.ridill.oar.account.data.repository.AuthRepositoryImpl
+import dev.ridill.oar.account.domain.repository.AuthRepository
 import dev.ridill.oar.aggregations.data.repository.AggregationsRepositoryImpl
 import dev.ridill.oar.aggregations.domain.repository.AggregationsRepository
 import dev.ridill.oar.budgetCycles.data.repository.BudgetCycleRepositoryImpl
@@ -42,10 +44,13 @@ import dev.ridill.oar.schedules.data.repository.SchedulesRepositoryImpl
 import dev.ridill.oar.schedules.domain.repository.AddEditScheduleRepository
 import dev.ridill.oar.schedules.domain.repository.AllSchedulesRepository
 import dev.ridill.oar.schedules.domain.repository.SchedulesRepository
+import dev.ridill.oar.settings.data.backup.BackupFileFormat
+import dev.ridill.oar.settings.data.repository.BackupRepositoryImpl
 import dev.ridill.oar.settings.data.repository.BackupSettingsRepositoryImpl
 import dev.ridill.oar.settings.data.repository.CurrencyRepositoryImpl
 import dev.ridill.oar.settings.data.repository.DataResetRepositoryImpl
 import dev.ridill.oar.settings.data.repository.SettingsRepositoryImpl
+import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import dev.ridill.oar.settings.domain.repositoty.BackupSettingsRepository
 import dev.ridill.oar.settings.domain.repositoty.CurrencyRepository
 import dev.ridill.oar.settings.domain.repositoty.DataResetRepository
@@ -73,6 +78,10 @@ import org.koin.dsl.module
  * Definitions for the data layer in commonMain. App provides what they inject by [OarQualifier]:
  * the DataStores, the application scope and the Argon2 crypto manager, plus OarDatabase. The
  * platform services some repositories need (CycleManager, PileReminder) are bound in app.
+ *
+ * Sign-in and Drive backup: each platform binds AuthService, AuthorizationService,
+ * CredentialStateCleaner, BackupService and GDriveApi. iOS has none of them yet, so its module
+ * overrides AuthRepository and BackupRepository with stand-ins.
  */
 val sharedDataModule = module {
     // DAOs, from the OarDatabase that app builds
@@ -192,6 +201,29 @@ val sharedDataModule = module {
             backupEncryptionPreferencesManager = get(),
             argon2CryptoManager = get(OarQualifier.Argon2CryptoManager),
             legacyCryptoManager = get()
+        )
+    }
+    factory<AuthRepository> {
+        AuthRepositoryImpl(
+            credentialStateCleaner = get(),
+            authService = get(),
+            authorizationService = get()
+        )
+    }
+    factoryOf(::BackupFileFormat)
+    factory<BackupRepository> {
+        BackupRepositoryImpl(
+            backupService = get(),
+            gDriveApi = get(),
+            preferencesManager = get(),
+            backupEncryptionPreferencesManager = get(),
+            configDao = get(),
+            backupWorkManager = get(),
+            authRepo = get(),
+            argon2CryptoManager = get(OarQualifier.Argon2CryptoManager),
+            defaultCryptoManager = get(),
+            json = get(),
+            dateFormatter = get(),
         )
     }
     factoryOf(::AggregationsRepositoryImpl) bind AggregationsRepository::class

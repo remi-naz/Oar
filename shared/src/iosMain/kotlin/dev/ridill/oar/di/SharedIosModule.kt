@@ -129,7 +129,8 @@ internal val sharedIosModule = module {
     }
     factory { IosForegroundWork(get(), get()) }
 
-    // Not built for iOS yet: see each class
+    // Not built for iOS yet: see each class. The first two override sharedDataModule's
+    // AuthRepositoryImpl and BackupRepositoryImpl until iOS binds their services.
     factory<AuthRepository> { SignedOutAuthRepository() }
     factory<BackupRepository> { UnsupportedBackupRepository() }
     factory<BackupWorkManager> { UnsupportedBackupWorkManager() }

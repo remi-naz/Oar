@@ -1,7 +1,5 @@
 package dev.ridill.oar.settings.data.repository
 
-import com.google.android.gms.auth.GoogleAuthException
-import com.google.android.gms.auth.UserRecoverableAuthException
 import dev.ridill.oar.account.domain.repository.AuthRepository
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.data.preferences.backupEncryption.BackupEncryptionPreferencesManager
@@ -32,16 +30,15 @@ import dev.ridill.oar.settings.domain.modal.BackupDetails
 import dev.ridill.oar.settings.domain.modal.BackupInterval
 import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import dev.ridill.oar.settings.domain.repositoty.FatalBackupError
-import io.ktor.utils.io.jvm.javaio.toInputStream
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.Json
-import okio.Path.Companion.toOkioPath
-import java.io.IOException
+import okio.IOException
 
 internal class BackupRepositoryImpl(
     private val backupService: BackupService,
@@ -60,7 +57,7 @@ internal class BackupRepositoryImpl(
         tryNetworkCall {
             logI { "Checking For Backup" }
             val email = authRepo.getSignedInAccount()?.email
-                ?: throw GoogleAuthException()
+                ?: throw NotSignedInThrowable()
             val backupFolderName = backupFolderName(email)
             val backupFolder = gDriveApi.getFilesList(
                 q = "trashed=false and name = '$backupFolderName'"
@@ -77,13 +74,7 @@ internal class BackupRepositoryImpl(
             Result.Success(backupDetails)
         }
 
-    @Throws(
-        InvalidEncryptionPasswordThrowable::class,
-        BackupCachingFailedThrowable::class,
-        IOException::class,
-        UserRecoverableAuthException::class,
-        GoogleAuthException::class
-    )
+    /** Throws [InvalidEncryptionPasswordThrowable], [BackupCachingFailedThrowable], [IOException], [NotSignedInThrowable]. */
     override suspend fun performAppDataBackup() = withContext(Dispatchers.IO) {
         logI { "Performing Data Backup" }
         val backupEncryptionPreferences = backupEncryptionPreferencesManager.preferences.first()
@@ -101,7 +92,7 @@ internal class BackupRepositoryImpl(
             .backupEncryptionHashSalt.orEmpty()
             .ifEmpty { throw InvalidEncryptionPasswordThrowable() }
         val email = authRepo.getSignedInAccount()?.email
-            ?: throw GoogleAuthException()
+            ?: throw NotSignedInThrowable()
         val backupFolderName = backupFolderName(email)
         var backupFolder = gDriveApi.getFilesList(
             q = "name = '$backupFolderName' and trashed=false"
@@ -130,10 +121,10 @@ internal class BackupRepositoryImpl(
         )
         val metadataJson = json.encodeToString(metadataDto)
 
-        logD { "Backup file generated, size = ${backupFile.length()} bytes" }
+        logD { "Backup file generated: ${backupFile.name}" }
         val gDriveBackup = gDriveApi.uploadFile(
             metadataJson = metadataJson,
-            file = backupFile.toOkioPath(),
+            file = backupFile,
             mimeType = BACKUP_MIME_TYPE
         )
         logI { "Backup file uploaded: ${gDriveBackup.id}" }
@@ -149,11 +140,7 @@ internal class BackupRepositoryImpl(
         logI { "Cleaned up Drive, deleted ${outdatedBackups.size} outdated backup(s)" }
     }
 
-    @Throws(
-        RestoreFailedThrowable::class,
-        BackupDownloadFailedThrowable::class,
-        BackupCachingFailedThrowable::class
-    )
+    /** Throws [RestoreFailedThrowable], [BackupDownloadFailedThrowable], [BackupCachingFailedThrowable]. */
     override suspend fun downloadAndCacheBackupData(
         fileId: String,
         timestamp: LocalDateTime
@@ -165,18 +152,13 @@ internal class BackupRepositoryImpl(
 
         logI { "Downloading data from GDrive" }
         gDriveApi.downloadFile(fileId) { channel ->
-            backupService.cacheDownloadedRestoreData(channel.toInputStream(), timestamp)
+            backupService.cacheDownloadedRestoreData(channel, timestamp)
         }
         logI { "Downloaded backup data" }
         logI { "Cached restore data" }
     }
 
-    @Throws(
-        RestoreFailedThrowable::class,
-        BackupDownloadFailedThrowable::class,
-        BackupCachingFailedThrowable::class,
-        DecryptionFailedException::class
-    )
+    /** Throws [RestoreFailedThrowable], [BackupDownloadFailedThrowable], [BackupCachingFailedThrowable], [DecryptionFailedException]. */
     override suspend fun performAppDataRestoreFromCache(
         password: String,
         passwordSalt: String,
@@ -218,8 +200,6 @@ internal class BackupRepositoryImpl(
         }
     }
 
-    private fun backupFolderName(email: String): String = "$email backup"
-
     override suspend fun setBackupError(error: FatalBackupError?) =
         preferencesManager.updateFatalBackupError(error)
 
@@ -233,9 +213,18 @@ internal class BackupRepositoryImpl(
 
 }
 
+/** The Drive folder that holds the backup of [email]'s data. Restore finds it by this name. */
+internal fun backupFolderName(email: String): String = "$email backup"
+
 internal const val BACKUP_MIME_TYPE = "application/octet-stream"
 //const val G_DRIVE_SHORTCUT_MIME_TYPE = "application/vnd.google-apps.shortcut"
 
 internal class NoBackupFoundThrowable : Throwable("No Backups Found")
-internal class BackupDownloadFailedThrowable : Throwable("Failed to download backup data")
-internal class InvalidEncryptionPasswordThrowable : Throwable("")
+class BackupDownloadFailedThrowable : Throwable("Failed to download backup data")
+class InvalidEncryptionPasswordThrowable : Throwable("")
+
+/**
+ * No account is signed in. Has no message, so [tryNetworkCall] shows the unknown error, as the
+ * Android `GoogleAuthException` it replaces did.
+ */
+internal class NotSignedInThrowable : Throwable()

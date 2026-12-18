@@ -12,7 +12,7 @@ import dev.ridill.oar.account.domain.service.AuthorizationNeedsResolutionThrowab
 import dev.ridill.oar.account.domain.service.AuthorizationResolution
 import dev.ridill.oar.account.domain.service.AuthorizationResponse
 import dev.ridill.oar.account.domain.service.AuthorizationService
-import dev.ridill.oar.account.presentation.util.CredentialService
+import dev.ridill.oar.account.domain.service.CredentialStateCleaner
 import dev.ridill.oar.core.data.util.tryNetworkCall
 import dev.ridill.oar.core.domain.model.DataError
 import dev.ridill.oar.core.domain.model.Result
@@ -23,7 +23,7 @@ import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
 import kotlinx.coroutines.flow.Flow
 
 internal class AuthRepositoryImpl(
-    private val credentialService: CredentialService,
+    private val credentialStateCleaner: CredentialStateCleaner,
     private val authService: AuthService,
     private val authorizationService: AuthorizationService
 ) : AuthRepository {
@@ -43,7 +43,7 @@ internal class AuthRepositoryImpl(
 
     override suspend fun signUserOut(): Result<Unit, DataError> = tryNetworkCall {
         authService.signUserOut()
-        credentialService.clearCredentials()
+        credentialStateCleaner.clearCredentialState()
         logI { "User signed out" }
         Result.Success(Unit)
     }

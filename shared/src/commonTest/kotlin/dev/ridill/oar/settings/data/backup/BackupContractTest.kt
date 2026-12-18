@@ -2,6 +2,7 @@ package dev.ridill.oar.settings.data.backup
 
 import dev.ridill.oar.settings.data.remote.APP_DATA_SPACE
 import dev.ridill.oar.settings.data.remote.GDriveApi
+import dev.ridill.oar.settings.data.repository.backupFolderName
 import dev.ridill.oar.util.assertThat
 import kotlin.test.Test
 
@@ -14,6 +15,12 @@ class BackupContractTest {
     @Test
     fun backupFileName_isOarDbBackup() {
         assertThat(BACKUP_FILE_NAME).isEqualTo(BackupGoldenVectors.BACKUP_FILE_NAME)
+    }
+
+    @Test
+    fun backupFolderName_isEmailAndBackup() {
+        assertThat(backupFolderName(BackupGoldenVectors.EMAIL))
+            .isEqualTo(BackupGoldenVectors.BACKUP_FOLDER_NAME_FOR_EMAIL)
     }
 
     @Test
