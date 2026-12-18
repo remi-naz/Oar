@@ -7,6 +7,7 @@ import dev.ridill.oar.core.data.util.BuildUtil
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.settings.data.appInit.AppInitWorkManagerImpl
 import dev.ridill.oar.settings.data.appLock.AlarmManagerAppLockScheduler
+import dev.ridill.oar.settings.data.backup.BackupFileFormat
 import dev.ridill.oar.settings.data.backup.BackupService
 import dev.ridill.oar.settings.data.backup.BackupWorkManagerImpl
 import dev.ridill.oar.settings.data.notification.AppInitNotificationHelper
@@ -29,6 +30,7 @@ import io.ktor.client.request.url
 import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import okio.FileSystem
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -37,18 +39,18 @@ internal val settingsModule = module {
     single(OarQualifier.GoogleApis) {
         buildGoogleApisHttpClient(authorizationService = get(), json = get())
     }
-    factory { GDriveApi(get(OarQualifier.GoogleApis)) }
+    factory { GDriveApi(get(OarQualifier.GoogleApis), FileSystem.SYSTEM) }
     factory {
         BackupService(
             context = androidContext(),
             database = get(),
             argon2CryptoManager = get(OarQualifier.Argon2CryptoManager),
-            legacyCryptoManager = get()
+            legacyCryptoManager = get(),
+            fileFormat = BackupFileFormat()
         )
     }
     factory<BackupRepository> {
         BackupRepositoryImpl(
-            context = androidContext(),
             backupService = get(),
             gDriveApi = get(),
             preferencesManager = get(),

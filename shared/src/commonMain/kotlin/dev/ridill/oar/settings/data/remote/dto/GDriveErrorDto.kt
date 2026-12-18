@@ -1,18 +1,16 @@
 package dev.ridill.oar.settings.data.remote.dto
 
-import androidx.annotation.Keep
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-@Keep
 @Serializable
-internal data class GDriveErrorDto(
+data class GDriveErrorDto(
     @SerialName("error")
     val data: ErrorData
 )
 
 @Serializable
-internal data class ErrorData(
+data class ErrorData(
     @SerialName("errors")
     val reasons: List<ErrorReason>,
     @SerialName("code")
@@ -22,7 +20,7 @@ internal data class ErrorData(
 )
 
 @Serializable
-internal data class ErrorReason(
+data class ErrorReason(
     @SerialName("domain")
     val domain: String,
     @SerialName("reason")

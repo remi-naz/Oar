@@ -99,6 +99,9 @@ kotlin {
             implementation(libs.androidx.room.paging)
             implementation(libs.androidx.sqlite.core)
             implementation(libs.androidx.datastore.preferences.core)
+
+            // Google Drive REST client for backups (Phase 17); the engine comes from each platform
+            implementation(libs.io.ktor.client.core)
         }
         iosMain.dependencies {
             // Room's driver on iOS: the same SQLite build and FTS4 support on every iOS version
@@ -112,6 +115,9 @@ kotlin {
             implementation(libs.org.jetbrains.kotlin.test)
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.org.jetbrains.kotlinx.coroutines.test)
+            implementation(libs.io.ktor.client.mock)
+            implementation(libs.io.ktor.client.contentNegotiation)
+            implementation(libs.io.ktor.serialization.kotlinxJson)
         }
         // Host tests run on the desktop JVM, which needs the JVM artifact's desktop native library
         getByName("androidHostTest").dependencies {

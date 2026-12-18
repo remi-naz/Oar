@@ -2,7 +2,6 @@ package dev.ridill.oar.settings.data.backup
 
 import android.content.Context
 import androidx.room.useWriterConnection
-import dev.ridill.oar.R
 import dev.ridill.oar.core.data.db.OarDatabase
 import dev.ridill.oar.core.domain.crypto.DecryptionFailedException
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
@@ -10,29 +9,23 @@ import dev.ridill.oar.core.domain.crypto.Hash
 import dev.ridill.oar.core.domain.crypto.HashSalt
 import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
 import dev.ridill.oar.core.domain.util.logI
-import dev.ridill.oar.core.data.util.toByteArray
-import dev.ridill.oar.core.data.util.toInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
+import okio.buffer
+import okio.sink
+import okio.source
 import java.io.File
 import java.io.InputStream
-import java.io.OutputStream
 
 internal class BackupService(
     private val context: Context,
     private val database: OarDatabase,
     private val argon2CryptoManager: PasswordBasedCryptoManager,
-    private val legacyCryptoManager: PasswordBasedCryptoManager
+    private val legacyCryptoManager: PasswordBasedCryptoManager,
+    private val fileFormat: BackupFileFormat
 ) {
-
-    companion object {
-        fun dbBackupFileName(context: Context): String =
-            "${context.getString(R.string.app_name)}_db.backup"
-    }
 
     @Throws(
         RestoreFailedThrowable::class,
@@ -55,102 +48,36 @@ internal class BackupService(
         val encryptedDataCache = File(cachePath, buildRestoreCacheFileName(timestamp))
         if (!encryptedDataCache.exists()) throw RestoreFailedThrowable()
 
-        encryptedDataCache.inputStream().buffered()
-            .use encryptedDataCacheInputStream@{ inputStream ->
-                val ivSizeBytes = ByteArray(Int.SIZE_BYTES)
-                inputStream.read(ivSizeBytes)
-                val ivSize = ivSizeBytes.toInt()
+        logI { "Read iv and encrypted data" }
+        val encrypted = encryptedDataCache.source().buffer().use { fileFormat.readEncrypted(it) }
+        ensureActive()
+        logI { "Decrypt data" }
+        val decryptedBytes = when (scheme) {
+            EncryptionScheme.ARGON2_GCM -> argon2CryptoManager.decrypt(
+                encryptedData = encrypted.data,
+                iv = encrypted.iv,
+                password = passwordHash,
+                salt = passwordSalt
+            )
 
-                logI { "Read iv data" }
-                var ivBytesLeft = ivSize
-                var ivBytes = ByteArray(0)
-                while (ivBytesLeft > 0) {
-                    ensureActive()
-                    val data = ByteArray(minOf(DEFAULT_BUFFER_SIZE, ivBytesLeft))
-                    val bytesRead = inputStream.read(data)
-                    ivBytes += data.copyOfRange(0, bytesRead)
-                    ivBytesLeft -= bytesRead
-                }
+            EncryptionScheme.LEGACY_BCRYPT_PBKDF2_CBC -> legacyCryptoManager.decrypt(
+                encryptedData = encrypted.data,
+                iv = encrypted.iv,
+                password = passwordHash,
+                salt = passwordSalt
+            )
+        }
 
-                logI { "Read encrypted data" }
-                val dataBytes = readSafely(inputStream)
-                logI { "Decrypt data" }
-                val decryptedBytes = when (scheme) {
-                    EncryptionScheme.ARGON2_GCM -> argon2CryptoManager.decrypt(
-                        encryptedData = dataBytes,
-                        iv = ivBytes,
-                        password = passwordHash,
-                        salt = passwordSalt
-                    )
-
-                    EncryptionScheme.LEGACY_BCRYPT_PBKDF2_CBC -> legacyCryptoManager.decrypt(
-                        encryptedData = dataBytes,
-                        iv = ivBytes,
-                        password = passwordHash,
-                        salt = passwordSalt
-                    )
-                }
-
-                logI { "Write decrypted data to decrypted cache" }
-                decryptedDataCache.outputStream().buffered()
-                    .use decryptedDataCacheOutputStream@{
-                        writeSafely(decryptedBytes, it)
-                    }
-            }
+        logI { "Write decrypted data to decrypted cache" }
+        decryptedDataCache.sink().buffer().use { it.write(decryptedBytes) }
+        ensureActive()
 
         logI { "Write decrypted cache to DB files" }
-        decryptedDataCache.inputStream().buffered().buffered()
-            .use decryptedDataCacheInputStream@{ inputStream ->
-                // Read DB Data
-                dbFile.outputStream().buffered().use dbOutputStream@{
-                    val dbSizeBytes = ByteArray(Int.SIZE_BYTES)
-                    inputStream.read(dbSizeBytes)
-                    val dbSize = dbSizeBytes.toInt()
-
-                    var bytesLeft = dbSize
-                    while (bytesLeft > 0) {
-                        ensureActive()
-                        val data = ByteArray(minOf(DEFAULT_BUFFER_SIZE, bytesLeft))
-                        val bytesRead = inputStream.read(data)
-                        bytesLeft -= bytesRead
-                        it.write(data)
-                    }
-                }
-
-                // Read WAL Data
-                dbWalFile.outputStream().buffered().use walOutputStream@{
-                    val walSizeBytes = ByteArray(Int.SIZE_BYTES)
-                    val sizeBytesRead = inputStream.read(walSizeBytes)
-                    if (sizeBytesRead == -1) return@walOutputStream
-                    val walSize = walSizeBytes.toInt()
-
-                    var bytesLeft = walSize
-                    while (bytesLeft > 0) {
-                        ensureActive()
-                        val data = ByteArray(minOf(DEFAULT_BUFFER_SIZE, bytesLeft))
-                        val bytesRead = inputStream.read(data)
-                        bytesLeft -= bytesRead
-                        it.write(data)
-                    }
-                }
-
-                // Read SHM Data
-                dbShmFile.outputStream().buffered().use shmOutputStream@{
-                    val shmSizeBytes = ByteArray(Int.SIZE_BYTES)
-                    val sizeBytesRead = inputStream.read(shmSizeBytes)
-                    if (sizeBytesRead == -1) return@shmOutputStream
-                    val shmSize = shmSizeBytes.toInt()
-
-                    var bytesLeft = shmSize
-                    while (bytesLeft > 0) {
-                        ensureActive()
-                        val data = ByteArray(minOf(DEFAULT_BUFFER_SIZE, bytesLeft))
-                        val bytesRead = inputStream.read(data)
-                        bytesLeft -= bytesRead
-                        it.write(data)
-                    }
-                }
-            }
+        val files = decryptedDataCache.source().buffer().use { fileFormat.readPlaintext(it) }
+        // A backup without a WAL or SHM section leaves that file empty, as before
+        dbFile.writeBytes(files.db)
+        dbWalFile.writeBytes(files.wal ?: ByteArray(0))
+        dbShmFile.writeBytes(files.shm ?: ByteArray(0))
         // No checkpoint here: the live connections still hold the replaced files open. The app
         // restarts after a restore, and SQLite replays the restored WAL when it reopens the DB.
     }
@@ -172,48 +99,25 @@ internal class BackupService(
         logI { "Checkpoint DB" }
         checkpointDb()
         logI { "Read DB data into temp backup cache file" }
-        dbCache.outputStream().buffered().use tempCacheOutputStream@{ outputStream ->
-            // Write DB Data
-            dbFile.inputStream().buffered().use dbInputStream@{
-                val dbData = readSafely(it)
-                outputStream.write(dbData.size.toByteArray())
-                writeSafely(dbData, outputStream)
-            }
-
-            // Write WAL Data
-            if (dbWalFile.exists()) dbWalFile.inputStream().buffered().use walInputStream@{
-                val walData = readSafely(it)
-                outputStream.write(walData.size.toByteArray())
-                writeSafely(walData, outputStream)
-            }
-
-            // Write SHM Data
-            if (dbShmFile.exists()) dbShmFile.inputStream().buffered().use shmInputStream@{
-                val shmData = readSafely(it)
-                outputStream.write(shmData.size.toByteArray())
-                writeSafely(shmData, outputStream)
-            }
-        }
+        val files = BackupDbFiles(
+            db = dbFile.readBytes(),
+            wal = dbWalFile.takeIf { it.exists() }?.readBytes(),
+            shm = dbShmFile.takeIf { it.exists() }?.readBytes()
+        )
+        dbCache.sink().buffer().use { fileFormat.writePlaintext(files, it) }
+        ensureActive()
 
         logI { "Create DB backup file" }
-        val encryptedBackupFile = File(cachePath, dbBackupFileName(context))
+        val encryptedBackupFile = File(cachePath, BACKUP_FILE_NAME)
         if (encryptedBackupFile.exists()) encryptedBackupFile.delete()
-        dbCache.inputStream().buffered().use dbCacheInputStream@{
-            val rawBytes = readSafely(it)
-            logI { "Encrypt temp backup cache data" }
-            val encryptionResult = argon2CryptoManager.encrypt(
-                rawData = rawBytes,
-                password = password,
-                salt = passwordSalt
-            )
-            encryptedBackupFile.outputStream().buffered()
-                .use backupFileOutputStream@{ outputStream ->
-                    logI { "Write encrypted temp backup cache data to backup file" }
-                    writeSafely(encryptionResult.iv.size.toByteArray(), outputStream)
-                    writeSafely(encryptionResult.iv, outputStream)
-                    writeSafely(encryptionResult.data, outputStream)
-                }
-        }
+        logI { "Encrypt temp backup cache data" }
+        val encryptionResult = argon2CryptoManager.encrypt(
+            rawData = dbCache.readBytes(),
+            password = password,
+            salt = passwordSalt
+        )
+        logI { "Write encrypted temp backup cache data to backup file" }
+        encryptedBackupFile.sink().buffer().use { fileFormat.writeEncrypted(encryptionResult, it) }
 
         encryptedBackupFile
     }
@@ -247,43 +151,21 @@ internal class BackupService(
         logI { "Create Restore Data Cache" }
         val restoreDataCache = File(cachePath, buildRestoreCacheFileName(dateTime))
         if (restoreDataCache.exists() && !refreshCache) return@withContext
-        dataStream.use downloadedInputStream@{ inputStream ->
-            restoreDataCache.outputStream().buffered()
-                .use restoreCacheOutputStream@{ outputStream ->
-                    val data = readSafely(inputStream)
-                    writeSafely(data, outputStream)
+        dataStream.use { inputStream ->
+            restoreDataCache.outputStream().buffered().use { outputStream ->
+                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                while (true) {
+                    ensureActive()
+                    val bytesRead = inputStream.read(buffer)
+                    if (bytesRead == -1) break
+                    outputStream.write(buffer, 0, bytesRead)
                 }
+            }
         }
     }
 
     private fun buildRestoreCacheFileName(timestamp: LocalDateTime): String =
         "$timestamp-$RESTORE_CACHE_FILE"
-
-    private suspend fun readSafely(
-        inputStream: InputStream
-    ): ByteArray = withContext(Dispatchers.IO) {
-        val byteArrayOutputStream = ByteArrayOutputStream()
-        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-        var bytesRead: Int
-        while (inputStream.read(buffer).also { bytesRead = it } != -1) {
-            ensureActive()
-            byteArrayOutputStream.write(buffer, 0, bytesRead)
-        }
-        return@withContext byteArrayOutputStream.toByteArray()
-    }
-
-    private suspend fun writeSafely(
-        byteArray: ByteArray,
-        outputStream: OutputStream
-    ) = withContext(Dispatchers.IO) {
-        val byteArrayInputStream = ByteArrayInputStream(byteArray)
-        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-        var bytesRead: Int
-        while (byteArrayInputStream.read(buffer).also { bytesRead = it } != -1) {
-            ensureActive()
-            outputStream.write(buffer, 0, bytesRead)
-        }
-    }
 }
 
 private const val DB_TEMP_CACHE_FILENAME = "DBBackupCache.backup"

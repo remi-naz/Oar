@@ -1,12 +1,10 @@
 package dev.ridill.oar.settings.data.remote.dto
 
-import androidx.annotation.Keep
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-@Keep
 @Serializable
-internal data class GDriveFileMetadataDto(
+data class GDriveFileMetadataDto(
     @SerialName("name")
     val name: String,
     @SerialName("parents")

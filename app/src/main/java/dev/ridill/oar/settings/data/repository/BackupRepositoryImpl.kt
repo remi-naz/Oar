@@ -1,6 +1,5 @@
 package dev.ridill.oar.settings.data.repository
 
-import android.content.Context
 import com.google.android.gms.auth.GoogleAuthException
 import com.google.android.gms.auth.UserRecoverableAuthException
 import dev.ridill.oar.account.domain.repository.AuthRepository
@@ -19,6 +18,7 @@ import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.core.domain.util.logI
 import dev.ridill.oar.core.domain.util.logW
+import dev.ridill.oar.settings.data.backup.BACKUP_FILE_NAME
 import dev.ridill.oar.settings.data.backup.BackupCachingFailedThrowable
 import dev.ridill.oar.settings.data.backup.BackupService
 import dev.ridill.oar.settings.data.backup.RestoreFailedThrowable
@@ -40,10 +40,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.Json
+import okio.Path.Companion.toOkioPath
 import java.io.IOException
 
 internal class BackupRepositoryImpl(
-    private val context: Context,
     private val backupService: BackupService,
     private val gDriveApi: GDriveApi,
     private val preferencesManager: PreferencesManager,
@@ -68,11 +68,7 @@ internal class BackupRepositoryImpl(
             logD { "Backup folder found: ${backupFolder.id}" }
             logD { "Checking backup file in backup folder: ${backupFolder.id}" }
             val backupFiles = gDriveApi.getFilesList(
-                q = "trashed=false and '${backupFolder.id}' in parents and name = '${
-                    BackupService.dbBackupFileName(
-                        context
-                    )
-                }'",
+                q = "trashed=false and '${backupFolder.id}' in parents and name = '$BACKUP_FILE_NAME'",
             ).files
             logD { "Files in backup folder ${backupFolder.id}: ${backupFiles.map { it.id }}" }
             val backupFile = backupFiles.firstOrNull() ?: throw NoBackupFoundThrowable()
@@ -137,18 +133,14 @@ internal class BackupRepositoryImpl(
         logD { "Backup file generated, size = ${backupFile.length()} bytes" }
         val gDriveBackup = gDriveApi.uploadFile(
             metadataJson = metadataJson,
-            file = backupFile,
+            file = backupFile.toOkioPath(),
             mimeType = BACKUP_MIME_TYPE
         )
         logI { "Backup file uploaded: ${gDriveBackup.id}" }
 
         preferencesManager.updateLastBackupTimestamp(DateUtil.now())
         val backupFolderFiles = gDriveApi.getFilesList(
-            q = "trashed=false and '${backupFolder.id}' in parents and name = '${
-                BackupService.dbBackupFileName(
-                    context
-                )
-            }'"
+            q = "trashed=false and '${backupFolder.id}' in parents and name = '$BACKUP_FILE_NAME'"
         ).files
         val outdatedBackups = backupFolderFiles.filter { it.id != gDriveBackup.id }
         outdatedBackups
@@ -242,8 +234,6 @@ internal class BackupRepositoryImpl(
 }
 
 internal const val BACKUP_MIME_TYPE = "application/octet-stream"
-internal const val APP_DATA_SPACE = "appDataFolder"
-internal const val G_DRIVE_FOLDER_MIME_TYPE = "application/vnd.google-apps.folder"
 //const val G_DRIVE_SHORTCUT_MIME_TYPE = "application/vnd.google-apps.shortcut"
 
 internal class NoBackupFoundThrowable : Throwable("No Backups Found")

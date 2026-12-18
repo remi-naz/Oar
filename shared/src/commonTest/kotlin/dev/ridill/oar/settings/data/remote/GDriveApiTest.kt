@@ -1,6 +1,5 @@
 package dev.ridill.oar.settings.data.remote
 
-import com.google.common.truth.Truth.assertThat
 import dev.ridill.oar.account.domain.service.AuthorizationResponse
 import dev.ridill.oar.account.domain.service.AuthorizationService
 import io.ktor.client.HttpClient
@@ -20,13 +19,16 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
-import io.ktor.utils.io.jvm.javaio.toInputStream
+import dev.ridill.oar.util.assertThat
+import io.ktor.utils.io.readRemaining
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.readByteArray
 import kotlinx.serialization.json.Json
-import org.junit.Assert.assertThrows
-import org.junit.Test
-import java.io.File
-import java.io.IOException
+import okio.FileSystem
+import okio.IOException
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertFailsWith
 
 class GDriveApiTest {
 
@@ -52,7 +54,7 @@ class GDriveApiTest {
             install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
             install(GoogleAccessTokenPlugin) { this.authorizationService = authService }
         }
-        return GDriveApi(client)
+        return GDriveApi(client, FileSystem.SYSTEM)
     }
 
     @Test
@@ -67,7 +69,7 @@ class GDriveApiTest {
         val files = api.getFilesList("trashed=false").files
 
         assertThat(files.single().id).isEqualTo("f1")
-        assertThat(files.single().appProperties).containsExactly("k", "v")
+        assertThat(files.single().appProperties).isEqualTo(mapOf("k" to "v"))
         val request = requests.single()
         assertThat(request.headers[HttpHeaders.Authorization]).isEqualTo("Bearer tok")
         assertThat(request.url.encodedPath).isEqualTo("/drive/v3/files")
@@ -81,11 +83,9 @@ class GDriveApiTest {
     fun tokenFailure_throwsGoogleAuthorizationRequired_andSendsNoRequest() = runTest {
         val api = api(token = { throw IllegalStateException("revoked") }) { respond("{}") }
 
-        val e = assertThrows(GoogleAuthorizationRequiredException::class.java) {
-            kotlinx.coroutines.runBlocking { api.getFilesList("x") }
-        }
+        val e = assertFailsWith<GoogleAuthorizationRequiredException> { api.getFilesList("x") }
 
-        assertThat(e).isInstanceOf(IOException::class.java)
+        assertThat(e).isInstanceOf(IOException::class)
         assertThat(requests).isEmpty()
     }
 
@@ -106,9 +106,8 @@ class GDriveApiTest {
 
     @Test
     fun uploadFile_sendsMultipartWithMetadataAndMedia() = runTest {
-        val file = File.createTempFile("backup", ".bak").apply {
-            writeText("PAYLOAD"); deleteOnExit()
-        }
+        val file = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "backup-${Random.nextLong().toULong()}.bak"
+        FileSystem.SYSTEM.write(file) { writeUtf8("PAYLOAD") }
         val api = api {
             respond(
                 """{"id":"new","name":"n","parents":["p"]}""",
@@ -123,7 +122,7 @@ class GDriveApiTest {
         assertThat(request.method).isEqualTo(HttpMethod.Post)
         assertThat(request.url.encodedPath).isEqualTo("/upload/drive/v3/files")
         assertThat(request.url.parameters["uploadType"]).isEqualTo("multipart")
-        val body = String(request.body.toByteArray())
+        val body = request.body.toByteArray().decodeToString()
         val boundary = request.body.contentType!!.parameter("boundary")!!
         assertThat(request.body.contentType.toString()).startsWith("multipart/related")
         assertThat(body).isEqualTo(
@@ -132,6 +131,7 @@ class GDriveApiTest {
                     "Content-Type: application/octet-stream\r\n\r\nPAYLOAD\r\n--$boundary--\r\n"
         )
         assertThat(body).doesNotContain("form-data")
+        FileSystem.SYSTEM.delete(file)
     }
 
     @Test
@@ -143,14 +143,14 @@ class GDriveApiTest {
         val request = requests.single()
         assertThat(request.url.parameters["fields"]).isEqualTo("id,name,parents")
         assertThat(request.url.encodedPath).isEqualTo("/drive/v3/files")
-        assertThat(String(request.body.toByteArray())).isEqualTo("""{"name":"n"}""")
+        assertThat(request.body.toByteArray().decodeToString()).isEqualTo("""{"name":"n"}""")
     }
 
     @Test
     fun downloadFile_streamsContent() = runTest {
         val api = api { respond("hello-bytes", headers = headersOf(HttpHeaders.ContentType, "application/octet-stream")) }
 
-        val text = api.downloadFile("abc") { it.toInputStream().readBytes().decodeToString() }
+        val text = api.downloadFile("abc") { it.readRemaining().readByteArray().decodeToString() }
 
         assertThat(text).isEqualTo("hello-bytes")
         val request = requests.single()
