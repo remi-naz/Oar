@@ -1,7 +1,14 @@
 package dev.ridill.oar.di
 
 import dev.ridill.oar.account.data.repository.SignedOutAuthRepository
+import dev.ridill.oar.account.data.service.IosAuthorizationService
+import dev.ridill.oar.account.data.service.IosCredentialStateCleaner
+import dev.ridill.oar.account.data.service.IosFirebaseAuthService
+import dev.ridill.oar.account.data.service.IosGoogleSignIn
 import dev.ridill.oar.account.domain.repository.AuthRepository
+import dev.ridill.oar.account.domain.service.AuthService
+import dev.ridill.oar.account.domain.service.AuthorizationService
+import dev.ridill.oar.account.domain.service.CredentialStateCleaner
 import dev.ridill.oar.budgetCycles.data.cycleManager.IosCycleManager
 import dev.ridill.oar.budgetCycles.domain.cycleManager.CycleManager
 import dev.ridill.oar.core.data.crashlytics.IosFirebaseCrashlyticsManager
@@ -133,16 +140,14 @@ internal val sharedIosModule = module {
     }
     factory { IosForegroundWork(get(), get()) }
 
-    // Not built for iOS yet: see each class. The first two override sharedDataModule's
-    // AuthRepositoryImpl and BackupRepositoryImpl until iOS binds their services.
-    factory<AuthRepository> { SignedOutAuthRepository() }
+    // Not built for iOS yet: see each class. The first overrides sharedDataModule's
+    // BackupRepositoryImpl until iOS binds its services.
     factory<BackupRepository> { UnsupportedBackupRepository() }
     factory<BackupWorkManager> { UnsupportedBackupWorkManager() }
     factory<LogExporter> { UnsupportedLogExporter() }
     factory<ReceiverService> { NoOpReceiverService() }
 }
 
-/** Every Koin module on iOS, for [initOarKoin] and the graph test. */
 /**
  * Crashlytics and Remote Config through [firebase] when the host app gives it, and the local
  * stand-ins otherwise, such as in a build without `GoogleService-Info.plist`.
@@ -158,10 +163,28 @@ internal fun firebaseIosModule(firebase: IosFirebase?) = module {
     }
 }
 
-internal fun oarIosModules(firebase: IosFirebase?) = listOf(
+/**
+ * Google sign-in through Firebase Auth when the host app gives both [firebase] and [googleSignIn]:
+ * the services sharedDataModule's AuthRepositoryImpl needs. Otherwise [SignedOutAuthRepository]
+ * overrides it, so the app stays signed out and hides its account rows.
+ */
+internal fun authIosModule(firebase: IosFirebase?, googleSignIn: IosGoogleSignIn?) = module {
+    if (firebase == null || googleSignIn == null) {
+        factory<AuthRepository> { SignedOutAuthRepository() }
+    } else {
+        single { googleSignIn }
+        factory<AuthService> { IosFirebaseAuthService(firebase, get()) }
+        factory<AuthorizationService> { IosAuthorizationService(get()) }
+        factory<CredentialStateCleaner> { IosCredentialStateCleaner(get()) }
+    }
+}
+
+/** Every Koin module on iOS, for [initOarKoin] and the graph test. */
+internal fun oarIosModules(firebase: IosFirebase?, googleSignIn: IosGoogleSignIn?) = listOf(
     sharedModule,
     sharedDataModule,
     sharedViewModelModule,
     sharedIosModule,
     firebaseIosModule(firebase),
+    authIosModule(firebase, googleSignIn),
 )

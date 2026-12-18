@@ -10,6 +10,8 @@
 		0A0000000000000000000011 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0A0000000000000000000021 /* FirebaseCore */; };
 		0A0000000000000000000012 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 0A0000000000000000000022 /* FirebaseCrashlytics */; };
 		0A0000000000000000000013 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 0A0000000000000000000023 /* FirebaseRemoteConfig */; };
+		0A0000000000000000000015 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 0A0000000000000000000024 /* FirebaseAuth */; };
+		0A0000000000000000000016 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 0A0000000000000000000026 /* GoogleSignIn */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -32,6 +34,8 @@
 				0A0000000000000000000011 /* FirebaseCore in Frameworks */,
 				0A0000000000000000000012 /* FirebaseCrashlytics in Frameworks */,
 				0A0000000000000000000013 /* FirebaseRemoteConfig in Frameworks */,
+				0A0000000000000000000015 /* FirebaseAuth in Frameworks */,
+				0A0000000000000000000016 /* GoogleSignIn in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +69,7 @@
 				0A0000000000000000000008 /* Sources */,
 				0A0000000000000000000003 /* Frameworks */,
 				0A0000000000000000000009 /* Resources */,
+				0A0000000000000000000017 /* Add Google Sign-In URL Scheme */,
 				0A0000000000000000000014 /* Upload Crashlytics Symbols */,
 			);
 			buildRules = (
@@ -79,6 +84,8 @@
 				0A0000000000000000000021 /* FirebaseCore */,
 				0A0000000000000000000022 /* FirebaseCrashlytics */,
 				0A0000000000000000000023 /* FirebaseRemoteConfig */,
+				0A0000000000000000000024 /* FirebaseAuth */,
+				0A0000000000000000000026 /* GoogleSignIn */,
 			);
 			productName = iosApp;
 			productReference = 0A0000000000000000000001 /* Oar.app */;
@@ -105,6 +112,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				0A0000000000000000000020 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				0A0000000000000000000025 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 0A0000000000000000000005 /* Products */;
@@ -168,6 +176,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "# Uploads dSYMs to Crashlytics for release builds that have the Firebase configuration.\nif [ \"$CONFIGURATION\" != \"Release\" ] || [ ! -f \"$SRCROOT/iosApp/GoogleService-Info.plist\" ]; then\n  echo \"Skipping Crashlytics symbol upload\"\n  exit 0\nfi\n\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
+		};
+		0A0000000000000000000017 /* Add Google Sign-In URL Scheme */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "Add Google Sign-In URL Scheme";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Google Sign-In returns to the app through a URL scheme: the reversed client ID from the\n# local GoogleService-Info.plist, which is not in the repo. Adds it to the built Info.plist so\n# the client ID is never committed. Without the plist, sign-in reports that it is not configured.\nGOOGLE_PLIST=\"$SRCROOT/iosApp/GoogleService-Info.plist\"\nBUILT_PLIST=\"$TARGET_BUILD_DIR/$INFOPLIST_PATH\"\nif [ ! -f \"$GOOGLE_PLIST\" ]; then\n  echo \"No GoogleService-Info.plist: skipping the Google Sign-In URL scheme\"\n  exit 0\nfi\nREVERSED_CLIENT_ID=$(/usr/libexec/PlistBuddy -c \"Print :REVERSED_CLIENT_ID\" \"$GOOGLE_PLIST\" 2>/dev/null)\nif [ -z \"$REVERSED_CLIENT_ID\" ]; then\n  echo \"GoogleService-Info.plist has no REVERSED_CLIENT_ID: skipping the Google Sign-In URL scheme\"\n  exit 0\nfi\n/usr/libexec/PlistBuddy -c \"Delete :CFBundleURLTypes\" \"$BUILT_PLIST\" 2>/dev/null || true\n/usr/libexec/PlistBuddy -c \"Add :CFBundleURLTypes array\" \\\n  -c \"Add :CFBundleURLTypes:0 dict\" \\\n  -c \"Add :CFBundleURLTypes:0:CFBundleTypeRole string Editor\" \\\n  -c \"Add :CFBundleURLTypes:0:CFBundleURLSchemes array\" \\\n  -c \"Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string $REVERSED_CLIENT_ID\" \\\n  \"$BUILT_PLIST\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -332,6 +360,14 @@
 				minimumVersion = 13.0.0;
 			};
 		};
+		0A0000000000000000000025 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 10.1.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -349,6 +385,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 0A0000000000000000000020 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseRemoteConfig;
+		};
+		0A0000000000000000000024 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0A0000000000000000000020 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		0A0000000000000000000026 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0A0000000000000000000025 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

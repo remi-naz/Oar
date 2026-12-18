@@ -6,6 +6,11 @@ import androidx.lifecycle.ViewModelStore
 import androidx.navigation3.runtime.NavKey
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import dev.ridill.oar.account.data.repository.AuthRepositoryImpl
+import dev.ridill.oar.account.data.repository.SignedOutAuthRepository
+import dev.ridill.oar.account.data.service.FakeIosGoogleSignIn
+import dev.ridill.oar.account.data.service.IosGoogleSignIn
+import dev.ridill.oar.account.domain.repository.AuthRepository
 import dev.ridill.oar.budgetCycles.domain.repository.BudgetCycleRepository
 import dev.ridill.oar.budgetCycles.presentation.cycleSelection.CycleSelectionViewModel
 import dev.ridill.oar.core.data.crashlytics.IosFirebaseCrashlyticsManager
@@ -134,6 +139,45 @@ class IosKoinGraphTest {
     }
 
     @Test
+    fun firebaseAndGoogleSignInGiven_authUsesTheSharedRepository() {
+        koin = startTestKoin(firebase = FakeIosFirebase(), googleSignIn = FakeIosGoogleSignIn())
+
+        assertIs<AuthRepositoryImpl>(koin.get<AuthRepository>())
+    }
+
+    @Test
+    fun googleSignInMissing_authStaysSignedOut() {
+        koin = startTestKoin(firebase = FakeIosFirebase())
+
+        assertIs<SignedOutAuthRepository>(koin.get<AuthRepository>())
+    }
+
+    @Test
+    fun firebaseMissing_authStaysSignedOut() {
+        koin = startTestKoin(googleSignIn = FakeIosGoogleSignIn())
+
+        assertIs<SignedOutAuthRepository>(koin.get<AuthRepository>())
+    }
+
+    @OptIn(KoinInternalApi::class)
+    @Test
+    fun everyDefinitionResolves_withSignIn() {
+        koin = startTestKoin(firebase = FakeIosFirebase(), googleSignIn = FakeIosGoogleSignIn())
+
+        val failures = koin.instanceRegistry.instances.values.map { it.beanDefinition }.distinct()
+            .mapNotNull { definition ->
+                runCatching {
+                    val instance = koin.get<Any>(definition.primaryType, definition.qualifier) {
+                        parametersFor(definition)
+                    }
+                    if (instance is ViewModel) viewModelStore.put(definition.describe(), instance)
+                }.exceptionOrNull()?.let { "${definition.describe()}: $it" }
+            }
+
+        assertTrue(failures.isEmpty(), "Koin definitions that failed to resolve:\n${failures.joinToString("\n")}")
+    }
+
+    @Test
     fun noFirebase_crashlyticsAndRemoteConfigUseTheLocalStandIns() {
         koin = startTestKoin()
 
@@ -141,9 +185,9 @@ class IosKoinGraphTest {
         assertIs<DefaultRemoteConfigService>(koin.get<RemoteConfigService>())
     }
 
-    private fun startTestKoin(firebase: IosFirebase? = null): Koin = startKoin {
+    private fun startTestKoin(firebase: IosFirebase? = null, googleSignIn: IosGoogleSignIn? = null): Koin = startKoin {
         allowOverride(true)
-        modules(oarIosModules(firebase) + storageForTests)
+        modules(oarIosModules(firebase, googleSignIn) + storageForTests)
     }.koin
 
     private val storageForTests = module {

@@ -36,4 +36,46 @@ class FakeIosFirebase : IosFirebase {
     override fun remoteConfigString(key: String): String = strings[key].orEmpty()
 
     override fun remoteConfigBoolean(key: String): Boolean = booleans[key] ?: false
+
+    var user: IosFirebaseUser? = null
+        set(value) {
+            field = value
+            authListeners.values.forEach { it(value) }
+        }
+    val signIns = mutableListOf<Pair<String, String>>()
+    var signInError: NSError? = null
+    var signOutError: NSError? = null
+    var deleteError: NSError? = null
+    private val authListeners = mutableMapOf<Int, (IosFirebaseUser?) -> Unit>()
+    private var nextListener = 0
+    val authListenerCount: Int get() = authListeners.size
+
+    override fun signInWithGoogle(idToken: String, accessToken: String, onComplete: (error: NSError?) -> Unit) {
+        signIns += idToken to accessToken
+        if (signInError == null) user = IosFirebaseUser("uid", "someone@example.com", "Someone", "")
+        onComplete(signInError)
+    }
+
+    override fun currentUser(): IosFirebaseUser? = user
+
+    override fun addAuthStateListener(onChange: (user: IosFirebaseUser?) -> Unit): Any {
+        val handle = nextListener++
+        authListeners[handle] = onChange
+        onChange(user)
+        return handle
+    }
+
+    override fun removeAuthStateListener(handle: Any) {
+        authListeners.remove(handle)
+    }
+
+    override fun signOutOfFirebase(): NSError? {
+        if (signOutError == null) user = null
+        return signOutError
+    }
+
+    override fun deleteCurrentUser(onComplete: (error: NSError?) -> Unit) {
+        if (deleteError == null) user = null
+        onComplete(deleteError)
+    }
 }
