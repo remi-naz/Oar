@@ -41,6 +41,8 @@ firebase-crashlytics-gradle = "3.0.8"
 
 play-services-auth = "22.0.0"
 androidx-credentials = "1.6.0"
+# Pinned so the app matches what Espresso and AndroidX JUnit need; AGP aligns test and app classpaths
+androidx-concurrent = "1.2.0"
 google-identity-googleId = "1.2.1"
 
 ktor = "3.6.0"
@@ -69,6 +71,8 @@ androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidx-junit" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso-core" }
+androidx-concurrent-futures = { group = "androidx.concurrent", name = "concurrent-futures", version.ref = "androidx-concurrent" }
+androidx-concurrent-futures-ktx = { group = "androidx.concurrent", name = "concurrent-futures-ktx", version.ref = "androidx-concurrent" }
 
 # Jetpack Compose
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
