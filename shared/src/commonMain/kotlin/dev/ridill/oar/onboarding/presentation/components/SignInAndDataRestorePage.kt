@@ -54,7 +54,6 @@ import dev.ridill.oar.core.domain.model.UiText
 import dev.ridill.oar.core.domain.util.One
 import dev.ridill.oar.core.domain.util.isAnyOf
 import dev.ridill.oar.core.ui.components.DisplayMediumText
-import dev.ridill.oar.core.ui.components.GoogleSignInButton
 import dev.ridill.oar.core.ui.components.OutlinedPasswordFieldSheet
 import dev.ridill.oar.core.ui.components.SecureTextFieldKeyboardOptions
 import dev.ridill.oar.core.ui.components.Spacer
@@ -72,10 +71,15 @@ import dev.ridill.oar.settings.presentation.components.LoggedInAccountInfo
 import kotlin.time.Duration
 import org.jetbrains.compose.resources.vectorResource
 
+/**
+ * The onboarding account page: sign in, then check for and restore a Drive backup. Each platform
+ * passes its own [signInButton], since Android's is the Play Services button. Public for `app`.
+ */
 @Composable
-internal fun SignInAndDataRestore(
+fun SignInAndDataRestore(
     state: SignInAndDataRestoreState,
     authState: AuthState,
+    signInButton: @Composable (onClick: () -> Unit) -> Unit,
     onSignInClick: () -> Unit,
     onSignInSkip: () -> Unit,
     restoreState: DataRestoreState,
@@ -142,6 +146,7 @@ internal fun SignInAndDataRestore(
                 SignInAndDataRestoreState.SIGN_IN -> {
                     AccountSignInSection(
                         authState = authState,
+                        signInButton = signInButton,
                         onSignInClick = onSignInClick,
                         onSignInSkip = onSignInSkip,
                         modifier = Modifier
@@ -168,6 +173,7 @@ internal fun SignInAndDataRestore(
 @Composable
 private fun AccountSignInSection(
     authState: AuthState,
+    signInButton: @Composable (onClick: () -> Unit) -> Unit,
     onSignInClick: () -> Unit,
     onSignInSkip: () -> Unit,
     modifier: Modifier = Modifier
@@ -193,6 +199,7 @@ private fun AccountSignInSection(
                 AuthState.UnAuthenticated -> {
                     GoogleSignInActions(
                         authState = authState,
+                        signInButton = signInButton,
                         onSignInClick = onSignInClick,
                         onSkipClick = onSignInSkip
                     )
@@ -205,6 +212,7 @@ private fun AccountSignInSection(
 @Composable
 private fun GoogleSignInActions(
     authState: AuthState,
+    signInButton: @Composable (onClick: () -> Unit) -> Unit,
     onSignInClick: () -> Unit,
     onSkipClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -219,9 +227,7 @@ private fun GoogleSignInActions(
     ) {
 
         AnimatedVisibility(visible = showSignInOption) {
-            GoogleSignInButton(
-                onClick = onSignInClick
-            )
+            signInButton(onSignInClick)
         }
 
         OnboardingTextButton(
