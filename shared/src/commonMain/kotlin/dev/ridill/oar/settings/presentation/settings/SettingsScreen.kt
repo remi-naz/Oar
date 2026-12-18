@@ -95,10 +95,8 @@ fun SettingsScreen(
     navigateToBackupSettings: () -> Unit,
     navigateToSecuritySettings: () -> Unit,
     navigateToHelp: () -> Unit,
-    // Sign-in and logout; off where Google sign-in is not configured
-    showAccountPreferences: Boolean = true,
-    // Drive backup; off where it does not exist yet
-    showBackupPreferences: Boolean = showAccountPreferences
+    // Sign-in, logout and backup; off where Google sign-in is not configured
+    showAccountPreferences: Boolean = true
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -167,7 +165,7 @@ fun SettingsScreen(
                 onClick = navigateToManageTags
             )
 
-            AnimatedVisibility(showBackupPreferences && state.authState is AuthState.Authenticated) {
+            AnimatedVisibility(showAccountPreferences && state.authState is AuthState.Authenticated) {
                 SimpleSettingsPreference(
                     titleRes = Res.string.preference_backup,
                     summary = stringResource(Res.string.preference_backup_summary),

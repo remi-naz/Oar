@@ -37,6 +37,7 @@ import dev.ridill.oar.shared.resources.cd_sign_in
 import dev.ridill.oar.shared.resources.check_for_backups
 import dev.ridill.oar.shared.resources.checking_for_backups
 import dev.ridill.oar.shared.resources.data_restore_caution_message
+import dev.ridill.oar.shared.resources.data_restore_caution_message_reopen
 import dev.ridill.oar.shared.resources.data_restore_in_progress
 import dev.ridill.oar.shared.resources.do_not_restore
 import dev.ridill.oar.shared.resources.downloading_app_data
@@ -47,6 +48,7 @@ import dev.ridill.oar.shared.resources.onboarding_page_restore_data_title
 import dev.ridill.oar.shared.resources.onboarding_page_sign_in_message
 import dev.ridill.oar.shared.resources.onboarding_page_sign_in_title
 import dev.ridill.oar.shared.resources.restarting_app_in_time
+import dev.ridill.oar.shared.resources.restore_finish_on_reopen
 import dev.ridill.oar.shared.resources.restore_backup
 import dev.ridill.oar.shared.resources.verify_your_password
 import dev.ridill.oar.account.domain.model.AuthState
@@ -73,7 +75,9 @@ import org.jetbrains.compose.resources.vectorResource
 
 /**
  * The onboarding account page: sign in, then check for and restore a Drive backup. Each platform
- * passes its own [signInButton], since Android's is the Play Services button. Public for `app`.
+ * passes its own [signInButton], since Android's is the Play Services button. Android restarts
+ * itself after a restore; where the app can't ([restartsAfterRestore] false, on iOS), the page asks
+ * the user to close and reopen it instead. Public for `app`.
  */
 @Composable
 fun SignInAndDataRestore(
@@ -89,7 +93,8 @@ fun SignInAndDataRestore(
     onEncryptionPasswordInputDismiss: () -> Unit,
     onEncryptionPasswordSubmit: (String) -> Unit,
     appRestartTimer: Duration,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    restartsAfterRestore: Boolean = true
 ) {
     Column(
         modifier = modifier
@@ -162,7 +167,8 @@ fun SignInAndDataRestore(
                         showEncryptionPasswordInput = showEncryptionPasswordInput,
                         onEncryptionPasswordInputDismiss = onEncryptionPasswordInputDismiss,
                         onEncryptionPasswordSubmit = onEncryptionPasswordSubmit,
-                        appRestartTimer = appRestartTimer
+                        appRestartTimer = appRestartTimer,
+                        restartsAfterRestore = restartsAfterRestore
                     )
                 }
             }
@@ -254,6 +260,7 @@ private fun DataRestoreSection(
     onEncryptionPasswordInputDismiss: () -> Unit,
     onEncryptionPasswordSubmit: (String) -> Unit,
     appRestartTimer: Duration,
+    restartsAfterRestore: Boolean,
     modifier: Modifier = Modifier
 ) {
     val showRestoreStatus by remember(restoreState) {
@@ -274,6 +281,7 @@ private fun DataRestoreSection(
             RestoreStatus(
                 dataRestoreState = restoreState,
                 restartTimer = appRestartTimer,
+                restartsAfterRestore = restartsAfterRestore,
                 modifier = Modifier
                     .fillMaxWidth()
             )
@@ -341,6 +349,7 @@ private fun DataRestoreSection(
 private fun RestoreStatus(
     dataRestoreState: DataRestoreState,
     restartTimer: Duration,
+    restartsAfterRestore: Boolean,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -357,10 +366,10 @@ private fun RestoreStatus(
                 DataRestoreState.DOWNLOADING_DATA -> UiText.StringResource(Res.string.downloading_app_data)
                 DataRestoreState.PASSWORD_VERIFICATION -> UiText.StringResource(Res.string.verify_your_password)
                 DataRestoreState.RESTORE_IN_PROGRESS -> UiText.StringResource(Res.string.data_restore_in_progress)
-                DataRestoreState.COMPLETED -> UiText.StringResource(
+                DataRestoreState.COMPLETED -> if (restartsAfterRestore) UiText.StringResource(
                     Res.string.restarting_app_in_time,
                     args = listOf(restartTimer.toString())
-                )
+                ) else UiText.StringResource(Res.string.restore_finish_on_reopen)
 
                 DataRestoreState.FAILED -> UiText.StringResource(Res.string.error_app_data_restore_failed)
             }
@@ -374,7 +383,10 @@ private fun RestoreStatus(
         SpacerSmall()
 
         Text(
-            text = stringResource(Res.string.data_restore_caution_message),
+            text = stringResource(
+                if (restartsAfterRestore) Res.string.data_restore_caution_message
+                else Res.string.data_restore_caution_message_reopen
+            ),
             style = MaterialTheme.typography.labelSmall,
             textAlign = TextAlign.Center,
             modifier = Modifier

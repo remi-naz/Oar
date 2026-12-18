@@ -128,7 +128,9 @@ internal fun IosOnboardingScreen(
                         showEncryptionPasswordInput = state.showEncryptionPasswordInput,
                         onEncryptionPasswordInputDismiss = actions::onEncryptionPasswordInputDismiss,
                         onEncryptionPasswordSubmit = actions::onEncryptionPasswordSubmit,
-                        appRestartTimer = state.appRestartTimer
+                        appRestartTimer = state.appRestartTimer,
+                        // iOS can't restart itself: the page asks the user to reopen the app
+                        restartsAfterRestore = false
                     )
                 }
             }

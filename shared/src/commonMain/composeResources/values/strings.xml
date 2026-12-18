@@ -358,6 +358,7 @@
     <string name="data_restore_in_progress">Data restore in progress</string>
     <string name="restarting_app_in_time">Restarting App in %1$s</string>
     <string name="data_restore_caution_message">Please do not close the app while data restore is in progress. The app will automatically restart once the restore process is completed.</string>
+    <string name="data_restore_caution_message_reopen">Please do not close the app while data restore is in progress. Once it is complete, close and reopen Oar to finish restoring.</string>
     <string name="last_backup">Last Backup</string>
     <string name="date_label">Date: %1$s</string>
     <string name="time_label">Time: %1$s</string>

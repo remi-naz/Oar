@@ -30,6 +30,11 @@ import dev.ridill.oar.onboarding.presentation.IosOnboardingScreen
 import dev.ridill.oar.onboarding.presentation.OnboardingViewModel
 import dev.ridill.oar.schedules.presentation.allSchedules.AllSchedulesScreen
 import dev.ridill.oar.schedules.presentation.allSchedules.AllSchedulesViewModel
+import dev.ridill.oar.settings.presentation.backupEncryption.BackupEncryptionScreen
+import dev.ridill.oar.settings.presentation.backupEncryption.BackupEncryptionViewModel
+import dev.ridill.oar.settings.presentation.backupEncryption.ENCRYPTION_PASSWORD_UPDATED
+import dev.ridill.oar.settings.presentation.backupSettings.BackupSettingsScreen
+import dev.ridill.oar.settings.presentation.backupSettings.BackupSettingsViewModel
 import dev.ridill.oar.settings.presentation.help.HelpScreen
 import dev.ridill.oar.settings.presentation.help.HelpViewModel
 import dev.ridill.oar.settings.presentation.securitySettings.SecuritySettingsScreen
@@ -39,15 +44,16 @@ import dev.ridill.oar.settings.presentation.settings.SettingsViewModel
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.biometric_or_screen_lock_prompt_message
 import dev.ridill.oar.shared.resources.error_biometric_hw_unavailable
+import dev.ridill.oar.shared.resources.restore_finish_on_reopen
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * The entries iOS gives in place of Android's platform entries in `app`. Google sign-in goes
- * through the host app's Google Sign-In bridge; without one, onboarding skips the account page and
- * settings hide the account rows. There is no Drive backup on iOS yet, so settings hide the backup
- * row and the backup routes have no entries.
+ * The entries iOS gives in place of Android's platform entries in `app`. Google sign-in and Drive
+ * backup go through the host app's Google Sign-In bridge; without one, onboarding skips the account
+ * page and settings hide the account and backup rows. iOS can't restart itself after a restore, so
+ * the user is asked to close and reopen the app.
  */
 internal fun EntryProviderScope<NavKey>.iosOarEntries(navigator: OarNavigator) {
     onboardingEntry(navigator)
@@ -65,6 +71,7 @@ private fun EntryProviderScope<NavKey>.onboardingEntry(navigator: OarNavigator) 
         val snackbarController = rememberSnackbarController()
 
         val currentPage by remember(pagerState) { derivedStateOf { pagerState.currentPage } }
+        val restoreFinishOnReopen = stringResource(Res.string.restore_finish_on_reopen)
         LaunchedEffect(currentPage) {
             viewModel.onPageChange(pages[currentPage].ordinal)
         }
@@ -117,8 +124,10 @@ private fun EntryProviderScope<NavKey>.onboardingEntry(navigator: OarNavigator) 
                     googleSignIn?.resolve(event.resolution)?.let(viewModel::onAuthorizationResult)
                 }
 
-                // Drive restore does not exist on iOS yet
-                OnboardingViewModel.OnboardingEvent.RestartApplication -> Unit
+                // The restore is staged: it is moved in when the app next launches
+                OnboardingViewModel.OnboardingEvent.RestartApplication -> {
+                    snackbarController.showSnackbar(restoreFinishOnReopen)
+                }
             }
         }
 
@@ -208,11 +217,99 @@ private fun EntryProviderScope<NavKey>.settingsEntries(navigator: OarNavigator) 
             navigateToNotificationSettings = ::openAppNotificationSettings,
             navigateToCycles = { navigator.navigate(BudgetCyclesRoute) },
             navigateToManageTags = { navigator.navigate(AllTagsRoute) },
-            navigateToBackupSettings = {},
+            navigateToBackupSettings = { navigator.navigate(BackupSettingsRoute) },
             navigateToSecuritySettings = { navigator.navigate(SecuritySettingsRoute) },
             navigateToHelp = { navigator.navigate(HelpRoute) },
-            showAccountPreferences = googleSignIn != null,
-            showBackupPreferences = false
+            showAccountPreferences = googleSignIn != null
+        )
+    }
+
+    entry<BackupSettingsRoute> {
+        val viewModel: BackupSettingsViewModel = koinViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val snackbarController = rememberSnackbarController()
+        val googleSignIn = rememberIosGoogleSignIn()
+
+        ResultEffect<EncryptionPasswordUpdatedResult> { _ ->
+            viewModel.onDestinationResult(ENCRYPTION_PASSWORD_UPDATED)
+        }
+
+        CollectFlowEffect(viewModel.events, snackbarController) { event ->
+            when (event) {
+                is BackupSettingsViewModel.BackupSettingsEvent.ShowUiMessage -> {
+                    snackbarController.showSnackbar(
+                        event.uiText.getString(),
+                        event.uiText.isErrorText
+                    )
+                }
+
+                is BackupSettingsViewModel.BackupSettingsEvent.NavigateToBackupEncryptionScreen -> {
+                    navigator.navigate(BackupEncryptionRoute)
+                }
+
+                is BackupSettingsViewModel.BackupSettingsEvent.StartAuthorizationFlow -> {
+                    googleSignIn?.resolve(event.resolution)?.let(viewModel::onAuthorizationResult)
+                }
+            }
+        }
+
+        BackupSettingsScreen(
+            snackbarController = snackbarController,
+            state = state,
+            actions = viewModel,
+            navigateUp = navigator::goBack
+        )
+    }
+
+    entry<BackupEncryptionRoute> {
+        val viewModel: BackupEncryptionViewModel = koinViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val snackbarController = rememberSnackbarController()
+        val biometricAuthenticator: BiometricAuthenticator = koinInject()
+        val resultBus = LocalResultBus.current
+
+        val reason = stringResource(Res.string.biometric_or_screen_lock_prompt_message)
+        val unavailableMessage = stringResource(Res.string.error_biometric_hw_unavailable)
+
+        CollectFlowEffect(viewModel.events, snackbarController) { event ->
+            when (event) {
+                is BackupEncryptionViewModel.BackupEncryptionEvent.ShowUiMessage -> {
+                    snackbarController.showSnackbar(
+                        event.message.getString(),
+                        event.message.isErrorText
+                    )
+                }
+
+                BackupEncryptionViewModel.BackupEncryptionEvent.PasswordUpdated -> {
+                    resultBus.sendResult<EncryptionPasswordUpdatedResult>(EncryptionPasswordUpdatedResult)
+                    navigator.goBack()
+                }
+
+                BackupEncryptionViewModel.BackupEncryptionEvent.LaunchBiometricAuthentication -> {
+                    when (biometricAuthenticator.availability()) {
+                        BiometricAvailability.AVAILABLE -> {
+                            if (biometricAuthenticator.authenticate(reason)) {
+                                viewModel.onBiometricAuthSucceeded()
+                            }
+                        }
+
+                        BiometricAvailability.NONE_ENROLLED,
+                        BiometricAvailability.HARDWARE_UNAVAILABLE -> {
+                            snackbarController.showSnackbar(unavailableMessage)
+                        }
+                    }
+                }
+            }
+        }
+
+        BackupEncryptionScreen(
+            snackbarController = snackbarController,
+            state = state,
+            currentPasswordState = viewModel.currentPasswordState,
+            newPasswordState = viewModel.newPasswordState,
+            confirmNewPasswordState = viewModel.confirmNewPasswordState,
+            actions = viewModel,
+            navigateUp = navigator::goBack
         )
     }
 
