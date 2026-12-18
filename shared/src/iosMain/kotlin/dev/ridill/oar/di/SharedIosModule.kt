@@ -8,7 +8,8 @@ import dev.ridill.oar.core.data.crashlytics.IosFirebaseCrashlyticsManager
 import dev.ridill.oar.core.data.crashlytics.LoggingCrashlyticsManager
 import dev.ridill.oar.core.data.firebase.IosFirebase
 import dev.ridill.oar.core.data.crypto.IosKeystoreCryptoManager
-import dev.ridill.oar.core.data.crypto.UnsupportedPasswordBasedCryptoManager
+import dev.ridill.oar.core.data.crypto.IosArgon2CryptoManager
+import dev.ridill.oar.core.data.crypto.UnsupportedLegacyCryptoManager
 import dev.ridill.oar.core.data.db.DatabaseCleaner
 import dev.ridill.oar.core.data.db.SqliteDatabaseCleaner
 import dev.ridill.oar.core.data.db.TagTrigramBackfillSpec
@@ -109,6 +110,9 @@ internal val sharedIosModule = module {
 
     factory<ConnectivityObserver> { IosConnectivityObserver() }
     factory<KeystoreCryptoManager> { IosKeystoreCryptoManager() }
+    factory<PasswordBasedCryptoManager>(OarQualifier.Argon2CryptoManager) { IosArgon2CryptoManager() }
+    // Pre-1.4.1 backups only; restoring one on iOS shows "back up again from Android"
+    factory<PasswordBasedCryptoManager> { UnsupportedLegacyCryptoManager() }
     factory<BiometricAuthenticator> { IosBiometricAuthenticator() }
     factory<AppLockScheduler> { IosAppLockScheduler() }
 
@@ -134,8 +138,6 @@ internal val sharedIosModule = module {
     factory<AuthRepository> { SignedOutAuthRepository() }
     factory<BackupRepository> { UnsupportedBackupRepository() }
     factory<BackupWorkManager> { UnsupportedBackupWorkManager() }
-    factory<PasswordBasedCryptoManager> { UnsupportedPasswordBasedCryptoManager() }
-    factory<PasswordBasedCryptoManager>(OarQualifier.Argon2CryptoManager) { UnsupportedPasswordBasedCryptoManager() }
     factory<LogExporter> { UnsupportedLogExporter() }
     factory<ReceiverService> { NoOpReceiverService() }
 }

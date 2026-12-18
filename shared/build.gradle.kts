@@ -42,6 +42,14 @@ kotlin {
             baseName = "Shared"
             isStatic = true
         }
+        // Argon2id for backup encryption, from the vendored reference C sources (Phase 17)
+        target.compilations.getByName("main").cinterops.create("argon2") {
+            definitionFile.set(project.file("src/nativeInterop/cinterop/argon2.def"))
+            includeDirs(
+                project.file("src/nativeInterop/argon2/include"),
+                project.file("src/nativeInterop/argon2/src"),
+            )
+        }
     }
 
     compilerOptions {
@@ -106,6 +114,9 @@ kotlin {
         iosMain.dependencies {
             // Room's driver on iOS: the same SQLite build and FTS4 support on every iOS version
             implementation(libs.androidx.sqlite.bundled)
+            // AES-256-GCM for backups through CryptoKit (Phase 17)
+            implementation(libs.dev.whyoleg.cryptography.core)
+            implementation(libs.dev.whyoleg.cryptography.provider.cryptokit)
         }
         androidMain.dependencies {
             // WindowCompat for the status bar appearance

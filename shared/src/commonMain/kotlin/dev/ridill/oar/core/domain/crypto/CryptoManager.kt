@@ -87,3 +87,10 @@ data class EncryptionResult(
 /** Thrown when encrypted data can't be decrypted, eg. due to a wrong password or tampered data */
 class DecryptionFailedException(cause: Throwable? = null) :
     Exception("Failed to decrypt data", cause)
+
+/**
+ * The legacy scheme ([EncryptionScheme.LEGACY_BCRYPT_PBKDF2_CBC]) is not available on this
+ * platform. Only iOS throws it: such backups must be made again from Oar on Android.
+ */
+class LegacyEncryptionNotSupportedException :
+    Exception("The legacy backup encryption scheme is not supported on this platform")

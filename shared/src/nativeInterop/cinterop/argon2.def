@@ -1,0 +1,16 @@
+# Argon2 reference implementation for iOS, compiled into the framework from the vendored sources
+# in shared/src/nativeInterop/argon2 (see its README). The include paths come from
+# shared/build.gradle.kts. ARGON2_NO_THREADS: lanes run one after another, same output.
+headers = argon2.h
+headerFilter = argon2.h
+package = dev.ridill.oar.core.data.crypto.argon2
+compilerOpts = -DARGON2_NO_THREADS
+
+---
+
+#include "argon2.c"
+#include "core.c"
+#include "encoding.c"
+#include "ref.c"
+#include "thread.c"
+#include "blake2/blake2b.c"

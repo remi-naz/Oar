@@ -43,6 +43,7 @@ play-services-auth = "22.0.0"
 androidx-credentials = "1.6.0"
 # Pinned so the app matches what Espresso and AndroidX JUnit need; AGP aligns test and app classpaths
 androidx-concurrent = "1.2.0"
+cryptography-kotlin = "0.6.0"
 google-identity-googleId = "1.2.1"
 
 ktor = "3.6.0"
@@ -72,6 +73,8 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidx-junit" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso-core" }
 androidx-concurrent-futures = { group = "androidx.concurrent", name = "concurrent-futures", version.ref = "androidx-concurrent" }
+dev-whyoleg-cryptography-core = { group = "dev.whyoleg.cryptography", name = "cryptography-core", version.ref = "cryptography-kotlin" }
+dev-whyoleg-cryptography-provider-cryptokit = { group = "dev.whyoleg.cryptography", name = "cryptography-provider-cryptokit", version.ref = "cryptography-kotlin" }
 androidx-concurrent-futures-ktx = { group = "androidx.concurrent", name = "concurrent-futures-ktx", version.ref = "androidx-concurrent" }
 
 # Jetpack Compose
