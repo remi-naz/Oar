@@ -59,7 +59,14 @@ import dev.ridill.oar.schedules.domain.scheduleReminder.ScheduleReminder
 import dev.ridill.oar.settings.data.appInit.IosAppInitWorkManager
 import dev.ridill.oar.settings.data.appInit.IosForegroundWork
 import dev.ridill.oar.settings.data.appLock.IosAppLockScheduler
+import dev.ridill.oar.settings.data.backup.BackupFileStore
+import dev.ridill.oar.settings.data.backup.BackupService
+import dev.ridill.oar.settings.data.backup.IosBackupFileStore
+import dev.ridill.oar.settings.data.backup.IosBackupWorkManager
+import dev.ridill.oar.settings.data.backup.IosStagedRestore
 import dev.ridill.oar.settings.data.backup.UnsupportedBackupRepository
+import dev.ridill.oar.settings.data.remote.GDriveApi
+import dev.ridill.oar.settings.data.remote.buildIosGoogleApisHttpClient
 import dev.ridill.oar.settings.data.backup.UnsupportedBackupWorkManager
 import dev.ridill.oar.settings.domain.appInit.AppInitWorkManager
 import dev.ridill.oar.settings.domain.appLock.AppLockScheduler
@@ -71,6 +78,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
+import okio.FileSystem
 import org.koin.dsl.module
 
 /**
@@ -138,12 +146,9 @@ internal val sharedIosModule = module {
             applicationScope = get(OarQualifier.ApplicationScope)
         )
     }
-    factory { IosForegroundWork(get(), get()) }
+    factory { IosForegroundWork(get(), get(), getOrNull()) }
 
-    // Not built for iOS yet: see each class. The first overrides sharedDataModule's
-    // BackupRepositoryImpl until iOS binds its services.
-    factory<BackupRepository> { UnsupportedBackupRepository() }
-    factory<BackupWorkManager> { UnsupportedBackupWorkManager() }
+    // Not built for iOS yet: see each class
     factory<LogExporter> { UnsupportedLogExporter() }
     factory<ReceiverService> { NoOpReceiverService() }
 }
@@ -179,6 +184,51 @@ internal fun authIosModule(firebase: IosFirebase?, googleSignIn: IosGoogleSignIn
     }
 }
 
+/**
+ * Drive backup when Google sign-in is available: the services sharedDataModule's
+ * BackupRepositoryImpl needs, and the backup runs on the application scope. Otherwise the
+ * stand-ins override it: no backup can be found and no work runs.
+ */
+internal fun backupIosModule(signInAvailable: Boolean) = module {
+    if (!signInAvailable) {
+        factory<BackupRepository> { UnsupportedBackupRepository() }
+        factory<BackupWorkManager> { UnsupportedBackupWorkManager() }
+    } else {
+        factory<BackupFileStore> { get<IosBackupFileStore>() }
+        single { IosBackupFileStore(FileSystem.SYSTEM) }
+        factory {
+            val fileStore = get<IosBackupFileStore>()
+            IosStagedRestore(FileSystem.SYSTEM, fileStore.databasePath, fileStore.restoreDirectory)
+        }
+        factory {
+            BackupService(
+                fileStore = get(),
+                fileSystem = FileSystem.SYSTEM,
+                database = get(),
+                argon2CryptoManager = get(OarQualifier.Argon2CryptoManager),
+                legacyCryptoManager = get(),
+                fileFormat = get()
+            )
+        }
+        single(OarQualifier.GoogleApis) {
+            buildIosGoogleApisHttpClient(authorizationService = get(), json = get())
+        }
+        factory { GDriveApi(get(OarQualifier.GoogleApis), FileSystem.SYSTEM) }
+        // Single: the run states live in it, as WorkManager keeps them on Android
+        single {
+            IosBackupWorkManager(
+                backupRepository = lazy { get<BackupRepository>() },
+                stagedRestore = get(),
+                preferencesManager = get(),
+                configDao = get(),
+                json = get(),
+                applicationScope = get(OarQualifier.ApplicationScope)
+            )
+        }
+        factory<BackupWorkManager> { get<IosBackupWorkManager>() }
+    }
+}
+
 /** Every Koin module on iOS, for [initOarKoin] and the graph test. */
 internal fun oarIosModules(firebase: IosFirebase?, googleSignIn: IosGoogleSignIn?) = listOf(
     sharedModule,
@@ -187,4 +237,5 @@ internal fun oarIosModules(firebase: IosFirebase?, googleSignIn: IosGoogleSignIn
     sharedIosModule,
     firebaseIosModule(firebase),
     authIosModule(firebase, googleSignIn),
+    backupIosModule(signInAvailable = firebase != null && googleSignIn != null),
 )

@@ -13,6 +13,7 @@ import kotlinx.datetime.LocalDateTime
 import okio.Buffer
 import okio.FileSystem
 import okio.Path
+import okio.Path.Companion.toPath
 import kotlin.io.encoding.Base64
 import kotlin.random.Random
 import kotlin.test.AfterTest
@@ -69,6 +70,38 @@ class BackupServiceTest : PlatformTest() {
         assertThat(bytesOf(dbPath).contentEquals(golden.db)).isTrue()
         assertThat(bytesOf(walPath()).size).isEqualTo(0)
         assertThat(bytesOf(shmPath()).contentEquals(golden.shm)).isTrue()
+    }
+
+    @Test
+    fun restoreBackupFromCache_toAStagedPath_leavesTheLiveDbAlone() = runTest {
+        val stagedDb = directory / "restore" / "Oar.db"
+        fileSystem.createDirectories(stagedDb.parent!!)
+        val stagingService = BackupService(
+            fileStore = object : BackupFileStore {
+                override val databasePath: Path = dbPath
+                override val restoreDatabasePath: Path = stagedDb
+                override fun cacheDirectory(): Path = cachePath
+            },
+            fileSystem = fileSystem,
+            database = database,
+            argon2CryptoManager = crypto,
+            legacyCryptoManager = FakePasswordBasedCryptoManager(password = "legacy"),
+            fileFormat = format
+        )
+        fileSystem.write(dbPath) { writeUtf8("current db") }
+        cacheEncryptedBackup(goldenPlaintext)
+
+        stagingService.restoreBackupFromCache(
+            passwordHash = FakePasswordBasedCryptoManager.PASSWORD,
+            passwordSalt = "salt",
+            scheme = EncryptionScheme.ARGON2_GCM,
+            timestamp = timestamp
+        )
+
+        val golden = format.readPlaintext(Buffer().write(goldenPlaintext))
+        assertThat(bytesOf(stagedDb).contentEquals(golden.db)).isTrue()
+        assertThat(fileSystem.exists("$stagedDb-wal".toPath())).isTrue()
+        assertThat(fileSystem.read(dbPath) { readUtf8() }).isEqualTo("current db")
     }
 
     @Test

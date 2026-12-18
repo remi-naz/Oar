@@ -35,7 +35,9 @@ class IosForegroundWorkTest {
         workManager: FakeAppInitWorkManager
     ) = IosForegroundWork(
         preferencesManager = FakePreferencesManager(initial = preferences(showOnboarding)),
-        appInitWorkManager = workManager
+        appInitWorkManager = workManager,
+        // Periodic backup is covered by IosBackupWorkManagerTest
+        backupWorkManager = null
     )
 
     private fun preferences(showOnboarding: Boolean) = OarPreferences(

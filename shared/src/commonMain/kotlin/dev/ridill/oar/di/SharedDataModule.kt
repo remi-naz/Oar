@@ -80,8 +80,8 @@ import org.koin.dsl.module
  * platform services some repositories need (CycleManager, PileReminder) are bound in app.
  *
  * Sign-in and Drive backup: each platform binds AuthService, AuthorizationService,
- * CredentialStateCleaner, BackupService and GDriveApi. iOS has none of them yet, so its module
- * overrides AuthRepository and BackupRepository with stand-ins.
+ * CredentialStateCleaner, BackupService and GDriveApi. iOS binds them only when the app has Google
+ * sign-in, and otherwise overrides AuthRepository and BackupRepository with stand-ins.
  */
 val sharedDataModule = module {
     // DAOs, from the OarDatabase that app builds

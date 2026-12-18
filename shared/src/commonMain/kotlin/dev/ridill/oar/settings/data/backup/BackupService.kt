@@ -46,7 +46,7 @@ class BackupService(
         scheme: EncryptionScheme,
         timestamp: LocalDateTime
     ) = withContext(Dispatchers.IO) {
-        val dbPath = fileStore.databasePath
+        val dbPath = fileStore.restoreDatabasePath
         val cachePath = fileStore.cacheDirectory() ?: throw BackupCachingFailedThrowable()
         logI { "Create decrypted cache" }
         val decryptedDataCache = cachePath / DB_TEMP_CACHE_FILENAME

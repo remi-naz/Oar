@@ -117,6 +117,11 @@ kotlin {
             // AES-256-GCM for backups through CryptoKit (Phase 17)
             implementation(libs.dev.whyoleg.cryptography.core)
             implementation(libs.dev.whyoleg.cryptography.provider.cryptokit)
+            // The Drive client's engine, JSON and logging on iOS, as app has them on Android (Phase 17)
+            implementation(libs.io.ktor.client.darwin)
+            implementation(libs.io.ktor.client.contentNegotiation)
+            implementation(libs.io.ktor.serialization.kotlinxJson)
+            implementation(libs.io.ktor.client.logging)
         }
         androidMain.dependencies {
             // WindowCompat for the status bar appearance
