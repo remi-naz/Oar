@@ -8,6 +8,7 @@ import dev.ridill.oar.core.domain.crypto.Hash
 import dev.ridill.oar.core.domain.crypto.HashSalt
 import dev.ridill.oar.core.domain.crypto.PasswordBasedCryptoManager
 import dev.ridill.oar.core.domain.util.logI
+import dev.ridill.oar.core.domain.util.logW
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +16,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
+import okio.Buffer
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
@@ -34,7 +36,10 @@ class BackupService(
     private val fileFormat: BackupFileFormat
 ) {
 
-    /** Throws [RestoreFailedThrowable], [BackupCachingFailedThrowable], [DecryptionFailedException]. */
+    /**
+     * Throws [RestoreFailedThrowable], [BackupCachingFailedThrowable], [DecryptionFailedException],
+     * and [BackupFromNewerAppVersionThrowable] without touching the database files.
+     */
     suspend fun restoreBackupFromCache(
         passwordHash: Hash,
         passwordSalt: HashSalt,
@@ -67,6 +72,15 @@ class BackupService(
                 password = passwordHash,
                 salt = passwordSalt
             )
+        }
+
+        // Room's fallbackToDestructiveMigration also covers downgrades, so opening a database
+        // newer than this app would wipe it. Refuse before anything is written.
+        val backupDb = fileFormat.readPlaintext(Buffer().write(decryptedBytes)).db
+        val backupVersion = fileFormat.databaseUserVersion(backupDb)
+        if (backupVersion != null && backupVersion > OarDatabase.VERSION) {
+            logW { "Backup database version $backupVersion is newer than ${OarDatabase.VERSION}" }
+            throw BackupFromNewerAppVersionThrowable(backupVersion)
         }
 
         logI { "Write decrypted data to decrypted cache" }
@@ -177,3 +191,7 @@ private const val RESTORE_CACHE_FILE = "RestoreCache.backup"
 
 class BackupCachingFailedThrowable : Throwable("Failed to create backup cache")
 class RestoreFailedThrowable : Throwable("Failed to restore data")
+
+/** The backup's database has a newer schema than this app can open; the user must update first. */
+class BackupFromNewerAppVersionThrowable(val backupVersion: Int) :
+    Throwable("Backup database version $backupVersion is newer than ${OarDatabase.VERSION}")

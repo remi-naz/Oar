@@ -10,13 +10,16 @@ import androidx.work.workDataOf
 import dev.ridill.oar.R
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.error_app_data_restore_failed
+import dev.ridill.oar.shared.resources.error_backup_from_newer_app_version
 import dev.ridill.oar.core.data.notification.NotificationHelper
 import dev.ridill.oar.core.domain.crypto.DecryptionFailedException
 import dev.ridill.oar.core.domain.crypto.EncryptionScheme
 import dev.ridill.oar.core.domain.util.DateUtil
 import dev.ridill.oar.core.domain.util.logE
 import dev.ridill.oar.core.domain.util.logI
+import dev.ridill.oar.core.domain.util.logW
 import dev.ridill.oar.core.domain.util.rethrowIfCoroutineCancellation
+import dev.ridill.oar.settings.data.backup.BackupFromNewerAppVersionThrowable
 import dev.ridill.oar.settings.data.repository.BackupDownloadFailedThrowable
 import dev.ridill.oar.settings.data.repository.InvalidEncryptionPasswordThrowable
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager
@@ -64,6 +67,15 @@ class GDriveDataRestoreWorker internal constructor(
             Result.failure(
                 workDataOf(
                     BackupWorkManager.KEY_MESSAGE to getString(Res.string.error_app_data_restore_failed)
+                )
+            )
+        } catch (t: BackupFromNewerAppVersionThrowable) {
+            logW(GDriveDataRestoreWorker::class.simpleName) {
+                "Backup is from a newer app version, database version = ${t.backupVersion}"
+            }
+            Result.failure(
+                workDataOf(
+                    BackupWorkManager.KEY_MESSAGE to getString(Res.string.error_backup_from_newer_app_version)
                 )
             )
         } catch (t: Throwable) {

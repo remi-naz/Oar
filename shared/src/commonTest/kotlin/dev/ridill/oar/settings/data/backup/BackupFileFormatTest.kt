@@ -55,6 +55,18 @@ class BackupFileFormatTest {
     }
 
     @Test
+    fun databaseUserVersion_goldenDb_is14() {
+        val files = format.readPlaintext(Buffer().write(goldenPlaintext))
+
+        assertThat(format.databaseUserVersion(files.db)).isEqualTo(BackupGoldenVectors.DB_USER_VERSION)
+    }
+
+    @Test
+    fun databaseUserVersion_tooShortForAHeader_isNull() {
+        assertThat(format.databaseUserVersion(ByteArray(63))).isNull()
+    }
+
+    @Test
     fun readEncrypted_goldenBackupFile_givesNonceAndCiphertext() {
         val encrypted = format.readEncrypted(Buffer().write(goldenBackupFile))
 

@@ -71,7 +71,7 @@ import kotlinx.datetime.toInstant
         TransactionDetailsView::class,
         MoneyPileAggregateView::class,
     ],
-    version = 14,
+    version = OarDatabase.VERSION,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -91,6 +91,12 @@ import kotlinx.datetime.toInstant
 abstract class OarDatabase : RoomDatabase() {
     companion object {
         const val NAME = "Oar.db"
+
+        /**
+         * The schema version. Bump it only with a migration, the schema JSON and a migration test
+         * (DEV-40). Restore refuses backups whose database is newer than this.
+         */
+        const val VERSION = 14
     }
 
     // Dao Methods

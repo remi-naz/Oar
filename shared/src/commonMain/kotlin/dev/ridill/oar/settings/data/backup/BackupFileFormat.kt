@@ -1,6 +1,7 @@
 package dev.ridill.oar.settings.data.backup
 
 import dev.ridill.oar.core.domain.crypto.EncryptionResult
+import okio.Buffer
 import okio.BufferedSink
 import okio.BufferedSource
 
@@ -57,6 +58,15 @@ class BackupFileFormat {
         return EncryptionResult(data = data, iv = iv)
     }
 
+    /**
+     * The `user_version` in a SQLite database header, which Room sets to the schema version: the
+     * 4 big-endian bytes at offset 60. Null when [db] is too short to hold a header.
+     */
+    fun databaseUserVersion(db: ByteArray): Int? {
+        if (db.size < SQLITE_USER_VERSION_OFFSET + Int.SIZE_BYTES) return null
+        return Buffer().write(db, SQLITE_USER_VERSION_OFFSET, Int.SIZE_BYTES).readInt()
+    }
+
     private fun BufferedSink.writeSection(bytes: ByteArray) {
         writeInt(bytes.size)
         write(bytes)
@@ -64,3 +74,5 @@ class BackupFileFormat {
 
     private fun BufferedSource.readSection(): ByteArray = readByteArray(readInt().toLong())
 }
+
+private const val SQLITE_USER_VERSION_OFFSET = 60

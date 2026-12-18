@@ -95,6 +95,34 @@ class BackupServiceTest : PlatformTest() {
     }
 
     @Test
+    fun restoreBackupFromCache_dbNewerThanApp_refusesAndChangesNothing() = runTest {
+        fileSystem.write(dbPath) { writeUtf8("current db") }
+        fileSystem.write(walPath()) { writeUtf8("current wal") }
+        val golden = format.readPlaintext(Buffer().write(goldenPlaintext))
+        val newerDb = golden.db.withUserVersion(OarDatabase.VERSION + 1)
+        cacheEncryptedBackup(plaintextOf(BackupDbFiles(db = newerDb, wal = golden.wal, shm = golden.shm)))
+
+        val error = assertFailsWith<BackupFromNewerAppVersionThrowable> { restore() }
+
+        assertThat(error.backupVersion).isEqualTo(OarDatabase.VERSION + 1)
+        assertThat(fileSystem.read(dbPath) { readUtf8() }).isEqualTo("current db")
+        assertThat(fileSystem.read(walPath()) { readUtf8() }).isEqualTo("current wal")
+        assertThat(fileSystem.exists(shmPath())).isFalse()
+        assertThat(fileSystem.exists(cachePath / "DBBackupCache.backup")).isFalse()
+    }
+
+    @Test
+    fun restoreBackupFromCache_dbOlderThanApp_restores() = runTest {
+        val golden = format.readPlaintext(Buffer().write(goldenPlaintext))
+        val olderDb = golden.db.withUserVersion(OarDatabase.VERSION - 1)
+        cacheEncryptedBackup(plaintextOf(BackupDbFiles(db = olderDb, wal = null, shm = null)))
+
+        restore()
+
+        assertThat(bytesOf(dbPath).contentEquals(olderDb)).isTrue()
+    }
+
+    @Test
     fun restoreBackupFromCache_noCachedBackup_throwsRestoreFailed() = runTest {
         assertFailsWith<RestoreFailedThrowable> { restore() }
     }
@@ -150,6 +178,14 @@ class BackupServiceTest : PlatformTest() {
 
     private fun plaintextOf(files: BackupDbFiles): ByteArray =
         Buffer().also { format.writePlaintext(files, it) }.readByteArray()
+
+    /** A copy of a SQLite file with the header's `user_version` (offset 60, big-endian) set */
+    private fun ByteArray.withUserVersion(version: Int): ByteArray = copyOf().also {
+        it[60] = (version shr 24).toByte()
+        it[61] = (version shr 16).toByte()
+        it[62] = (version shr 8).toByte()
+        it[63] = version.toByte()
+    }
 
     private fun bytesOf(path: Path): ByteArray = fileSystem.read(path) { readByteArray() }
     private fun walPath(): Path = directory / "Oar.db-wal"
