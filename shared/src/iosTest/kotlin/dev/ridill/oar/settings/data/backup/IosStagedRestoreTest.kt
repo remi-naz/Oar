@@ -75,6 +75,7 @@ class IosStagedRestoreTest {
         assertFalse(fileSystem.exists(restoreDirectory))
         assertFalse(fileSystem.exists(root / "Oar.db.bak"))
         assertFalse(stagedRestore.isReady())
+        assertFalse(stagedRestore.hasRollbackNotice())
     }
 
     @Test
@@ -101,6 +102,7 @@ class IosStagedRestoreTest {
 
         assertEquals(listOf("current"), notes(databasePath))
         assertFalse(fileSystem.exists(restoreDirectory))
+        assertTrue(stagedRestore.hasRollbackNotice())
     }
 
     @Test
@@ -113,6 +115,35 @@ class IosStagedRestoreTest {
         assertEquals(listOf("current"), notes(databasePath))
         assertFalse(fileSystem.exists(restoreDirectory))
         assertFalse(fileSystem.exists(root / "Oar.db.bak"))
+        assertTrue(stagedRestore.hasRollbackNotice())
+    }
+
+    @Test
+    fun rollbackNotice_staysUntilCleared() {
+        createDatabase(databasePath, "current")
+        stage { fileSystem.write(it) { writeUtf8("not a database") } }
+        stagedRestore.applyIfReady()
+
+        // Later launches with nothing staged keep it until the user has seen it
+        assertEquals(IosStagedRestore.Outcome.NOTHING_STAGED, stagedRestore.applyIfReady())
+        assertTrue(stagedRestore.hasRollbackNotice())
+
+        stagedRestore.clearRollbackNotice()
+
+        assertFalse(stagedRestore.hasRollbackNotice())
+        assertEquals(listOf("current"), notes(databasePath))
+    }
+
+    @Test
+    fun aRestoreThatApplies_clearsAnOlderRollbackNotice() {
+        createDatabase(databasePath, "current")
+        stage { fileSystem.write(it) { writeUtf8("not a database") } }
+        stagedRestore.applyIfReady()
+        stage { createDatabase(it, "restored") }
+
+        assertEquals(IosStagedRestore.Outcome.APPLIED, stagedRestore.applyIfReady())
+
+        assertFalse(stagedRestore.hasRollbackNotice())
     }
 
     @Test

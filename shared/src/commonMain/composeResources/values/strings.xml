@@ -143,6 +143,7 @@
     <string name="error_google_auth_failed">Failed to authenticate your google account.</string>
     <string name="error_download_backup_failed">Failed to download backup</string>
     <string name="restore_finish_on_reopen">Close and reopen Oar to finish restoring.</string>
+    <string name="error_restore_rolled_back">Restore failed, your previous data was kept.</string>
     <string name="error_backup_legacy_format_not_supported">This backup uses an older format. Back up again from Oar on Android, then restore here.</string>
     <string name="error_backup_from_newer_app_version">This backup is from a newer version of Oar. Update the app, then restore.</string>
     <string name="error_failed_to_schedule_cycle">Failed to schedule cycle</string>

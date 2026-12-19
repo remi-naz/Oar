@@ -21,6 +21,8 @@ import okio.Path.Companion.toPath
  *    Otherwise the `.bak` goes back and the staged restore is dropped.
  *
  * The marker stays until step 3, so an app killed mid-apply applies it again at the next launch.
+ * A rollback leaves a notice beside [restoreDirectory], so the app can tell the user once
+ * ([hasRollbackNotice], [clearRollbackNotice]).
  */
 internal class IosStagedRestore(
     private val fileSystem: FileSystem,
@@ -31,6 +33,7 @@ internal class IosStagedRestore(
     private val stagedDatabase = restoreDirectory / databasePath.name
     private val marker = restoreDirectory / READY_MARKER
     private val backup = databasePath.withSuffix(BACKUP_SUFFIX)
+    private val rollbackNotice = restoreDirectory.parent!! / ROLLBACK_NOTICE
 
     /** Whether a restore is staged and waits for the next launch. */
     fun isReady(): Boolean = fileSystem.exists(marker)
@@ -44,6 +47,14 @@ internal class IosStagedRestore(
     /** Drops a staged restore, complete or not. */
     fun discard() {
         fileSystem.deleteRecursively(restoreDirectory)
+    }
+
+    /** Whether the last staged restore was rolled back and the user has not been told yet. */
+    fun hasRollbackNotice(): Boolean = fileSystem.exists(rollbackNotice)
+
+    /** Call once the user has seen that the restore was rolled back. */
+    fun clearRollbackNotice() {
+        fileSystem.delete(rollbackNotice)
     }
 
     fun applyIfReady(): Outcome {
@@ -67,6 +78,7 @@ internal class IosStagedRestore(
             if (databaseOpens(databasePath)) {
                 discard()
                 deleteDatabaseFiles(backup)
+                clearRollbackNotice()
                 logI(TAG) { "Staged restore applied" }
                 Outcome.APPLIED
             } else {
@@ -87,6 +99,7 @@ internal class IosStagedRestore(
         moveIfExists(backup, databasePath)
         moveIfExists(backup.withSuffix(WAL_SUFFIX), databasePath.withSuffix(WAL_SUFFIX))
         discard()
+        fileSystem.write(rollbackNotice) {}
     }
 
     private fun moveIfExists(from: Path, to: Path) {
@@ -106,6 +119,7 @@ internal class IosStagedRestore(
     private companion object {
         const val TAG = "IosStagedRestore"
         const val READY_MARKER = "READY"
+        const val ROLLBACK_NOTICE = "RESTORE_ROLLED_BACK"
         const val BACKUP_SUFFIX = ".bak"
         const val WAL_SUFFIX = "-wal"
         const val SHM_SUFFIX = "-shm"
