@@ -2,6 +2,7 @@ package dev.ridill.oar.settings.data.appInit
 
 import dev.ridill.oar.core.data.preferences.PreferencesManager
 import dev.ridill.oar.core.domain.util.logI
+import dev.ridill.oar.settings.data.backup.IosBackupWorkManager
 import dev.ridill.oar.settings.domain.appInit.AppInitWorkManager
 import kotlinx.coroutines.flow.first
 
@@ -12,7 +13,9 @@ import kotlinx.coroutines.flow.first
  */
 internal class IosForegroundWork(
     private val preferencesManager: PreferencesManager,
-    private val appInitWorkManager: AppInitWorkManager
+    private val appInitWorkManager: AppInitWorkManager,
+    // Null without Google sign-in, where there is no Drive backup
+    private val backupWorkManager: IosBackupWorkManager?
 ) {
     suspend fun run() {
         if (preferencesManager.preferences.first().showOnboarding) {
@@ -20,6 +23,7 @@ internal class IosForegroundWork(
             return
         }
         appInitWorkManager.startAlarmsAndReminderInitWorkers()
+        backupWorkManager?.resumePeriodicBackup()
     }
 
     private companion object {

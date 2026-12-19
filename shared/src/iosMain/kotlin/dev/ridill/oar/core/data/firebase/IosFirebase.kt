@@ -26,4 +26,32 @@ interface IosFirebase {
 
     /** The active Remote Config boolean for [key], or false when it has none. */
     fun remoteConfigBoolean(key: String): Boolean
+
+    /** Signs in to Firebase Auth with a Google account's tokens. */
+    fun signInWithGoogle(idToken: String, accessToken: String, onComplete: (error: NSError?) -> Unit)
+
+    /** The signed-in Firebase user, or null. */
+    fun currentUser(): IosFirebaseUser?
+
+    /**
+     * Calls [onChange] with the current user now and on every sign-in and sign-out. Returns a
+     * handle for [removeAuthStateListener].
+     */
+    fun addAuthStateListener(onChange: (user: IosFirebaseUser?) -> Unit): Any
+
+    fun removeAuthStateListener(handle: Any)
+
+    /** Signs out of Firebase Auth; the error is null when it succeeded. */
+    fun signOutOfFirebase(): NSError?
+
+    /** Deletes the signed-in Firebase user. */
+    fun deleteCurrentUser(onComplete: (error: NSError?) -> Unit)
 }
+
+/** A Firebase Auth user, as the host app reads it. Empty strings for missing values. Public for Swift. */
+class IosFirebaseUser(
+    val uid: String,
+    val email: String,
+    val displayName: String,
+    val photoUrl: String
+)

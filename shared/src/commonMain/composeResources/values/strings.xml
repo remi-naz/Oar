@@ -140,6 +140,12 @@
     <string name="error_cycle_not_active">This cycle is not active right now</string>
     <string name="error_cycle_not_found">Unable find cycle</string>
     <string name="error_app_data_restore_failed">Failed to restore app data.</string>
+    <string name="error_google_auth_failed">Failed to authenticate your google account.</string>
+    <string name="error_download_backup_failed">Failed to download backup</string>
+    <string name="restore_finish_on_reopen">Close and reopen Oar to finish restoring.</string>
+    <string name="error_restore_rolled_back">Restore failed, your previous data was kept.</string>
+    <string name="error_backup_legacy_format_not_supported">This backup uses an older format. Back up again from Oar on Android, then restore here.</string>
+    <string name="error_backup_from_newer_app_version">This backup is from a newer version of Oar. Update the app, then restore.</string>
     <string name="error_failed_to_schedule_cycle">Failed to schedule cycle</string>
 
     <!-- Action Labels -->
@@ -353,6 +359,7 @@
     <string name="data_restore_in_progress">Data restore in progress</string>
     <string name="restarting_app_in_time">Restarting App in %1$s</string>
     <string name="data_restore_caution_message">Please do not close the app while data restore is in progress. The app will automatically restart once the restore process is completed.</string>
+    <string name="data_restore_caution_message_reopen">Please do not close the app while data restore is in progress. Once it is complete, close and reopen Oar to finish restoring.</string>
     <string name="last_backup">Last Backup</string>
     <string name="date_label">Date: %1$s</string>
     <string name="time_label">Time: %1$s</string>
@@ -470,6 +477,7 @@
     <string name="check_for_backups">Check for Backups</string>
     <string name="restore_backup">Restore Backup</string>
     <string name="sign_in_success">Signed in successfully</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
     <string name="login_to_your_account">Login to your account</string>
     <string name="date">Date</string>
     <string name="search_tags">Search Tags</string>

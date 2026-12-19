@@ -95,7 +95,7 @@ fun SettingsScreen(
     navigateToBackupSettings: () -> Unit,
     navigateToSecuritySettings: () -> Unit,
     navigateToHelp: () -> Unit,
-    // Sign-in, logout and backup; off where Google sign-in and Drive backup do not exist yet
+    // Sign-in, logout and backup; off where Google sign-in is not configured
     showAccountPreferences: Boolean = true
 ) {
     val layoutDirection = LocalLayoutDirection.current

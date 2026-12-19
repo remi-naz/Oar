@@ -9,13 +9,15 @@ struct iOSApp: App {
 
     init() {
         // Once, before any shared screen, as OarApplication does on Android
-        OarIosKt.doInitOarKoin(firebase: OarFirebase.configure())
+        OarIosKt.doInitOarKoin(firebase: OarFirebase.configure(), googleSignIn: OarGoogleSignIn.configure())
     }
 
     var body: some Scene {
         WindowGroup {
             ComposeView()
                 .ignoresSafeArea()
+                // Google sign-in returns here through the reversed client ID URL scheme
+                .onOpenURL { url in _ = OarGoogleSignIn.handle(url: url) }
         }
         .onChange(of: scenePhase) { _, phase in
             // Completes an overdue cycle and sets the reminders again, as Android's

@@ -42,6 +42,7 @@ import dev.ridill.oar.onboarding.domain.model.OnboardingPage
 import dev.ridill.oar.onboarding.presentation.components.OnboardingButton
 import dev.ridill.oar.onboarding.presentation.components.OnboardingTextButton
 import dev.ridill.oar.onboarding.presentation.components.SetupBudgetCyclesPage
+import dev.ridill.oar.onboarding.presentation.components.SignInAndDataRestore
 import dev.ridill.oar.onboarding.presentation.components.WelcomeMessagePage
 import dev.ridill.oar.shared.resources.Res
 import dev.ridill.oar.shared.resources.action_skip
@@ -51,23 +52,26 @@ import dev.ridill.oar.shared.resources.ic_outlined_notification_bell
 import dev.ridill.oar.shared.resources.onboarding_page_permissions_title
 import dev.ridill.oar.shared.resources.permission_notification
 import dev.ridill.oar.shared.resources.permission_rationale_notification
+import dev.ridill.oar.shared.resources.sign_in_with_google
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
 /**
- * The onboarding pages iOS shows: there is no Google sign-in or Drive restore on iOS yet, so the
- * account page of Android's `OnboardingScreen` is left out.
+ * The onboarding pages iOS shows: Android's, with the account page only when Google sign-in is
+ * configured in the app.
  */
-internal val IosOnboardingPages = listOf(
+internal fun iosOnboardingPages(signInAvailable: Boolean): List<OnboardingPage> = listOfNotNull(
     OnboardingPage.WELCOME,
     OnboardingPage.APP_PERMISSIONS,
+    OnboardingPage.ACCOUNT_SIGN_IN_AND_DATA_RESTORE.takeIf { signInAvailable },
     OnboardingPage.SETUP_BUDGET_CYCLES
 )
 
-/** Android's `OnboardingScreen` without the account page, with the notification prompt of iOS. */
+/** Android's `OnboardingScreen` with the notification prompt of iOS and its own sign-in button. */
 @Composable
 internal fun IosOnboardingScreen(
     snackbarController: SnackbarController,
+    pages: List<OnboardingPage>,
     pagerState: PagerState,
     state: OnboardingState,
     budgetInputState: TextFieldState,
@@ -93,7 +97,7 @@ internal fun IosOnboardingScreen(
                 modifier = Modifier
                     .weight(Float.One)
             ) { page ->
-                when (IosOnboardingPages[page]) {
+                when (pages[page]) {
                     OnboardingPage.WELCOME -> WelcomeMessagePage()
 
                     OnboardingPage.APP_PERMISSIONS -> NotificationPermissionPage(
@@ -108,7 +112,26 @@ internal fun IosOnboardingScreen(
                         onStartBudgetingClick = actions::onStartBudgetingClick
                     )
 
-                    OnboardingPage.ACCOUNT_SIGN_IN_AND_DATA_RESTORE -> Unit
+                    OnboardingPage.ACCOUNT_SIGN_IN_AND_DATA_RESTORE -> SignInAndDataRestore(
+                        state = state.signInAndDataRestoreState,
+                        authState = state.authState,
+                        signInButton = { onClick ->
+                            OnboardingButton(onClick = onClick) {
+                                Text(stringResource(Res.string.sign_in_with_google))
+                            }
+                        },
+                        onSignInClick = actions::onSignInClick,
+                        onSignInSkip = actions::onSkipSignInClick,
+                        restoreState = state.dataRestoreState,
+                        onCheckForBackupClick = actions::onCheckOrRestoreClick,
+                        onSkipClick = actions::onDataRestoreSkip,
+                        showEncryptionPasswordInput = state.showEncryptionPasswordInput,
+                        onEncryptionPasswordInputDismiss = actions::onEncryptionPasswordInputDismiss,
+                        onEncryptionPasswordSubmit = actions::onEncryptionPasswordSubmit,
+                        appRestartTimer = state.appRestartTimer,
+                        // iOS can't restart itself: the page asks the user to reopen the app
+                        restartsAfterRestore = false
+                    )
                 }
             }
 

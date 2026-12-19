@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import dev.ridill.oar.core.domain.util.One
+import dev.ridill.oar.core.ui.components.GoogleSignInButton
 import dev.ridill.oar.core.ui.components.MultiplePermissionsState
 import dev.ridill.oar.core.ui.components.OarScaffold
 import dev.ridill.oar.core.ui.components.SnackbarController
@@ -102,6 +103,7 @@ internal fun OnboardingScreen(
                         SignInAndDataRestore(
                             state = state.signInAndDataRestoreState,
                             authState = state.authState,
+                            signInButton = { GoogleSignInButton(onClick = it) },
                             onSignInClick = actions::onSignInClick,
                             onSignInSkip = actions::onSkipSignInClick,
                             restoreState = state.dataRestoreState,

@@ -2,6 +2,7 @@ package dev.ridill.oar.core.data.util
 
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSApplicationSupportDirectory
+import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
@@ -19,3 +20,18 @@ internal fun applicationSupportPath(): String = requireNotNull(
         error = null
     )?.path
 ) { "No Application Support directory" }
+
+/**
+ * The app's Caches directory. iOS may empty it when storage runs low, and it is not in device
+ * backups, so it only holds files that can be made again.
+ */
+@OptIn(ExperimentalForeignApi::class)
+internal fun cachesPath(): String = requireNotNull(
+    NSFileManager.defaultManager.URLForDirectory(
+        directory = NSCachesDirectory,
+        inDomain = NSUserDomainMask,
+        appropriateForURL = null,
+        create = true,
+        error = null
+    )?.path
+) { "No Caches directory" }

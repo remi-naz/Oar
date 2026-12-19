@@ -42,6 +42,14 @@ kotlin {
             baseName = "Shared"
             isStatic = true
         }
+        // Argon2id for backup encryption, from the vendored reference C sources (Phase 17)
+        target.compilations.getByName("main").cinterops.create("argon2") {
+            definitionFile.set(project.file("src/nativeInterop/cinterop/argon2.def"))
+            includeDirs(
+                project.file("src/nativeInterop/argon2/include"),
+                project.file("src/nativeInterop/argon2/src"),
+            )
+        }
     }
 
     compilerOptions {
@@ -99,10 +107,21 @@ kotlin {
             implementation(libs.androidx.room.paging)
             implementation(libs.androidx.sqlite.core)
             implementation(libs.androidx.datastore.preferences.core)
+
+            // Google Drive REST client for backups (Phase 17); the engine comes from each platform
+            implementation(libs.io.ktor.client.core)
         }
         iosMain.dependencies {
             // Room's driver on iOS: the same SQLite build and FTS4 support on every iOS version
             implementation(libs.androidx.sqlite.bundled)
+            // AES-256-GCM for backups through CryptoKit (Phase 17)
+            implementation(libs.dev.whyoleg.cryptography.core)
+            implementation(libs.dev.whyoleg.cryptography.provider.cryptokit)
+            // The Drive client's engine, JSON and logging on iOS, as app has them on Android (Phase 17)
+            implementation(libs.io.ktor.client.darwin)
+            implementation(libs.io.ktor.client.contentNegotiation)
+            implementation(libs.io.ktor.serialization.kotlinxJson)
+            implementation(libs.io.ktor.client.logging)
         }
         androidMain.dependencies {
             // WindowCompat for the status bar appearance
@@ -112,6 +131,9 @@ kotlin {
             implementation(libs.org.jetbrains.kotlin.test)
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.org.jetbrains.kotlinx.coroutines.test)
+            implementation(libs.io.ktor.client.mock)
+            implementation(libs.io.ktor.client.contentNegotiation)
+            implementation(libs.io.ktor.serialization.kotlinxJson)
         }
         // Host tests run on the desktop JVM, which needs the JVM artifact's desktop native library
         getByName("androidHostTest").dependencies {

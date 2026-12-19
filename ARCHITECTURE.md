@@ -684,23 +684,28 @@ What stays in `app`, and why:
 | Workers, receivers, `OarFirebaseMessagingService` | Android entry points stored by name (`DEV-43`) |
 | `*WorkManagerImpl`, `AlarmManager*`, `CycleAlarmManager`, `AndroidReceiverService`, `PendingIntents` | WorkManager and `AlarmManager` are Android-only |
 | `NotificationHelper` and every `*NotificationHelper`, `CycleCompletionNotifications` | Android notifications |
-| Drive backup: `GDriveApi`, `GoogleAccessTokenPlugin`, DTOs, `BackupFileMapper`, `BackupService`, `BackupRepositoryImpl`, `tryNetworkCall` | Needs `Context`, Play Services authorization and the crypto managers; deferred |
-| Crypto managers, Tink serializer and legacy migration | argon2kt, jBCrypt, Android Keystore and Tink are JVM or Android only |
-| Firebase: `FirebaseAuthService`, `AuthRepositoryImpl`, `AccountMapper`, Crashlytics, Remote Config, `PushMessagingManager`, `PushMessageMapper` | Firebase is deferred |
-| `CredentialService`, `DefaultCredentialService`, `DefaultAuthorizationService`, `AndroidAuthorization`, `GoogleSignInButton` | Credential Manager and Play Services |
+| Drive backup: `AndroidBackupFileStore`, `BackupWorkManagerImpl` | App paths from `Context`, and WorkManager (the format, Drive client and repository are in `shared/commonMain` since Phase 17) |
+| Android crypto managers (`Argon2CryptoManager`, `DefaultCryptoManager`, `DefaultKeystoreCryptoManager`), Tink serializer and legacy migration | argon2kt, jBCrypt, Android Keystore and Tink are JVM or Android only (iOS has its own in `iosMain`) |
+| Firebase on Android: `FirebaseAuthService`, `AccountMapper`, `AndroidCredentialStateCleaner`, Crashlytics, Remote Config, `PushMessagingManager`, `PushMessageMapper` | The Firebase Android SDK (`AuthRepositoryImpl` is in `shared/commonMain` since Phase 17) |
+| `CredentialService`, `DefaultCredentialService`, `DefaultAuthorizationService`, `GoogleSignInButton` | Credential Manager and Play Services |
 | `*NavEntries`, `OarNavEntries` | Hold `Context`, launchers, permissions and sign-in flows |
-| `OnboardingScreen`, `PermissionsPage`, `SignInAndDataRestorePage`, `Permissions`, `MultiplePermissions`, `BiometricUtil`, `ContextExts` | Need common permission, sign-in and biometric abstractions first |
+| `OnboardingScreen`, `PermissionsPage`, `Permissions`, `MultiplePermissions`, `BiometricUtil`, `ContextExts` | Need common permission and biometric abstractions first (`SignInAndDataRestorePage` moved to `shared/commonMain` in Phase 17, with a slot for the sign-in button) |
 | `LogFileManager`, `FileLogWriter`, `AndroidConnectivityObserver`, `BuildUtil`, `JvmExts` | Files, `ConnectivityManager`, `BuildConfig`, JVM APIs |
 | DB and DataStore builders | Need `Context` and the Android SQLite driver (the builder config is shared: `configureOarDatabase()`) |
 
 The iOS side of each platform service is in `shared/src/iosMain`, in the same `data` package as its
 Android counterpart, and is bound in `sharedIosModule` (`di/SharedIosModule.kt`); `oarIosModules`
 lists every module for iOS, as `oarModules` does for Android. Services that are not built for iOS yet
-(Firebase, Google sign-in, Drive backup, password crypto, log export) have stand-ins there that are
-signed out, find nothing or throw `NotSupportedOnIosException`. Work Android does in receivers and
+(log export, and the old PBKDF2 backup scheme) have stand-ins there that find nothing or throw
+`NotSupportedOnIosException` or `LegacyEncryptionNotSupportedException`. Google sign-in, Firebase
+Auth and Drive backup are bound only when the Swift host passes its Google Sign-In bridge to
+`initOarKoin(firebase, googleSignIn)`; without it, signed-out and unsupported stand-ins are bound
+and the screens hide sign-in and backup. A restore on iOS is staged and applied by `initOarKoin`
+before Room opens (`IosStagedRestore`). Work Android does in receivers and
 workers runs on iOS when the app starts or comes to the foreground (`IosReminderCatchUp`,
-`IosAppInitWorkManager`). The Swift host app reaches `shared` only through `initOarKoin()` and
-`onOarAppForeground()`. Phase 14 in `KMP_MIGRATION_PLAN.md` has the details.
+`IosAppInitWorkManager`). The Swift host app reaches `shared` only through `initOarKoin(firebase, googleSignIn)`,
+`onOarAppForeground()` and the bridges it implements (`IosFirebase`, `IosGoogleSignIn`). Phases
+14, 16 and 17 in `KMP_MIGRATION_PLAN.md` have the details.
 
 **ARCH-100** New code goes in `shared/commonMain` by default. It goes in `app` only when it needs
 the Android framework, Play Services, Firebase, WorkManager, `AlarmManager`, notifications, an

@@ -50,6 +50,9 @@ class StringSubject(actual: String?) : Subject<String?>(actual) {
     fun contains(expected: String) =
         assertTrue(actual?.contains(expected) == true, "Expected <$actual> to contain <$expected>")
 
+    fun doesNotContain(unexpected: String) =
+        assertFalse(actual?.contains(unexpected) == true, "Expected <$actual> not to contain <$unexpected>")
+
     fun startsWith(prefix: String) =
         assertTrue(actual?.startsWith(prefix) == true, "Expected <$actual> to start with <$prefix>")
 

@@ -7,17 +7,17 @@ import dev.ridill.oar.core.data.util.BuildUtil
 import dev.ridill.oar.core.domain.util.logD
 import dev.ridill.oar.settings.data.appInit.AppInitWorkManagerImpl
 import dev.ridill.oar.settings.data.appLock.AlarmManagerAppLockScheduler
+import dev.ridill.oar.settings.data.backup.AndroidBackupFileStore
+import dev.ridill.oar.settings.data.backup.BackupFileStore
 import dev.ridill.oar.settings.data.backup.BackupService
 import dev.ridill.oar.settings.data.backup.BackupWorkManagerImpl
 import dev.ridill.oar.settings.data.notification.AppInitNotificationHelper
 import dev.ridill.oar.settings.data.notification.BackupNotificationHelper
 import dev.ridill.oar.settings.data.remote.GDriveApi
 import dev.ridill.oar.settings.data.remote.GoogleAccessTokenPlugin
-import dev.ridill.oar.settings.data.repository.BackupRepositoryImpl
 import dev.ridill.oar.settings.domain.appInit.AppInitWorkManager
 import dev.ridill.oar.settings.domain.appLock.AppLockScheduler
 import dev.ridill.oar.settings.domain.backup.BackupWorkManager
-import dev.ridill.oar.settings.domain.repositoty.BackupRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -29,6 +29,7 @@ import io.ktor.client.request.url
 import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import okio.FileSystem
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -37,29 +38,16 @@ internal val settingsModule = module {
     single(OarQualifier.GoogleApis) {
         buildGoogleApisHttpClient(authorizationService = get(), json = get())
     }
-    factory { GDriveApi(get(OarQualifier.GoogleApis)) }
+    factory { GDriveApi(get(OarQualifier.GoogleApis), FileSystem.SYSTEM) }
+    factory<BackupFileStore> { AndroidBackupFileStore(androidContext()) }
     factory {
         BackupService(
-            context = androidContext(),
+            fileStore = get(),
+            fileSystem = FileSystem.SYSTEM,
             database = get(),
             argon2CryptoManager = get(OarQualifier.Argon2CryptoManager),
-            legacyCryptoManager = get()
-        )
-    }
-    factory<BackupRepository> {
-        BackupRepositoryImpl(
-            context = androidContext(),
-            backupService = get(),
-            gDriveApi = get(),
-            preferencesManager = get(),
-            backupEncryptionPreferencesManager = get(),
-            configDao = get(),
-            backupWorkManager = get(),
-            authRepo = get(),
-            argon2CryptoManager = get(OarQualifier.Argon2CryptoManager),
-            defaultCryptoManager = get(),
-            json = get(),
-            dateFormatter = get(),
+            legacyCryptoManager = get(),
+            fileFormat = get()
         )
     }
     factory<BackupWorkManager> { BackupWorkManagerImpl(androidContext()) }

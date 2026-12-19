@@ -1,14 +1,22 @@
 package dev.ridill.oar.di
 
 import dev.ridill.oar.account.data.repository.SignedOutAuthRepository
+import dev.ridill.oar.account.data.service.IosAuthorizationService
+import dev.ridill.oar.account.data.service.IosCredentialStateCleaner
+import dev.ridill.oar.account.data.service.IosFirebaseAuthService
+import dev.ridill.oar.account.data.service.IosGoogleSignIn
 import dev.ridill.oar.account.domain.repository.AuthRepository
+import dev.ridill.oar.account.domain.service.AuthService
+import dev.ridill.oar.account.domain.service.AuthorizationService
+import dev.ridill.oar.account.domain.service.CredentialStateCleaner
 import dev.ridill.oar.budgetCycles.data.cycleManager.IosCycleManager
 import dev.ridill.oar.budgetCycles.domain.cycleManager.CycleManager
 import dev.ridill.oar.core.data.crashlytics.IosFirebaseCrashlyticsManager
 import dev.ridill.oar.core.data.crashlytics.LoggingCrashlyticsManager
 import dev.ridill.oar.core.data.firebase.IosFirebase
 import dev.ridill.oar.core.data.crypto.IosKeystoreCryptoManager
-import dev.ridill.oar.core.data.crypto.UnsupportedPasswordBasedCryptoManager
+import dev.ridill.oar.core.data.crypto.IosArgon2CryptoManager
+import dev.ridill.oar.core.data.crypto.UnsupportedLegacyCryptoManager
 import dev.ridill.oar.core.data.db.DatabaseCleaner
 import dev.ridill.oar.core.data.db.SqliteDatabaseCleaner
 import dev.ridill.oar.core.data.db.TagTrigramBackfillSpec
@@ -51,7 +59,14 @@ import dev.ridill.oar.schedules.domain.scheduleReminder.ScheduleReminder
 import dev.ridill.oar.settings.data.appInit.IosAppInitWorkManager
 import dev.ridill.oar.settings.data.appInit.IosForegroundWork
 import dev.ridill.oar.settings.data.appLock.IosAppLockScheduler
+import dev.ridill.oar.settings.data.backup.BackupFileStore
+import dev.ridill.oar.settings.data.backup.BackupService
+import dev.ridill.oar.settings.data.backup.IosBackupFileStore
+import dev.ridill.oar.settings.data.backup.IosBackupWorkManager
+import dev.ridill.oar.settings.data.backup.IosStagedRestore
 import dev.ridill.oar.settings.data.backup.UnsupportedBackupRepository
+import dev.ridill.oar.settings.data.remote.GDriveApi
+import dev.ridill.oar.settings.data.remote.buildIosGoogleApisHttpClient
 import dev.ridill.oar.settings.data.backup.UnsupportedBackupWorkManager
 import dev.ridill.oar.settings.domain.appInit.AppInitWorkManager
 import dev.ridill.oar.settings.domain.appLock.AppLockScheduler
@@ -63,6 +78,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
+import okio.FileSystem
 import org.koin.dsl.module
 
 /**
@@ -109,6 +125,9 @@ internal val sharedIosModule = module {
 
     factory<ConnectivityObserver> { IosConnectivityObserver() }
     factory<KeystoreCryptoManager> { IosKeystoreCryptoManager() }
+    factory<PasswordBasedCryptoManager>(OarQualifier.Argon2CryptoManager) { IosArgon2CryptoManager() }
+    // Pre-1.4.1 backups only; restoring one on iOS shows "back up again from Android"
+    factory<PasswordBasedCryptoManager> { UnsupportedLegacyCryptoManager() }
     factory<BiometricAuthenticator> { IosBiometricAuthenticator() }
     factory<AppLockScheduler> { IosAppLockScheduler() }
 
@@ -127,19 +146,13 @@ internal val sharedIosModule = module {
             applicationScope = get(OarQualifier.ApplicationScope)
         )
     }
-    factory { IosForegroundWork(get(), get()) }
+    factory { IosForegroundWork(get(), get(), getOrNull()) }
 
     // Not built for iOS yet: see each class
-    factory<AuthRepository> { SignedOutAuthRepository() }
-    factory<BackupRepository> { UnsupportedBackupRepository() }
-    factory<BackupWorkManager> { UnsupportedBackupWorkManager() }
-    factory<PasswordBasedCryptoManager> { UnsupportedPasswordBasedCryptoManager() }
-    factory<PasswordBasedCryptoManager>(OarQualifier.Argon2CryptoManager) { UnsupportedPasswordBasedCryptoManager() }
     factory<LogExporter> { UnsupportedLogExporter() }
     factory<ReceiverService> { NoOpReceiverService() }
 }
 
-/** Every Koin module on iOS, for [initOarKoin] and the graph test. */
 /**
  * Crashlytics and Remote Config through [firebase] when the host app gives it, and the local
  * stand-ins otherwise, such as in a build without `GoogleService-Info.plist`.
@@ -155,10 +168,74 @@ internal fun firebaseIosModule(firebase: IosFirebase?) = module {
     }
 }
 
-internal fun oarIosModules(firebase: IosFirebase?) = listOf(
+/**
+ * Google sign-in through Firebase Auth when the host app gives both [firebase] and [googleSignIn]:
+ * the services sharedDataModule's AuthRepositoryImpl needs. Otherwise [SignedOutAuthRepository]
+ * overrides it, so the app stays signed out and hides its account rows.
+ */
+internal fun authIosModule(firebase: IosFirebase?, googleSignIn: IosGoogleSignIn?) = module {
+    if (firebase == null || googleSignIn == null) {
+        factory<AuthRepository> { SignedOutAuthRepository() }
+    } else {
+        single { googleSignIn }
+        factory<AuthService> { IosFirebaseAuthService(firebase, get()) }
+        factory<AuthorizationService> { IosAuthorizationService(get()) }
+        factory<CredentialStateCleaner> { IosCredentialStateCleaner(get()) }
+    }
+}
+
+/**
+ * Drive backup when Google sign-in is available: the services sharedDataModule's
+ * BackupRepositoryImpl needs, and the backup runs on the application scope. Otherwise the
+ * stand-ins override it: no backup can be found and no work runs.
+ */
+internal fun backupIosModule(signInAvailable: Boolean) = module {
+    if (!signInAvailable) {
+        factory<BackupRepository> { UnsupportedBackupRepository() }
+        factory<BackupWorkManager> { UnsupportedBackupWorkManager() }
+    } else {
+        factory<BackupFileStore> { get<IosBackupFileStore>() }
+        single { IosBackupFileStore(FileSystem.SYSTEM) }
+        factory {
+            val fileStore = get<IosBackupFileStore>()
+            IosStagedRestore(FileSystem.SYSTEM, fileStore.databasePath, fileStore.restoreDirectory)
+        }
+        factory {
+            BackupService(
+                fileStore = get(),
+                fileSystem = FileSystem.SYSTEM,
+                database = get(),
+                argon2CryptoManager = get(OarQualifier.Argon2CryptoManager),
+                legacyCryptoManager = get(),
+                fileFormat = get()
+            )
+        }
+        single(OarQualifier.GoogleApis) {
+            buildIosGoogleApisHttpClient(authorizationService = get(), json = get())
+        }
+        factory { GDriveApi(get(OarQualifier.GoogleApis), FileSystem.SYSTEM) }
+        // Single: the run states live in it, as WorkManager keeps them on Android
+        single {
+            IosBackupWorkManager(
+                backupRepository = lazy { get<BackupRepository>() },
+                stagedRestore = get(),
+                preferencesManager = get(),
+                configDao = get(),
+                json = get(),
+                applicationScope = get(OarQualifier.ApplicationScope)
+            )
+        }
+        factory<BackupWorkManager> { get<IosBackupWorkManager>() }
+    }
+}
+
+/** Every Koin module on iOS, for [initOarKoin] and the graph test. */
+internal fun oarIosModules(firebase: IosFirebase?, googleSignIn: IosGoogleSignIn?) = listOf(
     sharedModule,
     sharedDataModule,
     sharedViewModelModule,
     sharedIosModule,
     firebaseIosModule(firebase),
+    authIosModule(firebase, googleSignIn),
+    backupIosModule(signInAvailable = firebase != null && googleSignIn != null),
 )

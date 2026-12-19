@@ -2,10 +2,11 @@ package dev.ridill.oar.core.data.notsupported
 
 import dev.ridill.oar.account.data.repository.SignedOutAuthRepository
 import dev.ridill.oar.account.domain.model.AuthState
-import dev.ridill.oar.core.data.crypto.UnsupportedPasswordBasedCryptoManager
+import dev.ridill.oar.core.data.crypto.UnsupportedLegacyCryptoManager
 import dev.ridill.oar.core.data.logging.UnsupportedLogExporter
 import dev.ridill.oar.core.data.remoteConfig.DefaultRemoteConfigService
 import dev.ridill.oar.core.data.util.NotSupportedOnIosException
+import dev.ridill.oar.core.domain.crypto.LegacyEncryptionNotSupportedException
 import dev.ridill.oar.core.domain.model.Result
 import dev.ridill.oar.core.domain.remoteConfig.RemoteConfig
 import dev.ridill.oar.settings.data.backup.UnsupportedBackupRepository
@@ -48,10 +49,13 @@ class NotSupportedServicesTest {
     }
 
     @Test
-    fun passwordCrypto_matchesNothingAndThrows() {
-        val crypto = UnsupportedPasswordBasedCryptoManager()
+    fun legacyCrypto_matchesNothingAndThrowsTheLegacyFormatError() {
+        val crypto = UnsupportedLegacyCryptoManager()
         assertFalse(crypto.areHashesMatch("a", "a"))
-        assertFailsWith<NotSupportedOnIosException> { crypto.hash("password", "salt") }
+        assertFailsWith<LegacyEncryptionNotSupportedException> { crypto.hash("password", "salt") }
+        assertFailsWith<LegacyEncryptionNotSupportedException> {
+            crypto.decrypt(byteArrayOf(1), byteArrayOf(2), "password", "salt")
+        }
     }
 
     @Test

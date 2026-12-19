@@ -159,6 +159,9 @@ dependencies {
     implementation(platform(libs.org.jetbrains.kotlin.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)
+    // 1.2.0, which the test libraries need: AGP makes the test classpath match the app's
+    implementation(libs.androidx.concurrent.futures)
+    implementation(libs.androidx.concurrent.futures.ktx)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
