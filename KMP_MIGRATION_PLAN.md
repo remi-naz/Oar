@@ -640,10 +640,65 @@ a follow-up PR, once the iOS app was registered in Firebase.
 
 **Left for later.** Reporting Kotlin crashes (not only recorded errors) to Crashlytics, Firebase
 Auth, Google
-sign-in and Drive backup, push, log files, device checks of the Keychain, notifications and
+sign-in and Drive backup (done in Phase 17), push, log files, device checks of the Keychain, notifications and
 biometrics, a signing team, and the migration tests on both platforms. On the security screen,
 the screen lock text names Android, and screen security does nothing on iOS: both need iOS wording
 or hiding.
+
+### Phase 17: iOS sign-in and Drive backup (staged commits, 1 PR)
+
+Branch `kmp-phase-17-ios-sign-in-and-backup`. Moves the backup format, the Drive client and the
+backup and auth repositories to `shared`, then gives iOS Google sign-in, Firebase Auth, the backup
+crypto, Drive backup and a staged restore, all reading and writing the same Drive files as Android.
+
+**Decisions.**
+
+| Area | Choice | Why |
+|---|---|---|
+| Backup contract | Pinned by golden vectors in `commonTest` before anything moved: Drive folder and file names, `appProperties`, the `[ivSize][iv][ct+tag]` file, the Argon2id key of the encoded hash, the `[db][wal][shm]` plaintext | A backup made on either platform must restore on the other |
+| Shared backup code | `BackupFileFormat`, `BackupService`, `GDriveApi` (Ktor), `BackupRepositoryImpl` and the auth repository in `commonMain`; `BackupFileStore` gives the paths per platform | One implementation of the format |
+| Newer backups | A backup whose `user_version` is above the app's database version is refused with its own message on both platforms | Room would wipe a database from a newer schema |
+| iOS crypto | Argon2id from the vendored reference `phc-winner-argon2` through cinterop (`-DARGON2_NO_THREADS`); AES-256-GCM from cryptography-kotlin 0.6.0 on CryptoKit | Same parameters and bytes as Android's Argon2 and `Cipher` |
+| Legacy backups | The old PBKDF2 scheme is not supported on iOS (`UnsupportedLegacyCryptoManager`); the restore says to back up again from Android | No user ever restored one on iOS, and Android still reads them |
+| iOS sign-in | GoogleSignIn-iOS 10 and FirebaseAuth through Swift Package Manager; Swift implements `IosGoogleSignIn` and passes it to `initOarKoin`. The URL scheme comes from `REVERSED_CLIENT_ID` in `GoogleService-Info.plist` at build time | The plist is gitignored, so no client ID is in git; without it, sign-in and backup stay hidden as in Phase 16 |
+| Account page | `SignInAndDataRestorePage` moved to `shared` with a `signInButton` slot (Android passes the Play Services button) and `restartsAfterRestore` | iOS shows the same page; the move is an exception to the "stays in app" table (`ARCH-106`), approved with this phase |
+| iOS Drive client | Ktor Darwin engine (`ktor-client-darwin` 3.6.0, `iosMain` only) with Android's client configuration | Ktor needs an engine per platform |
+| iOS restore | Staged: download, decrypt and the version check write to `Application Support/restore/` and a `READY` marker; `initOarKoin` applies it before Room opens, keeps `Oar.db.bak` until the restored database opens, and rolls back if it does not, then shows "Restore failed, your previous data was kept." once at the next launch. An app killed mid-apply applies it again at next launch | iOS can't restart itself, and Room must not have the database open while it is replaced |
+| iOS backup schedule | Daily and weekly backups run from `IosForegroundWork` when due; no backup runs while a restore waits | No WorkManager on iOS; background tasks are left for later |
+| Gradle heap | 6 GB | The release device framework runs out of memory at 4 GB with the new iOS dependencies |
+| concurrent-futures | 1.2.0, as the test libraries need | Instrumented tests failed to resolve it |
+
+**Persisted data.** Android: none changed. No schema, DataStore file or key, work name, class name
+or backup format changed; `BackupFileStore.restoreDatabasePath` defaults to the live database, so
+Android restores as before. iOS: new files in `Application Support/restore/` (deleted once applied)
+and `Oar.db.bak` while a restore is applied, and backup caches in `Caches/backup`.
+
+**Behaviour changes.** Android: a backup from a newer app version is refused with a message instead
+of being restored. iOS: sign-in, backup and restore appear when `GoogleService-Info.plist` has an
+iOS OAuth client; a restore finishes when the user closes and reopens the app.
+
+**Commit order.**
+1. Pin the Drive backup contract with golden vectors.
+2. Move the backup format and Drive client to `shared`.
+3. Move the backup and auth repositories to `shared`.
+4. Refuse to restore a backup from a newer app version.
+5. Align concurrent-futures with the test libraries.
+6. Raise the Gradle heap to 6 GB.
+7. Argon2 and AES-GCM backup crypto on iOS.
+8. Google sign-in and Firebase Auth on iOS.
+9. Move the onboarding account page to `shared`.
+10. Show Google sign-in on iOS.
+11. Drive backup and staged restore on iOS.
+12. The backup screens on iOS.
+13. Tell the user when a staged restore is rolled back on iOS.
+14. This section.
+
+**What changed from the plan.** The Gradle heap went up again, the account page moved to `shared`
+so iOS could show it, and the Ktor Darwin engine was added for the iOS Drive client.
+
+**Left for later.** Deleting the account (no screen on either platform), a notification when a
+backup fails on iOS, backups in the background on iOS, a test of the full flow with a real Google account on a device, and the migration tests on
+both platforms.
 
 ### Deferred (decide after base is ready)
 Firebase (Auth, Crashlytics, Remote Config, Messaging), Google sign-in/Credentials, biometrics,
