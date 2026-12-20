@@ -15,7 +15,7 @@ cites the ID, and the rule wins if the two ever differ.
 | Robolectric 4.18.1 | `app` unit tests, `shared` `androidHostTest` | Android classes on the JVM (`Context`, Room's Android builder, Compose Resources lookups) |
 | kotlinx-coroutines-test | `app` unit tests, `shared` `commonTest` | `runTest`, `TestDispatcher`, `Dispatchers.setMain` |
 | AndroidX Test (`androidx.test.ext:junit`) | `app` unit and instrumented tests, `shared` `androidHostTest` | `ApplicationProvider.getApplicationContext()` |
-| Room testing (`room-testing`) | `app` unit tests | `MigrationTestHelper` for migration tests |
+| Room testing (`room-testing`) | `shared` `commonTest` (with `kotlinx-serialization-json-okio` 1.13.0 in `iosTest`) | `MigrationTestHelper` for migration tests |
 | WorkManager testing (`work-testing`) | `app` unit tests | `KoinGraphTest` builds every worker through `KoinWorkerFactory` |
 | Ktor client mock (`ktor-client-mock`) | `app` unit tests | `MockEngine` for `GDriveApiTest` |
 | kotlin-test (`kotlin.test`) | `shared` `commonTest` | Assertions that run on every target |
@@ -35,13 +35,13 @@ that is not already in the project.
 | Tests of one platform's implementation | `shared/src/androidHostTest/kotlin/...`, `shared/src/iosTest/kotlin/...` | |
 | Shared fakes | `shared/src/commonTest/kotlin/dev/ridill/oar/fakes/` | |
 | Test helpers | `shared/src/commonTest/kotlin/dev/ridill/oar/util/` (`Assertions.kt`, `TestMainDispatcher`, `TestTimeZone`, `PlatformTest`) and `core/data/db/DbTestSupport.kt` | |
-| Unit tests of `app` code, `KoinGraphTest`, `OarDatabaseOpenTest`, the Room migration tests | `app/src/test/java/dev/ridill/oar/<same package as the code>` | JUnit 4, Truth, Robolectric when Android is needed |
-| Migration test helpers | `app/src/test/java/dev/ridill/oar/core/data/db/DbTestSupport.kt` | |
+| Unit tests of `app` code, `KoinGraphTest`, `OarDatabaseOpenTest` | `app/src/test/java/dev/ridill/oar/<same package as the code>` | JUnit 4, Truth, Robolectric when Android is needed |
+| Room migration tests and their helper | `shared/src/commonTest/kotlin/dev/ridill/oar/core/data/db/` (`driverMigrationTestHelper` in `DbTestSupport.kt`) | Both platforms, on each platform's production driver |
 | Instrumented tests (Android Keystore, argon2 native library) | `app/src/androidTest/java/dev/ridill/oar/core/data/crypto/` | AndroidJUnitRunner on a device |
 
 Test classes are named `<ClassUnderTest>Test`, or `<ClassUnderTest><Topic>Test` when one class has
 several focused files (`SettingsViewModelLogoutTest`, `ScheduleDateCalculatorBoundaryTest`)
-(`DEV-62`). The migration tests stay in `app` for now; see `ARCHITECTURE.md` section 13, item 10.
+(`DEV-62`).
 
 ## 3. Commands
 
@@ -281,40 +281,41 @@ A change to a stored key or value format also needs a test that reads data writt
 
 ### 4.6 Database migrations
 
-From `app/src/test/java/dev/ridill/oar/core/data/db/FolderArchiveMigrationTest.kt` (an
+From `shared/src/commonTest/kotlin/dev/ridill/oar/core/data/db/FolderArchiveMigrationTest.kt` (an
 auto-migration) and `LegacyMigrationsTest.kt` (manual migrations). `driverMigrationTestHelper`
-runs on the app's `AndroidSQLiteDriver` and reads the schema JSON from `shared/schemas`.
+runs on the driver the app uses on each platform (`AndroidSQLiteDriver` under Robolectric,
+`BundledSQLiteDriver` on iOS) and reads the schema JSON from `shared/schemas`. Close every
+connection with `use`: common tests have no JUnit rule to do it.
 
 ```kotlin
-@RunWith(RobolectricTestRunner::class)
-class FolderArchiveMigrationTest {
+class FolderArchiveMigrationTest : PlatformTest() {
 
-    @get:Rule
-    val helper = driverMigrationTestHelper("folder-archive-migration-test")
+    private val helper = driverMigrationTestHelper("folder-archive-migration-test")
 
     @Test
     fun migrate12To13_existingFoldersAreNotArchived() {
-        helper.createDatabase(12).apply {
-            execSQL(
+        helper.createDatabase(12).use {
+            it.execSQL(
                 "INSERT INTO folder_table (id, name, created_timestamp, is_excluded) " +
                     "VALUES (1, 'Trip', '2024-01-01T00:00:00Z', 0)"
             )
-            close()
         }
 
         // Auto-migration: no list. A manual one passes it: listOf(MIGRATION_5_6)
-        val migrated = helper.runMigrationsAndValidate(13, emptyList())
-
-        val rows = migrated.queryAll(
-            "SELECT name, archived_timestamp FROM folder_table WHERE id = 1"
-        ) { it.getText(0) to it.isNull(1) }
-        assertThat(rows).containsExactly("Trip" to true)
+        helper.runMigrationsAndValidate(13, emptyList()).use { migrated ->
+            val rows = migrated.queryAll(
+                "SELECT name, archived_timestamp FROM folder_table WHERE id = 1"
+            ) { it.getText(0) to it.isNull(1) }
+            assertThat(rows).containsExactly("Trip" to true)
+        }
     }
 }
 ```
 
 Insert rows at the old version, migrate, and check the rows survived with the right values, not
 only that the schema validates. Every schema change needs one (`DEV-40`, `DEV-41`, `DEV-65`).
+`AllMigrationsTest` walks an empty database through every version from 1 to the latest; a new
+hand-written `Migration` is added to its list.
 `OarDatabaseOpenTest` builds and opens a fresh database through the app's real builder in the
 Koin graph, which catches a provided auto-migration spec missing from the builder.
 
@@ -413,4 +414,3 @@ never make real network calls (`DEV-68`).
 - Backup and restore (`BackupService`, `BackupRepositoryImpl`) have no end-to-end test; check them
   on a device (`DEV-71`).
 - The crypto managers are tested only as instrumented tests on a device.
-- The Room migration tests run only on Android, in `app` (`ARCHITECTURE.md` section 13, item 10).

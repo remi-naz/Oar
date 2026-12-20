@@ -739,8 +739,8 @@ name or class name. Test code and test dependencies only.
 **What changed from the plan.** `AllMigrationsTest` was added so every migration from version 1 is
 covered, as the issue asks; before, five of the thirteen steps had a test.
 
-**Left for later.** The rule documents still say the migration tests live in `app`; their update
-waits for the developer's approval (`AGENT-13`).
+**Left for later.** Nothing from issue #383. The rule documents were updated in this phase's
+`docs:` commit.
 
 ### Deferred (decide after base is ready)
 Firebase (Auth, Crashlytics, Remote Config, Messaging), Google sign-in/Credentials, biometrics,
