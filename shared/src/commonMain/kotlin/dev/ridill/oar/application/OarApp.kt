@@ -71,6 +71,7 @@ import org.koin.compose.koinInject
  * @param onDarkThemeChange called with the resolved dark theme, for system bar styling
  * @param onUnlockClick asks the platform to authenticate the user to unlock the app
  * @param closeApp leaves the app from the lock screen
+ * @param overlay shown over every screen inside the app's theme, under the app lock overlay
  */
 @Composable
 fun OarApp(
@@ -81,6 +82,7 @@ fun OarApp(
     pendingDeepLink: NavKey? = null,
     onDeepLinkConsumed: () -> Unit = {},
     onDarkThemeChange: (Boolean) -> Unit = {},
+    overlay: @Composable () -> Unit = {},
 ) {
     val currencyInfo: CurrencyInfoProvider = koinInject()
     val numberFormatter: NumberFormatter = koinInject()
@@ -139,7 +141,8 @@ fun OarApp(
             appLockErrorMessage = appLockErrorMessage,
             isAppLocked = isAppLocked,
             onUnlockClick = onUnlockClick,
-            closeApp = closeApp
+            closeApp = closeApp,
+            overlay = overlay
         )
     }
 }
@@ -153,7 +156,8 @@ private fun ScreenContent(
     appLockErrorMessage: UiText?,
     isAppLocked: Boolean,
     onUnlockClick: () -> Unit,
-    closeApp: () -> Unit
+    closeApp: () -> Unit,
+    overlay: @Composable () -> Unit
 ) {
     val unlockIconAnimProgress = remember { Animatable(0f) }
     val lockScreenVisibilityProgress = remember { Animatable(0f) }
@@ -262,6 +266,8 @@ private fun ScreenContent(
                     )
                 }
             )
+
+            overlay()
 
             if (showAppLock) {
                 AppLockedOverlay(
