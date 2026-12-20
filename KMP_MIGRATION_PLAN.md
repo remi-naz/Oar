@@ -700,6 +700,48 @@ so iOS could show it, and the Ktor Darwin engine was added for the iOS Drive cli
 backup fails on iOS, backups in the background on iOS, a test of the full flow with a real Google account on a device, and the migration tests on
 both platforms.
 
+### Phase 18: Migration tests on both platforms (staged commits, 1 PR)
+
+Branch `383-kmp-phase-18-migration-tests` (issue #383). Moves the Room migration tests from `app`
+to `shared/src/commonTest`, so they run on the Android host and the iOS simulator through
+`./gradlew :shared:allTests`, and adds a test of every migration from version 1 to the latest.
+
+**Decisions.**
+
+| Area | Choice | Why |
+|---|---|---|
+| Android schemas | `shared/schemas` added to the host tests' assets through `androidComponents.onVariants { hostTests[UNIT_TEST_TYPE].sources.assets }` | Room's Android `MigrationTestHelper` reads assets; the KMP library plugin has no debug variant, and this never reaches `androidMain` or the app |
+| iOS schemas | A generated `iosTest` constant `SCHEMA_DIRECTORY` with the absolute path of `shared/schemas` (task `generateIosTestSchemaPath`) | Room's native helper reads a path, and the simulator can read the host's files |
+| json-okio | `kotlinx-serialization-json-okio` 1.13.0 in `iosTest` (catalog entry on the `kotlinx-serialization` version), approved with this phase (`DEV-56`) | `room-migration` 2.8.5 asks for 1.8.1, which does not link against serialization 1.13.0 (`IrLinkageError`) |
+| Drivers | `AndroidSQLiteDriver` on the Android host, `BundledSQLiteDriver` on iOS | The driver the app uses on each platform; the Android tests check what they checked in `app` |
+| Connections | Closed with `use` in each test | Common tests have no JUnit rule to close them |
+| Assertions | `MapSubject.containsExactly` added to `Assertions.kt` | `LegacyMigrationsTest` keeps its assertion |
+
+**Moved to `commonTest`.** `LegacyMigrationsTest`, `FolderArchiveMigrationTest`,
+`TagTrigramMigrationTest`, and `driverMigrationTestHelper` into the shared `DbTestSupport.kt`
+(with `expect fun platformMigrationTestHelper`). `app` loses `room-testing` and the schemas in its
+debug assets.
+
+**New.** `AllMigrationsTest` walks an empty database from version 1 to `OarDatabase.VERSION` one
+step at a time and checks each version against its schema JSON.
+
+**Persisted data.** None changed: no schema, migration, DataStore file or key, backup format, work
+name or class name. Test code and test dependencies only.
+
+**Behaviour changes.** None.
+
+**Commit order.**
+1. `room-testing` and json-okio for the shared tests, and the schema assets and path.
+2. Move the three migration tests and their helper.
+3. `AllMigrationsTest`.
+4. This section.
+
+**What changed from the plan.** `AllMigrationsTest` was added so every migration from version 1 is
+covered, as the issue asks; before, five of the thirteen steps had a test.
+
+**Left for later.** Nothing from issue #383. The rule documents were updated in this phase's
+`docs:` commit.
+
 ### Deferred (decide after base is ready)
 Firebase (Auth, Crashlytics, Remote Config, Messaging), Google sign-in/Credentials, biometrics,
 notifications/alarms/boot receivers on iOS, test migration (Robolectric to common tests), and the

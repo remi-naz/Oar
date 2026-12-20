@@ -340,10 +340,11 @@ phones. Any change touching this section is called out in the commit body and th
 is renamed or deleted) or a hand-written `Migration` on `SQLiteConnection` in `OarDatabase.kt`
 registered with `.addMigrations(...)` in `buildOarDatabase` (`app/di/AppModule.kt`), commit the
 generated `shared/schemas/dev.ridill.oar.core.data.db.OarDatabase/<version>.json`, and add a
-migration test in `app/src/test/java/dev/ridill/oar/core/data/db` that creates the old version
-with data, migrates, and checks the data (see `FolderArchiveMigrationTest`,
-`TagTrigramMigrationTest`; build test databases through `DbTestSupport.kt`). A provided spec
-(`@ProvidedAutoMigrationSpec`) is also added to the builder and to `DbTestSupport.kt`. Never edit
+migration test in `shared/src/commonTest/kotlin/dev/ridill/oar/core/data/db` that creates the old
+version with data, migrates, and checks the data (see `FolderArchiveMigrationTest`,
+`TagTrigramMigrationTest`; build the helper with `driverMigrationTestHelper` from
+`DbTestSupport.kt`). A provided spec (`@ProvidedAutoMigrationSpec`) is also added to the builder
+and to `DbTestSupport.kt`, and a hand-written `Migration` is also added to `AllMigrationsTest`. Never edit
 an existing schema JSON or an existing migration, and never move the schemas folder again.
 
 **DEV-41** Never leave a migration path missing. The database builder uses
@@ -503,8 +504,9 @@ through `CrashlyticsManager`. Never swallow an exception silently.
 `<ClassUnderTest>Test`. Tests of classes in `shared` go in `shared/src/commonTest/kotlin`, so they
 run on the Android host and the iOS simulator. A test of a platform-only class goes in
 `shared/src/androidHostTest/kotlin` or `shared/src/iosTest/kotlin` (such as
-`JdkCurrencyInfoProviderTest`). Tests of `app` code, `KoinGraphTest`, `OarDatabaseOpenTest` and the
-Room migration tests live in `app/src/test/java/dev/ridill/oar`. Instrumented tests that need a
+`JdkCurrencyInfoProviderTest`). The Room migration tests are tests of `shared` and go in
+`commonTest` too. Tests of `app` code, `KoinGraphTest` and `OarDatabaseOpenTest` live in
+`app/src/test/java/dev/ridill/oar`. Instrumented tests that need a
 real device (the crypto managers) live in `app/src/androidTest`.
 
 **DEV-63** In `shared/src/commonTest`, use `kotlin.test` (`@Test`, `@BeforeTest`, `@AfterTest`)
@@ -512,7 +514,8 @@ with the helpers in `dev.ridill.oar.util`: `assertThat` from `Assertions.kt` (a 
 API), `TestMainDispatcher` for anything that uses `viewModelScope`, `TestTimeZone` when a test
 depends on the time zone, and the `PlatformTest` base class when a test needs a `Context` on
 Android (Room's builder, Compose Resources lookups). Use `inMemoryOarDatabase()` from
-`DbTestSupport.kt`, on `BundledSQLiteDriver`, for databases, and `PlatformFormatting` for the
+`DbTestSupport.kt`, on `BundledSQLiteDriver`, for databases (migration tests use
+`driverMigrationTestHelper`, on the driver the app uses on each platform), and `PlatformFormatting` for the
 formatting services. In `app/src/test`, use JUnit 4, Truth, kotlinx-coroutines-test and
 Robolectric (`@RunWith(RobolectricTestRunner::class)`) when Android classes are needed.
 
@@ -550,8 +553,8 @@ races with background writers (wait for the work, as `FileLogWriterTest` does).
 **DEV-69** Before work is called done, all of these must pass:
 
 ```bash
-./gradlew testInternalDebugUnitTest      # app unit tests, Room migration tests, KoinGraphTest
-./gradlew :shared:allTests                # shared host tests and iOS simulator tests
+./gradlew testInternalDebugUnitTest      # app unit tests, KoinGraphTest, OarDatabaseOpenTest
+./gradlew :shared:allTests                # shared host and iOS simulator tests, Room migration tests
 ./gradlew :shared:compileKotlinIosArm64 :shared:compileKotlinIosSimulatorArm64
 ./gradlew assembleInternalDebug
 .github/scripts/check_kmp_imports.sh
@@ -627,8 +630,9 @@ that apply.
    hand-written `Migration` on `SQLiteConnection`, registered in `buildOarDatabase` in
    `AppModule` (`DEV-40`, `DEV-41`).
 3. Build once so Room writes `shared/schemas/.../<new version>.json`, and commit it.
-4. Add a migration test in `app/src/test/java/dev/ridill/oar/core/data/db`, using
-   `DbTestSupport.kt`.
+4. Add a migration test in `shared/src/commonTest/kotlin/dev/ridill/oar/core/data/db`, using
+   `driverMigrationTestHelper` from `DbTestSupport.kt`; add a hand-written `Migration` to
+   `AllMigrationsTest` too.
 5. Update the mapper, domain model and repository (`ARCH-11`).
 6. Remember that a restored older backup goes through the same migrations (`DEV-47`).
 

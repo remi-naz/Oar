@@ -102,13 +102,6 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
-    sourceSets {
-        // Room's exported schema jsons, needed by MigrationTestHelper under Robolectric - debug
-        // only, since Robolectric's local unit tests read the debug variant's merged assets.
-        getByName("debug") {
-            assets.srcDirs("$rootDir/shared/schemas")
-        }
-    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -259,7 +252,6 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.org.jetbrains.kotlinx.coroutines.test)
     testImplementation(libs.io.ktor.client.mock)
-    testImplementation(libs.androidx.room.testing)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.androidx.junit)
 }

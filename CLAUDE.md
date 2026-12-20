@@ -45,9 +45,9 @@ for that task; a one-off instruction does not change the rule (`AGENT-14`).
 ```bash
 ./gradlew assembleInternalDebug        # build the debug app
 ./gradlew installInternalDebug         # install on a connected device or emulator
-./gradlew testInternalDebugUnitTest    # app unit tests, Room migration tests, KoinGraphTest
+./gradlew testInternalDebugUnitTest    # app unit tests, KoinGraphTest, OarDatabaseOpenTest
 ./gradlew testInternalDebugUnitTest --tests "dev.ridill.oar.tags.domain.util.EditDistanceTest"   # one test class
-./gradlew :shared:allTests             # shared host tests and iOS simulator tests
+./gradlew :shared:allTests             # shared host and iOS simulator tests, Room migration tests
 ./gradlew :shared:compileKotlinIosArm64 :shared:compileKotlinIosSimulatorArm64   # iOS compile
 .github/scripts/check_kmp_imports.sh   # platform-import ratchet (counts may only go down)
 ./gradlew assembleProductionRelease    # release build with R8 (needs signing, see RELEASE.md)
@@ -243,13 +243,13 @@ done, say so.
   single-module Android app (Hilt, Android resources, no `shared` module) and its own version
   of these documents. Do not apply the patterns here to branches based on `main`, or `main`'s
   patterns here.
-- The migration runs in phases described in `KMP_MIGRATION_PLAN.md`. Phases 0-17 are done: the
+- The migration runs in phases described in `KMP_MIGRATION_PLAN.md`. Phases 0-18 are done: the
   domain, data, ViewModels and UI are in `shared/commonMain`, strings, drawables, the font and
   Lottie files are in Compose Resources, DI is Koin, every platform service has an iOS
-  implementation, the tests of shared code run on both platforms from `shared/commonTest`, the
-  Swift host app is in `iosApp/`, and Google sign-in and Drive backup work on iOS. Still to come:
-  common abstractions for permissions, biometrics and notifications, moving the remaining `app`
-  code, the migration tests on both platforms, and what each phase leaves for later.
+  implementation, the tests of shared code, the Room migration tests included, run on both
+  platforms from `shared/commonTest`, the Swift host app is in `iosApp/`, and Google sign-in and
+  Drive backup work on iOS. Still to come: common abstractions for permissions, biometrics and
+  notifications, moving the remaining `app` code, and what each phase leaves for later.
   What stays in `app` and why is in `ARCHITECTURE.md` section 12.
 
 **AGENT-22** Migration work follows `KMP_MIGRATION_PLAN.md`: one branch and one pull request per

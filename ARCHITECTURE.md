@@ -481,8 +481,9 @@ CompositionLocal for a service is provided in `OarActivity` from Koin, with a pr
 - Room runs through KSP in `shared` for `android`, `iosArm64` and `iosSimulatorArm64`. `app` has
   no Room compiler.
 - Schemas: `shared/schemas/dev.ridill.oar.core.data.db.OarDatabase/<version>.json`
-  (`room { schemaDirectory("$projectDir/schemas") }`). The `app` debug unit tests read them as
-  assets for migration tests.
+  (`room { schemaDirectory("$projectDir/schemas") }`). The migration tests in
+  `shared/src/commonTest` read them: as host-test assets on Android (added in
+  `shared/build.gradle.kts`, never shipped) and through the generated `SCHEMA_DIRECTORY` path on iOS.
 - The builder is `buildOarDatabase` in `app/di/AppModule.kt`: `Room.databaseBuilder` with
   `AndroidSQLiteDriver()` (the platform SQLite, so FTS behaves as before), `.addMigrations(MIGRATION_5_6,
   MIGRATION_6_7)`, `.addAutoMigrationSpec(TagTrigramBackfillSpec(...))`, a callback that logs
@@ -806,11 +807,8 @@ approval. When one is fixed, remove it here in the same branch (`DEV-74`).
    real Google account on a device. The Keychain, notifications and biometrics are tested only
    through seams, since simulator test binaries have no Keychain or notification permission.
    Without `GoogleService-Info.plist`, which is not in the repo, Firebase uses its stand-ins.
-10. **Migration tests run only on Android.** Tests of `shared` classes run on both platforms from
-    `shared/src/commonTest` (`DEV-62`), but the Room migration tests stay in `app/src/test`:
-    Room's Android test helper reads the schemas from instrumentation assets, which a library's
-    host tests lack, and on iOS `room-testing` 2.8.5 needs a newer
-    `kotlinx-serialization-json-okio`. See the Phase 15 section of `KMP_MIGRATION_PLAN.md`.
+10. *(resolved in Phase 18)* The Room migration tests run on both platforms from
+    `shared/src/commonTest`. See the Phase 18 section of `KMP_MIGRATION_PLAN.md`.
 11. **Previews of the moved composables are not checked.** Android Studio previews of composables
     in `shared` have not been tried since Phase 13; `shared` may need `ui-tooling` as a debug
     dependency.

@@ -1,3 +1,4 @@
+import com.android.build.api.variant.HostTestBuilder
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -134,6 +135,12 @@ kotlin {
             implementation(libs.io.ktor.client.mock)
             implementation(libs.io.ktor.client.contentNegotiation)
             implementation(libs.io.ktor.serialization.kotlinxJson)
+            // Room migration tests (Phase 18)
+            implementation(libs.androidx.room.testing)
+        }
+        iosTest.dependencies {
+            // room-migration asks for json-okio 1.8.1, which does not link against serialization 1.13.0
+            implementation(libs.org.jetbrains.kotlinx.serialization.json.okio)
         }
         // Host tests run on the desktop JVM, which needs the JVM artifact's desktop native library
         getByName("androidHostTest").dependencies {
@@ -148,6 +155,40 @@ kotlin {
 // The Android artifact only carries Android native libraries; the JVM one replaces it in host tests
 configurations.named("androidHostTestRuntimeClasspath") {
     exclude(group = "androidx.sqlite", module = "sqlite-bundled-android")
+}
+
+// Room's iOS MigrationTestHelper reads the exported schemas from a path. The simulator can read the
+// host's files, so the iOS tests get the schema directory's absolute path as a constant (Phase 18)
+val generateIosTestSchemaPath = tasks.register("generateIosTestSchemaPath") {
+    val schemaDir = layout.projectDirectory.dir("schemas").asFile.absolutePath
+    val outputDir = layout.buildDirectory.dir("generated/iosTestSchemaPath/kotlin")
+    inputs.property("schemaDir", schemaDir)
+    outputs.dir(outputDir)
+    doLast {
+        val file = outputDir.get().file("dev/ridill/oar/core/data/db/SchemaDirectory.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            |package dev.ridill.oar.core.data.db
+            |
+            |/** The absolute path of shared/schemas on the machine that built the tests. */
+            |internal const val SCHEMA_DIRECTORY: String = "$schemaDir"
+            |
+            """.trimMargin()
+        )
+    }
+}
+kotlin.sourceSets.named("iosTest") {
+    kotlin.srcDir(generateIosTestSchemaPath)
+}
+
+// Room's Android MigrationTestHelper reads the exported schemas from assets. They go into the host
+// tests' assets only, so they never ship in the library or the app (Phase 18)
+androidComponents {
+    onVariants { variant ->
+        variant.hostTests[HostTestBuilder.UNIT_TEST_TYPE]
+            ?.sources?.assets?.addStaticSourceDirectory("schemas")
+    }
 }
 
 dependencies {

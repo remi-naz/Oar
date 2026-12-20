@@ -24,6 +24,8 @@ fun <T> assertThat(actual: Iterable<T>?): IterableSubject<T> = IterableSubject(a
 
 fun <T : Comparable<T>> assertThat(actual: T?): ComparableSubject<T> = ComparableSubject(actual)
 
+fun <K, V> assertThat(actual: Map<K, V>?): MapSubject<K, V> = MapSubject(actual)
+
 open class Subject<T>(protected val actual: T) {
     fun isEqualTo(expected: Any?) = assertEquals(expected, actual as Any?)
 
@@ -114,6 +116,15 @@ class IterableSubject<T>(actual: Iterable<T>?) : Subject<Iterable<T>?>(actual) {
 
     private fun sameElements(a: List<Any?>, b: List<Any?>): Boolean =
         a.size == b.size && a.groupingBy { it }.eachCount() == b.groupingBy { it }.eachCount()
+}
+
+class MapSubject<K, V>(actual: Map<K, V>?) : Subject<Map<K, V>?>(actual) {
+    /** The same entries and no others, given as key, value, key, value. */
+    fun containsExactly(vararg keysAndValues: Any?) {
+        require(keysAndValues.size % 2 == 0) { "Give keys and values in pairs" }
+        val expected = keysAndValues.toList().chunked(2).associate { (key, value) -> key to value }
+        assertEquals(expected, actual as Map<Any?, Any?>?)
+    }
 }
 
 fun interface Ordered {
