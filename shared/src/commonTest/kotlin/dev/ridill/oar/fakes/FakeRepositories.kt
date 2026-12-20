@@ -21,6 +21,7 @@ import dev.ridill.oar.settings.domain.repositoty.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDateTime
 
 class FakeAuthRepository(
@@ -100,12 +101,12 @@ class FakeSettingsRepository : SettingsRepository {
     override fun refreshCurrentDate() = Unit
     override fun getCurrentAppTheme(): Flow<AppTheme> = appTheme
     override suspend fun updateAppTheme(theme: AppTheme) {
-        appTheme.value = theme
+        appTheme.update { theme }
     }
 
     override fun getDynamicColorsEnabled(): Flow<Boolean> = dynamicColorsEnabled
     override suspend fun toggleDynamicColors(enabled: Boolean) {
-        dynamicColorsEnabled.value = enabled
+        dynamicColorsEnabled.update { enabled }
     }
 }
 
