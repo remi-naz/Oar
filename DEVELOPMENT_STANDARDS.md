@@ -145,6 +145,13 @@ why. Add `@OptIn(ExperimentalCoroutinesApi::class)` where the code does not opt 
 (`shared` and `app` opt in for the whole module in their build files). This rule is about
 `Flow` only: `List.map`, `PagingData.map` and other collection maps stay as they are.
 
+**DEV-95** Change a `MutableStateFlow` only with `update { }`, or with `getAndUpdate { }` /
+`updateAndGet { }` when the old or new value is needed. Never assign to `.value`, not even to
+reset it: write `status.update { null }`, not `status.value = null`. `update` is atomic, so two
+coroutines changing the same flow cannot overwrite each other's change. Reading `.value` is fine.
+This covers every `MutableStateFlow`, test fakes included; Compose `MutableState`
+(`mutableStateOf`) is still set with `.value =`.
+
 **DEV-14** Do not hard-code dispatchers inside classes. Room and DataStore already switch
 threads; for CPU-heavy work inject the default dispatcher (`OarQualifier.DefaultDispatcher`).
 
