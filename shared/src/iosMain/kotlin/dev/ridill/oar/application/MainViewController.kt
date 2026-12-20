@@ -72,14 +72,14 @@ private fun OarIosRoot() {
         }
     }
 
-    RestoreRolledBackDialog(isAppLocked = isAppLocked)
-
     OarApp(
         viewModel = viewModel,
         platformEntries = { navigator -> iosOarEntries(navigator) },
         onUnlockClick = ::unlock,
         // iOS apps do not close themselves; the lock screen stays until the user unlocks
-        closeApp = {}
+        closeApp = {},
+        // Inside the app's theme, so the dialog has Oar's colours
+        overlay = { RestoreRolledBackDialog(isAppLocked = isAppLocked) }
     )
 }
 
