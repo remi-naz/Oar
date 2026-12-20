@@ -17,8 +17,9 @@ Related documents:
 How to read this file:
 
 - An ID is the document's prefix, a hyphen and a number padded to at least two digits (`UI-01`).
-- A line that starts with a rule ID is a rule. "Must" and "never" are hard rules. "Prefer" means
-  do this unless there is a clear reason not to, and say what the reason is.
+- A line that starts with a rule ID is a rule. "Must" and "never" are hard rules, and so is a
+  rule written as a plain instruction or fact. "Prefer" means do this unless there is a clear
+  reason not to, and say what the reason is.
 - IDs are never renumbered or reused. A rule that no longer applies is marked *(retired)* and
   kept. New rules take the next free number in this file, wherever they are placed.
 - Rules marked "moved from" came from `DEVELOPMENT_STANDARDS.md` or `ARCHITECTURE.md`; the old
@@ -150,7 +151,7 @@ and `SnackbarController` they need, navigation lambdas, and `modifier: Modifier 
 (placed as `UI-05` says). They never receive a ViewModel, a repository, an `OarNavigator` or a
 platform object (`Context`, `PermissionState`, a launcher). *(Moved from `DEV-29`.)*
 
-**UI-13** A long screen is split into private composables (`DEV-19`). Each one takes only the
+**UI-13** A long screen is split into private composables (`DEV-90`). Each one takes only the
 values and lambdas it needs, plus `modifier`, never the whole `<Screen>State` or the
 `<Screen>Actions` object. The screen maps actions to lambdas where it calls the section, for
 example `onSaveClick = actions::onSaveClick`. These sections must be `private` and live in the screen's file, below the screen composable; only the screen and route composables are `internal` (or public when `app`'s nav entries call them, `DEV-89`). A section that another file needs moves out as a shared component instead of becoming `internal` (`UI-04`).
@@ -288,7 +289,7 @@ Paths are under `shared/src/commonMain/kotlin/dev/ridill/oar/` unless they start
     layouts were not checked.
     - Every gap is the same but is written as spacers, so the parent should use `spacedBy`:
       `app/.../onboarding/presentation/components/PermissionsPage.kt` (`PermissionDetails`),
-      `app/.../onboarding/presentation/components/SignInAndDataRestorePage.kt` (`RestoreStatus`),
+      `onboarding/presentation/components/SignInAndDataRestorePage.kt` (`RestoreStatus`),
       `statistics/presentation/components/CycleSummaryCard.kt` (`CycleSummaryCard`: the net
       amount `Row` and the budget usage `Column`),
       `moneyPiles/presentation/addEditPile/AddEditPileScreen.kt` (`AddEditPileScreen`: the

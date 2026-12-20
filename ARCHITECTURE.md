@@ -13,8 +13,9 @@ decisions are in [adr/](adr/README.md); what the app does is in [PRODUCT.md](PRO
 How to read this file:
 
 - An ID is the document's prefix, a hyphen and a number padded to at least two digits (AGENT-03, ARCH-05, DEV-12, ARCH-100).
-- A line that starts with a rule ID is a rule. "Must" and "never" are hard rules. "Prefer" means
-  do this unless there is a clear reason not to, and say what the reason is.
+- A line that starts with a rule ID is a rule. "Must" and "never" are hard rules, and so is a
+  rule written as a plain instruction or fact. "Prefer" means do this unless there is a clear
+  reason not to, and say what the reason is.
 - Text without an ID describes how things are today, so you can find your way.
 - IDs are never renumbered or reused. A rule that no longer applies is marked *(retired)* and
   kept. IDs are grouped in blocks by section (`ARCH-01` to `ARCH-09` build and layout,
@@ -39,9 +40,9 @@ How to read this file:
 | Serialization | kotlinx-serialization 1.13 (routes, saved state, DTOs) | both |
 | Resources | Compose Resources (`Res.string`, `Res.plurals`, `Res.drawable`, `Res.font`, `Res.readBytes`), generated in `dev.ridill.oar.shared.resources` | `shared` |
 | Background work | WorkManager with Koin workers, and `AlarmManager` with broadcast receivers | `app` only |
-| Networking | Ktor client (OkHttp engine, content negotiation, logging), used only for the Google Drive API | `app` |
-| Firebase | Auth, Crashlytics, Analytics, Remote Config, Cloud Messaging | `app` only |
-| Sign-in | Credential Manager with Google ID; Play Services Auth for Drive authorization | `app` only |
+| Networking | Ktor client (content negotiation, logging), used only for the Google Drive API; OkHttp engine in `app`, Darwin engine in `iosMain` | `shared` (`GDriveApi`), engines per platform |
+| Firebase | Auth, Crashlytics, Analytics, Remote Config, Cloud Messaging | `app`; on iOS through the Swift `IosFirebase` bridge (section 12) |
+| Sign-in | Credential Manager with Google ID; Play Services Auth for Drive authorization | `app`; on iOS through the Swift `IosGoogleSignIn` bridge (section 12) |
 | Logging | Kermit, wrapped by `logI` / `logD` / `logW` / `logE` in `core/domain/util/LogUtil.kt` | `shared` API, writers in `app` |
 | Images and animation | Coil 3 (`coil-compose`, Ktor network fetcher in `app`), Compottie (Lottie JSON) | both |
 | Other | Keval (amount expressions), jBCrypt and argon2kt (backup crypto, `app`), biometric (`app`) | |
@@ -56,8 +57,8 @@ Modules:
   `com.android.kotlin.multiplatform.library`, kotlinx-serialization, KSP, `androidx.room`,
   `org.jetbrains.compose` and the Compose compiler). Android namespace `dev.ridill.oar.shared`.
   Targets: `android` (min SDK 29, compile SDK 37.1, JVM 17, with host tests and Android
-  resources enabled), `iosArm64` and `iosSimulatorArm64`. The iOS targets are compile-only for
-  now: building them proves that `commonMain` uses no JVM-only API. There is no iOS app yet.
+  resources enabled), `iosArm64` and `iosSimulatorArm64`. The iOS targets build the
+  framework that the Swift host app in `iosApp/` embeds (Phase 16).
 - `:app` is the Android application. Namespace and application ID `dev.ridill.oar`. It depends on
   `:shared`; `:shared` never depends on `:app`.
 
@@ -114,7 +115,7 @@ dev.ridill.oar
 ├── di/            sharedModule, sharedDataModule, sharedViewModelModule, OarQualifier
 ├── core/
 │   ├── data/      db/ (OarDatabase, converters, migrations, keyset paging, withWriteTransaction,
-│   │              DatabaseCleaner), preferences/ (the three managers), util/ (trySuspend)
+│   │              DatabaseCleaner), preferences/ (the three managers), util/ (trySuspend, tryNetworkCall)
 │   ├── domain/    model/ (Result, Error, DataError, UiText, Currency, preferences models),
 │   │              util/ (DateUtil, LogUtil, EventBus, CombineTuple, helpers), service/
 │   │              (platform service interfaces), crypto/, crashlytics/, remoteConfig/,
@@ -142,7 +143,7 @@ actuals.
 
 ```
 dev.ridill.oar
-├── application/   OarApplication, OarActivity, OarViewModel, OarDeepLink, BootReceiver,
+├── application/   OarApplication, OarActivity, OarDeepLink, BootReceiver,
 │                  TimeOrTimezoneChangeReceiver
 ├── di/            appModule, accountModule, budgetCycleModule, moneyPileModule,
 │                  schedulesModule, settingsModule, workerModule, oarModules
@@ -150,13 +151,13 @@ dev.ridill.oar
 │   ├── data/      crypto/, crashlytics/, remoteConfig/, messaging/, logging/ (LogFileManager,
 │   │              FileLogWriter), notification/ (NotificationHelper), preferences/
 │   │              backupEncryption/ (Tink), service/ (AndroidReceiverService), util/
-│   │              (BuildUtil, ConnectivityObserver, PendingIntents, tryNetworkCall, JvmExts)
+│   │              (BuildUtil, ConnectivityObserver, PendingIntents, JvmExts)
 │   ├── domain/    messaging/OarFirebaseMessagingService
 │   └── ui/        navigation/OarNavEntries, components/ (Permissions, MultiplePermissions,
 │                  GoogleSignInButton), util/ (BiometricUtil, ContextExts)
 └── <feature>/
     ├── data/          Android implementations (AlarmManager*, *WorkManagerImpl,
-    │                  *NotificationHelper, BackupService, GDriveApi, Firebase services)
+    │                  *NotificationHelper, AndroidBackupFileStore, Firebase services)
     ├── domain/        Android entry points that are stored by name (workers, receivers)
     └── presentation/  nav/<Feature>NavEntries.kt, Android-only composables (onboarding)
 ```
@@ -218,8 +219,8 @@ Screen composable (shared)   renders state, calls actions
 **ARCH-10** Each repository is an interface in `<feature>/domain/repository` named
 `<Name>Repository`, with one implementation in `<feature>/data/repository` named
 `<Name>RepositoryImpl`. Other code depends on the interface only. Both live in
-`shared/commonMain` unless the implementation needs Android or a JVM-only library (today
-`AuthRepositoryImpl` and `BackupRepositoryImpl`, which stay in `app`).
+`shared/commonMain` unless the implementation needs Android or a JVM-only library (today none
+does: `AuthRepositoryImpl` and `BackupRepositoryImpl` moved to `shared` in Phase 17).
 
 **ARCH-11** Repositories return domain models, never Room entities, relations, views or DTOs.
 Mapping lives in `<feature>/data/<Feature>Mapper.kt` as extension functions named `to<Target>()`
@@ -236,7 +237,8 @@ Error types are enums implementing `Error`, such as `DataError.Network`, `DataEr
 (`UiText.StringResource(Res.string.…)`, `DEV-37`).
 
 **ARCH-14** Exceptions do not cross the repository boundary for expected failures. Use
-`tryNetworkCall` (`app`, `core/data/util/Utils.kt`) for Drive calls and `trySuspend`
+`tryNetworkCall` (`shared`, `core/data/util/TryNetworkCall.kt`) for Drive and Firebase calls and
+`trySuspend`
 (`shared`, `core/data/util/TrySuspend.kt`) / `tryOrNull` (`core/domain/util/Utils.kt`) for other
 calls. Any custom `catch (t: Throwable)` must call `t.rethrowIfCoroutineCancellation()` first.
 
@@ -320,12 +322,12 @@ before anything else. `oarModules` in `app/di/OarModules.kt` lists every module:
 |---|---|---|
 | `sharedModule` | `shared/commonMain/.../di/SharedModule.kt` | Domain classes: `ExpEvalService`, `LogRedactor`, the one generic `EventBus` factory, `CycleDateCalculator`, `ScheduleDateCalculator`, `EditDistance`, `FuzzyTagScorer` |
 | `sharedDataModule` | `shared/commonMain/.../di/SharedDataModule.kt` | DAOs (from `OarDatabase`), the three preference managers, `FtsQueryFormatter`, `*PagedQueryBuilder`s, `TextNormalizer`, `TrigramGenerator`, every shared repository |
-| `sharedViewModelModule` | `shared/commonMain/.../di/SharedViewModelModule.kt` | The 29 feature ViewModels (`viewModelOf`) |
+| `sharedViewModelModule` | `shared/commonMain/.../di/SharedViewModelModule.kt` | The 29 feature ViewModels (`viewModelOf`) and `OarViewModel` |
 | `sharedAndroidModule` | `shared/androidMain/.../di/SharedAndroidModule.kt` | `JdkCurrencyInfoProvider`, `JdkNumberFormatter`, `JdkDateFormatter` (singles), `JdkUnicodeNormalizer`, `AndroidDatabaseCleaner` |
-| `appModule` | `app/.../di/AppModule.kt` | `OarDatabase` builder, the three DataStores, application scope, default dispatcher, `ReceiverService`, crypto managers, `Json`, Firebase services, `ConnectivityObserver`, `LogFileManager` (also bound as `LogExporter`), `PushMessagingManager`, `OarViewModel` |
-| `accountModule` | `app/.../di/AccountModule.kt` | `CredentialService`, `AuthService`, `AuthorizationService`, `AuthRepository` |
+| `appModule` | `app/.../di/AppModule.kt` | `OarDatabase` builder, the three DataStores, application scope, default dispatcher, `ReceiverService`, crypto managers, `Json`, Firebase services, `ConnectivityObserver`, `LogFileManager` (also bound as `LogExporter`), `PushMessagingManager` |
+| `accountModule` | `app/.../di/AccountModule.kt` | `CredentialService`, `AuthService`, `AuthorizationService` |
 | `budgetCycleModule`, `moneyPileModule`, `schedulesModule` | `app/.../di/` | `CycleManager`, `PileReminder`, `ScheduleReminder` (AlarmManager implementations) and their notification helpers |
-| `settingsModule` | `app/.../di/SettingsModule.kt` | Google APIs Ktor client, `GDriveApi`, `BackupService`, `BackupRepository`, `BackupWorkManager`, `AppInitWorkManager`, `AppLockScheduler`, backup and app-init notification helpers |
+| `settingsModule` | `app/.../di/SettingsModule.kt` | Google APIs Ktor client, `GDriveApi`, `BackupService`, `BackupWorkManager`, `AppInitWorkManager`, `AppLockScheduler`, backup and app-init notification helpers |
 | `workerModule` | `app/.../di/WorkerModule.kt` | Every WorkManager worker |
 
 **ARCH-30** Koin modules are top-level `val <name>Module = module { }` values in a `di` package.
@@ -620,11 +622,12 @@ suspend `getString`) when shared code uses the same string (`DEV-35`).
 
 ## 10. Backup and security
 
-All of this lives in `app`, except the interfaces and the `BackupSettingsRepository` that
-`shared` uses.
+The backup format, `BackupService`, `GDriveApi` and `BackupRepositoryImpl` are in
+`shared/commonMain` since Phase 17. The file store, the work scheduling, the Android crypto
+managers and the app-lock alarm stay in `app` (section 12).
 
-- Backup: `BackupService` copies the database into `<app_name>_db.backup` (`app_name` is read from
-  the Android string, `DEV-47`), encrypts it with a password-based key and `BackupRepositoryImpl`
+- Backup: `BackupService` copies the database into `Oar_db.backup` (`BACKUP_FILE_NAME`,
+  `DEV-47`), encrypts it with a password-based key and `BackupRepositoryImpl`
   uploads it through `GDriveApi` (Ktor, `settings/data/remote`, with `GoogleAccessTokenPlugin` for
   bearer tokens). New backups use `EncryptionScheme.ARGON2_GCM`; older ones use
   `LEGACY_BCRYPT_PBKDF2_CBC`. Restore runs in `GDriveDataDownloadWorker` and
@@ -662,7 +665,7 @@ the backup file name or the encryption scheme needs the developer's approval and
 - Locale-aware text: `NumberFormatter` (currency, number, percent, parsing typed numbers) and
   `DateFormatter` (`DatePattern`s, month names, short time, date ranges). Their Android
   implementations are `JdkCurrencyInfoProvider`, `JdkNumberFormatter` and `JdkDateFormatter` in
-  `shared/androidMain`. iOS implementations do not exist yet.
+  `shared/androidMain`; the iOS ones are in `shared/iosMain` (section 12).
 - Small helpers in `core/domain/util/HelperExt.kt` and `Utils.kt`: `String.Empty`,
   `Double.Zero`, `orZero()`, `orFalse()`, `orTrue()`, `addOrRemove`, `isAnyOf`, `tryOrNull`,
   `asStateFlow`, `rethrowIfCoroutineCancellation`; `combineTuple` in `CombineTuple.kt`.
@@ -680,7 +683,7 @@ What stays in `app`, and why:
 
 | Stays in `app` | Why |
 |---|---|
-| `OarApplication`, `OarActivity`, `OarViewModel`, `OarDeepLink` | Android entry points; `OarActivity` and `OarApplication` are stored by name |
+| `OarApplication`, `OarActivity`, `OarDeepLink` | Android entry points; `OarActivity` and `OarApplication` are stored by name |
 | Workers, receivers, `OarFirebaseMessagingService` | Android entry points stored by name (`DEV-43`) |
 | `*WorkManagerImpl`, `AlarmManager*`, `CycleAlarmManager`, `AndroidReceiverService`, `PendingIntents` | WorkManager and `AlarmManager` are Android-only |
 | `NotificationHelper` and every `*NotificationHelper`, `CycleCompletionNotifications` | Android notifications |
@@ -767,15 +770,11 @@ approval. When one is fixed, remove it here in the same branch (`DEV-74`).
 1. **A missing migration deletes the user's data.** `buildOarDatabase` calls
    `fallbackToDestructiveMigration(dropAllTables = false)`, so a gap in the migration path wipes
    the database instead of crashing. Covered by `DEV-40` and `DEV-41`.
-2. **Restore does not check the backup's database version.** `BackupService.restoreBackupFromCache`
-   writes the decrypted database, WAL and SHM files over the live ones. Nothing compares the
-   backup's schema version with the app's. A backup made by a newer app version would reach Room's
-   missing-migration path when the database next opens, which with this builder may delete the
-   data. This was read from the code and not tried on a device.
-3. **The restore copy loops trust every read.** In `restoreBackupFromCache`, each loop writes the
-   whole buffer (`it.write(data)`) whatever `inputStream.read(data)` returned, and does not stop
-   when `read` returns `-1`. A short read or a truncated file could write extra bytes into the
-   restored database or keep looping. Changes here fall under `ARCH-90` and `DEV-47`.
+2. **Fixed in Phase 17.** `BackupService.restoreBackupFromCache` now refuses a backup whose
+   database version is newer than the app's (`BackupFromNewerAppVersionThrowable`) before it
+   writes anything. Kept as a numbered item so later item numbers stay the same.
+3. **Fixed in Phase 17.** The restore now reads and writes whole files through okio, with no
+   copy loops. Kept as a numbered item so later item numbers stay the same.
 4. **Enums read by name can crash.** Room stores enum columns by name (`FundMovement`,
    `ScheduleRepetition`, `PileIcon`, `PileContributionMode`, `ContributionSource`,
    `PileReminderCadence`, `PileReminderBehavior`) and throws on an unknown name. Some `valueOf`
@@ -787,7 +786,8 @@ approval. When one is fixed, remove it here in the same branch (`DEV-74`).
    `nextPaymentTimestamp!!`, but `next_payment_timestamp` is nullable (a finished schedule has
    none). Its only caller today, the dashboard's upcoming-schedules query, matches rows by the
    month of `next_payment_timestamp`, which leaves out nulls. Any new caller without that filter
-   would crash. It is the only `!!` in the code (`DEV-17`).
+   would crash. It and `restoreDirectory.parent!!` in `IosStagedRestore.kt` (`iosMain`) are the
+   only `!!`s in the code (`DEV-17`).
 6. **A corrupt preferences file is silently replaced.** All three DataStores use
    `ReplaceFileCorruptionHandler { emptyPreferences() }`. For `backup_encryption_preferences` that
    loses the stored backup password hash without telling the user.
@@ -797,13 +797,15 @@ approval. When one is fixed, remove it here in the same branch (`DEV-74`).
    code, the shortcut opens the app at its start screen, and the fixed target package does not match
    the `.debug` and `.internal` application IDs. Not checked on a device. Shortcut IDs and URIs are
    protected by `DEV-48`.
-8. **No CI runs the tests or the build.** On pull requests, `.github/workflows/kmp-guardrails.yml`
-   only runs `check_kmp_imports.sh`. Unit tests, `:shared:allTests`, the iOS compile and the debug
-   build run only when someone runs them (`DEV-69`).
-9. **iOS has no app yet.** Every platform service has an iOS implementation and the iOS graph
-   resolves (`IosKoinGraphTest`), but nothing runs on a device. The Keychain, notifications and
-   biometrics are tested only through seams, since simulator test binaries have no Keychain or
-   notification permission. Firebase, sign-in and Drive backup are stand-ins on iOS.
+8. **CI runs only part of the checks.** On pull requests, `.github/workflows/kmp-guardrails.yml`
+   runs `check_kmp_imports.sh`, and `.github/workflows/kmp-ios.yml` runs `:shared:allTests`, the
+   release device framework and an unsigned simulator build of `iosApp`. The `app` unit tests
+   (`testInternalDebugUnitTest`) and the debug build run only when someone runs them (`DEV-69`).
+9. **iOS is not checked on a device.** The host app in `iosApp/` builds and the iOS graph
+   resolves (`IosKoinGraphTest`), but the full sign-in and backup flow has not been tried with a
+   real Google account on a device. The Keychain, notifications and biometrics are tested only
+   through seams, since simulator test binaries have no Keychain or notification permission.
+   Without `GoogleService-Info.plist`, which is not in the repo, Firebase uses its stand-ins.
 10. **Migration tests run only on Android.** Tests of `shared` classes run on both platforms from
     `shared/src/commonTest` (`DEV-62`), but the Room migration tests stay in `app/src/test`:
     Room's Android test helper reads the schemas from instrumentation assets, which a library's

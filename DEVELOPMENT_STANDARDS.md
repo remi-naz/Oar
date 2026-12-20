@@ -22,8 +22,9 @@ Related documents:
 How to read this file:
 
 - An ID is the document's prefix, a hyphen and a number padded to at least two digits (AGENT-03, ARCH-05, DEV-12, ARCH-100).
-- A line that starts with a rule ID is a rule. "Must" and "never" are hard rules. "Prefer" means
-  do this unless there is a clear reason not to, and say what the reason is.
+- A line that starts with a rule ID is a rule. "Must" and "never" are hard rules, and so is a
+  rule written as a plain instruction or fact. "Prefer" means do this unless there is a clear
+  reason not to, and say what the reason is.
 - IDs are never renumbered or reused. A rule that no longer applies is marked *(retired)* and
   kept. New rules take the next free number in this file, wherever they are placed.
 - If a rule here conflicts with a direct instruction from the developer, the developer wins for
@@ -159,8 +160,13 @@ return.
 **DEV-18** Comments explain *why*, not *what*. Public interfaces and anything surprising get a
 KDoc line. Do not leave commented-out code, `TODO`s without an issue number, or debug output.
 
-**DEV-19** Keep functions small and focused. Split long composables into private composables. A
-`@Suppress` needs a short comment saying why.
+**DEV-19** *(retired)* Replaced by `DEV-90` and `DEV-91`: "small and focused" could not be
+checked from a diff.
+
+**DEV-90** Prefer functions that do one job. Split a long composable into private composables
+(`UI-13`).
+
+**DEV-91** A `@Suppress` has a short comment saying why.
 
 ---
 
@@ -217,16 +223,16 @@ camel-case sentence, for example `recommendedAmountClick_replacesTypedAmount`,
 **DEV-25** Provide every new class through Koin as described in `ARCH-30` to `ARCH-36`. Never
 construct repositories, DAOs, managers or services by hand outside a Koin module or a test.
 
-**DEV-26** Use the right scope: `single` only for objects that hold shared state or are
-expensive to build (database, DataStores, application scope, `Json`, HTTP client, formatting
-services). Everything else is `factory`; ViewModels use `viewModelOf`. Each screen gets its own
-`EventBus<<Screen>Event>` from the generic factory in `sharedModule` (`ARCH-31`, `ARCH-34`).
+**DEV-26** Use the Koin scopes that `ARCH-34` sets out: `single` only for shared state or
+expensive objects, `factory` for everything else, `viewModelOf` for ViewModels. Each screen gets
+its own `EventBus<<Screen>Event>` from the generic factory in `sharedModule` (`ARCH-31`).
 
 **DEV-27** Use the existing `OarQualifier` constants (`ApplicationScope`, `DefaultDispatcher`,
 `AppPreferences`, `AnimPreferences`, `BackupEncryptionPreferences`, `Argon2CryptoManager`,
 `GoogleApis`, `BackupNotifications`, `AppInitNotifications`, `BudgetCycleNotifications`,
 `PileReminderNotifications`, `ScheduleReminderNotifications`) instead of new ones. A new
-qualifier is a new constant in `OarQualifier`, not a string or a `named(...)` qualifier.
+qualifier is a new constant in `OarQualifier`, not a string or a `named(...)` qualifier
+(`ARCH-35`).
 
 ---
 
@@ -354,8 +360,8 @@ value.
 example `FundMovement`, `AppTheme`, `PileIcon`), and never change what an existing constant
 means. Add new constants instead.
 
-**DEV-47** Keep the backup readable both ways: the file name (`<app_name>_db.backup`, built from
-the Android `app_name` string, which must stay `Oar`), the encryption schemes (`ARGON2_GCM`,
+**DEV-47** Keep the backup readable both ways: the file name (`Oar_db.backup`, `BACKUP_FILE_NAME` in
+`settings/data/backup/BackupFileFormat.kt`), the encryption schemes (`ARGON2_GCM`,
 `LEGACY_BCRYPT_PBKDF2_CBC`), key derivation and file layout must not change. Changes to backup or
 crypto need the developer's approval and a test that restores a backup made the old way
 (`ARCH-90`).
@@ -594,7 +600,7 @@ that apply.
    `koinViewModel()` (`ARCH-40`, `ARCH-41`). Sheets use `BottomSheetSceneStrategy` metadata.
    Turn any launcher, permission or `Context` need into plain values for the screen (`ARCH-45`).
 5. Add strings to Compose Resources (`DEV-35`, `DEV-36`), a `@PreviewLightDark` preview
-   (`UI-18`) and a ViewModel test in `app/src/test` if it has logic (`DEV-65`).
+   (`UI-18`) and a ViewModel test in `shared/src/commonTest` if it has logic (`DEV-62`, `DEV-65`).
 6. Run the checks in `DEV-69`, including the iOS compile.
 
 ### Add a column or table
