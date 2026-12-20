@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -86,7 +87,7 @@ internal class IosBackupWorkManager(
             return
         }
         periodicInterval = interval
-        periodicStatus.value = BackupWorkStatus(BackupWorkStatus.State.ENQUEUED, null, interval)
+        periodicStatus.update { BackupWorkStatus(BackupWorkStatus.State.ENQUEUED, null, interval) }
         startPeriodicBackupIfDue()
     }
 
@@ -95,7 +96,7 @@ internal class IosBackupWorkManager(
     override fun cancelPeriodicBackupWork() {
         periodicJob?.cancel()
         periodicInterval = null
-        periodicStatus.value = periodicStatus.value?.copy(state = BackupWorkStatus.State.CANCELLED)
+        periodicStatus.update { it?.copy(state = BackupWorkStatus.State.CANCELLED) }
     }
 
     override fun cancelAllBackupAndRestoreWork() {
@@ -103,27 +104,29 @@ internal class IosBackupWorkManager(
         restoreJob?.cancel()
         cancelPeriodicBackupWork()
         // As Android prunes finished work, so onboarding does not act on an old restore
-        immediateBackupStatus.value = null
-        downloadStatus.value = null
-        restoreStatus.value = null
-        periodicStatus.value = null
+        immediateBackupStatus.update { null }
+        downloadStatus.update { null }
+        restoreStatus.update { null }
+        periodicStatus.update { null }
     }
 
     override fun runImmediateBackupWork() {
         immediateBackupJob?.cancel()
         val tag = BackupInterval.MANUAL
-        immediateBackupStatus.value = BackupWorkStatus(BackupWorkStatus.State.ENQUEUED, null, tag)
+        immediateBackupStatus.update { BackupWorkStatus(BackupWorkStatus.State.ENQUEUED, null, tag) }
         immediateBackupJob = applicationScope.launch {
             val outcome = backupMutex.withLock {
-                immediateBackupStatus.value = BackupWorkStatus(BackupWorkStatus.State.RUNNING, null, tag)
+                immediateBackupStatus.update { BackupWorkStatus(BackupWorkStatus.State.RUNNING, null, tag) }
                 backUp()
             }
-            immediateBackupStatus.value = BackupWorkStatus(
+            // Built before update { }, which may run its block more than once
+            val finalStatus = BackupWorkStatus(
                 state = if (outcome.succeeded) BackupWorkStatus.State.SUCCEEDED
                 else BackupWorkStatus.State.FAILED,
                 outputMessage = outcome.message ?: getString(Res.string.error_app_data_backup_failed),
                 interval = tag
             )
+            immediateBackupStatus.update { finalStatus }
         }
     }
 
@@ -131,29 +134,31 @@ internal class IosBackupWorkManager(
 
     override fun runImmediateRestoreWork(backupDetails: BackupDetails, password: String) {
         restoreJob?.cancel()
-        downloadStatus.value = BackupWorkStatus(BackupWorkStatus.State.ENQUEUED, null, null)
-        restoreStatus.value = BackupWorkStatus(BackupWorkStatus.State.BLOCKED, null, null)
+        downloadStatus.update { BackupWorkStatus(BackupWorkStatus.State.ENQUEUED, null, null) }
+        restoreStatus.update { BackupWorkStatus(BackupWorkStatus.State.BLOCKED, null, null) }
         restoreJob = applicationScope.launch {
-            downloadStatus.value = BackupWorkStatus(BackupWorkStatus.State.RUNNING, null, null)
+            downloadStatus.update { BackupWorkStatus(BackupWorkStatus.State.RUNNING, null, null) }
             val timestamp = DateUtil.parseDateTimeOrNull(backupDetails.timestamp)
             val downloadError = if (timestamp == null) getString(Res.string.error_download_backup_failed)
             else download(backupDetails.id, timestamp)
             if (downloadError != null || timestamp == null) {
-                downloadStatus.value = BackupWorkStatus(BackupWorkStatus.State.FAILED, downloadError, null)
+                downloadStatus.update { BackupWorkStatus(BackupWorkStatus.State.FAILED, downloadError, null) }
                 // A failed prerequisite fails the work after it, as in a WorkManager chain
-                restoreStatus.value = BackupWorkStatus(BackupWorkStatus.State.FAILED, null, null)
+                restoreStatus.update { BackupWorkStatus(BackupWorkStatus.State.FAILED, null, null) }
                 return@launch
             }
-            downloadStatus.value = BackupWorkStatus(BackupWorkStatus.State.SUCCEEDED, null, null)
+            downloadStatus.update { BackupWorkStatus(BackupWorkStatus.State.SUCCEEDED, null, null) }
 
-            restoreStatus.value = BackupWorkStatus(BackupWorkStatus.State.RUNNING, null, null)
+            restoreStatus.update { BackupWorkStatus(BackupWorkStatus.State.RUNNING, null, null) }
             val restoreError = restore(backupDetails, password, timestamp)
-            restoreStatus.value = BackupWorkStatus(
-                state = if (restoreError == null) BackupWorkStatus.State.SUCCEEDED
-                else BackupWorkStatus.State.FAILED,
-                outputMessage = restoreError,
-                interval = null
-            )
+            restoreStatus.update {
+                BackupWorkStatus(
+                    state = if (restoreError == null) BackupWorkStatus.State.SUCCEEDED
+                    else BackupWorkStatus.State.FAILED,
+                    outputMessage = restoreError,
+                    interval = null
+                )
+            }
         }
     }
 
@@ -172,8 +177,9 @@ internal class IosBackupWorkManager(
             ?: BackupInterval.MANUAL
         if (interval == BackupInterval.MANUAL) return
         periodicInterval = interval
-        if (periodicStatus.value?.state != BackupWorkStatus.State.RUNNING) {
-            periodicStatus.value = BackupWorkStatus(BackupWorkStatus.State.ENQUEUED, null, interval)
+        periodicStatus.update { current ->
+            if (current?.state == BackupWorkStatus.State.RUNNING) current
+            else BackupWorkStatus(BackupWorkStatus.State.ENQUEUED, null, interval)
         }
         startPeriodicBackupIfDue()
     }
@@ -190,12 +196,12 @@ internal class IosBackupWorkManager(
             if (!isBackupDue(interval, lastBackup, now(), timeZone())) return@launch
             logI(TAG) { "Periodic backup due, interval = $interval" }
             backupMutex.withLock {
-                periodicStatus.value = BackupWorkStatus(BackupWorkStatus.State.RUNNING, null, interval)
+                periodicStatus.update { BackupWorkStatus(BackupWorkStatus.State.RUNNING, null, interval) }
                 backUp()
             }
             // Periodic work goes back to waiting after each run, whatever the result
             if (periodicInterval == interval) {
-                periodicStatus.value = BackupWorkStatus(BackupWorkStatus.State.ENQUEUED, null, interval)
+                periodicStatus.update { BackupWorkStatus(BackupWorkStatus.State.ENQUEUED, null, interval) }
             }
         }
     }
