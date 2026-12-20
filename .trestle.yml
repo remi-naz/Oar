@@ -1,0 +1,24 @@
+# Trestle project settings. Edit any time, or run setup again.
+spec_dir: specs                 # not docs/: that folder is the public GitHub Pages site (AGENT-11)
+standards:                      # the four rule documents (see the table in CLAUDE.md)
+  - file: CLAUDE.md
+    prefix: AGENT
+    title: How agents work
+  - file: DEVELOPMENT_STANDARDS.md
+    prefix: DEV
+    title: Development standards
+  - file: ARCHITECTURE.md
+    prefix: ARCH
+    title: Architecture rules
+    numbering: blocks           # IDs are grouped in blocks by section
+  - file: UI_STANDARDS.md
+    prefix: UI
+    title: UI standards
+coverage_target: 80             # Trestle default; the project has no coverage tool yet
+test_command:                   # no {tests}: a filter breaks the multi-module build
+  unit: ./gradlew testInternalDebugUnitTest :shared:allTests --continue   # DEV-69
+  integration: ./gradlew connectedInternalDebugAndroidTest                # needs a device or emulator (TESTING.md)
+check_command:
+  typecheck: ./gradlew :shared:compileKotlinIosArm64 :shared:compileKotlinIosSimulatorArm64 assembleInternalDebug   # DEV-69
+  imports: .github/scripts/check_kmp_imports.sh                           # DEV-80, kmp-guardrails.yml
+workspace: branch

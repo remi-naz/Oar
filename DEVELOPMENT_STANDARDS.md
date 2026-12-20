@@ -100,6 +100,16 @@ a blank line, then a body wrapped at about 72 characters that says what changed 
 behaviour changes and stored-data risks in the body. Example subject:
 `Move pile reminders to AlarmManager`.
 
+**DEV-94** Every commit is made with the `git` command line on the developer's machine, using the
+developer's own git config: their `user.name`, `user.email` and SSH signing key
+(`user.signingkey`, with `gpg.format=ssh` and `commit.gpgsign=true`), so GitHub shows the commit
+as Verified. AI agents never set or override any of these (no `-c user.*`, no `--no-gpg-sign`, no
+other identity or key), and never write commits with tools that skip git's signing, such as
+libraries that write commit objects directly. Before pushing, check that each new commit is
+signed: `git cat-file commit <sha>` shows a `BEGIN SSH SIGNATURE` block. If a commit is unsigned,
+stop and tell the developer instead of pushing. Why: two commits in #390 were written by such a
+tool and showed as Unverified on GitHub.
+
 **DEV-08** Pull request titles use a conventional prefix, as in the `main` history:
 `feat:`, `fix:`, `refactor:`, `chore:`, `ci:`, `docs:`, `test:`. Pull requests are
 squash-merged, so the title becomes the commit on the target branch.
