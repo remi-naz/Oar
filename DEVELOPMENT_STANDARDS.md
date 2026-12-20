@@ -42,11 +42,18 @@ messages, pull request titles or descriptions, issues, review comments, code com
 
 ## 2. Branches, commits and pull requests
 
-**DEV-02** The developer owns branches. Create, switch, rename, rebase or delete a branch only
-when the developer asks; the rebase of an agent's own work branch in `DEV-87` is allowed without
-asking. Branch names are `<issue number>-<short-slug>` (for example
-`173-statistics`, or `358-kmp-phase-13-move-viewmodels-and-ui-to-shared` for a migration phase)
-or `<type>/<short-slug>` when there is no issue (for example `refactor/tags-fuzzy-search`).
+**DEV-02** *(retired)* Replaced by `DEV-92` (who creates and changes branches) and `DEV-93`
+(branch names): agents may now create their own work branches.
+
+**DEV-92** An AI agent creates its own work branch without asking, from the base in `DEV-03` and
+named as `DEV-93` says, unless the developer names a branch to work on; then it works on that
+branch. Renaming or deleting a branch, or switching to or rebasing a branch the agent did not
+create, needs the developer's ask; the rebase of an agent's own work branch in `DEV-87` is
+allowed without asking.
+
+**DEV-93** Branch names are `<issue number>-<short-slug>` (for example `173-statistics`, or
+`358-kmp-phase-13-move-viewmodels-and-ui-to-shared` for a migration phase) or
+`<type>/<short-slug>` when there is no issue (for example `refactor/tags-fuzzy-search`).
 
 **DEV-03** `main` is the stable release line. `323-multiplatform-migration` is the integration
 branch for the KMP migration: migration work branches start from it and their pull requests

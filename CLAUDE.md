@@ -115,9 +115,12 @@ the old code alone, and mention the mismatch in your report.
 which one you picked, and carry on. Stop and ask only when the choice changes what the developer
 gets, or when the next step cannot be undone.
 
-**AGENT-04** Check which branch you are on before writing anything. Work on the branch the
-developer gave you. Do not create, switch, rebase or delete branches unless asked; the one exception is the
-rebase of your own work branch in `AGENT-26` (`DEV-02`).
+**AGENT-04** *(retired)* Replaced by `AGENT-27`: agents may now create their own work branches.
+
+**AGENT-27** Check which branch you are on before writing anything. If the developer names a
+branch, work on it; otherwise create your own work branch as `DEV-92` says. Do not rename or
+delete a branch, or switch to or rebase one you did not create, unless asked; the rebase of your
+own work branch in `AGENT-26` needs no ask (`DEV-92`).
 
 ## 2. While you work
 
@@ -225,8 +228,8 @@ pull request yourself (`AGENT-20`).
 **AGENT-21** Write to the developer in plain, simple English. Lead with the result. When there is
 a choice to make, give one recommendation and the reason, not a list of options.
 
-**AGENT-24** Ask before you start when the task needs a choice only the developer can make (a
-branch, whether work is committed, an approval from `AGENT-07`), and ask once, with your
+**AGENT-24** Ask before you start when the task needs a choice only the developer can make
+(whether work is committed, an approval from `AGENT-07`), and ask once, with your
 recommendation. Say what you are doing first in one line when the work will take a while. Never
 present a guess as a fact: when the code, the docs or the history do not say why something was
 done, say so.
