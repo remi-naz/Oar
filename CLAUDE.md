@@ -31,7 +31,8 @@ describe and explain, and where they repeat a rule they cite its ID. Rule IDs ar
 renumbered or reused; cite them in commits and reports.
 
 How to read the rules: each rule starts on its own line with its bold ID. An ID is the document's prefix, a hyphen and a number padded to at least two digits (AGENT-03, ARCH-05, DEV-12, ARCH-100). "Must" and "never" are
-hard rules. "Prefer" means follow it unless there is a clear reason not to, and state the reason.
+hard rules, and so is a rule written as a plain instruction or fact. "Prefer" means follow it
+unless there is a clear reason not to, and state the reason.
 A rule that no longer applies is marked *(retired)* and kept; new rules take the next free ID
 (`AGENT-15`).
 
@@ -92,7 +93,7 @@ Read the full documents, but never miss these:
    (`ARCH-100` to `ARCH-103`, `DEV-78`, `DEV-80`).
 9. User-facing text in Compose Resources (`Res.string`), passed out of ViewModels as `UiText`;
    formatting through the `NumberFormatter` / `DateFormatter` CompositionLocals in the UI
-   (`DEV-35` to `DEV-39`, `ARCH-53`).
+   (`DEV-35` to `DEV-39`, `DEV-77`, `ARCH-53`).
 10. Tests use fakes, not mocks; new logic, every fix and every migration get tests; and every
     check in `DEV-69`, including the iOS compile, passes before the work is called done
     (`DEV-64`, `DEV-65`, `DEV-76`, `DEV-69`).
@@ -114,8 +115,12 @@ the old code alone, and mention the mismatch in your report.
 which one you picked, and carry on. Stop and ask only when the choice changes what the developer
 gets, or when the next step cannot be undone.
 
-**AGENT-04** Check which branch you are on before writing anything. Work on the branch the
-developer gave you. Do not create, switch, rebase or delete branches unless asked (`DEV-02`).
+**AGENT-04** *(retired)* Replaced by `AGENT-27`: agents may now create their own work branches.
+
+**AGENT-27** Check which branch you are on before writing anything. If the developer names a
+branch, work on it; otherwise create your own work branch as `DEV-92` says. Do not rename or
+delete a branch, or switch to or rebase one you did not create, unless asked; the rebase of your
+own work branch in `AGENT-26` needs no ask (`DEV-92`).
 
 ## 2. While you work
 
@@ -128,7 +133,7 @@ bumps or "while I'm here" fixes (`DEV-23`). If you spot something worth fixing, 
 report instead.
 
 **AGENT-07** Ask the developer before you: add, remove or upgrade a library or plugin
-(`DEV-56`); change anything in the stored-data section (`DEV-40` to `DEV-49`, `DEV-82`); touch
+(`DEV-56`); change anything in the stored-data section (`DEV-40` to `DEV-49`, `DEV-82` to `DEV-85`); touch
 backup, crypto, app lock or screen security (`DEV-47`, `DEV-53`); add a permission, network
 call, analytics event or Firebase feature (`DEV-50`, `DEV-54`); add a module, Activity or
 Fragment (`ARCH-01`, `ARCH-50`); move something that stays in `app` into `shared`
@@ -182,7 +187,7 @@ say whether you did (`DEV-71`).
 module, source set, layer and package (`ARCH-03` to `ARCH-08`, `ARCH-100` to `ARCH-105`), naming
 (`DEV-20` to `DEV-22`), visibility and Flow operators (`DEV-88`, `DEV-89`), screen pattern
 (`ARCH-18` to `ARCH-26`), UI rules (`UI-01` to `UI-20`), Koin bindings (`ARCH-30` to `ARCH-36`), strings and formatting (`DEV-35`
-to `DEV-39`, `DEV-77`), stored data (`DEV-40` to `DEV-49`, `DEV-82`), tests (`DEV-62` to `DEV-68`,
+to `DEV-39`, `DEV-77`), stored data (`DEV-40` to `DEV-49`, `DEV-82` to `DEV-85`), tests (`DEV-62` to `DEV-68`,
 `DEV-76`), the import baseline (`DEV-80`), logging and privacy (`DEV-52`, `DEV-59`), and no
 attribution (`DEV-01`).
 
@@ -213,27 +218,18 @@ work is done, tell the developer the branch is ready and give them:
 The developer raises the pull request: opening one would need a `gh` login on the developer's
 machine (`DEV-04`).
 
-**AGENT-26** After committing, always push the work branch with `git push -u origin <branch>`
-(`DEV-87`). Do not ask in chat and wait for an answer first: the tool permission prompt is the
-only approval needed. Before you give the link, run `git fetch origin` and rebase the work
-branch onto `origin/<base>`, the branch the pull request targets (`main` unless the developer
-names another; `323-multiplatform-migration` for migration work, `DEV-03`). Resolve conflicts
-only when the right result is clear, then rebuild and re-run the checks in `DEV-69`; otherwise
-run `git rebase --abort` and report the conflicting files instead of the link. If the branch was
-already pushed, push the rebased branch with `git push --force-with-lease`. Then give the
-developer the link to create the pull request,
-`https://github.com/remi-naz/Oar/compare/<base>...<branch>?expand=1`. Never open the pull
-request yourself (`AGENT-20`). That is the only force-push allowed: only on your own work
-branch, only after this rebase, only with `--force-with-lease`. Never use plain `--force`, and
-never push `main` (`AGENT-09`, `DEV-05`).
+**AGENT-26** After committing, always push your work branch, rebase it onto the branch the pull
+request targets and give the developer the link to create the pull request, exactly as `DEV-87`
+sets out, including when to abort the rebase and the one force-push it allows. Never open the
+pull request yourself (`AGENT-20`).
 
 ## 6. Communication
 
 **AGENT-21** Write to the developer in plain, simple English. Lead with the result. When there is
 a choice to make, give one recommendation and the reason, not a list of options.
 
-**AGENT-24** Ask before you start when the task needs a choice only the developer can make (a
-branch, whether work is committed, an approval from `AGENT-07`), and ask once, with your
+**AGENT-24** Ask before you start when the task needs a choice only the developer can make
+(whether work is committed, an approval from `AGENT-07`), and ask once, with your
 recommendation. Say what you are doing first in one line when the work will take a while. Never
 present a guess as a fact: when the code, the docs or the history do not say why something was
 done, say so.
@@ -247,13 +243,13 @@ done, say so.
   single-module Android app (Hilt, Android resources, no `shared` module) and its own version
   of these documents. Do not apply the patterns here to branches based on `main`, or `main`'s
   patterns here.
-- The migration runs in phases described in `KMP_MIGRATION_PLAN.md`. Phases 0-15 are done: the
+- The migration runs in phases described in `KMP_MIGRATION_PLAN.md`. Phases 0-17 are done: the
   domain, data, ViewModels and UI are in `shared/commonMain`, strings, drawables, the font and
   Lottie files are in Compose Resources, DI is Koin, every platform service has an iOS
-  implementation, and the tests of shared code run on both platforms from `shared/commonTest`.
-  Still to come: common abstractions for permissions, Google sign-in, biometrics and
-  notifications, moving the remaining `app` code, the migration tests on both platforms, and an
-  iOS app.
+  implementation, the tests of shared code run on both platforms from `shared/commonTest`, the
+  Swift host app is in `iosApp/`, and Google sign-in and Drive backup work on iOS. Still to come:
+  common abstractions for permissions, biometrics and notifications, moving the remaining `app`
+  code, the migration tests on both platforms, and what each phase leaves for later.
   What stays in `app` and why is in `ARCHITECTURE.md` section 12.
 
 **AGENT-22** Migration work follows `KMP_MIGRATION_PLAN.md`: one branch and one pull request per
