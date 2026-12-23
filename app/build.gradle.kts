@@ -212,7 +212,8 @@ dependencies {
     implementation(libs.androidx.datastore.tink)
 
     // AndroidX Biometric
-    implementation(libs.androidx.biometric.ktx)
+    implementation(libs.androidx.biometric)
+    implementation(libs.androidx.biometric.compose)
 
     // Firebase
     implementation(platform(libs.com.google.firebase.bom))

@@ -38,6 +38,7 @@ import dev.ridill.oar.core.ui.util.getString
 import dev.ridill.oar.core.ui.util.launchAppNotificationSettings
 import dev.ridill.oar.core.ui.util.launchExactAlarmPermissionSettings
 import dev.ridill.oar.core.ui.util.launchShareFile
+import dev.ridill.oar.core.ui.util.rememberOarAuthenticationLauncher
 import dev.ridill.oar.settings.presentation.backupEncryption.BackupEncryptionScreen
 import dev.ridill.oar.settings.presentation.backupEncryption.BackupEncryptionViewModel
 import dev.ridill.oar.settings.presentation.backupEncryption.ENCRYPTION_PASSWORD_UPDATED
@@ -201,6 +202,9 @@ internal fun EntryProviderScope<NavKey>.platformSettingsEntries(navigator: OarNa
         val context = LocalContext.current
         val snackbarController = rememberSnackbarController()
         val biometricManager = remember(context) { BiometricManager.from(context) }
+        val launchAuthentication = rememberOarAuthenticationLauncher(
+            onSuccess = viewModel::onBiometricAuthSucceeded
+        )
 
         val resultBus = LocalResultBus.current
 
@@ -222,10 +226,7 @@ internal fun EntryProviderScope<NavKey>.platformSettingsEntries(navigator: OarNa
                     }
 
                     BackupEncryptionViewModel.BackupEncryptionEvent.LaunchBiometricAuthentication -> {
-                        BiometricUtil.startBiometricAuthentication(
-                            context = context,
-                            onAuthSuccess = viewModel::onBiometricAuthSucceeded
-                        )
+                        launchAuthentication()
                     }
                 }
             }
@@ -252,15 +253,15 @@ internal fun EntryProviderScope<NavKey>.platformSettingsEntries(navigator: OarNa
         val biometricHwUnavailableMessage = stringResource(Res.string.error_biometric_hw_unavailable)
 
         val biometricManager = remember(context) { BiometricManager.from(context) }
+        val launchAuthentication = rememberOarAuthenticationLauncher(
+            onSuccess = viewModel::onAuthenticationSuccess
+        )
         val biometricEnrollLauncher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.StartActivityForResult(),
             onResult = { result ->
                 if (result.resultCode == Activity.RESULT_OK) {
                     if (biometricManager.canAuthenticate(BiometricUtil.DefaultBiometricAuthenticators) == BiometricManager.BIOMETRIC_SUCCESS) {
-                        BiometricUtil.startBiometricAuthentication(
-                            context = context,
-                            onAuthSuccess = viewModel::onAuthenticationSuccess
-                        )
+                        launchAuthentication()
                     }
                 }
             }
@@ -275,10 +276,7 @@ internal fun EntryProviderScope<NavKey>.platformSettingsEntries(navigator: OarNa
                     SecuritySettingsViewModel.SecuritySettingsEvent.LaunchBiometricAuthentication -> {
                         when (biometricManager.canAuthenticate(BiometricUtil.DefaultBiometricAuthenticators)) {
                             BiometricManager.BIOMETRIC_SUCCESS -> {
-                                BiometricUtil.startBiometricAuthentication(
-                                    context = context,
-                                    onAuthSuccess = viewModel::onAuthenticationSuccess
-                                )
+                                launchAuthentication()
                             }
 
                             BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE -> {
